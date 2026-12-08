@@ -4,9 +4,10 @@ Planned December 7, 2026. Samuel initially approved living-cover work and
 planning the other five formats. Cover motion shipped in PR #111 and was later
 withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
 static. Three artifact studies, two character moments and the first three-panel
-comic are merged in PRs #112, #113 and #114. This plan builds on the painterly
-recap covers in [SESSION-ART.md](SESSION-ART.md). The panorama and trailer remain
-planned work, not already generated assets or approved changes to campaign canon.
+comic are merged in PRs #112, #113 and #114. The party panorama is implemented
+as Phase 5 in this change. This plan builds on the painterly recap covers in
+[SESSION-ART.md](SESSION-ART.md). The trailer remains planned work; the ensemble
+illustration establishes no new campaign event or current location.
 
 ## Release order
 
@@ -16,7 +17,7 @@ planned work, not already generated assets or approved changes to campaign canon
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — merged in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 — merged in PR #114 | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
-| 5 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
+| 5 — this change | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
 
 Artifact studies establish reusable props. Character studies establish reusable
@@ -130,9 +131,16 @@ anchor and citation links. A first strip should replace no recap prose.
 
 ## 5. Party panoramas
 
+The first panorama is implemented on the Party Roster. All seven adventurers
+and Phantom appear in a portrait-referenced imagined camp, preceded in
+production by two inspected lineup studies and a Bean scale correction.
+[PARTY-PANORAMA.md](PARTY-PANORAMA.md) records the reference brief, cast order,
+canon limits and full-composition phone treatment; exact prompts and export
+provenance are in [party-panorama-art.json](party-panorama-art.json).
+
 **First output:** a consistent reference lineup, then one wide camp panorama
-and an inspected phone crop. Match all seven existing portraits, relative
-heights, ancestry, clothing and equipment before assembling the scene.
+and an inspected phone presentation. Match all seven existing portraits,
+relative heights, ancestry, clothing and equipment before assembling the scene.
 
 Treat a seven-person camp composition as a **campaign ensemble illustration**,
 not a literal depiction of the Session 1 camp: Dax joined in Session 2. Phantom
@@ -143,9 +151,10 @@ Use small group studies to resolve likenesses before generating a crowded
 composition. Avoid using the wide crop if it cuts off a party member's face;
 a separate mobile composition may be better than squeezing everyone together.
 
-**Website placement:** party page banner first. Consider the homepage only
-after the page's existing actions, briefing and latest recap remain prominent.
-Keep the existing individual portraits available for identification.
+**Website placement:** Party Roster banner, preserving its complete aspect
+ratio on phones with a native full-image link for zoom. Keep the existing
+individual portraits available for identification. The journal homepage
+retains its existing layout.
 
 ## 6. Short session trailers
 
