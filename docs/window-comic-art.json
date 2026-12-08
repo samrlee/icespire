@@ -1,0 +1,154 @@
+{
+  "created": "2026-12-08",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated scene illustrations based on existing portraits and the Session 8 recap",
+  "title": "The third window boost",
+  "sourceSession": "session-8",
+  "sourceScene": "scene-s8d4edca676",
+  "sourceFiles": [
+    "src/content/sessions/session-8.md",
+    "src/content/characters/hamish.md",
+    "src/content/characters/barnaby.md"
+  ],
+  "referenceInspection": "Both original local Hamish and Barnaby portraits were opened with view_image before generation; original portraits and the previous hatch comic are unchanged.",
+  "productionPipeline": "Generated one new 4:3 seated-boost composition from the two original portraits. A window-only alignment repair widened the opening leftward without moving the figures or sill. Independently edited the repaired master plus both portraits into failed-pull and grounded-retreat panels.",
+  "canonNotes": [
+    "All three beats belong to the THIRD window attempt in the same published scene, not a composite of the first, second and third boosts.",
+    "Hamish sits astride Barnaby’s shoulders, legs down either side; he never stands on the pauldrons. His seated hip/head height does not rise when he grips the sill.",
+    "Only the crown/upper face reaches the low glass; the artwork supplies no detailed office view, occupant identity, Thornton expression, papers or hidden-room knowledge.",
+    "People inside turned toward the glass after noise; the text reports this without inventing visible watchers or asserting that they identified the two outside.",
+    "The quote Go, go, go is kept verbatim in selectable HTML, with no invented speaker attribution.",
+    "The final panel shows the recorded retreat after dismount, without a fall, crash, chase, rescue, dropped equipment or invented dismount mechanism.",
+    "Dax has not exited yet. Dax, guards, Phantom, Sage, Rut, Thom and Bean remain outside the crop; no other figure or silhouette appears.",
+    "Familiar gear stays sheathed/slung; Hamish has his earlier dagger pendant and no later whip. Barnaby gains no wings, new weapon, lightning or holy effect.",
+    "The intact Exchange exterior, exact window/wall/camera geometry and lighting are illustrative framing, not a measured building map. The three panels keep those landmarks consistent."
+  ],
+  "independentReview": "Art-direction reviewer independently checked the original portraits and exact source before generation. Approved the seated anatomy; identified and approved the window-only alignment repair. Final three-panel sequence passed identity, adult anatomy, hands/boots, unchanged failed height, building/sill/light continuity, grounded retreat, timing/cast and knowledge checks without further repair.",
+  "captionConvention": "Selectable real HTML narration and one unattributed verbatim quote; no lettering, speech bubbles, captions or numbers baked into artwork.",
+  "panels": [
+    {
+      "id": "seated",
+      "order": 1,
+      "caption": "On the third attempt, Hamish sat on Barnaby’s shoulders.",
+      "alt": "Hamish sits astride Barnaby’s shoulders beneath a high, dimly lit window.",
+      "originalPng": "exec-beeb1314-a6c9-4efb-86a7-d3e4a7c5e1a7.png",
+      "prompt": "Create ONE standalone 4:3 LANDSCAPE oil painting, approximately 1600 by 1200, the FIRST panel of a three-panel illustrated sequence. NOT a multi-panel collage and NOT 16:9. Use supplied portraits to preserve the exact recognizable identities, familiar clothes and physical features of Hamish (reference1) and Barnaby (reference2). A new exterior night composition at a high, CLOSED GLASS back window of a modest intact timber-and-plaster village building, the Miner's Exchange. Plain weathered wall and a simple high rectangular glazed window, no readable signs. Warm low light behind the glass and cool natural night shadows outside. Rich restrained traditional painterly oil brushwork, tactile wood, stone and worn cloth/metal, slate-charcoal shadows, subdued olive and brown, antique-gold highlights; not a photo, CGI, anime or caricature. No text, lettering, speech bubbles, numbers, panel borders, logo or watermark. Exactly TWO people/figures, and no silhouettes, faces or detailed room visible through the indistinct glass. Keep building/window/camera simple and stable for two later edited panels. This is the THIRD attempt at this same high window: Hamish is already SITTING ASTRIDE Barnaby's SHOULDERS, not standing on them and not being lifted up successfully. Barnaby is an upright broad tall humanoid blue dragonborn paladin, TWO feet firmly planted on the ground in a practical balanced stance facing slightly toward the wall. Hamish is a normal-proportioned slim ADULT MALE WOOD ELF, full adult height, seated low astride the base of Barnaby's neck on the shoulder armor. Hamish's hips genuinely rest on the shoulders. His TWO legs hang down either side of Barnaby's neck/upper chest, knees bent, boots dangling naturally; avoid the dragonborn's backward horns. Barnaby's hands can gently brace Hamish's calves. Both characters have only two arms and two legs each, separate readable silhouettes, believable body weight and contact. NO feet standing on pauldrons, piggyback-on-back pose, floating person, duplicated limbs, impossible foot support or child-sized elf. Hamish's hands rest on his own thighs at this FIRST beat, not yet pulling at the ledge. The high sill is just above his comfortable viewing height, close to the upper face/forehead, leaving only the top of his head reaching the lower glass; he is clearly too low for a useful view. Exterior three-quarter SIDE camera lets us recognize both faces in profile/three-quarter view. Place the two figures LEFT of the high window, very close to the wall, with the same sill at Hamish's forehead/crown height. View includes Barnaby's full planted stance/boots, Hamish's seated hips/legs and face, the entire lower window edge, and a little clear yard for the later retreat. Do not put their backs squarely to camera and hide both identities. Preserve Hamish's exact angular masculine clean-shaven face, long sandy chestnut hair swept partly back with loose face strands and narrow braids, pointed elf ears, olive-green hooded cloak with hood down, cream sleeves, brown fitted leather armor/bracers, quiver, safely slung longbow, sheathed shortsword, practical boots and small dagger-shaped pendant. No new whip or changed hair. Preserve Barnaby's exact blue-scaled reptilian head, long familiar muzzle, pale throat plates, gold eye, swept-back horns and spined crest; heavy battered plate/mail, dirty off-white tabard with navy stripe and gold sun-like emblem, dark navy cloak and round pendant. His sword stays SHEATHED; shield safely on his back or naturally outside crop, no weapons in hands. No wings, lightning, halo, magical light or dragon flames. The building is INTACT, not Hamish's later burned-house watch scene. No Dax, guard, Thornton, Phantom, weasel, other companions, pursuer, fall, crash, climbing equipment, ladder, stool or crate underfoot. They are making an unsuccessful improvised look through the high window, not entering or fighting. This first panel is a quiet awkward seated position with the adult elf too low to see properly. Full 4:3 composition, no extra frame.",
+      "references": [
+        "public/images/characters/hamish.webp",
+        "public/images/characters/barnaby.webp"
+      ],
+      "alignmentRepair": {
+        "previousPng": "exec-9372b046-e07d-4b3e-b3d1-e9ed99c24c3d.png",
+        "prompt": "Make ONE targeted architectural continuity correction to this supplied 4:3 painting. Preserve the exact two characters, their faces, poses, scale, seated contact, hands, legs, clothing, gear, anatomy, camera, image dimensions, style, lighting, ground, and every unrelated feature. Hamish sits astride Barnaby's shoulders, with hands on his own thighs, Barnaby supporting calves. Do not alter them at all. The current high window begins just to the RIGHT of Hamish's face; he is incorrectly facing its opaque left jamb rather than looking into the glass. EXPAND the SAME window opening to the LEFT behind Hamish's upper head, moving its left vertical jamb approximately from x=700 to x=440 in this 1448-pixel-wide image. Extend the warm indistinct glass, matching pane divisions and heavy bottom sill continuously into that new left area. Keep the same existing right extent, same window design, same sill elevation and level, same height of the bottom edge (around y=150–180), same framing perspective; this is ONE widened window, not an added second window or door. The new left jamb must lie LEFT of the back of Hamish's head so his forehead/crown is horizontally ALIGNED inside the glazed opening. His eyes should stay only just at the sill's level: his lower face remains below the sill; the top of his head can show in the lowest glass. Keep his actual head/body positions exactly fixed. The glass behind the overlapping head is naturally occluded by him. This corrects only window alignment, not the pair's failed low height. No interior people, visible faces, readable room details, text, new light source, magic, windows below, new hand/limb or weapon. Keep all body anatomy and recognizable identities precisely unchanged. Output one complete 4:3 standalone corrected painting, not a diagram or collage.",
+        "references": [
+          "original-png:exec-9372b046-e07d-4b3e-b3d1-e9ed99c24c3d.png"
+        ],
+        "reason": "Initial window left jamb lay just beyond Hamish’s face. Widening the same window leftward at the same sill height aligned the glass with his crown without moving either figure."
+      },
+      "inspection": "Original portrait likenesses, adult proportions, seated hips/legs and supporting hands pass. Repair places glass behind crown/upper face while the sill still limits the view; no standing or success is depicted.",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-s8d4edca676",
+      "assets": [
+        {
+          "path": "/images/comics/session-8-window/seated.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 285814,
+          "sha256": "48e872e9c6bd4558cafce064aee842484b1d527ef893354a3c44c04b4e6bb2d6"
+        },
+        {
+          "path": "/images/comics/session-8-window/seated-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 32290,
+          "sha256": "8f22deddb80c9480992d453d35aece51a4031cbe6acff67d8bd38d7b5d40a841"
+        },
+        {
+          "path": "/images/comics/session-8-window/seated-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 162432,
+          "sha256": "4952930c43889e46955f8aec96f9496ea1ab7a5fc3ed32096948a154a305d545"
+        }
+      ]
+    },
+    {
+      "id": "straining",
+      "order": 2,
+      "caption": "He caught the ledge, but had no leverage to lift himself.",
+      "alt": "Hamish grips the high window ledge with both hands while still seated on Barnaby’s shoulders.",
+      "originalPng": "exec-6d2d2d6e-b7f9-4e21-9048-df83c6f839b6.png",
+      "inspection": "Same seated hip/head height, Barnaby’s planted stance and calf support. Hamish has exactly two credible hands now gripping the sill, with no rise, dangling body or successful climb.",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-s8d4edca676",
+      "prompt": "Edit the supplied FIRST 4:3 painting into another standalone panel of the SAME illustrated sequence. Reference1 is the approved scene/camera; reference2 is Hamish's original identity portrait; reference3 is Barnaby's original identity portrait. Keep the EXACT same 4:3 dimensions, exterior three-quarter camera, intact timber-and-plaster wall, wide high CLOSED GLASS window (already widened left behind Hamish's head), pane divisions, sill elevation, diagonal wall brace, ground, left distant cottage, cool night and warm indistinct glass lighting, painterly oil style and familiar gear. Do NOT redesign the building or add a second window. No people or readable office detail behind the glass. Exactly these TWO characters; no extra companions, guard, pursuer, cat, weasel, silhouettes, fallen objects, text, dialogue bubbles, title, number, border, logo, writing, magical effects or new light source. Preserve exact identifiable faces and adult relative scale: Hamish adult male long-haired wood elf with olive cloak, cream/brown leathers, safely slung bow/quiver, sheathed shortsword and dagger pendant; Barnaby tall broad blue-scaled dragonborn with familiar horn/spine silhouette, pale throat, gold eye, battered armor and cream/navy sun tabard, navy cloak, sheathed sword. No whip, wings, drawn weapon, lightning or altered ancestry. Natural anatomically credible separate hands, two arms/two legs each and believable body weight. PANEL TWO: Change ONLY Hamish's arms/hands and the small effort in his expression. He is STILL SEATED at the exact same low height astride Barnaby's shoulders, hips firmly resting on shoulder armor, bent knees and hanging boots at the SAME positions. No upward gain; do NOT make him stand on the shoulders, lift his hips, dangle from the window or start entering the room. Barnaby remains in his identical planted stance supporting Hamish's calves. Hamish now reaches BOTH arms forward/up to the BOTTOM wooden SILL and grips its front edge with BOTH hands, fingers/thumbs naturally wrapping the ledge, elbows bent in an awkward strained position. His shoulders tense, face focused/frustrated, as he TRIES to pull himself higher and cannot. The top/crown of his head still only reaches the lowest glass; do not move the sill lower, raise the elf or open the window. Remove the old resting hands from his thighs so he has ONLY TWO hands total, both on the sill; paint the underlying leather thighs naturally. Keep Barnaby's TWO supporting hands and all body contact exactly consistent, not merged with Hamish's arms. This is an unsuccessful effort, not a successful climb, jump, fall or penetration through glass. Strong visible two-hand pose change for a clear sequential beat while every environmental landmark and body height remains fixed.",
+      "references": [
+        "original-png:exec-beeb1314-a6c9-4efb-86a7-d3e4a7c5e1a7.png",
+        "public/images/characters/hamish.webp",
+        "public/images/characters/barnaby.webp"
+      ],
+      "assets": [
+        {
+          "path": "/images/comics/session-8-window/straining.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 275806,
+          "sha256": "4fc72757b0345883163a50165b66cc619e8832f98753ad5b1cf1eb2c7b2c8535"
+        },
+        {
+          "path": "/images/comics/session-8-window/straining-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 31818,
+          "sha256": "86ea2b60c1dc6930b318d83245cbcd0bc8cf7096e5ce059e38a72e5e23335247"
+        },
+        {
+          "path": "/images/comics/session-8-window/straining-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 161590,
+          "sha256": "80542cbe4951beadd6e6f7183b04ee34de0c36462bd62ef967a61d9d3a2e0c2d"
+        }
+      ]
+    },
+    {
+      "id": "retreat",
+      "order": 3,
+      "caption": "“Go, go, go.” They came down and hurried away.",
+      "alt": "Hamish and Barnaby walk away from the high window, both back on the ground.",
+      "originalPng": "exec-0b409f6b-a4be-4d6d-b5a6-cf3ba3de441a.png",
+      "inspection": "Both familiar adult figures stand on the ground in a leftward stride. Natural hands/legs/boots and unchanged high window/wall. No fall, pursuer, watcher, rescue or duplicate earlier pose.",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-s8d4edca676",
+      "prompt": "Edit the supplied FIRST 4:3 painting into another standalone panel of the SAME illustrated sequence. Reference1 is the approved scene/camera; reference2 is Hamish's original identity portrait; reference3 is Barnaby's original identity portrait. Keep the EXACT same 4:3 dimensions, exterior three-quarter camera, intact timber-and-plaster wall, wide high CLOSED GLASS window (already widened left behind Hamish's head), pane divisions, sill elevation, diagonal wall brace, ground, left distant cottage, cool night and warm indistinct glass lighting, painterly oil style and familiar gear. Do NOT redesign the building or add a second window. No people or readable office detail behind the glass. Exactly these TWO characters; no extra companions, guard, pursuer, cat, weasel, silhouettes, fallen objects, text, dialogue bubbles, title, number, border, logo, writing, magical effects or new light source. Preserve exact identifiable faces and adult relative scale: Hamish adult male long-haired wood elf with olive cloak, cream/brown leathers, safely slung bow/quiver, sheathed shortsword and dagger pendant; Barnaby tall broad blue-scaled dragonborn with familiar horn/spine silhouette, pale throat, gold eye, battered armor and cream/navy sun tabard, navy cloak, sheathed sword. No whip, wings, drawn weapon, lightning or altered ancestry. Natural anatomically credible separate hands, two arms/two legs each and believable body weight. PANEL THREE: Change the two figures into the recorded RETREAT AFTER they have BOTH come down, keeping the exact same building, high window and environment. Hamish is now ON THE GROUND, no longer seated, and Barnaby is also standing on his own TWO feet; depict them moving away TO THE LEFT together, along the narrow empty yard beside the wall. Show BOTH normal full adult bodies/boots grounded, Hamish a slim adult elf a little shorter than the broad dragonborn, never a tiny child. Barnaby turns his shoulders and strides left, Hamish moving close beside him toward the left edge, bodies leaning slightly forward with an urgent practical walking step; one can glance back toward the high window. Clear separate natural arms/hands and legs, no tangling limbs. Their hands are free and lowered; all weapons remain safely slung/sheathed. Keep both faces at least readable in side/three-quarter view and recognizable from portraits, without making either stare at the viewer or pose heroically. This panel shows that the unsuccessful shoulder seat has ENDED; no extra body, abandoned ghost of the old pose, duplicate Hamish head near the window, falling figure, crash, pain, dropped equipment, broken glass, newly opened door/window or pursuing person. The SAME high closed glowing window now sits well ABOVE both ground-level heads, unchanged physical sill height; fill the area vacated by the earlier shoulder pose with matching wall/window texture, not a new building. They simply came down and hurried away; do not invent exactly how they dismounted or a guard chase. Same grounded painterly narrative style, no staged stunt.",
+      "references": [
+        "original-png:exec-beeb1314-a6c9-4efb-86a7-d3e4a7c5e1a7.png",
+        "public/images/characters/hamish.webp",
+        "public/images/characters/barnaby.webp"
+      ],
+      "assets": [
+        {
+          "path": "/images/comics/session-8-window/retreat.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 320568,
+          "sha256": "09be716da5bbb854155a9a94953d9c7f3194f3a9ba408bb3e5cb591b89597ebe"
+        },
+        {
+          "path": "/images/comics/session-8-window/retreat-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 31202,
+          "sha256": "2e4b29a25b9eabe9f85f54fd683f163386b04a31658bfa905c4689142e3dd043"
+        },
+        {
+          "path": "/images/comics/session-8-window/retreat-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 175362,
+          "sha256": "06e1a1f1b98444aea3e6e6ccc0771213dbb0f862bca422e91a852859e9d2462c"
+        }
+      ]
+    }
+  ]
+}

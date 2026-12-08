@@ -441,6 +441,47 @@ people in the room stopped talking and turned to look at the glass.
 They came down and went, and did not stop until there was a good distance
 between them and the building.
 
+<figure id="recap-comic-window" class="recap-comic" data-recap-comic aria-labelledby="recap-comic-window-title">
+  <h3 id="recap-comic-window-title">The third window boost</h3>
+  <p class="recap-comic-intro">Their third attempt at the Exchange’s high back window.</p>
+  <ol class="recap-comic-panels" role="list" aria-label="Comic panels in reading order">
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-8-window/seated.webp" aria-label="View full panel 1: Hamish seated on Barnaby's shoulders">
+          <img class="recap-comic-image" src="/images/comics/session-8-window/seated-960.webp" srcset="/images/comics/session-8-window/seated-480.webp 480w, /images/comics/session-8-window/seated-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="Hamish sits astride Barnaby’s shoulders beneath a high, dimly lit window.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">1</span> On the third attempt, Hamish sat on Barnaby’s shoulders.</p>
+          <a class="recap-comic-source" href="#scene-s8d4edca676">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-8-window/straining.webp" aria-label="View full panel 2: Hamish straining at the ledge">
+          <img class="recap-comic-image" src="/images/comics/session-8-window/straining-960.webp" srcset="/images/comics/session-8-window/straining-480.webp 480w, /images/comics/session-8-window/straining-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="Hamish grips the high window ledge with both hands while still seated on Barnaby’s shoulders.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">2</span> He caught the ledge, but had no leverage to lift himself.</p>
+          <a class="recap-comic-source" href="#scene-s8d4edca676">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-8-window/retreat.webp" aria-label="View full panel 3: Hamish and Barnaby retreating">
+          <img class="recap-comic-image" src="/images/comics/session-8-window/retreat-960.webp" srcset="/images/comics/session-8-window/retreat-480.webp 480w, /images/comics/session-8-window/retreat-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="Hamish and Barnaby walk away from the high window, both back on the ground.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">3</span> “Go, go, go.” They came down and hurried away.</p>
+          <a class="recap-comic-source" href="#scene-s8d4edca676">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+  </ol>
+  <figcaption class="recap-comic-note">Hamish could see only the tops of the heads inside. He could not pull himself higher. They made too much noise; the people inside turned toward the glass. Hamish and Barnaby came down and moved away. AI-generated scene illustrations based on existing portraits and the Session 8 recap.</figcaption>
+</figure>
+
 ---
 
 <span id="scene-sfe24fe67e9" data-scene-label="A guard and a weasel" class="recap-scene-anchor" tabindex="-1"></span>
