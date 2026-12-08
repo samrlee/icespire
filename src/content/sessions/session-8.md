@@ -598,6 +598,47 @@ She got them into the gap where the blade had been, thin enough to reach past
 the edge and work the catch itself, and lifted, and the door came up off the
 floor with enough of a gap to get fingers under.
 
+<figure class="recap-comic" data-recap-comic aria-labelledby="recap-comic-title">
+  <h3 id="recap-comic-title">Three moments at the hatch</h3>
+  <p class="recap-comic-intro">Thom and Bean, and everything they carried, were invisible.</p>
+  <ol class="recap-comic-panels" role="list" aria-label="Comic panels in reading order">
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-8-hatch/closed.webp" aria-label="View full panel 1: the closed floor">
+          <img class="recap-comic-image" src="/images/comics/session-8-hatch/closed-960.webp" srcset="/images/comics/session-8-hatch/closed-480.webp 480w, /images/comics/session-8-hatch/closed-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="A candlelit office with a desk and an apparently unbroken plank floor.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">1</span> The trap door closed. The floor was flat.</p>
+          <a class="recap-comic-source" href="#scene-sb893d2e8ff">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-8-hatch/catch.webp" aria-label="View full panel 2: the catch releases">
+          <img class="recap-comic-image" src="/images/comics/session-8-hatch/catch-960.webp" srcset="/images/comics/session-8-hatch/catch-480.webp 480w, /images/comics/session-8-hatch/catch-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="One edge of the concealed hatch lifts from the floor beside the desk.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">2</span> Bean worked the catch. The door lifted off the floor.</p>
+          <a class="recap-comic-source" href="#scene-s4fb47213c9">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-8-hatch/open.webp" aria-label="View full panel 3: the open ladder">
+          <img class="recap-comic-image" src="/images/comics/session-8-hatch/open-960.webp" srcset="/images/comics/session-8-hatch/open-480.webp 480w, /images/comics/session-8-hatch/open-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="An open floor hatch beside the desk reveals wooden ladder rungs descending into darkness.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">3</span> They went down the ladder. Thom could see; Bean could not.</p>
+          <a class="recap-comic-source" href="#scene-s4fb47213c9">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+  </ol>
+  <figcaption class="recap-comic-note">After searching the office, Thom could not shift the catch with a dagger. Bean opened it with thieves’ tools, and they went down the ladder. AI-generated scene illustrations based on the Session 8 recap.</figcaption>
+</figure>
+
 Ten minutes gone. Fifty left, and no way to stretch it.
 
 Going back for the others meant crossing the town and crossing it again, and

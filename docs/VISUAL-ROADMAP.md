@@ -1,18 +1,20 @@
 # Campaign visuals — production plan
 
 Planned December 7, 2026. Samuel approved implementing living covers now and
-planning the other five formats. This plan builds on the painterly recap covers
-in [SESSION-ART.md](SESSION-ART.md). The remaining formats are planned work,
+planning the other five formats. Continuing that plan, the first three-panel
+comic is now implemented, with the artifact and character studies ready in
+PRs #112 and #113. This plan builds on the painterly recap covers in
+[SESSION-ART.md](SESSION-ART.md). The panorama and trailer remain planned work,
 not already generated assets or approved changes to campaign canon.
 
 ## Release order
 
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
-| 1 — this change | Natural local motion on fixed recap paintings | All ten published recap paintings | Source-specific life reads on phones while the painting, materials and unaffected regions remain still. |
-| 2 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
-| 3 | Character moments | Phantom finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
-| 4 | One comic strip | The concealed hatch, or Rut stuck under the door | A source-checked three-panel storyboard works before finished panels are generated. |
+| 1 — merged in PR #111 | Natural local motion on fixed recap paintings | All ten published recap paintings | Source-specific life reads on phones while the painting, materials and unaffected regions remain still. |
+| 2 — ready in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
+| 3 — ready in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
+| 4 — this change | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
 
@@ -96,6 +98,13 @@ or character profile, with a static enlargement link if detail warrants it.
 Avoid repeating the same full-size picture on every profile involved.
 
 ## 4. Comic-style scene strips
+
+The first strip is implemented inline at Session 8's existing hatch scene.
+[COMIC-ART.md](COMIC-ART.md) records the checked storyboard, source boundaries,
+consistent room reference and exported panels. The apparently unbroken floor,
+first lift and open ladder are shown without revealing the invisible people or
+their carried tools. Captions and an equivalent short description remain real
+HTML text. The source prose and stable scene anchors are retained.
 
 **First output:** a three-panel storyboard, followed by finished panels only
 after the sequence and source text have been checked. Prefer one location,

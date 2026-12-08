@@ -502,6 +502,20 @@ Archive/home cards and social previews remain static. SVG source copies reuse
 the base image's decoded `currentSrc`; only their inspected local masks animate.
 See `docs/SESSION-ART.md` for the source audit and animation lifecycle.
 
+## Illustrated scene strips
+
+Session 8 includes a three-panel strip at its existing hatch scene. The authored
+HTML figure uses an ordered list of separately exported 4:3 images: three across
+on desktop and stacked in order on phones. Descriptive lazy images have explicit
+dimensions, 480px/960px `srcset` candidates and native full-panel links. Captions,
+panel numbers, source citations, a short text equivalent and the AI-art credit
+remain selectable page text. No JavaScript or carousel is required.
+
+Keep the existing scene anchor and all recap prose when adding a strip. Source
+each panel to its establishing published scene, and inspect its art for the
+source's cast, knowledge and appearance. The first storyboard, invisibility
+boundaries and file provenance are in [docs/COMIC-ART.md](docs/COMIC-ART.md).
+
 ## Social preview cards
 
 Each published session gets its own Open Graph image, so a recap link shared in Discord
@@ -734,14 +748,14 @@ participation, or character knowledge. A referenced session may be a draft.
 `test:integrity` covers the reference rules; `test:publication` also proves a real
 build rejects broken draft references and missing images in its disposable copy.
 After rendering, `integrations/generated-links.mjs` parses every generated HTML
-page and checks same-origin `href`, `src`, object `data`, and video `poster`
+page and checks same-origin `href`, `src`, image/source `srcset`, object `data`, and video `poster`
 references against output files. HTML fragments must resolve to an ID, legacy
 named anchor, or a rendered region-map marker. Relative URLs, percent encoding,
 HTML entities, directory routes, and Cloudflare's extensionless `.html` aliases
 are supported. Errors identify the source HTML file, line, attribute and target.
 
 This static check never fetches external URLs or treats the custom 404 fallback
-as a valid missing target. It does not inspect CSS URLs, `srcset`, URLs embedded
+as a valid missing target. It does not inspect CSS URLs, URLs embedded
 in scripts/JSON, dynamic Function routes, or browser-created links. Keep browser
 and publication tests for those behaviors. Parser fixtures run in `test:integrity`;
 the disposable publication suite proves actual builds reject broken links.

@@ -49,11 +49,18 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
-- **Living cover pilot** — source-aligned dust/light, candle flicker and sky
-  haze on the Session 7–9 recap covers. Reader pause/resume, reduced-motion
-  defaults, explicit Play and offscreen/hidden-tab suspension preserve the
-  original still image and accessibility. Archive cards and social previews
-  stay static. The production plan for all six visual formats is in
+- **Three-panel hatch scene** — separate, source-checked paintings in Session 8
+  show the concealed floor, catch releasing and open ladder. The original prose
+  and stable scene anchors remain; real captions, citations and a short text
+  equivalent accompany a desktop strip that stacks in order on phones. Images
+  load responsively and open in full without JavaScript. Storyboard and
+  provenance are in [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
+
+- **Natural recap motion** — local painted-light flicker, dust and material
+  movement on all ten recap covers, with the original framing fixed. A quiet
+  footer preference, OS reduced motion and offscreen/hidden-tab suspension
+  control the loops; there are no controls over the artwork. Archive cards and
+  social previews stay static. The production plan for all six visual formats is in
   [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). _(Dec 2026)_
 
 - **Illustrated session recaps** — individual painterly covers for Sessions
@@ -324,13 +331,12 @@ Ordered high → low by rough impact-per-effort.
 
 ### Campaign illustration and motion
 
-The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md): illustrated
-artifacts, character moments, one comic strip, a party panorama and a short
-session trailer. Artifact and character reference studies come first so later
-scenes can reuse consistent props and likenesses. The living-cover pilot for
-Sessions 7–9 is the first implementation; further motion presets need an
-individual source-image review. The other five formats are planned, not yet
-generated or published. Keep the existing decision against a treasury index.
+The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Natural
+cover motion is merged, and the first comic strip is implemented. The first
+artifact studies and character moments are ready in PRs #112 and #113. A party
+panorama and a short session trailer remain planned; their reference and
+storyboard requirements are recorded before production. Keep the existing
+decision against a treasury index.
 
 ### Campaign maps
 
