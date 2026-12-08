@@ -471,7 +471,6 @@ cover:
   alt: 'A spectral hand lifts an emerald from a horned dwarf statue.'
   caption: 'A Mage Hand lifts the emerald in the hidden chamber.'
   credit: 'AI-generated campaign illustration'
-  motion: emerald # Optional: emerald, candle or clouds; inspect alignment first.
 ```
 
 Source WebPs live in `public/images/sessions/`. The shared image validator checks
@@ -485,17 +484,20 @@ recap title. Covers are hidden when printing. Recaps without art retain the
 text-only layout and original social card. Static public source files are not
 confidential: keep unapproved/spoiler originals outside `public/` and Git.
 
-Sessions 7–9 use the optional `cover.motion` preset on their full recap pages:
-`emerald`, `candle` and `clouds`. `LivingSessionCover.astro` adds source-aligned
-decorative SVG layers over the existing responsive still; archive/home cards
-and social previews remain still images. The pause/resume control works with
-the keyboard. Reduced-motion preferences start with a still image and an
-explicit Play choice; a later preference change revokes that override. Motion
-pauses offscreen and in hidden tabs, preserving manual pause. Without JavaScript
-or IntersectionObserver the still image remains and the control is hidden.
-Print hides covers and cancels effects. There is no video download, audio or
-new storage preference. See `docs/SESSION-ART.md` before reusing a preset on
-another picture: these overlays are aligned to the three specific source images.
+Every full recap cover receives a short camera move through
+`LivingSessionCover.astro`: the original painting glides inward by about six
+percent, with a one-percent pan, over 4.2 seconds, then holds that final crop.
+This is a camera treatment of the still painting, not animated candle flames,
+clouds or characters. It plays once per page visit; archive/home cards and
+social previews stay still. There are no overlay controls or replay loops.
+
+The move waits until the image has decoded and at least 15% of its frame is
+visible. It pauses offscreen and in hidden tabs, then continues from the same
+point. Returning after it finishes does not replay it. Initial reduced-motion
+preferences, missing JavaScript or unsupported browser APIs keep the full
+original still; changing to reduced motion cancels the move immediately and
+restores that framing for the visit. Print hides covers and stops their motion.
+No extra assets, video, audio, dependencies or stored preference are needed.
 
 ## Social preview cards
 
