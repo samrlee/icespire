@@ -76,3 +76,34 @@ test('only parsed frontmatter controls gates; malformed records fail explicitly'
   after.set('src/content/locations/mine.md', md('status: known\ninteriorSeen: true'));
   assert.match(reviewReport(initial(), after, 'base'), /No publication gate changes/);
 });
+
+test('review resolves character and artifact scene citations from Markdown bodies, excluding frontmatter', () => {
+  const after = initial();
+  const marker = '<span id="scene-found-book" data-scene-label="The book" class="recap-scene-anchor" tabindex="-1"></span>';
+  const frontmatterMarker = marker.replace('scene-found-book', 'scene-frontmatter-only');
+  // BOM and CRLF are accepted frontmatter forms; scene parsing still receives
+  // just the authored body and must never treat the summary as a source scene.
+  after.set('src/content/sessions/nested/latest.md', `\uFEFF---\r\nsessionNumber: 2\r\nsummary: ${JSON.stringify(frontmatterMarker)}\r\n---\r\n\r\n${marker}\r\n\r\nA book was recovered.\r\n`);
+  const illustration = `illustrations:
+  - title: The recovered book
+    image: /images/book.webp
+    alt: A closed book
+    caption: An illustration of the book
+    credit: Generated campaign illustration
+    sourceSession: nested/latest
+    sourceScene: scene-found-book`;
+  after.set('src/content/characters/dax.md', md(`player: Sam\n${illustration}`));
+  after.set('src/content/lore/book.md', md(`title: The book\n${illustration}`));
+  assert.match(reviewReport(initial(), after, 'base'), /No collection-reference problems/);
+  after.set('src/content/lore/book.md', md(`title: The book\n${illustration.replace('sourceScene: scene-found-book', 'sourceScene: scene-frontmatter-only')}`));
+  const report = reviewReport(initial(), after, 'base');
+  assert.match(report, /lore\/book: illustrations&#91;0&#93;\.sourceScene must reference a scene in nested\/latest/);
+  assert.doesNotMatch(report, /characters\/dax: illustrations.*sourceScene/);
+});
+
+test('review reports malformed authored recap scenes rather than losing their bodies', () => {
+  const after = initial();
+  const marker = '<span id="scene-repeated" data-scene-label="The meeting" class="recap-scene-anchor" tabindex="-1"></span>';
+  after.set('src/content/sessions/session-1.md', `---\nsessionNumber: 1\nplayersPresent: [Sam]\n---\n${marker}\n\nThe first scene.\n\n${marker}\n\nThe repeated scene.\n`);
+  assert.match(reviewReport(initial(), after, 'base'), /sessions\/session-1: Duplicate recap scene: scene-repeated/);
+});

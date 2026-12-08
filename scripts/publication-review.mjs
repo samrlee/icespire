@@ -13,18 +13,24 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer
 // Names and diagnostics are repository data, never raw Markdown/HTML.
 const escape = value => String(value).replace(/[&<>"'`*_[\]\\|\r\n]/g, char => `&#${char.charCodeAt(0)};`);
 
-export function parseRecord(file, source) {
+function parseSource(file, source) {
   let yaml = source;
+  let body;
   if (file.endsWith('.md')) {
     const lines = source.replace(/^\uFEFF/, '').split(/\r?\n/);
     if (lines[0] !== '---') throw new Error(`${file}: missing frontmatter`);
     const end = lines.indexOf('---', 1);
     if (end < 0) throw new Error(`${file}: unclosed frontmatter`);
     yaml = lines.slice(1, end).join('\n');
+    body = lines.slice(end + 1).join('\n');
   }
   const data = parse(yaml);
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${file}: expected a record`);
-  return data;
+  return { data, body };
+}
+
+export function parseRecord(file, source) {
+  return parseSource(file, source).data;
 }
 
 export function snapshot(files) {
@@ -35,10 +41,12 @@ export function snapshot(files) {
     if (!match) continue;
     const [, collection, id] = match;
     if (!collections.includes(collection) && collection !== 'current-state') continue;
-    const data = parseRecord(file, source);
+    const { data, body } = parseSource(file, source);
     if (collection === 'current-state') { if (id === 'current') current = data; continue; }
     // These defaults mirror omitted optional arrays; Astro remains the schema authority.
-    content[collection].push({ id, data: { playersPresent: [], encounters: [], route: [], events: [], ...data } });
+    // Reference checks need the same authored scene markers that Astro exposes
+    // through entry.body. Frontmatter is deliberately excluded from that body.
+    content[collection].push({ id, body, data: { playersPresent: [], encounters: [], route: [], events: [], ...data } });
   }
   return { content, current };
 }
