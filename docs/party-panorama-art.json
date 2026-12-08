@@ -1,0 +1,97 @@
+{
+  "created": "2026-12-08",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated campaign ensemble · Based on existing portraits",
+  "placement": "Party Roster (/characters/), after heading and before the seven unchanged profile cards",
+  "classification": "Imagined campaign ensemble, not a depicted event, current camp or named location",
+  "caption": "Campaign ensemble illustration: seven adventurers and Phantom around an imagined campfire.",
+  "alt": "Seven adventurers gather round a woodland campfire with a black panther resting beside Sage.",
+  "sourceFiles": [
+    "docs/TABLE-FACTS.md",
+    "docs/CAMPAIGN-CANON.md",
+    "src/content/characters/barnaby.md",
+    "src/content/characters/bean-hootwhistle.md",
+    "src/content/characters/dax.md",
+    "src/content/characters/hamish.md",
+    "src/content/characters/rut.md",
+    "src/content/characters/sage.md",
+    "src/content/characters/thom.md",
+    "src/content/npcs/phantom.md"
+  ],
+  "referenceInspection": "All seven original character portraits and the dedicated Phantom portrait were opened before use. Original portraits remain unchanged.",
+  "relativeScale": "Illustrative rather than measured: Barnaby broadest/tallest, adult-height elves/human/half-elf, short adult halfling and forest gnome; only Dax has a recorded exact height.",
+  "studies": [
+    {
+      "id": "lineup-a",
+      "references": [
+        "public/images/characters/barnaby.webp",
+        "public/images/characters/bean-hootwhistle.webp",
+        "public/images/characters/dax.webp"
+      ],
+      "prompt": "Create a character identity and relative-scale study for a painterly fantasy campaign illustration. Use the three attached character portraits as exact identity and costume references, not merely loose inspiration. The order of reference images is Barnaby, Bean Hootwhistle, Dax. Paint exactly these THREE people, each ONCE, full length with clear space between them, standing on one common ground plane, a neutral cool charcoal studio background with gentle natural light. No scene narrative, labels, lettering, panels, borders, or watermark. Wide landscape composition. Transform the photographic references into rich traditional oil painting: visible controlled brushwork, tactile cloth/leather/metal, slate shadows, subdued natural colors and restrained antique gold light. Keep faces recognizable. LEFT Barnaby: imposing tall broad blue-scaled dragonborn paladin, reptilian familiar muzzle and dark swept-back horns/spines, amber eye, scuffed silver armor and cream/navy tabard with sun emblem, dark navy cloak, ordinary sheathed or grounded longsword and blue shield with worn gold edge. No wings, human face, magic glow or breath attack. CENTER Bean: clearly adult SMALL HALFLING woman, roughly half a human's standing height, warm familiar freckled face, mischievous smile, curly auburn hair and little braids, burgundy scarf/hood, fitted layered dark leather gear, cream rolled sleeves, dark olive trousers, practical boots, belt pouches and sheathed tools; not a child, not a dwarf and no adult-human height. RIGHT Dax: recognizable 25-year-old human man, fair skin, blue eyes, short textured brown hair, familiar angular face with light scruff, lean muscular build, about 5 foot 11, dark green shirt, worn dark brown leather straps, dark olive cloak, trousers, scuffed boots and sheathed simple sword. No pointed ears, beard, helmet or magical weapon. Hands relaxed and anatomically natural, no conspicuous actions. Keep each outfit separate and do not mix faces or costumes. No extra people, cats, jewelry redesign, mountains, giant gems, monster trophies or new heraldry.",
+      "sourcePNG": "exec-eea02252-7d67-4b43-835e-22033a6f390d.png",
+      "inspection": "Recognizable identities and clothes; Bean initially too tall and required a size correction."
+    },
+    {
+      "id": "lineup-b",
+      "references": [
+        "public/images/characters/hamish.webp",
+        "public/images/characters/rut.webp",
+        "public/images/characters/sage.webp",
+        "public/images/characters/thom.webp"
+      ],
+      "prompt": "Create a character identity and relative-scale study for a painterly fantasy campaign illustration. Use the four attached character portraits as exact identity and costume references, not merely loose inspiration. Reference order: Hamish, Rut, Sage, Thom. Exactly these FOUR figures, each ONCE, full length with clear space between them, standing on one common ground plane against a neutral cool charcoal studio background with gentle natural light. Wide landscape. No scenery, labels, lettering, panels, borders or watermark. Rich traditional oil painting with visible controlled brushwork, tactile cloth/leather, slate shadows, subdued natural color and restrained antique-gold light, not photorealism/CGI/cartoon. Preserve each familiar face rather than replacing them with generic fantasy people. LEFT Hamish: adult male wood elf ranger, long swept-back dark brown/chestnut hair, narrow recognizable weathered face clean-shaven with no beard, pointed elf ears, dark green hooded cloak over brown leather gear and bracers, cream sleeves, bow and quiver slung safely behind him, small red pendant. SECOND Rut: very SHORT forest gnome adult, around half the tall figures' standing height, unmistakable bald deeply lined head, broad projecting ears, huge dark brown eyes, thin somber mouth, mossy ragged olive/brown forest robe with frayed hems, rough rope belt and modest small bone/bead necklace, bare feet. His old wrinkled bald head is essential; do not turn him into a baby or a hairy dwarf. THIRD Sage: adult female wood elf ranger, recognizable angular lightly freckled face, pointed ears, long chestnut brown hair with thin braids/beads, olive cloak/cowl with fur shoulder, cream sleeves and fitted leather gear, tree brooch, pendant, belted daggers, bow/quiver behind her. Omit the cat in her portrait for this figure-only study. RIGHT Thom: recognizable adult half-elf aged TWENTY-TWO, short tousled brown hair, pointed ears, light stubble on his familiar youthful face, badly torn navy school jacket with fine gold trim and old crest, dirty cream shirt and loose dark tie, worn trousers/boots, modest closed backpack. No child, elderly man, mage robe or wizard hat. No purple spell, flame, glow, visible emerald or new magic. The three taller figures have plausible adult human/elf scale and normal proportions; Rut is distinctly small. Natural hands and limbs, no merged bodies, extras, duplicate people or written names.",
+      "sourcePNG": "exec-bfa49f5a-8885-4abb-8318-7f776955e2b2.png",
+      "inspection": "Recognizable distinct faces, clothing, adult Thom and short bald Rut; independently reviewed."
+    }
+  ],
+  "repairs": [
+    {
+      "id": "bean-scale",
+      "inputPNG": "exec-eea02252-7d67-4b43-835e-22033a6f390d.png",
+      "prompt": "Edit this three-person character reference study with ONE precise correction: shrink ONLY the central halfling woman Bean Hootwhistle to approximately 68 percent of her present height and width, preserving exactly her adult face, auburn curls, burgundy scarf, cream sleeves, leather gear, boots, relaxed pose and all details. Her boots must remain on the SAME ground line as the other two characters; keep her centered in the same horizontal area. Her head should now reach around Dax's belt/lower chest rather than his shoulders: she is a very small adult halfling, roughly HALF human height, NOT a child and not a 75-percent-height human. Fill vacated space naturally with the same neutral dark painterly backdrop. Keep Barnaby on the left and Dax on the right EXACTLY their current size, face, costume, pose and location. Do not enlarge them, crop them, repaint their faces or change any armor, weapons, proportions or background texture. Keep the complete original landscape canvas and traditional oil painting style. Exactly these three figures, full-length, no text or extra figures. This is purely an illustrative relative-size correction.",
+      "sourcePNG": "exec-76e122bc-b795-4c1e-93f1-85af4eefe1e6.png",
+      "inspection": "Bean reduced while preserving her adult face, curls, burgundy scarf and clothing; feet remain on the shared ground plane. Other two figures retained."
+    }
+  ],
+  "final": {
+    "prompt": "Create one finished, richly painterly fantasy PARTY CAMP PANORAMA for a campaign website. This is a new environment and composition, using the attached two character reference studies to preserve EXACTLY the seven established identities and clothing. Reference1 contains Barnaby (blue dragonborn), Bean (small auburn-haired halfling woman), Dax (short-haired human man). Reference2 contains Hamish (long-haired male elf), Rut (small bald forest gnome), Sage (braided-haired female elf), Thom (half-elf in torn navy school uniform). Reference3 is Phantom, the black panther. Exactly SEVEN adventurers and ONE natural black panther in the final image; every character appears once. Do not omit, duplicate, merge, swap or redesign them. This is an imagined campaign ensemble, not a literal event at any named location. No captions, letters, names, readable writing, logos, borders, watermarks or painted panels.\n\nLANDSCAPE panoramic establishing composition, as wide as possible (ideally about2:1), comfortable middle distance with all seven complete recognizable faces clearly readable, even lighting on faces, safe space at both sides. A natural woodland clearing at dusk; pines and indistinct cool distant hills, ordinary travel packs/bedrolls at the edge, a small warm campfire low in the foreground center. The figures form a shallow relaxed arc around it, their faces turned three-quarter toward each other or the fire, never all looking into the camera. Avoid empty sky/foreground dominating the canvas. All heads, bodies, paws and useful silhouettes inside the frame. Every face unobscured by smoke, fire, gear or another person. This should feel like a memorable atmospheric oil painting, not a character-select screen, photographic collage, generic heroic poster or row of mannequins. Expressive controlled brushwork, tactile worn leather/wool/metal, cold slate and charcoal shadows, restrained antique-gold firelight, subdued natural colors, excellent anatomy. No photorealism, CGI, anime, plastic faces or cartoon styling.\n\nArrange the cast clearly from LEFT to RIGHT:\n1 HAMISH at left, seated sideways on a fallen log near the fire, recognizable narrow adult male wood-elf face, pointed ears, long swept-back chestnut hair, clean-shaven, green cloak and brown leather ranger gear, cream sleeves, red pendant, bow and quiver safely behind him.\n2 BEAN nearer the left foreground on a LOW pack, a SMALL adult halfling roughly half human standing height, NOT a child. Familiar cheerful freckled face, curly auburn hair, burgundy scarf/hood, cream rolled sleeves, fitted dark leather gear, olive trousers and boots. Her relaxed hands can rest on her knees. Keep her small adult proportions as in the CORRECTED reference1.\n3 BARNABY just behind them, seated on a broad low stone, tallest/broadest adult when standing, imposing familiar BLUE-scaled dragonborn head and cream throat, swept horns/spines, scuffed silver armor, ivory/navy sun-tabard, dark navy cloak. Blue/gold shield and a plain sheathed longsword rest safely beside him. No wings, human face, fire breath or weapon glow.\n4 RUT near the center on the near side of the arc, STANDING small barefoot forest gnome, slightly taller than Bean would be standing, around half adult height. His BALD wrinkled head, huge ears, large dark brown eyes and solemn thin mouth are essential. Ragged moss/brown forest cloak, rope belt, small bone/bead necklace. Empty hands; no tall staff, manticore spike, eyeball, writing or glowing object. Do not make him an infant, bearded dwarf or weasel.\n5 THOM seated just right of center behind the fire, recognizable youthful but ADULT22 half-elf with tousled short brown hair, pointed ears and light stubble. Same badly torn navy school jacket with gold piping/old crest, dirty cream shirt, loose dark tie. Hands resting naturally, modest closed pack nearby. No wizard hat, purple spell, visible gem or emerald.\n6 SAGE on the right, sitting on a low log, adult female wood elf with familiar lightly freckled face, pointed ears, long wavy chestnut hair with thin braids/beads, olive cloak, fur shoulder, cream sleeves and brown leather harness, tree brooch and pendant, bow/quiver safely slung. PHANTOM lies relaxed on the ground beside her at the front-right: one adult black panther with subtle rosettes, amber eyes, rounded ears, broad familiar muzzle and four anatomically plausible limbs. No collar, saddle, aura or mount scale. Keep him clearly separate from the people.\n7 DAX at the far right, standing relaxed with a slight natural lean toward the group, recognizable25-year-old human face, short shaped brown hair, blue eyes, light scruff, fair skin and lean muscular build. Dark charcoal/green rolled-sleeve shirt, brown leather straps, dark cloak, simple sheathed sword. No elf ears, long hair, elaborate armor, decorated shield, lost handaxe or personal tree heraldry.\n\nMaintain distinct adult faces, credible hands/limbs and natural relative sizes. The small fire should illuminate nearby materials softly without colored magic or broad orange haze. No extra animals, townspeople, enemies, dragon, ruins, named landmarks, snow-covered camp, treasure pile or sold emerald. This is a quiet portrait-referenced ensemble illustration; do not invent a battle or triumph.",
+    "references": [
+      "generated_images/exec-76e122bc-b795-4c1e-93f1-85af4eefe1e6.png",
+      "generated_images/exec-bfa49f5a-8885-4abb-8318-7f776955e2b2.png",
+      "public/images/npcs/phantom.webp"
+    ],
+    "sourcePNG": "exec-fbfc34f5-a306-487b-a5c1-c0fffeda53c6.png",
+    "image": "src/assets/party/camp-panorama.webp",
+    "castLeftToRight": [
+      "Hamish",
+      "Bean Hootwhistle",
+      "Barnaby",
+      "Rut",
+      "Thom",
+      "Sage",
+      "Dax"
+    ],
+    "companion": "Phantom, resting beside Sage at front-right",
+    "canonChecks": [
+      "Clearly labeled imagined campaign ensemble, with no named place or literal session attribution.",
+      "Dax joined Session 2 and Phantom Session 7; all seven are not inserted into the Session 1 camp.",
+      "Thom has his adult post-aging appearance and torn navy/gold school uniform.",
+      "No sold emerald/gems, missing manticore spike, unrecovered handaxe or new magic effects.",
+      "Barnaby's sword and familiar shield have no invented powers; Dax has no commissioned shield emblem.",
+      "Existing roster portraits, profiles, review checkpoints and campaign prose are preserved."
+    ],
+    "export": {
+      "width": 1774,
+      "height": 887,
+      "format": "webp",
+      "quality": 90,
+      "bytes": 453338,
+      "sha256": "6fe930ffe90e6d3ccf814ede4de7341b1b5333189cad7ddeb1718aea4514c160",
+      "transform": "Format/quality optimization only; no crop, resize or scene edit."
+    },
+    "independentReview": "Art-direction review recommends shipping: exact seven-adventurer cast plus Phantom, distinct portrait-consistent faces and clothing, adult Thom, plausible short adult Bean and Rut scale, credible hands/limbs and natural relaxed panther anatomy. No visible sold emerald, missing spike, unrecovered handaxe, named place or new magic. Explicit imagined-ensemble caption required."
+  },
+  "transparent_background": false,
+  "workingReferences": "Generated study PNGs remain outside the repository in the workspace generated_images directory; only the optimized final WebP ships."
+}

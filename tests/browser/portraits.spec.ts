@@ -396,3 +396,83 @@ test('character moment illustrations and citations work without JavaScript', asy
     }
   } finally { await context.close(); }
 });
+
+const partyProfiles = ['barnaby', 'bean-hootwhistle', 'dax', 'hamish', 'rut', 'sage', 'thom'];
+
+test('the party panorama preserves its full composition and every individual portrait', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/characters/');
+  const figure = page.locator('.party-panorama');
+  await expect(figure).toHaveCount(1);
+  const image = figure.locator('.party-panorama-image');
+  await expect(image).toHaveAttribute('alt', /camp/i);
+  await expect(image).toHaveAttribute('loading', 'eager');
+  await expect(image).toHaveAttribute('decoding', 'async');
+  await expect(image).toHaveAttribute('width', /^\d+$/);
+  await expect(image).toHaveAttribute('height', /^\d+$/);
+  await expect(image).toHaveAttribute('srcset', /\/_astro\/\S+ \d+w/);
+  await expect(image).toHaveAttribute('sizes', /\S/);
+  const dimensions = await image.evaluate(async (element: HTMLImageElement) => {
+    await element.decode();
+    const box = element.getBoundingClientRect();
+    return { width: box.width, height: box.height, ratio: element.naturalWidth / element.naturalHeight, source: element.currentSrc };
+  });
+  expect(dimensions.source).toContain('/_astro/');
+  expect(Math.abs(dimensions.height - dimensions.width / dimensions.ratio)).toBeLessThan(1);
+  const full = figure.locator('.party-panorama-full');
+  await expect(full).toHaveAccessibleName(/^View full illustration:/);
+  await expect(full).toHaveAttribute('href', /^\/_astro\/.+\.webp$/);
+  const frame = (await full.boundingBox())!;
+  expect(frame.width).toBeGreaterThanOrEqual(dimensions.width);
+  expect(frame.height).toBeGreaterThanOrEqual(dimensions.height);
+  const caption = figure.locator('.party-panorama-caption');
+  await expect(caption).toBeVisible();
+  await expect(caption).toContainText(/Campaign ensemble illustration/i);
+  await expect(caption).toContainText(/seven|7/i);
+  await expect(caption).toContainText(/Phantom|panther/i);
+  await expect(figure.locator('.party-panorama-credit')).toBeVisible();
+  await expect(figure.locator('.party-panorama-credit')).toContainText(/AI-generated/i);
+  await expect(figure.locator('button, canvas, video, svg')).toHaveCount(0);
+  expect(await figure.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.roster-grid')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  for (const id of partyProfiles) {
+    const card = page.locator('.roster-grid .character-card').filter({ has: page.locator(`h2 a[href="/characters/${id}/"]`) });
+    await expect(card).toHaveCount(1);
+    const portrait = card.locator('.portrait > img');
+    await expect(portrait).toHaveAttribute('alt', /^Portrait of \S/);
+    await portrait.scrollIntoViewIfNeeded();
+    await expect.poll(() => portrait.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    expect(await portrait.evaluate((element: HTMLImageElement) => element.currentSrc)).toContain('/portraits/');
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test('the party panorama and original profile links work without JavaScript at 320px', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.route('https://**', route => route.abort());
+    const roster = new URL('/characters/', baseURL!).href;
+    await page.goto(roster);
+    const image = page.locator('.party-panorama-image');
+    await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
+    await expect(page.locator('.party-panorama figcaption')).toBeVisible();
+    const dimensions = await image.evaluate((element: HTMLImageElement) => {
+      const box = element.getBoundingClientRect();
+      return { width: box.width, height: box.height, ratio: element.naturalWidth / element.naturalHeight };
+    });
+    expect(Math.abs(dimensions.height - dimensions.width / dimensions.ratio)).toBeLessThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    for (const id of partyProfiles) await expect(page.locator(`.roster-grid h2 a[href="/characters/${id}/"]`)).toHaveCount(1);
+    await page.locator('.roster-grid h2 a[href="/characters/barnaby/"]').click();
+    await expect(page).toHaveURL(/\/characters\/barnaby\/$/);
+    await page.goto(roster);
+    const full = page.locator('.party-panorama-full');
+    const href = (await full.getAttribute('href'))!;
+    const master = await page.request.get(new URL(href, baseURL!).href);
+    expect(master.ok()).toBe(true);
+    expect(master.headers()['content-type']).toContain('image/webp');
+    await full.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new URL(href, baseURL!).href);
+  } finally { await context.close(); }
+});

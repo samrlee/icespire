@@ -49,6 +49,12 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Party camp panorama** — a portrait-referenced ensemble on the Party Roster,
+  with all seven adventurers and Phantom around an explicitly imagined campfire.
+  The full composition fits phones, responsive Astro assets link to the master
+  for native zoom, and the seven original roster cards remain. Reference and
+  canon limits are in [PARTY-PANORAMA.md](PARTY-PANORAMA.md). _(Dec 2026)_
+
 - **Illustrated journal homepage.** The latest recap shows its complete landscape painting. Below the party’s positions, two earlier recaps each show a full-width painting above the title. The campaign introduction and book cover appear on Story so far. _(Dec 2026)_
 
 - **Recap and atlas layouts.** Encounter figures and cover previews fit their frames, the recap itinerary lists each stop in order, and full session titles wrap. Atlas zoom controls sit below the drawing and tooltips stay inside its edges. _(Dec 2026)_
@@ -358,9 +364,10 @@ deferred. Any retry needs a convincing, source-faithful authored loop viewed at
 normal phone and desktop sizes, followed by visual review before rollout
 across all current covers (Sessions 0–10). The artifact studies,
 character moments and first comic strip are merged in PRs #112, #113 and #114.
-A party panorama and a short session trailer remain planned; their reference
-and storyboard requirements are recorded before production. Keep the existing
-decision against a treasury index.
+The party panorama is implemented as Phase 5 in this change, with an inspected
+lineup and a full-composition phone presentation. A short session trailer
+remains planned; its storyboard requirements are recorded before production.
+Keep the existing decision against a treasury index.
 
 ### Campaign maps
 

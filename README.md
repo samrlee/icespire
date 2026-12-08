@@ -528,6 +528,19 @@ characters; `/lore-illustrations/` keeps its existing URL for compatibility.
 The first two scenes and portrait reference sheet are recorded in
 [`docs/CHARACTER-MOMENTS.md`](docs/CHARACTER-MOMENTS.md).
 
+## Party artwork
+
+The Party Roster (`/characters/`) includes a static camp panorama above its
+seven unchanged character cards. Its caption identifies an imagined campaign
+ensemble. The complete composition stays visible on phones, and native
+full-illustration links provide a closer view.
+
+`PartyPanorama.astro` imports `src/assets/party/camp-panorama.webp` through
+`astro:assets`; `Image` supplies hashed responsive WebPs capped at the 1774px
+source width. References, cast order, equipment limits and export provenance
+are in [docs/PARTY-PANORAMA.md](docs/PARTY-PANORAMA.md) and
+[docs/party-panorama-art.json](docs/party-panorama-art.json).
+
 ## Social preview cards
 
 Each published session gets its own Open Graph image, so a recap link shared in Discord

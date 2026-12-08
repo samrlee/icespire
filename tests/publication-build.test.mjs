@@ -580,6 +580,64 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.match(headers, /\/session-covers\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
       assert.match(headers, /\/lore-illustrations\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
     });
+    await t.test('the party panorama retains its master, full proportions and all individual portraits', async () => {
+      const page = await html('characters/index.html');
+      const nodes = [];
+      const walk = node => {
+        if (node.tagName) nodes.push(node);
+        for (const child of node.childNodes ?? []) walk(child);
+      };
+      walk(parse(page));
+      const attrs = node => Object.fromEntries(node.attrs.map(attr => [attr.name, attr.value]));
+      const matching = className => nodes.filter(node => (attrs(node).class ?? '').split(' ').includes(className));
+      assert.equal(matching('party-panorama').length, 1);
+      const [image] = matching('party-panorama-image').map(attrs);
+      const [full] = matching('party-panorama-full').map(attrs);
+      assert.ok(image && full, 'the panorama has a responsive image and a native full-image link');
+      assert.match(image.alt, /camp/i);
+      assert.equal(image.loading, 'eager');
+      assert.equal(image.decoding, 'async');
+      assert.ok(image.sizes);
+      assert.match(full.href, /^\/_astro\/.+\.webp$/);
+      assert.match(full['aria-label'], /^View full illustration:/);
+      const source = await readFile(path.join(site, 'src/assets/party/camp-panorama.webp'));
+      const original = await sharp(source).metadata();
+      assert.deepEqual(await readFile(path.join(dist, decodeURIComponent(full.href))), source, 'the native link keeps the full original master bytes');
+      assert.equal(Number(image.width), Math.min(1920, original.width));
+      assert.ok(Math.abs(Number(image.height) - Number(image.width) * original.height / original.width) <= 1, 'intrinsic dimensions preserve the entire composition');
+      const candidates = image.srcset.split(',').map(candidate => {
+        const [href, width] = candidate.trim().split(/\s+/);
+        assert.match(href, /^\/_astro\/.+\.webp$/);
+        assert.match(width, /^\d+w$/);
+        return { href, width: Number(width.slice(0, -1)) };
+      });
+      const expectedWidths = [...new Set([640, 960, 1440, 1920].map(width => Math.min(width, original.width)))];
+      assert.deepEqual(candidates.map(candidate => candidate.width).sort((a, b) => a - b), expectedWidths.sort((a, b) => a - b));
+      for (const candidate of candidates) {
+        const metadata = await sharp(await readFile(path.join(dist, decodeURIComponent(candidate.href)))).metadata();
+        assert.equal(metadata.format, 'webp');
+        assert.equal(metadata.width, candidate.width);
+        assert.ok(metadata.width <= original.width, 'responsive panorama candidates are never enlarged');
+        assert.ok(Math.abs(metadata.height - metadata.width * original.height / original.width) <= 1, 'responsive candidates keep the uncropped composition');
+      }
+      for (const id of ['barnaby', 'bean-hootwhistle', 'dax', 'hamish', 'rut', 'sage', 'thom']) {
+        const profileLinks = nodes.filter(node => node.tagName === 'a' && attrs(node).href === `/characters/${id}/`);
+        assert.equal(profileLinks.length, 1, `${id} retains a roster profile link`);
+        let card = profileLinks[0].parentNode;
+        while (card && card.tagName !== 'article') card = card.parentNode;
+        assert.ok(card && (attrs(card).class ?? '').split(' ').includes('character-card'), `${id}'s profile link belongs to its roster card`);
+        const portrait = await readFile(path.join(site, `public/images/characters/${id}.webp`));
+        assert.deepEqual(await readFile(path.join(dist, `images/characters/${id}.webp`)), portrait, `${id}'s original portrait remains available`);
+        const hash = createHash('sha256').update(portrait).digest('hex').slice(0, 16);
+        const belongsToCard = node => {
+          for (let parent = node.parentNode; parent; parent = parent.parentNode) if (parent === card) return true;
+          return false;
+        };
+        assert.equal(nodes.filter(node => node.tagName === 'img' && belongsToCard(node) && attrs(node).srcset?.includes(`/portraits/${hash}-`)).length, 1, `${id}'s individual portrait remains on its card`);
+      }
+      assert.match(await html('_headers'), /\/_astro\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+      assert.ok(!sitemap.includes(full.href));
+    });
     await t.test('portrait candidates exist at advertised widths and retain original art', async () => {
       assert.ok(!sitemap.includes('/portraits/'));
       const sources = new Map();

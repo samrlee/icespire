@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import campPanorama from '../assets/party/camp-panorama.webp';
+
+const widths = [...new Set([640, 960, 1440, 1920].map(width => Math.min(width, campPanorama.width)))];
+---
+
+<figure class="party-panorama">
+  <a
+    class="party-panorama-full"
+    href={campPanorama.src}
+    aria-label="View full illustration: the party at camp"
+  >
+    <Image
+      class="party-panorama-image"
+      src={campPanorama}
+      alt="Seven adventurers gather round a woodland campfire with a black panther resting beside Sage."
+      width={Math.min(1920, campPanorama.width)}
+      widths={widths}
+      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+      format="webp"
+      quality={82}
+      loading="eager"
+      decoding="async"
+    />
+  </a>
+  <figcaption>
+    <span class="party-panorama-caption">Campaign ensemble illustration: seven adventurers and Phantom around an imagined campfire.</span>
+    <a class="party-panorama-view" href={campPanorama.src}>View full illustration</a>
+    <span class="party-panorama-credit">AI-generated campaign ensemble · Based on existing portraits</span>
+  </figcaption>
+</figure>

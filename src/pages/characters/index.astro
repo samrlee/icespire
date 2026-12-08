@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
+import PartyPanorama from '../../components/PartyPanorama.astro';
 import { url } from '../../utils/url';
 
 const characters = (await getCollection('characters')).sort((a, b) =>
@@ -11,6 +12,7 @@ const characters = (await getCollection('characters')).sort((a, b) =>
 
 <Base title="Party Roster" description="The player characters of the campaign.">
   <h1 class="page-title">Party Roster</h1>
+  <PartyPanorama />
   {
     characters.length === 0 ? (
       <p class="prose">No characters yet.</p>
