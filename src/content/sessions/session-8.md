@@ -5,7 +5,6 @@ date: 2026-09-04
 summary: 'The dragon news gets out, Harbin puts a hundred gold on learning what the guildmaster wants — and two invisible thieves standing in her office get it for nothing.'
 playersPresent: ['Nolan', 'Nate', 'Jay', 'Christa', 'Joseph', 'Brittany', 'Samuel']
 cover:
-  motion: candle
   image: /images/sessions/session-8.webp
   alt: An open floor hatch and ladder behind a candlelit desk in the shuttered
     mining exchange.
