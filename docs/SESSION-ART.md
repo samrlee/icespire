@@ -61,45 +61,36 @@ the public source directory private.
 
 ## Living covers
 
-The first set adds local motion to the full-page covers for Sessions 7–9,
-selected by optional `cover.motion: emerald`, `candle` or `clouds`. The original
-WebPs and generated social images are unchanged. The broader production plan,
-including the other visual formats, is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md).
+All full recap covers use one brief camera move through the existing painting.
+The image glides from its original framing to a six-percent closer crop with a
+one-percent horizontal pan and one-and-a-half-percent downward offset, then stops after
+4.2 seconds. The final crop stays still. This deliberately presents a moving
+camera, not simulated scene animation: there are no synthetic flame, cloud,
+dust or magic layers and no overlay buttons. The original WebPs, source alt
+text, captions, archive/home cards and social previews remain unchanged.
+The broader production plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md).
 
-`LivingSessionCover.astro` layers decorative SVG over `SessionCover.astro`.
-Coordinates use the originals' 1672×941 space: dust follows the emerald
-chamber's light shaft, faint facet/hand highlights reflect existing light,
-candle effects align to the Exchange flame at approximately (302, 264), and
-cloud haze is clipped to the mine picture's upper-left sky. No figure or
-architecture moves, no mine interior is revealed, and the emerald gains no
-new aura or identified property. Animation is an illustration treatment.
+`LivingSessionCover.astro` contains the original responsive image inside a
+fixed frame. `src/scripts/living-session-cover.ts` waits for image decoding and
+viewport visibility before starting a single finite Web Animation. The small
+scale and translation keep the image covering every edge of its frame. Check
+important subjects near the edge when adding future artwork.
 
-Calibrate motion at a 390-pixel viewport, where the artwork is only about
-358 pixels wide. Dust must visibly drift within a few seconds; small source
-coordinates and very low opacity can produce a running animation that looks
-still. The emerald treatment combines drifting motes with a soft moving light
-shaft and reflected light on the stone palms. The candle has a swaying flame
-and local warm reflections. Separate light and grey cloud wisps use normal
-compositing in the clipped sky, since screen blending washes into pale clouds.
-Keep these changes local; the underlying image never pans, zooms, or changes.
+Motion pauses while the frame is offscreen or the tab is hidden, then resumes
+its remaining time. It never restarts on scrolling back after completion.
+Reduced motion on arrival skips the move for that visit. Turning reduced motion
+on later cancels it immediately and returns to the full original framing;
+relaxing that preference does not start another move. Without JavaScript,
+IntersectionObserver or Web Animations, the image stays still. Print removes
+the cover and stops its animation. There is no storage, media download or
+additional generated asset.
 
-Keep the readable image and its alt text as the content. Effects are hidden
-from assistive technology and do not receive pointer or keyboard events. The
-controller in `src/scripts/living-session-cover.ts` enables the visible control
-and motion only when supported. It respects initial and changed reduced-motion
-preferences, explicit Play, manual pause, viewport visibility and tab/page
-lifecycle. A new OS preference revokes an explicit reduced-motion override.
-No-JavaScript and unsupported-observer cases remain still; print removes the
-cover and stops animation. Archive/home cards and OG previews do not animate.
-
-For a new motion cover, inspect its own source image and design new masks or
-anchors. The preset name is not a generic filter for arbitrary art. Verify
-desktop and phone alignment, light/dark themes, keyboard pause/resume,
-reduced motion, hidden/offscreen suspension, no JavaScript and print. Removing
-the optional `motion` field restores the standard still hero.
-
-`tests/browser/living-cover-motion.spec.ts` captures actual rendered effect
-regions at several points within four seconds, excluding the playback control.
-It checks visible pixel and brightness changes while the source image stays
-fixed, under the production Content Security Policy. Inspect the attached
-frames as well: declared animation counts alone do not establish useful motion.
+Inspect the one-way camera movement on a 390-pixel phone and a desktop, including
+its steady final frame, key subjects and covered edges. The tests in
+`tests/browser/living-cover-motion.spec.ts` exercise actual rendered frames,
+source identity, finite completion and production CSP on the secure local test
+origin. The screenshot harness omits only Playwright's empty `body {}` utility
+stylesheet during capture; negative controls confirm other inline styles still
+fail the unchanged production CSP. Lifecycle tests cover reduced motion, image decoding, viewport and tab
+visibility, static cards, unsupported APIs, no JavaScript and print. No scene
+preset or `cover.motion` field is needed for a recap to receive this treatment.

@@ -59,7 +59,6 @@ ${hasCover ? `cover:
   image: /images/sessions/${prefix}-${session.number}.webp
   alt: PUBLICATION_COVER_ALT_${session.number}
   caption: PUBLICATION_COVER_CAPTION_${session.number}
-  motion: emerald
 ` : ''}encounters:
   - name: PUBLICATION_REPORTED_ENCOUNTER
     image: /images/creatures/orc.webp
@@ -292,7 +291,9 @@ test('production publication across assembled routes, indexes, maps and navigati
         const page = await html(`sessions/${session.id}/index.html`);
         assert.ok(page.includes(`alt="PUBLICATION_COVER_ALT_${session.number}"`));
         assert.ok(page.includes(`PUBLICATION_COVER_CAPTION_${session.number}`));
-        assert.ok(page.includes('data-living-cover="emerald"'), 'motion metadata enhances the recap hero');
+        assert.ok(page.includes('data-living-cover="camera"'), 'every published recap with a cover receives the finite camera enhancement');
+        assert.ok(page.includes('data-motion-state="static"'), 'the emitted image is still until the browser can enhance it');
+        assert.doesNotMatch(page, /living-cover-toggle|living-cover-effects/, 'the recap has no synthetic effect layer or playback controls');
         walk(parse(page));
         const image = await readFile(path.join(site, `public/images/sessions/${prefix}-${session.number}.webp`));
         const hash = createHash('sha256').update(image).digest('hex').slice(0, 16);
@@ -336,6 +337,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
       const fallback = await html(`sessions/${published.at(-1).id}/index.html`);
       assert.doesNotMatch(fallback, /<img[^>]+src="\/session-covers\//);
+      assert.ok(!fallback.includes('data-living-cover='), 'a recap without a cover has no camera wrapper');
       const socialCard = await sharp(await readFile(path.join(dist, `og/sessions/${published.at(-1).id}.png`))).metadata();
       assert.equal(socialCard.width, 1200);
       assert.equal(socialCard.height, 630);

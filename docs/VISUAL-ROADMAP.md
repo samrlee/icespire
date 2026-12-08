@@ -11,7 +11,7 @@ not already generated assets or approved changes to campaign canon.
 
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
-| 1 — implemented in PR #111 | Three living recap covers | Emerald chamber, Exchange hatch, Mountain's Toe exterior | Movement is readable at normal phone size within 3–5 seconds, pauses reliably, and has a complete still fallback. |
+| 1 — implemented in PR #111 | One brief camera move on every recap cover | All ten published recap paintings | A smooth one-way move stops after 4.2 seconds, preserves the composition and has a complete still fallback. |
 | 2 — implemented in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — this change | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 | One comic strip | The concealed hatch, or Rut stuck under the door | A source-checked three-panel storyboard works before finished panels are generated. |
@@ -25,41 +25,31 @@ each format before increasing its volume.
 
 ## 1. Living covers
 
-**Current deliverable:** use the existing stills for Sessions 7, 8 and 9, with
-local decorative layers on the full recap page. Keep the source image, alt
-description, caption and intrinsic dimensions intact. Archive/home cards and
-social previews use the still artwork.
+**Current deliverable:** give every full-page recap painting a short cinematic
+camera move. Start from the full original image, glide to roughly six percent
+closer with about a one-percent pan over 4.2 seconds, then hold the final crop.
+Keep the frame dimensions, image source, alt description and caption intact.
+Archive/home cards and social previews remain still artwork.
 
-- **Session 7:** a few dust motes in the chamber's light shaft, very restrained
-  highlights on the Mage Hand and emerald facets. The emerald reflects light;
-  it does not acquire a new magical aura. Preserve the instant before the blast.
-- **Session 8:** candlelight at the flame and its nearby reflection, with the
-  closed shutters and open concealed hatch retained. No visible thieves,
-  moving hatch or newly revealed passage.
-- **Session 9:** slowly drifting cloud/haze in the sky. The entrance remains
-  opaque; Don-Jon and the mountain stay anchored. No dragon silhouette or
-  interior reveal.
+This is intentionally a camera treatment of a painting. Remove the earlier
+simulated flame, dust and cloud layers; no character, magical object or scene
+feature is independently animated. There are no overlay playback buttons,
+loops, scroll-linked parallax or replay controls. Check the small final crop
+against each painting so key subjects remain in view and no edges are exposed.
 
-Use lightweight decorative CSS/SVG layers aligned to the original picture's
-coordinates. Avoid whole-image zooms, scroll-linked parallax or large animated
-blur filters. The treatment should be noticeable when looking at the picture
-and quiet when reading the recap.
+Start only after the responsive image has decoded and is visible. Pause its
+remaining time when offscreen or in a hidden tab; once finished, scrolling
+back must not replay it. Reduced-motion preferences on arrival skip the move.
+Enabling reduced motion later cancels it immediately and restores the full
+original still for the visit. JavaScript or API failure leaves the still image.
+Print keeps the existing policy of hiding covers and stopping their animation.
+No extra images, video, audio, dependencies or stored preference are needed.
 
-Provide a keyboard-operable pause/resume control. Reduced-motion preferences
-start with an ordinary still image; motion can be explicitly requested, and a
-later OS preference change revokes that override. JavaScript failure leaves the
-still image. Print follows the existing policy of hiding covers and must stop
-their animation. Suspend work
-outside the viewport and in a hidden tab; returning to the page must retain
-the reader's manual pause. No audio, video download, third-party player or
-new image request is needed for this phase.
-
-**Next batch:** evaluate the candlelit Session 0 setup, Session 1 campfire,
-Session 2 lantern and Session 3 chandelier against the reviewed lighting preset.
-Evaluate wind/clouds at Umbrage Hill separately. Leave the jelly and ball-bearing
-covers still until a local effect improves their composition; movement is not
-a requirement for every picture. Inspect each new source alignment rather
-than applying a preset based only on its session number.
+Inspect actual phone and desktop playback and its final steady frame before
+publishing. Test the finite camera movement, covered edges, decoded-image
+start, visibility lifecycle, reduced motion, no JavaScript, unsupported APIs,
+static cards and print under the production CSP. Future recap covers receive
+this same treatment without per-scene motion metadata.
 
 ## 2. Illustrated artifacts
 
