@@ -8,7 +8,7 @@ import { isSessionPublished } from '../../lib/session-publication';
 import { isMapLocationPublished, isMapLinkPublished } from '../../lib/map-publication';
 import { submaps } from '../../components/map/submaps/registry';
 import { readingMinutes } from '../../lib/reading-time';
-import LivingSessionCover from '../../components/LivingSessionCover.astro';
+import SessionCover from '../../components/SessionCover.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -64,9 +64,12 @@ const hasAside = hasEncounters || hasJourney;
   <h1 class="session-title">{session.data.title}</h1>
   {session.data.cover && (
     <figure class="session-cover">
-      <LivingSessionCover
+      <SessionCover
         src={session.data.cover.image}
         alt={session.data.cover.alt}
+        sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+        loading="eager"
+        fetchpriority="high"
       />
       {(session.data.cover.caption || session.data.cover.credit) && (
         <figcaption>

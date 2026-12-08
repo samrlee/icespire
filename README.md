@@ -476,23 +476,20 @@ recap title. Covers are hidden when printing. Recaps without art retain the
 text-only layout and original social card. Static public source files are not
 confidential: keep unapproved/spoiler originals outside `public/` and Git.
 
-Full recap covers use source-specific natural scene motion through
-`LivingSessionCover.astro`; the original responsive painting stays completely
-still and unfiltered. `src/lib/scene-motion.ts` registers masks against exact
-artwork paths: original flame/light pixels flicker in Sessions 0–3 and 8, dust
-floats only inside painted light in 6–7, foreground grass moves in 4, the left
-jelly's interior texture flexes in 5, and existing sky pixels drift in 9.
-No vector flames, painted haze, gem aura, camera move or new art asset is added.
-Unregistered artwork stays still until its own source is reviewed.
+All recap covers are static, including the full-page art for Sessions 0–10.
+The original still assets, captions, responsive variants and Open Graph previews
+are unchanged. The animation runtime and footer **Animate scene details**
+setting have been removed.
 
-The quiet **Animate scene details** checkbox in the footer switches these ambient loops off
-and on; an explicit pause is remembered locally and across tabs. Reduced-motion
-preferences always take priority. Motion waits for decoded, visible art and
-pauses offscreen, in hidden tabs and when printing. JavaScript/API failures
-retain the original still. There are no controls on top of the artwork.
-Archive/home cards and social previews remain static. SVG source copies reuse
-the base image's decoded `currentSrc`; only their inspected local masks animate.
-See `docs/SESSION-ART.md` for the source audit and animation lifecycle.
+Source-pixel animation shipped in PR #111 and was later withdrawn for visual
+quality: cloud movement looked unnatural, candle effects read as a wiggle, and
+dust was too difficult to see. Any future attempt starts with one convincing,
+source-faithful authored loop viewed at normal phone and desktop sizes. Use
+visual review of that pilot to decide whether it merits a rollout across all
+current recap covers (Sessions 0–10). Passing animation or pixel-change tests
+does not satisfy that visual gate. See [docs/SESSION-ART.md](docs/SESSION-ART.md) for the
+art history and [docs/VISUAL-ROADMAP.md](docs/VISUAL-ROADMAP.md) for the deferred
+motion work.
 
 ## Illustrated scene strips
 

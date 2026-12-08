@@ -173,22 +173,10 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
       <nav class="footer-nav" aria-label="Footer">
         {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
       </nav>
-      <div class="scene-motion-preference" data-scene-motion-preference hidden>
-        <label class="scene-motion-label" for="scene-motion-toggle">
-          <input id="scene-motion-toggle" type="checkbox" data-scene-motion-toggle aria-describedby="scene-motion-description" disabled />
-          <span>Animate scene details</span>
-        </label>
-        <span id="scene-motion-description" class="scene-motion-description" data-scene-motion-description hidden>
-          Off to match your device setting.
-        </span>
-      </div>
       A chronicle kept by the party. Updated between sessions.
     </footer>
     {linkEntities && <EntityLinks />}
     <SearchPalette />
-    <script>
-      import '../scripts/scene-motion-preference';
-    </script>
     <script is:inline>
       (() => {
         const root = document.documentElement;
