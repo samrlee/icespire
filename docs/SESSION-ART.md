@@ -61,36 +61,50 @@ the public source directory private.
 
 ## Living covers
 
-All full recap covers use one brief camera move through the existing painting.
-The image glides from its original framing to a six-percent closer crop with a
-one-percent horizontal pan and one-and-a-half-percent downward offset, then stops after
-4.2 seconds. The final crop stays still. This deliberately presents a moving
-camera, not simulated scene animation: there are no synthetic flame, cloud,
-dust or magic layers and no overlay buttons. The original WebPs, source alt
-text, captions, archive/home cards and social previews remain unchanged.
-The broader production plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md).
+The painting remains fixed. Source-specific ambient loops animate existing
+light, material or air in small inspected regions, without a camera move or
+controls over the picture. The original responsive image retains its alt text,
+source bytes and composition. Archive/home cards and social previews stay still.
 
-`LivingSessionCover.astro` contains the original responsive image inside a
-fixed frame. `src/scripts/living-session-cover.ts` waits for image decoding and
-viewport visibility before starting a single finite Web Animation. The small
-scale and translation keep the image covering every edge of its frame. Check
-important subjects near the edge when adding future artwork.
+`src/lib/scene-motion.ts` binds these treatments to exact source paths:
 
-Motion pauses while the frame is offscreen or the tab is hidden, then resumes
-its remaining time. It never restarts on scrolling back after completion.
-Reduced motion on arrival skips the move for that visit. Turning reduced motion
-on later cancels it immediately and returns to the full original framing;
-relaxing that preference does not start another move. Without JavaScript,
-IntersectionObserver or Web Animations, the image stays still. Print removes
-the cover and stops its animation. There is no storage, media download or
-additional generated asset.
+| Session | Treatment | Boundaries |
+| --- | --- | --- |
+| 0 | Original candle flame and painted brass/table reflections | The source flame is already cut at the top; do not stretch it. |
+| 1 | Original campfire pixels and nearby coals/rock light | Boar, trees, moon and bedroll stay still. |
+| 2 | Light inside the original lantern panes and adjacent lit rock | Ballista, cage geometry, gears and bolt stay still. |
+| 3 | Three original chandelier flames and subdued shared table light | Mimics, saliva and fixture remain still. |
+| 4 | Original foreground grass texture bends sideways | Motion tapers to zero at roots and feathered edges; stone, mill and creatures stay still. |
+| 5 | Original left-jelly interior texture flexes | Fixed noise and scale ±32; no color/gain/glow, moving outline, axe or floor. |
+| 6 | Sparse neutral dust in the daylight strip behind the orc | No moving metal glints, bearings or anatomy. |
+| 7 | Mixed-depth dust within the existing light shaft | No added beam pulse, emerald aura or hand/gem glints. |
+| 8 | Original painted candle flame and brass/table light | One irregular flame signal drives the smaller reflected-light changes. No invented flame, halo or moving hatch. |
+| 9 | Original sky texture drifts inside a conservative inward-feathered clip | Ridge, trees, miner, sign and mine opening remain fixed. No new wisps or fog. |
 
-Inspect the one-way camera movement on a 390-pixel phone and a desktop, including
-its steady final frame, key subjects and covered edges. The tests in
-`tests/browser/living-cover-motion.spec.ts` exercise actual rendered frames,
-source identity, finite completion and production CSP on the secure local test
-origin. The screenshot harness omits only Playwright's empty `body {}` utility
-stylesheet during capture; negative controls confirm other inline styles still
-fail the unchanged production CSP. Lifecycle tests cover reduced motion, image decoding, viewport and tab
-visibility, static cards, unsupported APIs, no JavaScript and print. No scene
-preset or `cover.motion` field is needed for a recap to receive this treatment.
+Light effects are feathered copies of the decoded base image's `currentSrc`,
+with irregular brightness gains. This reuses the responsive asset rather than
+requesting a new image. Reflections follow the same flame signal at smaller
+amplitude; multiple chandelier flames combine into the shared light signal.
+Masks use the originals' 1672×941 coordinates and are aligned inside the frame's
+border. Never apply a source's mask to unrelated replacement art.
+
+Dust uses a few soft neutral specks of varied depth, including only a handful
+of phone-readable foreground motes. Grass, jelly and sky use local original
+texture, with native SVG animation and fixed masks. Noise seed and frequency
+never animate. The SVG timeline begins at zero only after enhancement is
+allowed, and is paused with the same lifecycle as the light/dust Web Animations.
+
+A **Animate scene details** checkbox lives quietly in the footer. The shared
+`scene-motion-preference.ts` module gives OS reduced motion priority over an
+explicit locally remembered pause and informs other tabs of changes. The
+controller pauses outside the viewport or in hidden tabs, and hides effects
+for a paused preference, reduced motion or print. No-JavaScript and unsupported
+API cases preserve the original still. Decorative SVG receives no pointer,
+keyboard or assistive-technology interaction.
+
+Inspect actual phone and desktop playback, registered-source alignment and
+material fidelity. Test source identity, an untransformed/unfiltered base image,
+unchanged pixels outside local effect regions, genuine changing scene pixels,
+production CSP, SVG/WAAPI timelines, visibility, preference and decode behavior.
+The secure test harness omits only Playwright's empty screenshot-sync stylesheet;
+negative controls prove that other inline styles remain blocked by production CSP.

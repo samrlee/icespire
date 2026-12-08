@@ -11,7 +11,7 @@ not already generated assets or approved changes to campaign canon.
 
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
-| 1 — implemented in PR #111 | One brief camera move on every recap cover | All ten published recap paintings | A smooth one-way move stops after 4.2 seconds, preserves the composition and has a complete still fallback. |
+| 1 — implemented in PR #111 | Natural local motion on fixed recap paintings | All ten published recap paintings | Source-specific life reads on phones while the painting, materials and unaffected regions remain still. |
 | 2 — implemented in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — this change | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 | One comic strip | The concealed hatch, or Rut stuck under the door | A source-checked three-panel storyboard works before finished panels are generated. |
@@ -25,31 +25,30 @@ each format before increasing its volume.
 
 ## 1. Living covers
 
-**Current deliverable:** give every full-page recap painting a short cinematic
-camera move. Start from the full original image, glide to roughly six percent
-closer with about a one-percent pan over 4.2 seconds, then hold the final crop.
-Keep the frame dimensions, image source, alt description and caption intact.
-Archive/home cards and social previews remain still artwork.
+**Current deliverable:** keep each original recap painting still, with natural
+life confined to inspected source regions. Use original flame/light pixels for
+practical lighting in Sessions 0–3 and 8; sparse dust inside existing light in
+6–7; original foreground grass texture in 4; restrained left-jelly interior
+texture in 5; and existing sky pixels in 9. The source-specific registry and
+limits are recorded in [SESSION-ART.md](SESSION-ART.md).
 
-This is intentionally a camera treatment of a painting. Remove the earlier
-simulated flame, dust and cloud layers; no character, magical object or scene
-feature is independently animated. There are no overlay playback buttons,
-loops, scroll-linked parallax or replay controls. Check the small final crop
-against each painting so key subjects remain in view and no edges are exposed.
+There is no pan/zoom, independently drawn flame, broad colored glow, generic
+cloud overlay or gem aura. Source pixel copies use the decoded responsive
+image's `currentSrc`; masks and displacement stay away from important outlines,
+figures and scenery. A new or replacement painting requires its own mask audit.
 
-Start only after the responsive image has decoded and is visible. Pause its
-remaining time when offscreen or in a hidden tab; once finished, scrolling
-back must not replay it. Reduced-motion preferences on arrival skip the move.
-Enabling reduced motion later cancels it immediately and restores the full
-original still for the visit. JavaScript or API failure leaves the still image.
-Print keeps the existing policy of hiding covers and stopping their animation.
-No extra images, video, audio, dependencies or stored preference are needed.
+Ambient loops have a quiet **Animate scene details** setting in the footer rather than a
+button on the art. An explicit pause is remembered; OS reduced motion always
+wins. Wait for decoding and visibility, then suspend both native SVG and Web
+Animation timelines offscreen or in hidden tabs. A disabled preference, print,
+JavaScript failure or unsupported API leaves the complete original still.
+Archive/home cards and social previews do not animate.
 
-Inspect actual phone and desktop playback and its final steady frame before
-publishing. Test the finite camera movement, covered edges, decoded-image
-start, visibility lifecycle, reduced motion, no JavaScript, unsupported APIs,
-static cards and print under the production CSP. Future recap covers receive
-this same treatment without per-scene motion metadata.
+Inspect phone captures before expanding a treatment. Validate visible natural
+motion and unchanged outside-region pixels, not declared animation counts.
+Keep source identity, composition, material colors, CSP, preference/decode and
+visibility behavior covered by tests. No additional illustration, video, audio
+or third-party player is required.
 
 ## 2. Illustrated artifacts
 

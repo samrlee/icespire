@@ -2060,27 +2060,30 @@ body {
   .lore-illustration figcaption { padding: var(--space-4); }
 }
 
-/* A finite camera move, clipped inside the unchanged illustration frame. */
+/* Natural scene pilots: the original painting stays entirely still. */
 .living-session-cover {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
 }
-
-.living-session-cover > img {
-  border: 0;
-  border-radius: 0;
-  transform-origin: 50% 50%;
+.living-session-cover > img { border: 0; border-radius: 0; }
+.scene-motion-effects {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  display: none;
+  pointer-events: none;
 }
-
+.scene-motion-effects [data-scene-mote] { opacity: 0; }
+.living-session-cover[data-motion-state='playing'] .scene-motion-effects,
+.living-session-cover[data-motion-state='paused'] .scene-motion-effects { display: block; }
 @media (prefers-reduced-motion: reduce) {
-  .living-session-cover > img { transform: none !important; }
+  .scene-motion-effects { display: none !important; }
 }
-
 @media print {
   .session-cover { display: none; }
-  .living-session-cover > img { transform: none !important; }
 }
 
 .session-title {

@@ -49,7 +49,7 @@ await selectors.register('chronicle-screenshot', () => {
   return { query: (root: Node, mode: string) => queryAll(root, mode)[0] ?? null, queryAll };
 }, { contentScript: true });
 
-async function cameraScreenshot(page: Page, cover: Locator) {
+async function sceneScreenshot(page: Page, cover: Locator) {
   await page.locator('chronicle-screenshot=arm').count();
   try {
     return await cover.screenshot({ animations: 'allow', scale: 'css', caret: 'initial' });
@@ -58,23 +58,39 @@ async function cameraScreenshot(page: Page, cover: Locator) {
   }
 }
 
-async function renderCameraFrame(page: Page, cover: Locator, time: number) {
-  await cover.evaluate((element, currentTime) => {
-    const image = element.querySelector('img')!;
-    const animation = image.getAnimations()[0];
-    if (!animation) throw new Error('The decoded, visible cover should have one camera animation');
-    animation.pause();
-    if (currentTime >= 4200) animation.finish();
-    else animation.currentTime = currentTime;
+async function renderSceneFrame(page: Page, cover: Locator, time: number) {
+  await cover.evaluate(async (element, currentTime) => {
+    const animations = element.getAnimations({ subtree: true });
+    await Promise.all(animations.map(animation => animation.ready));
+    for (const animation of animations) animation.pause();
+    await Promise.all(animations.map(animation => animation.ready));
+    for (const animation of animations) animation.currentTime = currentTime;
+    const svg = element.querySelector('svg')!;
+    if (svg.querySelector('animate, animateTransform')) {
+      svg.pauseAnimations();
+      svg.setCurrentTime(currentTime / 1000);
+    }
   }, time);
-  if (time >= 4200) await expect(cover).toHaveAttribute('data-motion-state', 'finished');
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-  return cameraScreenshot(page, cover);
+  return sceneScreenshot(page, cover);
 }
 
-async function pixelChange(before: Buffer, after: Buffer) {
+type SourceRegion = readonly [x: number, y: number, width: number, height: number];
+
+async function pixelChange(before: Buffer, after: Buffer, sourceRegion: SourceRegion) {
   const { width, height } = await sharp(before).metadata();
-  const region = { left: 2, top: 2, width: width! - 4, height: height! - 4 };
+  // Source-coordinate regions keep the same physical detail under inspection
+  // at desktop and phone sizes, excluding the frame's border.
+  const [x, y, sourceWidth, sourceHeight] = sourceRegion;
+  const scaleX = (width! - 2) / 1672;
+  const scaleY = (height! - 2) / 941;
+  const left = 1 + Math.floor(x * scaleX);
+  const top = 1 + Math.floor(y * scaleY);
+  const region = {
+    left, top,
+    width: Math.min(width! - left - 1, Math.max(1, Math.floor(sourceWidth * scaleX))),
+    height: Math.min(height! - top - 1, Math.max(1, Math.floor(sourceHeight * scaleY))),
+  };
   const [first, second] = await Promise.all([before, after].map(bytes => sharp(bytes)
     .extract(region).removeAlpha().raw().toBuffer()));
   let changed = 0;
@@ -137,48 +153,75 @@ test('the screenshot guard suppresses only the armed empty utility rule and pres
   await expect(root).toHaveAttribute('data-guard-violations', '2');
 });
 
-for (let number = 0; number <= 9; number++) {
-  test(`Session ${number} has one visible camera glide then a steady crop`, async ({ page }, testInfo) => {
+const details: { region: SourceRegion; minimumChanged: number; minimumDifference: number }[] = [
+  { region: [1290, 0, 200, 400], minimumChanged: .003, minimumDifference: .08 },
+  { region: [0, 480, 390, 440], minimumChanged: .02, minimumDifference: .2 },
+  { region: [110, 370, 110, 150], minimumChanged: .002, minimumDifference: .04 },
+  { region: [950, 0, 330, 180], minimumChanged: .002, minimumDifference: .04 },
+  { region: [40, 715, 225, 226], minimumChanged: .02, minimumDifference: .2 },
+  { region: [270, 425, 330, 280], minimumChanged: .02, minimumDifference: .2 },
+  { region: [1080, 90, 240, 460], minimumChanged: .001, minimumDifference: .03 },
+  { region: [900, 0, 340, 540], minimumChanged: .002, minimumDifference: .06 },
+  { region: [240, 220, 250, 350], minimumChanged: .008, minimumDifference: .12 },
+  { region: [32, 15, 668, 170], minimumChanged: .02, minimumDifference: .2 },
+];
+
+for (const [number, detail] of details.entries()) {
+  test(`Session ${number} has visible local life while its painting stays fixed`, async ({ page }, testInfo) => {
     const browserErrors: string[] = [];
     page.on('console', message => { if (message.type() === 'error') browserErrors.push(message.text()); });
     page.on('pageerror', error => browserErrors.push(error.message));
     const response = await page.goto(`https://chronicle.test/sessions/session-${number}/`);
     expect(response?.headers()['content-security-policy']).toBe(productionCsp);
-    const cover = page.locator('.living-session-cover[data-living-cover="camera"]');
+    const cover = page.locator('.living-session-cover[data-scene-motion]');
     await cover.scrollIntoViewIfNeeded();
     await expect(cover).toHaveAttribute('data-motion-state', 'playing');
     const image = cover.locator(':scope > img');
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
-    await expect(cover.locator('svg, button, canvas, video, .living-cover-effects')).toHaveCount(0);
+    await expect(cover.locator('button, canvas, video')).toHaveCount(0);
+    await expect(cover.locator('svg.scene-motion-effects')).toHaveAttribute('aria-hidden', 'true');
     const source = await image.evaluate((element: HTMLImageElement) => element.currentSrc);
-    const timing = await image.evaluate(element => element.getAnimations()[0].effect!.getTiming());
-    expect(timing.iterations).toBe(1);
-    expect(timing.duration).toBe(4200);
-    const initial = await renderCameraFrame(page, cover, 0);
+    for (const copy of await cover.locator('[data-source-pixels]').all()) {
+      await expect(copy).toHaveAttribute('href', source);
+    }
+    const timings = await cover.evaluate(element => element.getAnimations({ subtree: true }).map(animation => animation.effect!.getTiming()));
+    const nativeLoops = cover.locator('svg animate, svg animateTransform');
+    expect(timings.length + await nativeLoops.count()).toBeGreaterThan(0);
+    for (const timing of timings) expect(timing.iterations).toBe(Infinity);
+    for (const animation of await nativeLoops.all()) await expect(animation).toHaveAttribute('repeatCount', 'indefinite');
+    const imageBounds = await image.boundingBox();
+    const initial = await renderSceneFrame(page, cover, 0);
     const frame = await cover.boundingBox();
-    const middle = await renderCameraFrame(page, cover, 1700);
-    expect(await cover.boundingBox()).toEqual(frame);
-    const crop = await image.boundingBox();
-    expect(crop!.x).toBeLessThanOrEqual(frame!.x + 2);
-    expect(crop!.y).toBeLessThanOrEqual(frame!.y + 2);
-    expect(crop!.x + crop!.width).toBeGreaterThanOrEqual(frame!.x + frame!.width - 2);
-    expect(crop!.y + crop!.height).toBeGreaterThanOrEqual(frame!.y + frame!.height - 2);
-    const final = await renderCameraFrame(page, cover, 4200);
-    await page.waitForTimeout(150);
-    const steady = await cameraScreenshot(page, cover);
-    const motion = await pixelChange(initial, middle);
-    const settled = await pixelChange(final, steady);
-    const evidence = { session: number, project: testInfo.project.name, viewport: page.viewportSize(), framesMs: [0, 1700, 4200], productionCspApplied: true, browserErrors, motion, settled };
-    await testInfo.attach(`session-${number}-camera-measurements.json`, { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });
+    const measurements = [];
+    const adjacentMeasurements = [];
+    let previousFrame = initial;
+    let previousTime = 0;
+    const outside: SourceRegion = number === 9 ? [1450, 750, 150, 150] : [20, 20, 100, 100];
+    for (const time of [1100, 2700, 3900]) {
+      const sample = await renderSceneFrame(page, cover, time);
+      measurements.push({ time, ...await pixelChange(initial, sample, detail.region) });
+      adjacentMeasurements.push({ from: previousTime, to: time, ...await pixelChange(previousFrame, sample, detail.region) });
+      previousFrame = sample;
+      previousTime = time;
+      expect((await pixelChange(initial, sample, outside)).changed, 'subjects outside the local effect must remain fixed').toBe(0);
+      await expect(image).toHaveCSS('transform', 'none');
+      await expect(image).toHaveCSS('filter', 'none');
+      expect(await image.boundingBox()).toEqual(imageBounds);
+      expect(await cover.boundingBox()).toEqual(frame);
+      await testInfo.attach(`session-${number}-${time}ms.png`, { body: sample, contentType: 'image/png' });
+    }
+    const strongest = [...measurements].sort((a, b) => b.meanChannelDifference - a.meanChannelDifference)[0];
+    const evidence = { session: number, project: testInfo.project.name, viewport: page.viewportSize(), sourceRegion: detail.region, productionCspApplied: true, browserErrors, measurements, adjacentMeasurements };
+    await testInfo.attach(`session-${number}-scene-measurements.json`, { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });
     await testInfo.attach(`session-${number}-initial.png`, { body: initial, contentType: 'image/png' });
-    await testInfo.attach(`session-${number}-final.png`, { body: final, contentType: 'image/png' });
-    console.log('[recap-camera-pixels]', JSON.stringify(evidence));
+    console.log('[recap-scene-pixels]', JSON.stringify(evidence));
     expect(browserErrors).toEqual([]);
-    expect(motion.changedFraction, 'the actual illustration must visibly move within the short glide').toBeGreaterThan(.15);
-    expect(motion.meanChannelDifference).toBeGreaterThan(2);
-    expect(settled.changed, 'the final crop must remain exactly still').toBe(0);
+    expect(strongest.changedFraction, 'the physical scene detail must visibly change within four seconds').toBeGreaterThan(detail.minimumChanged);
+    expect(strongest.meanChannelDifference, 'local life must affect visible pixels rather than animation counts alone').toBeGreaterThan(detail.minimumDifference);
+    const visiblePairs = adjacentMeasurements.filter(measurement =>
+      measurement.changedFraction > detail.minimumChanged && measurement.meanChannelDifference > detail.minimumDifference);
+    expect(visiblePairs.length, 'local life must continue changing after the initial source-copy frame appears').toBeGreaterThanOrEqual(2);
     expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toBe(source);
-    expect(await cover.boundingBox()).toEqual(frame);
-    expect(await image.evaluate(element => element.getAnimations().filter(animation => animation.playState === 'running').length)).toBe(0);
+    expect(await image.evaluate(element => element.getAnimations().length)).toBe(0);
   });
 }
