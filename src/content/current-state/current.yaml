@@ -4,13 +4,10 @@ groups:
     characters: [sage]
     location: shrine-of-savras
     summary: Sage has quietly lowered the sentry Bean killed. Phantom waits at the foot of the tower.
-  - label: At the north wall
-    characters: [barnaby, bean-hootwhistle, dax, rut, thom]
+  - label: Outside the shrine
+    characters: [barnaby, bean-hootwhistle, dax, hamish, rut, thom]
     location: shrine-of-savras
     summary: Barnaby has stopped outside the gatehouse within speaking distance. Thom has cast Mage Armor. The portcullis is down.
     details:
       - Orcs and ogres still occupy the shrine. Whether anyone else noticed the attack is unknown.
       - Don-Jon stayed at the mine. The group's 450 gp and any loose property are still outstanding.
-  - label: Hamish’s last sighting
-    characters: [hamish]
-    summary: Hamish held back with Dax and Barnaby when the scouts went ahead. His position after the two moved up is unknown.

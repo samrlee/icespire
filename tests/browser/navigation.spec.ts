@@ -99,7 +99,7 @@ test('player tools remain reachable through the primary navigation', async ({ pa
   const tools = nav.getByRole('button', { name: 'Tools', exact: true });
   await tools.click();
   await expect(tools).toHaveAttribute('aria-expanded', 'true');
-  for (const name of ['Next session', 'Catch up', 'Table reference', 'Bookmarks and notes', 'Evidence']) {
+  for (const name of ['Next session', 'Catch up', 'Table reference', 'Evidence']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await nav.getByRole('link', { name: 'Table reference', exact: true }).click();
@@ -211,7 +211,7 @@ test('without JavaScript every navigation link remains available on a phone', as
     await page.route('https://**', route => route.abort());
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Primary' });
-    for (const name of ['Home', 'Recaps', 'Timeline', 'Story so far', 'Map', 'Party', 'NPCs', 'Relationships', 'Codex', 'Next session', 'Catch up', 'Table reference', 'Bookmarks and notes', 'Evidence']) {
+    for (const name of ['Home', 'Recaps', 'Timeline', 'Story so far', 'Map', 'Party', 'NPCs', 'Relationships', 'Codex', 'Next session', 'Catch up', 'Table reference', 'Evidence']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(page.locator('.site-menu-toggle')).toBeHidden();

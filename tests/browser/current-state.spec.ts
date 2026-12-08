@@ -33,7 +33,9 @@ test('current-state details stay available in the page and search evidence', asy
   const snapshot = docs.find((doc: { currentState?: boolean }) => doc.currentState);
   for (const detail of details) expect(snapshot.text).toContain(detail);
   const members = state.locator('.current-state-members');
-  await expect(members).toHaveCount(3);
+  await expect(members).toHaveCount(2);
+  await expect(members.getByRole('link', { name: 'Hamish', exact: true })).toBeVisible();
+  await expect(state.getByRole('heading', { name: /Hamish/ })).toHaveCount(0);
   for (const group of await members.all()) await expect(group).toBeVisible();
   await expect(members.getByRole('link')).toHaveCount(7);
 });

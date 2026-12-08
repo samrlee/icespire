@@ -31,7 +31,7 @@ const latest = sessions[0];
       <div class="hero-actions">
         {latest && <a class="btn-gold" href={url(`/sessions/${latest.id}/`)}>Read the latest recap</a>}
         <a class="btn-ghost" href={url('/campaign/')}>The story so far</a>
-        <button class="btn-ghost" type="button" data-search-open aria-haspopup="dialog">
+        <button class="btn-ghost" type="button" data-search-open aria-haspopup="dialog" hidden>
           Ask the chronicle
         </button>
       </div>

@@ -5,7 +5,7 @@ y: 1472
 kind: camp
 status: visited
 firstVisited: 1
-labelPlacement: top
+labelPlacement: right
 summary: 'A night’s camp on the road south. One boar, well preserved — and later, one Dax.'
 ---
 

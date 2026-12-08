@@ -5,7 +5,7 @@ y: 1486
 kind: landmark
 status: visited
 firstVisited: 4
-labelPlacement: right
+labelPlacement: left
 summary: 'Adabra Gwynn’s stone windmill. Saved from two manticores, evacuated, and reported destroyed by the dragon that evening.'
 lore: 'umbrage-hill'
 ---

@@ -905,7 +905,7 @@ body {
 
 .session-pager {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
   margin-top: var(--space-7);
@@ -936,10 +936,9 @@ body {
 .pager-title {
   font-family: var(--font-display);
   font-size: var(--text-md);
+  line-height: var(--leading-snug);
   color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .pager-link:hover .pager-title {
@@ -1420,7 +1419,7 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .recap-card h2 a::after {
@@ -1768,7 +1767,7 @@ body {
 
 @media (max-width: 900px) {
   .session-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1790,13 +1789,15 @@ body {
 @media (max-width: 900px) {
   .aside-encounters {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
   }
 }
 
 /* ---------- Journey card (session sidebar) ---------- */
 
 .journey-route {
+  padding-inline-start: 1.5em;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-size: var(--text-md);
   line-height: var(--leading-snug);
@@ -1814,9 +1815,11 @@ body {
   color: var(--link-hover);
 }
 
-.journey-route .route-sep {
+.journey-route li + li { margin-top: var(--space-1); }
+.journey-route li::marker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   color: var(--accent-gold);
-  margin: 0 8px;
 }
 
 .journey-events {
@@ -1867,17 +1870,9 @@ body {
   margin: 0;
 }
 
-/* The official cutouts are trimmed hard to their ink box — no transparent
-   bleed on any side — so art grounded at the bottom lands its silhouette
-   exactly on the frame and its drop-shadow gets clipped by `overflow`,
-   which reads as the figure being cut off (portrait art like the orc is
-   the worst of it). The deeper bottom padding is that standing room. */
+/* Give the image its own square and let the frame grow around its inset. */
 .creature-art {
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: var(--space-4) var(--space-4) var(--space-5);
+  padding: var(--space-4);
   background:
     radial-gradient(ellipse at 50% 72%, var(--accent-gold-wash), transparent 68%),
     var(--bg-inset);
@@ -1887,11 +1882,12 @@ body {
 }
 
 .creature-art img {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
-  object-position: bottom;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
 }
 
 .creature-name {
@@ -2976,10 +2972,10 @@ body {
 
 .scrub-readout {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
   min-height: 1.2em;
-  overflow: hidden;
 }
 
 .scrub-session {
@@ -2994,9 +2990,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-xs);
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 /* Anything belonging to a session still ahead of the scrubber's rung fades out
@@ -3037,32 +3031,6 @@ body {
   border-radius: inherit;
   background: radial-gradient(ellipse at center, transparent 62%, var(--map-vignette) 100%);
   z-index: 1;
-}
-
-.map-controls {
-  z-index: 2;
-}
-
-/* Nudge shown while session pins are hidden at the resting zoom */
-.map-zoom-note {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: 2;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  background: var(--bg-surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  padding: 3px 12px;
-  pointer-events: none;
-  transition: opacity var(--duration-normal) var(--ease-standard);
-}
-
-.map-svg[data-zoom='in'] ~ .map-zoom-note {
-  opacity: 0;
 }
 
 .map-svg {
@@ -3509,60 +3477,71 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
-/* Zoom controls */
-.map-controls {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+/* Keep controls and instructions outside the drawing at every viewport size. */
+.viewer-toolbar {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  position: relative;
+  z-index: 2;
 }
 
-.map-controls button {
-  width: 32px;
-  height: 32px;
+.viewer-toolbar[hidden], .map-scrubber[hidden], .hero-actions [hidden] { display: none; }
+
+.viewer-hint {
+  flex: 1 1 10rem;
+  padding-inline: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.map-controls, .graph-controls {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pinch-zoom;
+}
+
+.viewer-toolbar button {
+  flex: none;
+  width: 44px;
+  height: 44px;
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font-size: 16px;
-  line-height: 1;
   cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard);
 }
 
-.map-controls button:hover {
-  color: var(--text-primary);
-}
+.viewer-toolbar button:hover { color: var(--text-primary); }
+.viewer-toolbar button:focus-visible { outline-offset: -3px; }
 
-/* Tooltip */
-.map-tooltip {
+.map-tooltip, .graph-tooltip {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 10px));
+  width: max-content;
+  max-width: min(260px, calc(100% - 16px));
+  overflow-wrap: anywhere;
   background: var(--bg-surface-raised);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-raised);
   padding: 6px 10px;
   pointer-events: none;
-  max-width: 260px;
   z-index: 3;
+  font-size: var(--text-xs);
 }
 
-.map-tooltip .tip-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.map-tooltip .tip-sub {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
+.tip-title { font-family: var(--font-display); color: var(--text-primary); }
+.tip-sub { color: var(--text-muted); }
 
 /* ---------- Local sub-maps ---------- */
 
@@ -4363,77 +4342,6 @@ body {
   filter: drop-shadow(0 0 5px currentColor);
 }
 
-/* ---- Controls / tooltip / hint reuse the map furniture's look. */
-.graph-controls {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.graph-controls button {
-  width: 32px;
-  height: 32px;
-  background: var(--bg-surface-raised);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.graph-controls button:hover {
-  color: var(--text-primary);
-}
-
-.graph-tooltip {
-  position: absolute;
-  transform: translate(-50%, calc(-100% - 10px));
-  background: var(--bg-surface-raised);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-raised);
-  padding: 6px 10px;
-  pointer-events: none;
-  max-width: 260px;
-  z-index: 3;
-}
-
-.graph-tooltip .tip-title {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  color: var(--text-primary);
-  white-space: nowrap;
-}
-
-.graph-tooltip .tip-sub {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.graph-hint {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  z-index: 2;
-  font-family: var(--font-body);
-  font-style: italic;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  background: var(--bg-surface-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-pill);
-  padding: 3px 12px;
-  pointer-events: none;
-}
-
 /* ---- Right-hand panel: legend at rest, node detail on selection. */
 .graph-panel {
   background: var(--bg-surface-raised);
@@ -5022,35 +4930,8 @@ body {
 .sword-coast .sc-scale { fill: var(--map-label); font-family: var(--font-mono); font-size: 16px; text-anchor: middle; }
 .sword-coast .sc-scale path { fill: none; stroke: var(--map-label); stroke-width: 2; }
 
-.reading-position {
-  margin-block: var(--space-4);
-  max-width: 75ch;
-  color: var(--text-secondary);
-}
-.reading-position label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; }
-.reading-position button {
-  min-height: 44px;
-  margin: 0.25rem;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-}
-.reading-position p { margin: 0.25rem 0; }
-@media print { .reading-position { display: none; } }
-
 .recap-scenes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-block: 1rem; }
 .recap-scenes a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0.5rem; }
-.recap-scenes-mobile { display: none; }
-@media (max-width: 900px) {
-  .recap-scenes-desktop { display: none; }
-  .recap-scenes-mobile { display: block; margin-block: 1rem; border: 1px solid var(--border-default); border-radius: var(--radius-sm); background: var(--bg-surface); }
-  .recap-scenes-mobile > summary { min-height: 44px; padding: var(--space-2) var(--space-3); color: var(--text-primary); cursor: pointer; }
-  .recap-scenes-mobile .recap-scenes { flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 0 var(--space-3) var(--space-2); }
-}
 .recap-scene-anchor { display: block; scroll-margin-top: 2rem; }
 /* Readable document order around the interactive canvases. */
 .map-layout { grid-template-areas: 'main panel' 'journey panel'; }
@@ -5073,7 +4954,6 @@ body {
 .map-svg, .graph-svg { touch-action: pan-y pinch-zoom; cursor: default; }
 .map-svg[data-exploring='true'], .graph-svg[data-exploring='true'] { touch-action: none; cursor: grab; }
 .map-svg[data-exploring='true']:active, .graph-svg[data-exploring='true']:active { cursor: grabbing; }
-.map-controls button, .graph-controls button { width: 44px; height: 44px; }
 .map-hint-mobile { display: none; }
 /* Page scrolling and map gestures have separate surfaces on a phone. */
 .map-explorer {
@@ -5098,11 +4978,15 @@ body {
 .map-explorer-header h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--text-lg); line-height: 1.15; max-height: calc(var(--explorer-height, 100dvh) / 4); overflow-y: auto; }
 .map-explorer-header button { min-width: 64px; min-height: 44px; flex-shrink: 0; }
 .map-explorer-canvas { flex: 1; min-height: 120px; min-width: 0; }
-.map-explorer .map-frame, .map-explorer .graph-frame { height: 100%; width: 100%; }
-.map-explorer .map-svg, .map-explorer .graph-svg { height: 100%; max-height: none; }
-.map-explorer .map-controls, .map-explorer .graph-controls { top: auto; bottom: 12px; right: 12px; flex-direction: row; flex-wrap: nowrap; max-width: calc(100% - 24px); overflow-x: auto; overscroll-behavior-x: contain; touch-action: pan-x pinch-zoom; }
-.map-explorer .map-controls button, .map-explorer .graph-controls button { flex-shrink: 0; }
-.map-explorer .map-zoom-note, .map-explorer .graph-hint { display: none; }
+.map-explorer .map-frame, .map-explorer .graph-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+.map-explorer .map-svg, .map-explorer .graph-svg { flex: 1; min-height: 0; height: 0; max-height: none; }
+.map-explorer .viewer-hint { display: none; }
+.map-explorer.compact-explorer .viewer-toolbar { padding: 2px; }
 .map-explorer > p { flex-shrink: 0; margin: 0; font-size: var(--text-sm); color: var(--text-secondary); }
 .map-explorer-key { flex-shrink: 0; max-height: min(calc(var(--explorer-height, 100dvh) * .3), 240px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border-default); border-radius: var(--radius-sm); touch-action: pan-y; }
 .map-explorer-key summary { min-height: 44px; padding: 10px 12px; cursor: pointer; color: var(--accent-gold-strong); }
@@ -5164,34 +5048,6 @@ html.map-explorer-open { overflow: hidden; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-
-/* Private browser bookmarks; uses the campaign's existing tokens. */
-.scene-bookmarks { margin-block: var(--space-5); max-width: 75ch; }
-.bookmark-explanation, .bookmark-status { color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-normal); }
-.bookmark-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.bookmark-actions button, .bookmark-actions a, .scene-bookmark-trigger, [data-bookmark-clear], [data-bookmark-retry] { min-height: 44px; }
-.bookmark-actions a { display: inline-flex; align-items: center; }
-.scene-bookmark-trigger { margin-block: .5rem 1rem; cursor: pointer; font-family: var(--font-body); font-size: var(--text-sm); }
-.scene-bookmarks button { cursor: pointer; }
-.scene-bookmarks button:disabled { cursor: default; opacity: .7; }
-.scene-bookmarks [hidden] { display: none !important; }
-.bookmark-list { list-style: none; padding: 0; display: grid; gap: var(--space-5); }
-.bookmark-entry { min-width: 0; border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: var(--space-5); background: var(--bg-surface); overflow-wrap: anywhere; }
-.bookmark-entry h2 { font-family: var(--font-display); font-size: var(--text-lg); margin: 0; line-height: var(--leading-snug); }
-.bookmark-part { color: var(--text-secondary); margin-top: .5rem; }
-.bookmark-note-text { white-space: pre-wrap; line-height: var(--leading-normal); }
-.bookmark-warning { border-left: 2px solid var(--accent-gold); padding-left: .75rem; line-height: var(--leading-normal); color: var(--text-secondary); }
-.bookmark-confirm { border: 1px solid var(--accent-gold); padding: var(--space-4); margin-block: var(--space-4); }
-.bookmark-editor { width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: var(--space-5); background: var(--bg-surface-raised); color: var(--text-primary); overflow-y: auto; overscroll-behavior: contain; }
-.bookmark-editor::backdrop { background: rgba(13,17,20,.7); }
-.bookmark-editor h2 { font-family: var(--font-display); line-height: var(--leading-snug); font-size: var(--text-xl); margin-top: 0; }
-.bookmark-editor label { display: block; margin-bottom: .5rem; }
-.bookmark-editor select, .bookmark-editor textarea { display: block; width: 100%; max-width: 100%; min-height: 44px; color: var(--text-primary); background: var(--bg-inset); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font: inherit; padding: .5rem; }
-.bookmark-editor textarea { resize: vertical; }
-.bookmark-editor .bookmark-actions { margin-top: var(--space-4); }
-.bookmark-editor [data-bookmark-source], .bookmark-editor #bookmark-note-help { line-height: var(--leading-normal); overflow-wrap: anywhere; }
-.bookmark-editor #bookmark-note-help { color: var(--text-secondary); font-size: var(--text-sm); }
-@media print { .scene-bookmarks, .scene-bookmark-trigger { display: none !important; } }
 
 /* ---------- Player table reference ---------- */
 

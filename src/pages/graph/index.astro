@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StatusPill from '../../components/StatusPill.astro';
+import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
 import { url } from '../../utils/url';
 
@@ -372,16 +373,11 @@ const roleLine = (role?: string, affiliation?: string) =>
           </g>
         </svg>
 
-        <div class="graph-controls" role="group" aria-label="Graph zoom controls" tabindex="0">
-          <button type="button" id="graph-zoom-in" aria-label="Zoom in">+</button>
-          <button type="button" id="graph-zoom-out" aria-label="Zoom out">−</button>
-          <button type="button" id="graph-zoom-reset" aria-label="Reset view">⌂</button>
-        </div>
+        <ViewerToolbar kind="graph" hint="Select a name to see its relationships" />
         <div class="graph-tooltip" id="graph-tooltip" hidden>
           <div class="tip-title"></div>
           <div class="tip-sub"></div>
         </div>
-        <div class="graph-hint" aria-hidden="true">Tap anyone to trace their ties</div>
       </div>
       </div>
       <MapExplorer title="Relationships" kind="graph" />

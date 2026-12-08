@@ -71,5 +71,5 @@ tracking, and — when the longbow isn't enough — the leaping-in-with-a-shorts
 - Bought a whip for **2 gp** and helped Bean and Rut examine the six dead orcs
   on the mine road. The cold damage looked like white-dragon work (Session 9).
 - Took first watch on the road to Conyberry and stayed on guard with the group
-  in the rain. Initially held back at the shrine with Dax and Barnaby. His
-  last position is uncertain (Session 10).
+  in the rain. Held back with Dax and Barnaby while the scouts approached the
+  shrine (Session 10).

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
 import { submaps, hasSubmapPage } from '../../components/map/submaps/registry';
 import { url } from '../../utils/url';
@@ -100,11 +101,7 @@ const kindLabels: Record<string, string> = {
     >
       <Component interior={interiorSeen} />
     </svg>
-    <div class="map-controls" role="group" aria-label="Map zoom controls" tabindex="0">
-      <button type="button" id="map-zoom-in" aria-label="Zoom in">+</button>
-      <button type="button" id="map-zoom-out" aria-label="Zoom out">−</button>
-      <button type="button" id="map-zoom-reset" aria-label="Reset view">⌂</button>
-    </div>
+    <ViewerToolbar />
     <div class="map-tooltip" id="map-tooltip" hidden>
       <div class="tip-title"></div>
       <div class="tip-sub"></div>

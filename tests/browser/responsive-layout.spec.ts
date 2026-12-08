@@ -60,3 +60,73 @@ test('all font subsets load under the production CSP without external font hosts
   for (const family of ['Cinzel', 'Crimson Pro', 'JetBrains Mono']) expect(families.join(' ')).toContain(family);
   expect(externalRequests).toEqual([]);
 });
+
+test('recap artwork, itinerary stops and pager titles fit their cards', async ({ page }) => {
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/sessions/session-10/');
+    await page.evaluate(() => document.fonts.ready);
+    const route = page.getByRole('list', { name: 'Route this session' });
+    await expect(route.getByRole('listitem')).toHaveCount(3);
+    const stopsFit = await route.locator('li').evaluateAll(items => items.every(item =>
+      item.scrollWidth <= item.clientWidth + 1
+    ));
+    expect(stopsFit).toBe(true);
+    for (const title of await page.locator('.pager-title').all()) {
+      expect(await title.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    }
+    for (const image of await page.locator('.creature-art img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      await expect(image).toHaveCSS('object-fit', 'contain');
+      expect(await image.evaluate(el => {
+        const frame = el.parentElement!.getBoundingClientRect();
+        const art = el.getBoundingClientRect();
+        return art.top > frame.top && art.bottom < frame.bottom
+          && art.left > frame.left && art.right < frame.right;
+      })).toBe(true);
+    }
+  }
+});
+
+test('map controls leave the drawing clear and landmark descriptions fit inside it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/map/shrine-of-savras/');
+  const drawing = page.locator('#map-svg');
+  await drawing.scrollIntoViewIfNeeded();
+  const svg = (await drawing.boundingBox())!;
+  const controls = (await page.getByRole('group', { name: 'Map zoom controls' }).boundingBox())!;
+  expect(controls.y).toBeGreaterThanOrEqual(svg.y + svg.height - 1);
+  const landmarks = drawing.locator('[data-tip-title]');
+  expect(await landmarks.count()).toBeGreaterThan(0);
+  for (const landmark of await landmarks.all()) {
+    await landmark.dispatchEvent('pointerenter', { pointerType: 'mouse' });
+    const tip = page.locator('#map-tooltip');
+    await expect(tip).toBeVisible();
+    const box = (await tip.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(svg.x);
+    expect(box.y).toBeGreaterThanOrEqual(svg.y);
+    expect(box.x + box.width).toBeLessThanOrEqual(svg.x + svg.width + 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(svg.y + svg.height + 1);
+    expect(await tip.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await landmark.dispatchEvent('pointerleave', { pointerType: 'mouse' });
+  }
+});
+
+test('the region overview keeps neighboring place names legible on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/map/');
+  await page.evaluate(() => document.fonts.ready);
+  const labels = await page.locator('.map-marker .map-label').evaluateAll(names => names.map(name => {
+    const { left, right, top, bottom } = name.getBoundingClientRect();
+    return { left, right, top, bottom, name: name.textContent!.trim() };
+  }));
+  expect(labels.length).toBeGreaterThan(1);
+  for (const [i, first] of labels.entries()) {
+    for (const second of labels.slice(i + 1)) {
+      const intersect = first.left < second.right && first.right > second.left
+        && first.top < second.bottom && first.bottom > second.top;
+      expect(intersect, `${first.name} overlaps ${second.name}`).toBe(false);
+    }
+  }
+});

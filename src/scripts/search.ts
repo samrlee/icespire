@@ -133,6 +133,7 @@ function wire(
   dialog.querySelector('[data-search-close]')?.addEventListener('click', () => dialog.close());
 
   for (const button of openers) {
+    button.hidden = false;
     button.addEventListener('click', () => open(button));
   }
 

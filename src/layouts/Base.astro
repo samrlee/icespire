@@ -71,7 +71,6 @@ const navGroups: NavGroup[] = [
       { href: '/briefing/', label: 'Next session', match: ['/briefing/'] },
       { href: '/catch-up/', label: 'Catch up', match: ['/catch-up/'] },
       { href: '/table/', label: 'Table reference', match: ['/table/'] },
-      { href: '/bookmarks/', label: 'Bookmarks and notes', match: ['/bookmarks/'] },
       { href: '/evidence/', label: 'Evidence', match: ['/evidence/'] },
     ],
   },
@@ -284,7 +283,6 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
         nav.setAttribute('data-nav-ready', '');
         header.setAttribute('data-mobile-nav-ready', '');
         menuToggle.hidden = false;
-        search.hidden = false;
         phone.addEventListener('change', layout);
         layout();
         menuToggle.addEventListener('click', (e) => {

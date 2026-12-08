@@ -135,7 +135,7 @@ Export separate panels so they form a strip on desktop and stack in order on
 phones. Include an equivalent short text description. No auto-advancing carousel.
 
 **Website placement:** inline at the source scene, preserving its existing
-anchor and jump/bookmark links. A first strip should replace no recap prose.
+anchor and citation links. A first strip should replace no recap prose.
 
 ## 5. Party panoramas
 

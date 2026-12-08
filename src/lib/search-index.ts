@@ -185,6 +185,5 @@ export async function buildSearchIndex(): Promise<SearchDoc[]> {
   const reference = await getPlayerReference();
   docs.push(...buildReferenceSearchDocs(reference, state.source.id).map(doc => ({ ...doc, href: url(doc.href) })));
   docs.push({ title: 'Catch up through a session', kind: KIND.page, href: url('/catch-up/'), text: 'Choose where to stop. Read published recap summaries and passages through a selected session.' });
-  docs.push({ title: 'My bookmarks', kind: KIND.page, href: url('/bookmarks/'), text: 'Explicitly save stable recap links and personal notes on this browser. Review changed sources and forget bookmarks. Notes are private browser data and are not part of the chronicle.' });
   return docs;
 }

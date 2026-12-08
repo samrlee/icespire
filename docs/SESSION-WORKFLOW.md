@@ -359,6 +359,6 @@ For new recaps, use the stable scene-anchor format documented in README.md at
 existing narrative boundaries, starting before the prose. Keep IDs unchanged when
 correcting prose, changing labels or inserting another part. Use new non-ordinal
 IDs for inserted parts. Neutral part labels are acceptable until descriptive
-labels receive editorial review. All jump navigation, profile mentions, timeline
+labels receive editorial review. Profile mentions, timeline
 part links and search/Ask passage URLs are derived from these same markers;
 do not maintain separate excerpt or link lists. Run all required checks.
