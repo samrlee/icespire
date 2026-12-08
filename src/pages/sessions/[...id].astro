@@ -12,6 +12,7 @@ import ReadingPosition from '../../components/ReadingPosition.astro';
 import { recapScenes } from '../../lib/recap-scenes';
 import SceneBookmarks from '../../components/SceneBookmarks.astro';
 import SessionCover from '../../components/SessionCover.astro';
+import LivingSessionCover from '../../components/LivingSessionCover.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -68,13 +69,21 @@ const hasAside = hasEncounters || hasJourney;
   <h1 class="session-title">{session.data.title}</h1>
   {session.data.cover && (
     <figure class="session-cover">
-      <SessionCover
-        src={session.data.cover.image}
-        alt={session.data.cover.alt}
-        sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
-        loading="eager"
-        fetchpriority="high"
-      />
+      {session.data.cover.motion ? (
+        <LivingSessionCover
+          src={session.data.cover.image}
+          alt={session.data.cover.alt}
+          motion={session.data.cover.motion}
+        />
+      ) : (
+        <SessionCover
+          src={session.data.cover.image}
+          alt={session.data.cover.alt}
+          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      )}
       {(session.data.cover.caption || session.data.cover.credit) && (
         <figcaption>
           {session.data.cover.caption && <span>{session.data.cover.caption}</span>}

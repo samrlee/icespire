@@ -13,6 +13,7 @@ encounters:
     note: 'A messenger reports Umbrage Hill destroyed by a dragon the same day the party evacuated Adabra. The party did not see the attack.'
     href: '/npcs/the-white-dragon'
 cover:
+  motion: emerald
   image: /images/sessions/session-7.webp
   alt: A spectral hand lifts a great emerald from a horned dwarf statue beside the
     ruins of a second statue.

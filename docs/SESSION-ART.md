@@ -58,3 +58,33 @@ knowledge boundaries. Then inspect its desktop card, phone crop, full recap and
 1200×630 social preview. Keep future recaps without art usable. A draft flag
 withholds derived cover and social routes; it cannot make files committed to
 the public source directory private.
+
+## Living covers
+
+The first set adds local motion to the full-page covers for Sessions 7–9,
+selected by optional `cover.motion: emerald`, `candle` or `clouds`. The original
+WebPs and generated social images are unchanged. The broader production plan,
+including the other visual formats, is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md).
+
+`LivingSessionCover.astro` layers decorative SVG over `SessionCover.astro`.
+Coordinates use the originals' 1672×941 space: dust follows the emerald
+chamber's light shaft, faint facet/hand highlights reflect existing light,
+candle effects align to the Exchange flame at approximately (302, 264), and
+cloud haze is clipped to the mine picture's upper-left sky. No figure or
+architecture moves, no mine interior is revealed, and the emerald gains no
+new aura or identified property. Animation is an illustration treatment.
+
+Keep the readable image and its alt text as the content. Effects are hidden
+from assistive technology and do not receive pointer or keyboard events. The
+controller in `src/scripts/living-session-cover.ts` enables the visible control
+and motion only when supported. It respects initial and changed reduced-motion
+preferences, explicit Play, manual pause, viewport visibility and tab/page
+lifecycle. A new OS preference revokes an explicit reduced-motion override.
+No-JavaScript and unsupported-observer cases remain still; print removes the
+cover and stops animation. Archive/home cards and OG previews do not animate.
+
+For a new motion cover, inspect its own source image and design new masks or
+anchors. The preset name is not a generic filter for arbitrary art. Verify
+desktop and phone alignment, light/dark themes, keyboard pause/resume,
+reduced motion, hidden/offscreen suspension, no JavaScript and print. Removing
+the optional `motion` field restores the standard still hero.

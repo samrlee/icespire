@@ -1,0 +1,126 @@
+---
+import SessionCover from './SessionCover.astro';
+
+interface Props {
+  src: string;
+  alt: string;
+  motion: 'emerald' | 'candle' | 'clouds';
+}
+const { src, alt, motion } = Astro.props;
+const id = `cover-${motion}`;
+// Coordinates refer to the original 1672 × 941 artwork, not the viewport.
+const motes = [
+  [1059, 88, 2.1], [1122, 123, 1.6], [1030, 169, 1.8], [1092, 202, 2.4],
+  [991, 239, 1.9], [1156, 260, 1.6], [1061, 288, 2.3], [973, 316, 1.8],
+  [1104, 343, 1.9], [1008, 376, 2.6], [944, 405, 1.8], [1064, 438, 1.6],
+  [976, 464, 2.3], [903, 493, 1.9], [1026, 523, 1.8], [936, 552, 1.6],
+  [1148, 177, 1.9], [1083, 397, 1.6], [1001, 124, 1.8], [962, 268, 2.1],
+];
+---
+
+<div class="living-session-cover" data-living-cover={motion} data-motion-state="static">
+  <SessionCover
+    src={src}
+    alt={alt}
+    sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+    loading="eager"
+    fetchpriority="high"
+  />
+  <svg
+    class="living-cover-effects"
+    viewBox="0 0 1672 941"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {motion === 'emerald' && (
+      <>
+        <defs>
+          <clipPath id={`${id}-shaft`}>
+            <path d="M956 0H1200L1145 590H790Z" />
+          </clipPath>
+        </defs>
+        <g clip-path={`url(#${id}-shaft)`} class="cover-dust" fill="#e8d9b4">
+          {motes.map(([cx, cy, r], i) => (
+            <circle
+              class="cover-mote cover-motion"
+              cx={cx} cy={cy} r={r}
+              style={`--mote-delay:-${i * 1.73}s;--mote-duration:${16 + i % 6 * 2}s;--mote-dx:${-8 - i % 5 * 2}px;--mote-dy:${18 + i % 5 * 4}px`}
+            />
+          ))}
+        </g>
+        <path
+          class="cover-gem-glint cover-motion"
+          d="M716 421L781 400L832 421M852 462L878 470"
+          fill="none" stroke="#fff1cd" stroke-width="2.2" stroke-linecap="round"
+        />
+        <path
+          class="cover-hand-glint cover-motion"
+          d="M701 403C721 383 724 343 752 325C779 309 807 315 835 332M871 498C890 468 910 450 932 435"
+          fill="none" stroke="#c6dedd" stroke-width="2.5" stroke-linecap="round"
+        />
+      </>
+    )}
+    {motion === 'candle' && (
+      <>
+        <defs>
+          <radialGradient id={`${id}-halo`}>
+            <stop offset="0" stop-color="#ffd27e" stop-opacity=".65" />
+            <stop offset=".4" stop-color="#ffba58" stop-opacity=".22" />
+            <stop offset="1" stop-color="#ffba58" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id={`${id}-reflection`}>
+            <stop offset="0" stop-color="#ffd49a" stop-opacity=".55" />
+            <stop offset="1" stop-color="#ffc174" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id={`${id}-flame`} x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#fff4bf" />
+            <stop offset=".55" stop-color="#fff5d3" />
+            <stop offset="1" stop-color="#ffd388" stop-opacity=".2" />
+          </linearGradient>
+        </defs>
+        <ellipse class="cover-candle-halo cover-motion" cx="302" cy="264" rx="48" ry="68" fill={`url(#${id}-halo)`} />
+        <path
+          class="cover-candle-flame cover-motion"
+          d="M302 289C288 281 295 263 301 238C302 258 315 275 302 289Z"
+          fill={`url(#${id}-flame)`}
+        />
+        <g class="cover-candle-reflection cover-motion">
+          <ellipse cx="345" cy="501" rx="125" ry="55" fill={`url(#${id}-reflection)`} />
+          <ellipse cx="320" cy="428" rx="58" ry="27" fill={`url(#${id}-reflection)`} />
+        </g>
+      </>
+    )}
+    {motion === 'clouds' && (
+      <>
+        <defs>
+          <clipPath id={`${id}-sky`}>
+            <path d="M0 0H850L810 55L741 136L684 113L626 145L596 130L530 176L462 164L394 188L320 177L280 191L204 177L128 186L80 176L0 195Z" />
+          </clipPath>
+          <radialGradient id={`${id}-haze`}>
+            <stop offset="0" stop-color="#e0e5e6" stop-opacity=".65" />
+            <stop offset=".65" stop-color="#d2d8d9" stop-opacity=".25" />
+            <stop offset="1" stop-color="#d2d8d9" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <g clip-path={`url(#${id}-sky)`}>
+          <ellipse class="cover-cloud cover-motion" cx="245" cy="53" rx="405" ry="116" fill={`url(#${id}-haze)`} />
+          <ellipse class="cover-cloud cover-cloud-far cover-motion" cx="528" cy="22" rx="250" ry="84" fill={`url(#${id}-haze)`} />
+        </g>
+      </>
+    )}
+  </svg>
+  <button class="living-cover-toggle" type="button" hidden>
+    <svg class="cover-pause-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+      <path d="M5 3V13M11 3V13" fill="none" stroke="currentColor" stroke-width="2" />
+    </svg>
+    <svg class="cover-play-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+      <path d="M5 2L13 8L5 14Z" fill="currentColor" />
+    </svg>
+    <span data-cover-motion-label>Play animation</span>
+  </button>
+</div>
+
+<script>
+  import '../scripts/living-session-cover';
+</script>

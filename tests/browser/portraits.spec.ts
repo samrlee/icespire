@@ -1,4 +1,18 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+
+const runningCoverAnimations = (cover: Locator) => cover.evaluate(element => element
+  .getAnimations({ subtree: true })
+  .filter(animation => animation.playState === 'running').length);
+
+async function setDocumentVisibility(page: Page, visible: boolean) {
+  // Headless engines do not consistently background a page when another tab
+  // opens. Deliver the real visibility contract and event deterministically.
+  await page.evaluate(visible => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => !visible });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => visible ? 'visible' : 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, visible);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://**', route => route.abort());
@@ -52,6 +66,12 @@ test('the complete recap cast remains available without JavaScript', async ({ br
   const cover = page.locator('.session-cover img');
   await expect.poll(() => cover.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
   await expect(cover).toHaveAttribute('alt', /\S/);
+  expect(await cover.evaluate((node: HTMLImageElement) => node.currentSrc)).toContain('/session-covers/');
+  const living = page.locator('.living-session-cover');
+  await expect(living).toHaveAttribute('data-motion-state', 'static');
+  await expect(living.locator('.living-cover-effects')).toBeHidden();
+  await expect(living.locator('.living-cover-toggle')).toBeHidden();
+  expect(await runningCoverAnimations(living)).toBe(0);
   await context.close();
 });
 
@@ -111,6 +131,7 @@ test('recap covers load promptly with descriptions, captions and reserved space'
 test('recap card artwork stays decorative, loads responsive images and opens its recap', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto('/sessions/');
+  await expect(page.locator('.living-session-cover, .living-cover-toggle, video')).toHaveCount(0);
   const cards = page.locator('.recap-card');
   expect(await cards.count()).toBeGreaterThan(0);
   await expect(page.locator('.recap-card-cover img')).toHaveCount(await cards.count());
@@ -134,6 +155,93 @@ test('recap card artwork stays decorative, loads responsive images and opens its
   // while retaining a single, plainly named keyboard link per card.
   await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await expect(page).toHaveURL(new RegExp(`${destination}$`));
+});
+
+test('living recap covers animate their own effect and can be paused with the keyboard', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const [number, preset] of [[7, 'emerald'], [8, 'candle'], [9, 'clouds']] as const) {
+    await page.goto(`/sessions/session-${number}/`);
+    const cover = page.locator(`.living-session-cover[data-living-cover="${preset}"]`);
+    await cover.scrollIntoViewIfNeeded();
+    await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+    await expect.poll(() => runningCoverAnimations(cover)).toBeGreaterThan(0);
+    const toggle = cover.locator('.living-cover-toggle');
+    await expect(toggle).toHaveAccessibleName('Pause animation');
+    await toggle.focus();
+    await page.keyboard.press('Space');
+    await expect(cover).toHaveAttribute('data-motion-state', 'paused');
+    await expect.poll(() => runningCoverAnimations(cover)).toBe(0);
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAccessibleName('Resume animation');
+    await page.keyboard.press('Enter');
+    await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+    await expect.poll(() => runningCoverAnimations(cover)).toBeGreaterThan(0);
+  }
+  const cover = page.locator('.living-session-cover');
+  await page.emulateMedia({ media: 'print' });
+  await expect(cover).toBeHidden();
+  await expect.poll(() => runningCoverAnimations(cover)).toBe(0);
+  await page.emulateMedia({ media: 'screen' });
+  await page.goto('/');
+  await expect(page.locator('.living-session-cover, .living-cover-toggle, video')).toHaveCount(0);
+});
+
+test('reduced motion keeps covers static on load and when the preference changes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/sessions/session-9/');
+  const cover = page.locator('.living-session-cover');
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'static');
+  await expect(cover.locator('.living-cover-effects')).toBeHidden();
+  expect(await runningCoverAnimations(cover)).toBe(0);
+  const toggle = cover.locator('.living-cover-toggle');
+  await expect(toggle).toHaveAccessibleName('Play animation');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await expect.poll(() => runningCoverAnimations(cover)).toBeGreaterThan(0);
+  // Reload resets the explicit one-page override. Starting the preference
+  // transition from static also waits for its real change event before the
+  // next emulation, rather than letting two media changes coalesce.
+  await page.reload();
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'static');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(cover).toHaveAttribute('data-motion-state', 'static');
+  await expect(cover.locator('.living-cover-effects')).toBeHidden();
+  await expect.poll(() => runningCoverAnimations(cover)).toBe(0);
+  await expect(toggle).toHaveAccessibleName('Play animation');
+});
+
+test('living covers stop offscreen or in hidden tabs and keep a manual pause', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/sessions/session-7/');
+  const cover = page.locator('.living-session-cover');
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await page.locator('.session-pager').scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'paused');
+  await expect.poll(() => runningCoverAnimations(cover)).toBe(0);
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await setDocumentVisibility(page, false);
+  await expect(cover).toHaveAttribute('data-motion-state', 'paused');
+  await expect.poll(() => runningCoverAnimations(cover)).toBe(0);
+  await setDocumentVisibility(page, true);
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await cover.getByRole('button', { name: 'Pause animation', exact: true }).click();
+  await page.locator('.session-pager').scrollIntoViewIfNeeded();
+  await cover.scrollIntoViewIfNeeded();
+  await setDocumentVisibility(page, false);
+  await setDocumentVisibility(page, true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(cover).toHaveAttribute('data-motion-state', 'static');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(cover).toHaveAttribute('data-motion-state', 'paused');
+  await expect.poll(() => runningCoverAnimations(cover)).toBe(0);
+  await expect(cover.getByRole('button')).toHaveAccessibleName('Resume animation');
 });
 
 test('tablet recap artwork fills the full card height beside longer summaries', async ({ page }) => {

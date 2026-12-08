@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Living cover pilot** — source-aligned dust/light, candle flicker and sky
+  haze on the Session 7–9 recap covers. Reader pause/resume, reduced-motion
+  defaults, explicit Play and offscreen/hidden-tab suspension preserve the
+  original still image and accessibility. Archive cards and social previews
+  stay static. The production plan for all six visual formats is in
+  [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). _(Dec 2026)_
+
 - **Illustrated session recaps** — individual painterly covers for Sessions
   0–9, with descriptive captions and generated-art credits. Responsive WebP
   variants serve recap headers, archive cards and the homepage's latest recap;
@@ -314,6 +321,16 @@ issue stays open through final review; its older recommendations are historical.
 ## Ideas
 
 Ordered high → low by rough impact-per-effort.
+
+### Campaign illustration and motion
+
+The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md): illustrated
+artifacts, character moments, one comic strip, a party panorama and a short
+session trailer. Artifact and character reference studies come first so later
+scenes can reuse consistent props and likenesses. The living-cover pilot for
+Sessions 7–9 is the first implementation; further motion presets need an
+individual source-image review. The other five formats are planned, not yet
+generated or published. Keep the existing decision against a treasury index.
 
 ### Campaign maps
 

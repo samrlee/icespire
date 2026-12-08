@@ -462,6 +462,8 @@ archive cards, the homepage's latest recap, and session social previews.
 `docs/SESSION-ART.md` records the subjects and art direction;
 `docs/session-cover-art.json` retains generation prompts/briefs and review notes.
 These are illustrative interpretations of published play, not additional canon.
+The next formats and their production order are planned in
+[`docs/VISUAL-ROADMAP.md`](docs/VISUAL-ROADMAP.md).
 
 ```yaml
 cover:
@@ -469,6 +471,7 @@ cover:
   alt: 'A spectral hand lifts an emerald from a horned dwarf statue.'
   caption: 'A Mage Hand lifts the emerald in the hidden chamber.'
   credit: 'AI-generated campaign illustration'
+  motion: emerald # Optional: emerald, candle or clouds; inspect alignment first.
 ```
 
 Source WebPs live in `public/images/sessions/`. The shared image validator checks
@@ -481,6 +484,18 @@ credits appear under full-page art, while card images are decorative beside the
 recap title. Covers are hidden when printing. Recaps without art retain the
 text-only layout and original social card. Static public source files are not
 confidential: keep unapproved/spoiler originals outside `public/` and Git.
+
+Sessions 7–9 use the optional `cover.motion` preset on their full recap pages:
+`emerald`, `candle` and `clouds`. `LivingSessionCover.astro` adds source-aligned
+decorative SVG layers over the existing responsive still; archive/home cards
+and social previews remain still images. The pause/resume control works with
+the keyboard. Reduced-motion preferences start with a still image and an
+explicit Play choice; a later preference change revokes that override. Motion
+pauses offscreen and in hidden tabs, preserving manual pause. Without JavaScript
+or IntersectionObserver the still image remains and the control is hidden.
+Print hides covers and cancels effects. There is no video download, audio or
+new storage preference. See `docs/SESSION-ART.md` before reusing a preset on
+another picture: these overlays are aligned to the three specific source images.
 
 ## Social preview cards
 

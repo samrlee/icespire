@@ -5,6 +5,7 @@ date: 2026-09-18
 summary: 'Thom and Bean return with a story that requires an alibi, Sage learns what to call Friend, and a paid escort to a gold mine becomes a negotiation at its door.'
 playersPresent: ['Nolan', 'Nate', 'Jay', 'Christa', 'Joseph', 'Brittany', 'Samuel']
 cover:
+  motion: clouds
   image: /images/sessions/session-9.webp
   alt: Don-Jon, seen from behind in a leather jacket and brimmed hat, steps into a
     dark mine beneath snowy mountains.

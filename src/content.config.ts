@@ -34,6 +34,8 @@ const sessions = defineCollection({
       alt: filled(),
       caption: filled().optional(),
       credit: filled().optional(),
+      // Carefully aligned overlays on the full recap only; other uses stay still.
+      motion: z.enum(['emerald', 'candle', 'clouds']).optional(),
     }).optional(),
     // Which players were at the table (handy with a 7-player roster).
     playersPresent: z.array(z.string()).default([]),
