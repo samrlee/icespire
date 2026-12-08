@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated artifacts** — source-cited studies of the sending stones,
+  temple ledger and Barnaby's longsword on their existing lore/item pages,
+  with square details, full illustration links, responsive WebPs and generated
+  art credits. Validate each published source scene and master/detail image;
+  keep the imagined appearance separate from recorded properties. See
+  [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_
+
 - **Living cover pilot** — source-aligned dust/light, candle flicker and sky
   haze on the Session 7–9 recap covers. Reader pause/resume, reduced-motion
   defaults, explicit Play and offscreen/hidden-tab suspension preserve the
@@ -324,13 +331,13 @@ Ordered high → low by rough impact-per-effort.
 
 ### Campaign illustration and motion
 
-The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md): illustrated
-artifacts, character moments, one comic strip, a party panorama and a short
-session trailer. Artifact and character reference studies come first so later
-scenes can reuse consistent props and likenesses. The living-cover pilot for
-Sessions 7–9 is the first implementation; further motion presets need an
-individual source-image review. The other five formats are planned, not yet
-generated or published. Keep the existing decision against a treasury index.
+The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). The living
+cover pilot and first three artifact studies are implemented. Character moments
+are next, followed by one comic strip, a party panorama and a short session
+trailer. Reference studies let later scenes reuse consistent props and likenesses.
+Further motion presets need an individual source-image review. The four later
+formats are planned, not yet generated or published. Keep the existing decision
+against a treasury index.
 
 ### Campaign maps
 

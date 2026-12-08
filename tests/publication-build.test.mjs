@@ -107,6 +107,33 @@ title: Report about ${place.name}
 PUBLICATION_REPORT mentions ${place.name}.
 `);
   }
+  for (const [name, width, height, background] of [
+    ['master', 800, 450, '#6c8674'], ['detail', 320, 320, '#8e6c4e'], ['unregistered', 41, 29, '#42556d'],
+  ]) {
+    await put(site, `public/images/artifacts/${prefix}-${name}.webp`,
+      await sharp({ create: { width, height, channels: 3, background } }).webp().toBuffer());
+  }
+  const illustration = title => `  - title: ${title}
+    image: /images/artifacts/${prefix}-master.webp
+    detailImage: /images/artifacts/${prefix}-detail.webp
+    alt: PUBLICATION_ARTIFACT_ALT
+    caption: PUBLICATION_ARTIFACT_CAPTION
+    credit: Generated fixture illustration
+    sourceSession: ${published[1].id}
+    sourceScene: scene-fixture-start
+`;
+  await put(site, `src/content/lore/${prefix}-illustrated.md`, `---
+title: PUBLICATION_ILLUSTRATED_LORE
+illustrations:
+${illustration('PUBLICATION_ARTIFACT_A')}${illustration('PUBLICATION_ARTIFACT_B').replace(/^    detailImage:.*\n/m, '')}---
+PUBLICATION_ILLUSTRATED_PROSE
+`);
+  await put(site, `src/content/lore/${prefix}-illustrated-single.md`, `---
+title: PUBLICATION_SINGLE_ILLUSTRATION
+illustrations:
+${illustration('PUBLICATION_ARTIFACT_SINGLE')}---
+PUBLICATION_SINGLE_PROSE
+`);
   // Synthetic geometry/legend exist only in the disposable copy. Every state
   // has a registered map, so missing output actually exercises the gates.
   await put(site, 'src/components/map/submaps/PublicationFixture.astro', `---
@@ -293,6 +320,71 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.equal(socialCard.height, 630);
     });
 
+    await t.test('lore galleries publish only registered responsive art with full-image links and exact source scenes', async () => {
+      assert.ok(!sitemap.includes('/lore-illustrations/'));
+      const hashes = new Map();
+      for (const name of ['master', 'detail', 'unregistered']) {
+        const bytes = await readFile(path.join(site, `public/images/artifacts/${prefix}-${name}.webp`));
+        hashes.set(name, createHash('sha256').update(bytes).digest('hex').slice(0, 16));
+      }
+      const advertised = new Map();
+      const imagesIn = page => {
+        const images = [];
+        const walk = node => {
+          const attrs = Object.fromEntries((node.attrs ?? []).map(attr => [attr.name, attr.value]));
+          if (node.tagName === 'img' && attrs.class?.split(' ').includes('lore-illustration-image')) images.push(attrs);
+          for (const child of node.childNodes ?? []) walk(child);
+        };
+        walk(parse(page));
+        return images;
+      };
+      const gallery = await html(`lore/${prefix}-illustrated/index.html`);
+      const images = imagesIn(gallery);
+      assert.equal(images.length, 2);
+      assert.ok(images[0].src.includes(hashes.get('detail')), 'multi-image cards display an authored detail crop');
+      assert.ok(images[1].src.includes(hashes.get('master')), 'cards without a detail use the master');
+      assert.deepEqual(images.map(image => [Number(image.width), Number(image.height)]), [[320, 320], [800, 450]]);
+      const single = await html(`lore/${prefix}-illustrated-single/index.html`);
+      const hero = imagesIn(single);
+      assert.equal(hero.length, 1);
+      assert.ok(hero[0].src.includes(hashes.get('master')), 'a singleton feature keeps the complete master even when a detail is authored');
+      assert.deepEqual([Number(hero[0].width), Number(hero[0].height)], [800, 450]);
+      for (const page of [gallery, single]) {
+        assert.ok(page.includes(`href="/images/artifacts/${prefix}-master.webp"`));
+        assert.ok(page.includes(`href="/sessions/${published[1].id}/#scene-fixture-start"`));
+        assert.ok(page.includes('PUBLICATION_ARTIFACT_CAPTION'));
+        assert.ok(page.includes('Generated fixture illustration'));
+        assert.ok(!/<(?:video|canvas)\b/i.test(page));
+        for (const image of imagesIn(page)) {
+          assert.ok(image.alt && image.width && image.height && image.sizes && image.srcset);
+          for (const candidate of image.srcset.split(', ')) {
+            const [href, descriptor] = candidate.split(' ');
+            advertised.set(href, Number(descriptor.slice(0, -1)));
+          }
+        }
+      }
+      assert.ok(advertised.size > 0);
+      for (const [href, width] of advertised) {
+        const metadata = await sharp(await readFile(path.join(dist, href))).metadata();
+        assert.equal(metadata.width, width);
+        assert.equal(metadata.format, 'webp');
+      }
+      for (const name of ['master', 'detail']) {
+        const bytes = await readFile(path.join(site, `public/images/artifacts/${prefix}-${name}.webp`));
+        const original = await sharp(bytes).metadata();
+        const variants = files.filter(file => file.includes(`/lore-illustrations/${hashes.get(name)}-`));
+        assert.ok(variants.length > 0);
+        for (const variant of variants) {
+          const metadata = await sharp(await readFile(variant)).metadata();
+          assert.ok(metadata.width <= original.width, 'artifact variants never enlarge small originals');
+          assert.ok(Math.abs(metadata.height - metadata.width * original.height / original.width) <= 1);
+        }
+      }
+      // Original public files remain public; merely adding one to that folder
+      // must never register a generated gallery-image endpoint.
+      assert.ok(!files.some(file => file.includes(`/lore-illustrations/${hashes.get('unregistered')}-`)));
+    });
+
     await t.test('explicit profile reviews link published checkpoints, distinguish freshness and omit missing claims', async () => {
       const review = page => page.match(/<aside[^>]*aria-label="Profile review"[\s\S]*?<\/aside>/)?.[0] ?? '';
       const older = review(await html('characters/dax/index.html'));
@@ -410,6 +502,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.match(headers, /script-src 'self' 'sha256-/);
       assert.doesNotMatch(headers, /script-src[^;]*'unsafe-inline'/);
       assert.match(headers, /\/session-covers\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+      assert.match(headers, /\/lore-illustrations\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
     });
     await t.test('portrait candidates exist at advertised widths and retain original art', async () => {
       assert.ok(!sitemap.includes('/portraits/'));
@@ -567,11 +660,43 @@ portrait: /images/integrity-missing-npc.webp
 ---
 Disposable witness.
 `);
+      await put(site, `src/content/lore/${prefix}-broken-illustrations.md`, `---
+title: Invalid illustration sources
+illustrations:
+  - title: Draft source
+    image: /images/creatures/orc.webp
+    alt: Fixture
+    caption: Fixture
+    credit: Fixture
+    sourceSession: ${drafts[0].id}
+    sourceScene: scene-fixture-start
+  - title: Missing source
+    image: /images/creatures/orc.webp
+    alt: Fixture
+    caption: Fixture
+    credit: Fixture
+    sourceSession: missing-artifact-source
+    sourceScene: scene-fixture-start
+  - title: Wrong scene and missing artwork
+    image: /images/missing-artifact-master.webp
+    detailImage: /images/missing-artifact-detail.webp
+    alt: Fixture
+    caption: Fixture
+    credit: Fixture
+    sourceSession: ${published[0].id}
+    sourceScene: scene-unrecorded-artifact
+---
+Disposable illustrated lore.
+`);
       await assert.rejects(build(site), error => {
         for (const diagnostic of ['Content reference validation failed', 'duplicate sessionNumber 1001',
           'UnknownPlayer', 'npcs/integrity-broken: faction', 'firstAppearance',
           'encounters.image (Missing creature): missing public image', 'portrait: missing public image',
-          'cover.image: missing public image']) {
+          'cover.image: missing public image',
+          `lore/${prefix}-broken-illustrations: illustrations[0].sourceSession must reference a published session ID`,
+          `lore/${prefix}-broken-illustrations: illustrations[1].sourceSession must reference a published session ID`,
+          `lore/${prefix}-broken-illustrations: illustrations[2].sourceScene must reference a scene`,
+          'illustrations[2].image: missing public image', 'illustrations[2].detailImage: missing public image']) {
           assert.ok(error.message.includes(diagnostic), `missing diagnostic: ${diagnostic}\n${error.message}`);
         }
         return true;

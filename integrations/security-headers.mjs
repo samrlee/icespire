@@ -124,6 +124,10 @@ function headersFile(scriptSrc) {
 /session-covers/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Artifact studies use the same source-content-hash convention.
+/lore-illustrations/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Social cards are regenerated on every build and keep their URL when a session
 # title is edited, so let scrapers re-check rather than pinning a stale card.
 /og/*

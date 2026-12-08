@@ -2,6 +2,16 @@
 title: "Abbathor's Ledger"
 category: 'history'
 summary: 'Generations of offerings to the god of greed, accounted page by page — thinning year by year, and ending nowhere.'
+illustrations:
+  - title: Abbathor’s ledger
+    image: /images/artifacts/temple-ledger.webp
+    alt: A tattered open ledger with faded, unreadable accounting marks and a worn
+      leather binding.
+    caption: The tattered temple ledger carried by Sage records generations of
+      offerings to Abbathor.
+    credit: AI-generated artifact study · Interpretive appearance and arrangement
+    sourceSession: session-6
+    sourceScene: scene-s340036aba3
 ---
 
 A tattered book recovered in Session 6 from beside a dead dwarf in the
