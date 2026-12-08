@@ -1,0 +1,56 @@
+# Illustrated places
+
+Two exterior studies extend the painterly campaign series on existing place
+lore pages: [Umbrage Hill](../src/content/lore/umbrage-hill.md) and
+[the Temple of Abbathor](../src/content/lore/temple-of-abbathor.md). Both places
+have already been visited. These paintings interpret witnessed exteriors;
+they do not establish new campaign events, measured layouts or unseen rooms.
+
+## Sources and captions
+
+| Study | Caption | Published source |
+| --- | --- | --- |
+| Adabra’s windmill | Adabra’s windmill at Umbrage Hill, before she left for Phandalin. | Session 7, `scene-s0829ab43a5` — Adabra packs |
+| The broken black-stone gate | The ruined settlement lay behind a broken black-stone gate in the canyon. | Session 5, `scene-s3b523e72cc` — Adabra and the first temple rooms |
+
+The captions describe historical views. They do not imply that the party has
+returned to either site or that its present condition has been inspected.
+
+## Reference and knowledge limits
+
+**Umbrage Hill:** the public local map's square windmill footprint is the
+geometry reference: `src/components/map/submaps/UmbrageHill.astro`. It
+supersedes the rounded outline in the Session 4 cover. That cover can still
+supply the stone, sail materials and painterly palette; it is not a measured
+building reference. Keep the view outside. The location's `interiorSeen`
+remains false, and the painting adds no workshop layout or view through the
+walls. This is the windmill before Adabra's evacuation, not a depiction of the
+later reported dragon attack or an invented inspection of its destruction.
+
+**Dwarven excavation:** use the Session 5 arrival after dark, at the broken
+black-stone gate and ruined settlement in the canyon. The prospectors still
+occupied their camp then. Do not turn the exterior into an abandoned camp,
+show underground rooms or add hidden passages, a treasury or new map geometry.
+The painted perspective and surface details are illustrative; the existing
+local map remains the layout reference.
+
+## Assets and website placement
+
+The masters are `public/images/places/umbrage-hill.webp` and
+`public/images/places/dwarven-excavation.webp`. Each page has one `illustrations`
+entry, rendered as a full-composition landscape before its prose. Existing
+`SceneIllustrations.astro` markup supplies descriptive alt text, the caption,
+the credit “AI-generated place illustration,” an ordinary full-image link and
+the exact recap-scene citation. Place galleries use the accessible label
+“Illustrated place”; artifact labels remain unchanged.
+
+The existing lore asset registry generates content-hashed 320, 640, 960, 1440
+and 1920px WebPs, capped at source width, under `/lore-illustrations/`. The
+existing validators check the public image and published source scene. No new
+schema, registry, CSS or JavaScript is required. Prompts, references, export
+details and review notes are recorded in [place-art.json](place-art.json).
+
+These are already-public lore pages; their publication does not derive from
+location flags. Adding art changes no discovery status, map marker, map link,
+interior gate or existing prose. Future artwork still needs its own source
+review. Animation and video remain deferred.

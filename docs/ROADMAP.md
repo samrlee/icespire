@@ -49,6 +49,14 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated place exteriors** — two historical paintings on the existing
+  Umbrage Hill and Temple of Abbathor lore pages, with full views, generated-art
+  credits and exact published source scenes. The windmill predates Adabra's
+  evacuation; the canyon gate reflects the Session 5 arrival after dark.
+  Existing lore illustration metadata and responsive assets supply both, with
+  place-specific accessible labels. Prose, discovery flags and map/interior
+  gates remain unchanged. See [PLACE-ART.md](PLACE-ART.md). _(Dec 2026)_
+
 - **Party camp panorama** — a portrait-referenced ensemble on the Party Roster,
   with all seven adventurers and Phantom around an explicitly imagined campfire.
   The full composition fits phones, responsive Astro assets link to the master
@@ -371,9 +379,10 @@ music or speech considered for video, reviewed at normal phone and desktop
 sizes. The artifact studies, first character moments and comic strip merged in
 PRs #112, #113 and #114; the party panorama merged in PR #121 and the remaining
 character scenes in PRs #123 and #124. The character series covers all seven
-party profiles. A second Session 8 comic strip reuses the existing static HTML
-pattern and source citations. Keep the existing decision against a treasury
-index.
+party profiles. The second Session 8 comic strip merged in PR #125. Two
+historical place exteriors now reuse the existing lore illustration pipeline,
+with the source and knowledge limits recorded in [PLACE-ART.md](PLACE-ART.md).
+Keep the existing decision against a treasury index.
 
 ### Campaign maps
 

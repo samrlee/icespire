@@ -6,8 +6,10 @@ withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
 static. Three artifact studies, the first two character moments and the first
 three-panel comic merged in PRs #112, #113 and #114; the party panorama merged
 in PR #121. The character series is complete across all seven profiles after
-PRs #123 and #124. This change adds the second Session 8 comic strip, showing
-the third window boost. This plan builds on the painterly recap covers in
+PRs #123 and #124. The second Session 8 comic strip, showing the third window
+boost, merged in PR #125. This change adds two historical exterior studies on
+existing place lore pages, reusing the same illustration pipeline. This plan
+builds on the painterly recap covers in
 [SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
 rejected and closed without shipping. Animation and video are deferred;
 continuing the still-art series does not restart either format. The ensemble
@@ -20,7 +22,7 @@ illustration establishes no new campaign event or current location.
 | 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | Revisit only with a new agreed concept and a convincing source-faithful pilot reviewed at normal phone and desktop sizes. |
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — complete in PRs #113, #123 and #124 | Character moments | One scene for each of the seven party profiles | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
-| 4 — first merged in PR #114; second added here | Two comic strips | The concealed hatch; the third window boost | A source-checked three-panel storyboard works before finished panels are generated. |
+| 4 — merged in PRs #114 and #125 | Two comic strips | The concealed hatch; the third window boost | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 — merged in PR #121 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 — PR #122 rejected; deferred | Session trailer | The silent Session 7 proposal did not ship | Agree on a deliberate audiovisual concept and review a short prototype before resuming production. |
 
@@ -78,6 +80,23 @@ source recap at useful reading points. This is not a new treasury or ownership
 dashboard; the earlier decision against a loot index still applies. Captions
 link to the establishing recap scene, with art credit separate from narrative.
 
+### Place studies using the same pipeline
+
+Two paintings now accompany existing lore pages for already-visited places:
+Adabra's windmill before her Session 7 evacuation, and the broken black-stone
+gate at the excavation during the Session 5 arrival after dark.
+[PLACE-ART.md](PLACE-ART.md) records the exact scene citations, historical
+captions, reference limits and existing responsive asset pipeline;
+[place-art.json](place-art.json) retains production provenance.
+
+The windmill's square footprint follows the public local map, superseding the
+rounded outline in the Session 4 cover. It remains an exterior-only study:
+neither the unseen workshop nor the later reported destruction is depicted.
+The canyon gate shows no abandoned camp, underground view or new map geometry.
+Location flags, map gates, map links and original prose are unchanged. One
+illustration per lore page retains the full landscape composition and native
+full-image and source links, without a new schema or runtime.
+
 ## 3. Character moments
 
 The seven-profile series is complete: Sage, Thom, Rut, Dax, Hamish, Bean and
@@ -116,9 +135,9 @@ Avoid repeating the same full-size picture on every profile involved.
 
 ## 4. Comic-style scene strips
 
-Two strips now accompany existing Session 8 scenes. The first merged in
-PR #114 at the hatch scene: the apparently unbroken floor, first lift and open
-ladder are shown without revealing the invisible people or their carried
+Two strips accompany existing Session 8 scenes, merged in PRs #114 and #125.
+The first sits at the hatch scene: the apparently unbroken floor, first lift
+and open ladder are shown without revealing the invisible people or their carried
 tools. The second shows Hamish seated on Barnaby's shoulders, straining at the
 high ledge and retreating after their noisy third attempt.
 
