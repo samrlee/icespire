@@ -1,21 +1,21 @@
 # Campaign visuals — production plan
 
-Planned December 7, 2026. Samuel approved implementing living covers now and
-planning the other five formats. Natural cover motion, three artifact studies
-and two character moments are now merged in PRs #111, #112 and #113. The first
-three-panel comic is implemented in this change. This plan builds on the
-painterly recap covers in [SESSION-ART.md](SESSION-ART.md). The panorama and
-trailer remain planned work, not already generated assets or approved changes
-to campaign canon.
+Planned December 7, 2026. Samuel initially approved living-cover work and
+planning the other five formats. Cover motion shipped in PR #111 and was later
+withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
+static. Three artifact studies, two character moments and the first three-panel
+comic are merged in PRs #112, #113 and #114. This plan builds on the painterly
+recap covers in [SESSION-ART.md](SESSION-ART.md). The panorama and trailer remain
+planned work, not already generated assets or approved changes to campaign canon.
 
 ## Release order
 
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
-| 1 — merged in PR #111 | Natural local motion on fixed recap paintings | All ten published recap paintings | Source-specific life reads on phones while the painting, materials and unaffected regions remain still. |
+| 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | A convincing, source-faithful authored loop is viewed at normal phone and desktop sizes and passes visual review before rollout across all current covers. |
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — merged in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
-| 4 — this change | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
+| 4 — merged in PR #114 | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
 
@@ -26,30 +26,21 @@ each format before increasing its volume.
 
 ## 1. Living covers
 
-**Current deliverable:** keep each original recap painting still, with natural
-life confined to inspected source regions. Use original flame/light pixels for
-practical lighting in Sessions 0–3 and 8; sparse dust inside existing light in
-6–7; original foreground grass texture in 4; restrained left-jelly interior
-texture in 5; and existing sky pixels in 9. The source-specific registry and
-limits are recorded in [SESSION-ART.md](SESSION-ART.md).
+**Status: withdrawn and deferred.** PR #111 shipped local source-pixel light
+and texture animation plus dust for Sessions 0–9. It was withdrawn because the
+clouds looked unnatural, candle effects read as a wiggle and dust was too hard
+to see. The complete original paintings now remain static across all recap
+covers, currently Sessions 0–10. Their assets, captions, responsive variants and
+Open Graph previews are unchanged; the animation runtime and footer preference
+have been removed. [SESSION-ART.md](SESSION-ART.md) retains this history.
 
-There is no pan/zoom, independently drawn flame, broad colored glow, generic
-cloud overlay or gem aura. Source pixel copies use the decoded responsive
-image's `currentSrc`; masks and displacement stay away from important outlines,
-figures and scenery. A new or replacement painting requires its own mask audit.
-
-Ambient loops have a quiet **Animate scene details** setting in the footer rather than a
-button on the art. An explicit pause is remembered; OS reduced motion always
-wins. Wait for decoding and visibility, then suspend both native SVG and Web
-Animation timelines offscreen or in hidden tabs. A disabled preference, print,
-JavaScript failure or unsupported API leaves the complete original still.
-Archive/home cards and social previews do not animate.
-
-Inspect phone captures before expanding a treatment. Validate visible natural
-motion and unchanged outside-region pixels, not declared animation counts.
-Keep source identity, composition, material colors, CSP, preference/decode and
-visibility behavior covered by tests. No additional illustration, video, audio
-or third-party player is required.
+Any future attempt begins with one convincing, source-faithful authored loop.
+Inspect actual playback at normal phone and desktop sizes for natural,
+perceptible motion, stable composition and faithful material colors. Obtain
+a visual review before rolling motion out across all current
+recap covers (Sessions 0–10). Correct masks, running timelines and changing
+pixels do not establish visual quality. Expansion remains deferred until that
+visual review.
 
 ## 2. Illustrated artifacts
 
@@ -86,7 +77,7 @@ link to the establishing recap scene, with art credit separate from narrative.
 The first two scenes are implemented on Sage's and Thom's existing profiles.
 [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md) records their inspected portrait
 references, source scenes and chronology. The first source-checked comic strip
-is implemented as Phase 4 in this change.
+is merged as Phase 4 in PR #114.
 
 **First output:** two landscape scenes: the panther finding Sage in Session 7,
 and Thom struggling under the emerald before its Session 9 sale. Use the
@@ -109,7 +100,7 @@ Avoid repeating the same full-size picture on every profile involved.
 
 ## 4. Comic-style scene strips
 
-The first strip is implemented inline at Session 8's existing hatch scene.
+The first strip merged in PR #114, inline at Session 8's existing hatch scene.
 [COMIC-ART.md](COMIC-ART.md) records the checked storyboard, source boundaries,
 consistent room reference and exported panels. The apparently unbroken floor,
 first lift and open ladder are shown without revealing the invisible people or

@@ -78,15 +78,14 @@ issue stays open through final review; its older recommendations are historical.
   keep the imagined appearance separate from recorded properties. See
   [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_
 
-- **Natural recap motion** — local painted-light flicker, dust and material
-  movement on all ten recap covers, with the original framing fixed. A quiet
-  footer preference, OS reduced motion and offscreen/hidden-tab suspension
-  control the loops; there are no controls over the artwork. Archive cards and
-  social previews stay static. The production plan for all six visual formats is in
-  [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). _(Dec 2026)_
+- **Static recap covers** — withdrew the procedural motion shipped in PR #111
+  for visual quality and removed its runtime and footer preference. All current
+  covers, Sessions 0–10, use the original still paintings; captions, responsive
+  assets and social previews are unchanged. Motion is deferred under the visual
+  review gate in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). _(Dec 2026)_
 
 - **Illustrated session recaps** — individual painterly covers for Sessions
-  0–9, with descriptive captions and generated-art credits. Responsive WebP
+  0–10, with descriptive captions and generated-art credits. Responsive WebP
   variants serve recap headers, archive cards and the homepage's latest recap;
   session social cards use the same art with readable title/date overlays.
   Retain text-only fallbacks, print layouts, missing-image validation and
@@ -353,12 +352,15 @@ Ordered high → low by rough impact-per-effort.
 
 ### Campaign illustration and motion
 
-The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Natural
-cover motion, the first artifact studies and the first character moments are
-merged in PRs #111, #112 and #113. The first comic strip is implemented in this
-change. A party panorama and a short session trailer remain planned; their
-reference and storyboard requirements are recorded before production. Keep the
-existing decision against a treasury index.
+The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Cover
+motion shipped in PR #111 and was withdrawn for visual quality; Phase 1 is
+deferred. Any retry needs a convincing, source-faithful authored loop viewed at
+normal phone and desktop sizes, followed by visual review before rollout
+across all current covers (Sessions 0–10). The artifact studies,
+character moments and first comic strip are merged in PRs #112, #113 and #114.
+A party panorama and a short session trailer remain planned; their reference
+and storyboard requirements are recorded before production. Keep the existing
+decision against a treasury index.
 
 ### Campaign maps
 
