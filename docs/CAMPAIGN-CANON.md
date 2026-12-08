@@ -240,7 +240,8 @@ could not. These are observed capabilities, not an exhaustive spell list.
   Dax’s axe missed the sentry. Sage wounded him with two daggers and caught
   him when Bean’s shortbow killed him. Phantom waited at the tower’s foot.
   Thom cast Mage Armor and Barnaby stopped outside the gatehouse within
-  speaking distance. Hamish’s exact position and any alarm remain unknown.
+  speaking distance. Hamish stayed with the party. Whether anyone else
+  heard the attack is unknown.
 
 ## Important items and documents
 
