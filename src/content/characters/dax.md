@@ -8,6 +8,14 @@ status: active
 portrait: '/images/characters/dax.webp'
 tagline: 'Follows the coin. Don-Jon has promised triple for an empty mine.'
 traits: ['Mercenary', 'Ex-Soldier', 'Ring Fighter', 'Speaks Dwarvish', 'True Neutral']
+illustrations:
+  - title: Dax’s private offer
+    image: /images/moments/daxs-private-offer.webp
+    alt: Dax leans toward Norbus at the inn bar, with a small closed purse between them.
+    caption: Dax returned alone to give Norbus another fifteen gold and offer future swordwork.
+    credit: AI-generated character scene · Based on existing portraits
+    sourceSession: session-7
+    sourceScene: scene-s09baa7db28
 reviewedThrough: session-10
 ---
 

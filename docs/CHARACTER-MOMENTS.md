@@ -1,7 +1,8 @@
 # Illustrated character moments
 
-Created December 7, 2026 as Phase 3 of [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md).
-Two landscape scenes extend the painterly recap and artifact series. The
+Created December 7, 2026 as Phase 3 of [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md),
+extended December 8 with Rut's and Dax's scenes. Four landscape scenes extend
+the painterly recap and artifact series. The
 existing portraits remain the identity references and profile portraits.
 Each new scene appears once, after its character's prose, with a direct source
 scene citation and a full-illustration link.
@@ -13,6 +14,9 @@ scene citation and a full-illustration link.
 | Sage | `public/images/characters/sage.webp` | Familiar angular face, pointed ears, long chestnut hair and narrow braids, olive cloak, fur shoulder, cream sleeves, leather gear, tree brooch, pendant and bow | Adult wood elf ranger; no invented exact age or height. The first meeting is an attentive approach without contact. Hamish is present outside the crop. |
 | Panther | Sage's portrait and `public/images/npcs/phantom.webp` | Black coat with subtle rosettes, broad muzzle, rounded ears, amber eyes and natural big-cat proportions | No collar, saddle or aura. He is not yet named aloud in Session 7. |
 | Thom | `public/images/characters/thom.webp` | Recognizable adult half-elf face, short tousled brown hair, pointed ears, light stubble, torn navy/gold uniform, dirty cream shirt, loose tie and pack | Twenty-two after the Session 5 aging. The emerald stays inside the closed pack; no visible gem, glow or spell. His companions are ahead outside the crop. |
+| Rut | `public/images/characters/rut.webp` | Small forest gnome, familiar bald head, large ears, brown eyes, leaf-textured cloak and bare feet | His breakfast conversation is with Sage. Preserve his small scale beside her; the rest of the party is outside the composition. |
+| Dax | `public/images/characters/dax.webp` | Familiar human face, short brown hair, light scruff, dark practical clothes and sheathed sword | His private offer includes only Dax and Norbus. No other party member witnesses the payment. |
+| Norbus | `public/images/npcs/norbus-ithermel.webp` | Broad dwarf face, long brown beard, worn shirt and leather vest | Keep the private conversation separate from the party's earlier payment. A closed purse does not establish a visible coin count. |
 
 The scene compositions and landscape details are illustrative, not measured
 maps or new facts about the figures. Preserve the established chronological
@@ -38,17 +42,42 @@ sun stays below the local crags; distant ridge light is interpretive framing.
 The scene precedes the panther meeting and the later emerald sale. No other
 party member or animal needs an invented background pose.
 
+**A name over breakfast** — Session 9, `scene-sc1f02db775`:
+
+> Over breakfast, Rut told Sage his name.
+
+The painting shows Rut on a tall stool and Sage listening beside him, before
+the food arrives. No one else is in the composition. Their portraits supply
+the faces, clothing and relative scale. The room's light,
+furnishings and gestures are illustrative details; the caption does not imply
+that anyone else learned his name.
+
+**Dax's private offer** — Session 7, `scene-s09baa7db28`:
+
+> Dax returned alone to give Norbus another fifteen gold and offer future swordwork.
+
+Only Dax and Norbus appear, with a closed purse between them. Their likenesses
+come from their existing portraits. The purse and staging illustrate the
+recorded payment without inventing an exact visible arrangement of coins or
+adding witnesses.
+
 ## Assets and review
 
-Final masters: `public/images/moments/phantom-finds-sage.webp` and
-`public/images/moments/thoms-burden.webp`. Keep their landscape aspect ratio
-to preserve the space between Sage and the cat, and Thom's walking posture.
-Responsive variants reuse the existing illustration asset pipeline.
+Final masters live in `public/images/moments/`:
+
+- `phantom-finds-sage.webp`
+- `thoms-burden.webp`
+- `rut-tells-sage.webp`
+- `daxs-private-offer.webp`
+
+Keep each landscape aspect ratio to preserve the space between the figures
+and their full poses. Responsive variants reuse the existing illustration
+asset pipeline; the two additions need no new schema, component or runtime.
 
 Exact generation prompts, repository-relative portrait references, original
 PNG filenames, identity/anatomy checks and independent review notes are in
 [character-moments-art.json](character-moments-art.json). The original portraits
-and PNG sources remain unchanged. Both final paintings were inspected for
+and PNG sources remain unchanged. The final paintings were inspected for
 recognizable likenesses, natural hands/ears/paws, appropriate clothing, cast,
 source timing and visible item state.
 

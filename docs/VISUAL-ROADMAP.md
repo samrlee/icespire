@@ -3,27 +3,30 @@
 Planned December 7, 2026. Samuel initially approved living-cover work and
 planning the other five formats. Cover motion shipped in PR #111 and was later
 withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
-static. Three artifact studies, two character moments and the first three-panel
-comic are merged in PRs #112, #113 and #114. The party panorama is implemented
-as Phase 5 in this change. This plan builds on the painterly recap covers in
-[SESSION-ART.md](SESSION-ART.md). The trailer remains planned work; the ensemble
+static. Three artifact studies, the first two character moments and the first
+three-panel comic merged in PRs #112, #113 and #114; the party panorama merged
+in PR #121. This change adds Rut's and Dax's character moments, bringing the
+series to four. This plan builds on the painterly recap covers in
+[SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
+rejected and closed without shipping. Animation and video are deferred;
+continuing the still-art series does not restart either format. The ensemble
 illustration establishes no new campaign event or current location.
 
 ## Release order
 
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
-| 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | A convincing, source-faithful authored loop is viewed at normal phone and desktop sizes and passes visual review before rollout across all current covers. |
+| 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | Revisit only with a new agreed concept and a convincing source-faithful pilot reviewed at normal phone and desktop sizes. |
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
-| 3 — merged in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
+| 3 — first two merged in PR #113; two added here | Character moments | Sage, Thom, Rut and Dax | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 — merged in PR #114 | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
-| 5 — this change | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
-| 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
+| 5 — merged in PR #121 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
+| 6 — PR #122 rejected; deferred | Session trailer | The silent Session 7 proposal did not ship | Agree on a deliberate audiovisual concept and review a short prototype before resuming production. |
 
 Artifact studies establish reusable props. Character studies establish reusable
 likenesses. Those references support comics and the more difficult ensemble
-scene; finished stills then supply the trailer. Deliver one finished example of
-each format before increasing its volume.
+scene. Further source-checked stills can reuse those references. A trailer is
+not the next automatic phase.
 
 ## 1. Living covers
 
@@ -35,7 +38,8 @@ covers, currently Sessions 0–10. Their assets, captions, responsive variants a
 Open Graph previews are unchanged; the animation runtime and footer preference
 have been removed. [SESSION-ART.md](SESSION-ART.md) retains this history.
 
-Any future attempt begins with one convincing, source-faithful authored loop.
+Motion remains deferred following the user's visual feedback. Any future
+attempt requires a newly agreed concept and one convincing, source-faithful authored loop.
 Inspect actual playback at normal phone and desktop sizes for natural,
 perceptible motion, stable composition and faithful material colors. Obtain
 a visual review before rolling motion out across all current
@@ -75,7 +79,7 @@ link to the establishing recap scene, with art credit separate from narrative.
 
 ## 3. Character moments
 
-The first two scenes are implemented on Sage's and Thom's existing profiles.
+Four scenes are implemented on Sage's, Thom's, Rut's and Dax's existing profiles.
 [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md) records their inspected portrait
 references, source scenes and chronology. The first source-checked comic strip
 is merged as Phase 4 in PR #114.
@@ -90,9 +94,10 @@ relative scale, distinguishing features and session-specific appearance. Check
 hands, ears, equipment, proportions and recognizable face crops before a
 scene goes on a page. Thom's aged appearance must not leak into earlier scenes.
 
-Further candidates: Rut telling Sage his name at breakfast in Session 9, or
+The two additions show Rut telling Sage his name at breakfast in Session 9 and
 Dax's private offer to Norbus in Session 7. The latter includes only those two;
-the other party members did not witness it. In the Session 7 scene the panther
+the other party members did not witness it. The portraits, prose and existing
+profile review checkpoints remain intact. In Sage's Session 7 scene the panther
 is not yet named aloud. These distinctions belong in captions and dialogue too.
 
 **Website placement:** one source-linked illustration within the relevant recap
@@ -158,28 +163,23 @@ retains its existing layout.
 
 ## 6. Short session trailers
 
-**First output:** one 15–30 second Session 7 trailer assembled from approved
-stills, slow camera moves, clean title cards and a closing recap link. The
-emerald chamber, sending stone and road scenes provide a coherent sequence.
-The party did not witness the dragon attack: use the messenger's report as
-text, not invented footage of the attack or dragon.
+**Status: rejected proposal; deferred.** PR #122 prepared a silent Session 7
+montage of existing stills. The user expected natural motion and music or
+speech; the silent treatment did not meet that expectation. The PR was closed
+without merging or shipping. There is no published trailer or player.
 
-Storyboard four or five shots with exact source links and a timed text track
-before rendering. Start with existing art and conventional editing; full
-character/action generation is a separate production choice after a suitable
-video tool and its output quality are established. Do not promise lip-sync,
-consistent multi-shot actors or footage that has not been produced.
+Do not resume this format as the next automatic phase. If it is revisited,
+first agree on a deliberate audiovisual concept: what moves, how music or
+speech contributes, and how the result differs from viewing the stills.
+Review a short actual playback prototype at normal phone and desktop sizes
+before committing to a full trailer. Do not promise natural acting, lip-sync
+or consistent multi-shot characters before a suitable production method has
+been demonstrated.
 
-Export a 1080p landscape MP4 with a WebP poster; make a portrait edit only if
-the crop and titles remain readable. Target a small file (roughly 15 MB or
-less for this length) and use native controls with `preload="none"`. Playback
-is deliberate, including on phones and with reduced motion. Provide an HTML
-transcript; add captions for any speech or meaningful sound. Start silent;
-optional music must be licensed/original, independently muteable and credited.
-
-**Website placement:** an optional player below the recap introduction or in
-a future media collection once several trailers exist. It should not replace
-the fast-loading recap cover or start playing automatically on the homepage.
+Any future production still needs exact source citations, clear distinctions
+between witnessed and reported events, licensed or original audio, deliberate
+native playback, a poster, captions for speech and meaningful sound, and an
+HTML transcript. Keep the recap's still cover and readable prose available.
 
 ## Shared production checklist
 
