@@ -55,11 +55,11 @@ test('phone cast is compact, expands with the keyboard, and remains complete whe
   }
 });
 
-test('the complete recap cast remains available without JavaScript', async ({ browser }) => {
+test('the complete recap cast remains available without JavaScript', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.route('https://**', route => route.abort());
-  await page.goto('http://127.0.0.1:4322/sessions/session-9/');
+  await page.goto(new URL('/sessions/session-9/', baseURL!).href);
   await expect(page.locator('.dramatis-list')).toBeVisible();
   await expect(page.locator('.dramatis-list a')).toHaveCount(14);
   await expect(page.locator('.dramatis-toggle')).toBeHidden();

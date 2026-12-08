@@ -1925,6 +1925,10 @@ body {
   display: block;
 }
 
+.living-session-cover[data-living-cover='clouds'] .living-cover-effects {
+  mix-blend-mode: normal;
+}
+
 .living-cover-toggle {
   position: absolute;
   right: var(--space-3);
@@ -1976,40 +1980,49 @@ body {
 }
 
 .living-session-cover[data-motion-enhanced] .cover-gem-glint {
-  opacity: .025;
-  animation: cover-gem-light 8s ease-in-out -2s infinite;
+  opacity: .12;
+  animation: cover-gem-light 6.8s ease-in-out -1.4s infinite;
 }
 
 .living-session-cover[data-motion-enhanced] .cover-hand-glint {
-  opacity: .02;
-  animation: cover-hand-light 12s ease-in-out -4s infinite;
+  opacity: .08;
+  animation: cover-hand-light 7.6s ease-in-out -2s infinite;
+}
+
+.living-session-cover[data-motion-enhanced] .cover-light-shaft {
+  transform-origin: 1100px 0;
+  animation: cover-shaft-light 6.8s ease-in-out -1.4s infinite;
+}
+
+.living-session-cover[data-motion-enhanced] .cover-stone-reflection {
+  animation: cover-stone-light 6.8s ease-in-out -1.4s infinite;
 }
 
 .living-session-cover[data-motion-enhanced] .cover-candle-flame {
   transform-origin: 302px 293px;
-  opacity: .16;
-  animation: cover-flame 3.7s ease-in-out -1s infinite;
+  opacity: .95;
+  animation: cover-flame 1.9s ease-in-out -.4s infinite;
 }
 
 .living-session-cover[data-motion-enhanced] .cover-candle-halo {
-  opacity: .08;
-  animation: cover-candle-light 4.9s ease-in-out -1.4s infinite;
+  opacity: .4;
+  animation: cover-candle-light 5.4s ease-in-out -.4s infinite;
 }
 
 .living-session-cover[data-motion-enhanced] .cover-candle-reflection {
-  opacity: .025;
-  animation: cover-reflected-light 4.9s ease-in-out -1.4s infinite;
+  opacity: .2;
+  animation: cover-reflected-light 5.4s ease-in-out -.4s infinite;
 }
 
 .living-session-cover[data-motion-enhanced] .cover-cloud {
-  opacity: .035;
-  animation: cover-cloud-drift 49s ease-in-out -12s infinite alternate;
+  opacity: .42;
+  animation: cover-cloud-drift 11s linear -2s infinite alternate;
 }
 
 .living-session-cover[data-motion-enhanced] .cover-cloud-far {
-  opacity: .025;
-  animation-duration: 61s;
-  animation-delay: -38s;
+  opacity: .32;
+  animation-duration: 14s;
+  animation-delay: -7s;
   animation-direction: alternate-reverse;
 }
 
@@ -2023,47 +2036,57 @@ body {
 
 @keyframes cover-dust-drift {
   0% { opacity: 0; transform: translate(0, 0); }
-  20% { opacity: .28; }
-  72% { opacity: .18; }
+  20% { opacity: .65; }
+  72% { opacity: .45; }
   100% { opacity: 0; transform: translate(var(--mote-dx), var(--mote-dy)); }
 }
 
 @keyframes cover-gem-light {
-  0%, 100% { opacity: .025; }
-  47% { opacity: .085; }
-  68% { opacity: .035; }
+  0%, 100% { opacity: .12; }
+  47% { opacity: .38; }
+  68% { opacity: .2; }
 }
 
 @keyframes cover-hand-light {
-  0%, 100% { opacity: .02; }
-  54% { opacity: .065; }
+  0%, 100% { opacity: .08; }
+  54% { opacity: .24; }
+}
+
+@keyframes cover-shaft-light {
+  0%, 100% { opacity: .18; transform: translateX(-22px) rotate(-.8deg); }
+  50% { opacity: .42; transform: translateX(24px) rotate(.8deg); }
+}
+
+@keyframes cover-stone-light {
+  0%, 100% { opacity: .12; }
+  50% { opacity: .38; }
 }
 
 @keyframes cover-flame {
-  0%, 100% { opacity: .12; transform: translateX(0) scale(.98, .97); }
-  24% { opacity: .2; transform: translateX(.8px) scale(1.02, 1.035); }
-  45% { opacity: .15; transform: translateX(-1px) scale(.965, .96); }
-  68% { opacity: .24; transform: translateX(.4px) scale(1.025, 1.045); }
-  85% { opacity: .16; transform: translateX(-.5px) scale(.99, 1); }
+  0%, 100% { opacity: .9; transform: translateX(-2px) rotate(-5deg) scale(.96, .96); }
+  24% { opacity: 1; transform: translateX(3px) rotate(7deg) scale(1.04, 1.12); }
+  45% { opacity: .88; transform: translateX(-3px) rotate(-7deg) scale(.94, .92); }
+  68% { opacity: 1; transform: translateX(4px) rotate(6deg) scale(1.06, 1.14); }
+  85% { opacity: .94; transform: translateX(-1px) rotate(-3deg) scale(.98, 1.04); }
 }
 
 @keyframes cover-candle-light {
-  0%, 100% { opacity: .075; }
-  28% { opacity: .105; }
-  52% { opacity: .08; }
-  76% { opacity: .12; }
+  0%, 100% { opacity: .22; }
+  40% { opacity: .62; }
+  68% { opacity: .3; }
+  82% { opacity: .42; }
 }
 
 @keyframes cover-reflected-light {
-  0%, 100% { opacity: .022; }
-  28% { opacity: .038; }
-  52% { opacity: .026; }
-  76% { opacity: .045; }
+  0%, 100% { opacity: .14; }
+  40% { opacity: .38; }
+  68% { opacity: .18; }
+  82% { opacity: .26; }
 }
 
 @keyframes cover-cloud-drift {
-  from { transform: translateX(-8px); opacity: .025; }
-  to { transform: translateX(10px); opacity: .055; }
+  from { transform: translateX(-100px); opacity: .28; }
+  to { transform: translateX(150px); opacity: .5; }
 }
 
 @media (prefers-reduced-motion: reduce) {

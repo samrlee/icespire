@@ -10,11 +10,11 @@ const { src, alt, motion } = Astro.props;
 const id = `cover-${motion}`;
 // Coordinates refer to the original 1672 × 941 artwork, not the viewport.
 const motes = [
-  [1059, 88, 2.1], [1122, 123, 1.6], [1030, 169, 1.8], [1092, 202, 2.4],
-  [991, 239, 1.9], [1156, 260, 1.6], [1061, 288, 2.3], [973, 316, 1.8],
-  [1104, 343, 1.9], [1008, 376, 2.6], [944, 405, 1.8], [1064, 438, 1.6],
-  [976, 464, 2.3], [903, 493, 1.9], [1026, 523, 1.8], [936, 552, 1.6],
-  [1148, 177, 1.9], [1083, 397, 1.6], [1001, 124, 1.8], [962, 268, 2.1],
+  [1059, 88, 4.6], [1122, 123, 3.8], [1030, 169, 4.1], [1092, 202, 5.2],
+  [991, 239, 4.3], [1156, 260, 3.8], [1061, 288, 4.9], [973, 316, 4.1],
+  [1104, 343, 4.3], [1008, 376, 5.6], [944, 405, 4.1], [1064, 438, 3.8],
+  [976, 464, 4.9], [903, 493, 4.3], [1026, 523, 4.1], [936, 552, 3.8],
+  [1148, 177, 4.3], [1083, 397, 3.8], [1001, 124, 4.1], [962, 268, 4.6],
 ];
 ---
 
@@ -39,25 +39,54 @@ const motes = [
           <clipPath id={`${id}-shaft`}>
             <path d="M956 0H1200L1145 590H790Z" />
           </clipPath>
+          <linearGradient id={`${id}-beam`}>
+            <stop offset="0" stop-color="#ead6ac" stop-opacity="0" />
+            <stop offset=".42" stop-color="#fff2d2" stop-opacity=".48" />
+            <stop offset=".58" stop-color="#fff7e5" stop-opacity=".62" />
+            <stop offset="1" stop-color="#ead6ac" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id={`${id}-falloff`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="white" />
+            <stop offset=".4" stop-color="white" stop-opacity=".8" />
+            <stop offset="1" stop-color="white" stop-opacity="0" />
+          </linearGradient>
+          <radialGradient id={`${id}-reflection`}>
+            <stop offset="0" stop-color="#f4deb1" stop-opacity=".7" />
+            <stop offset="1" stop-color="#f4deb1" stop-opacity="0" />
+          </radialGradient>
+          <mask id={`${id}-fade`}>
+            <rect x="760" y="0" width="500" height="690" fill={`url(#${id}-falloff)`} />
+          </mask>
+          <filter id={`${id}-soft`} x="-40%" y="-10%" width="180%" height="120%">
+            <feGaussianBlur stdDeviation="14" />
+          </filter>
         </defs>
+        <g clip-path={`url(#${id}-shaft)`} mask={`url(#${id}-fade)`}>
+          <path
+            class="cover-light-shaft cover-motion"
+            d="M1034 -40H1190L979 660H786Z"
+            fill={`url(#${id}-beam)`} filter={`url(#${id}-soft)`}
+          />
+        </g>
         <g clip-path={`url(#${id}-shaft)`} class="cover-dust" fill="#e8d9b4">
           {motes.map(([cx, cy, r], i) => (
             <circle
               class="cover-mote cover-motion"
               cx={cx} cy={cy} r={r}
-              style={`--mote-delay:-${i * 1.73}s;--mote-duration:${16 + i % 6 * 2}s;--mote-dx:${-8 - i % 5 * 2}px;--mote-dy:${18 + i % 5 * 4}px`}
+              style={`--mote-delay:-${i * 1.13}s;--mote-duration:${10 + i % 5 * 1.4}s;--mote-dx:${-65 - i % 5 * 14}px;--mote-dy:${i % 3 === 0 ? -92 : 96 + i % 5 * 16}px`}
             />
           ))}
         </g>
+        <ellipse class="cover-stone-reflection cover-motion" cx="768" cy="605" rx="176" ry="48" fill={`url(#${id}-reflection)`} />
         <path
           class="cover-gem-glint cover-motion"
           d="M716 421L781 400L832 421M852 462L878 470"
-          fill="none" stroke="#fff1cd" stroke-width="2.2" stroke-linecap="round"
+          fill="none" stroke="#fff1cd" stroke-width="4" stroke-linecap="round"
         />
         <path
           class="cover-hand-glint cover-motion"
           d="M701 403C721 383 724 343 752 325C779 309 807 315 835 332M871 498C890 468 910 450 932 435"
-          fill="none" stroke="#c6dedd" stroke-width="2.5" stroke-linecap="round"
+          fill="none" stroke="#c6dedd" stroke-width="3.5" stroke-linecap="round"
         />
       </>
     )}
@@ -65,12 +94,12 @@ const motes = [
       <>
         <defs>
           <radialGradient id={`${id}-halo`}>
-            <stop offset="0" stop-color="#ffd27e" stop-opacity=".65" />
-            <stop offset=".4" stop-color="#ffba58" stop-opacity=".22" />
+            <stop offset="0" stop-color="#ffd27e" stop-opacity=".8" />
+            <stop offset=".4" stop-color="#ffba58" stop-opacity=".4" />
             <stop offset="1" stop-color="#ffba58" stop-opacity="0" />
           </radialGradient>
           <radialGradient id={`${id}-reflection`}>
-            <stop offset="0" stop-color="#ffd49a" stop-opacity=".55" />
+            <stop offset="0" stop-color="#ffd49a" stop-opacity=".8" />
             <stop offset="1" stop-color="#ffc174" stop-opacity="0" />
           </radialGradient>
           <linearGradient id={`${id}-flame`} x1="0" y1="1" x2="0" y2="0">
@@ -79,15 +108,16 @@ const motes = [
             <stop offset="1" stop-color="#ffd388" stop-opacity=".2" />
           </linearGradient>
         </defs>
-        <ellipse class="cover-candle-halo cover-motion" cx="302" cy="264" rx="48" ry="68" fill={`url(#${id}-halo)`} />
-        <path
-          class="cover-candle-flame cover-motion"
-          d="M302 289C288 281 295 263 301 238C302 258 315 275 302 289Z"
-          fill={`url(#${id}-flame)`}
-        />
+        <ellipse class="cover-candle-halo cover-motion" cx="302" cy="264" rx="88" ry="120" fill={`url(#${id}-halo)`} />
+        <g class="cover-candle-flame cover-motion">
+          <path d="M302 293C281 281 286 254 298 218C305 244 323 273 302 293Z" fill="#ffbd63" opacity=".65" />
+          <path d="M302 292C288 280 295 253 299 225C304 250 314 277 302 292Z" fill={`url(#${id}-flame)`} />
+          <path d="M302 289C297 281 299 271 302 259C307 273 307 282 302 289Z" fill="#fffbe4" />
+        </g>
         <g class="cover-candle-reflection cover-motion">
-          <ellipse cx="345" cy="501" rx="125" ry="55" fill={`url(#${id}-reflection)`} />
-          <ellipse cx="320" cy="428" rx="58" ry="27" fill={`url(#${id}-reflection)`} />
+          <ellipse cx="345" cy="501" rx="240" ry="110" fill={`url(#${id}-reflection)`} />
+          <ellipse cx="320" cy="428" rx="80" ry="37" fill={`url(#${id}-reflection)`} />
+          <ellipse cx="716" cy="700" rx="90" ry="150" transform="rotate(28 716 700)" fill={`url(#${id}-reflection)`} opacity=".5" />
         </g>
       </>
     )}
@@ -97,15 +127,32 @@ const motes = [
           <clipPath id={`${id}-sky`}>
             <path d="M0 0H850L810 55L741 136L684 113L626 145L596 130L530 176L462 164L394 188L320 177L280 191L204 177L128 186L80 176L0 195Z" />
           </clipPath>
-          <radialGradient id={`${id}-haze`}>
-            <stop offset="0" stop-color="#e0e5e6" stop-opacity=".65" />
-            <stop offset=".65" stop-color="#d2d8d9" stop-opacity=".25" />
-            <stop offset="1" stop-color="#d2d8d9" stop-opacity="0" />
-          </radialGradient>
+          <linearGradient id={`${id}-haze`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a3b0ba" stop-opacity="0" />
+            <stop offset=".3" stop-color="#9caab5" stop-opacity=".85" />
+            <stop offset=".6" stop-color="#c6cfd5" stop-opacity=".7" />
+            <stop offset="1" stop-color="#dce3e6" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id={`${id}-haze-light`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#eef2f3" stop-opacity="0" />
+            <stop offset=".4" stop-color="#eef2f3" stop-opacity=".85" />
+            <stop offset="1" stop-color="#dce3e6" stop-opacity="0" />
+          </linearGradient>
+          <filter id={`${id}-soft`} x="-20%" y="-70%" width="140%" height="240%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
         </defs>
         <g clip-path={`url(#${id}-sky)`}>
-          <ellipse class="cover-cloud cover-motion" cx="245" cy="53" rx="405" ry="116" fill={`url(#${id}-haze)`} />
-          <ellipse class="cover-cloud cover-cloud-far cover-motion" cx="528" cy="22" rx="250" ry="84" fill={`url(#${id}-haze)`} />
+          <path
+            class="cover-cloud cover-motion"
+            d="M-190 49C-110 7-32 24 26 48S127 82 190 51S294 8 352 38S458 81 529 45L575 72C501 123 430 117 356 85S245 71 195 96S83 119 22 91S-99 68-172 90Z"
+            fill={`url(#${id}-haze-light)`} filter={`url(#${id}-soft)`}
+          />
+          <path
+            class="cover-cloud cover-cloud-far cover-motion"
+            d="M115 126C189 88 238 91 299 116S416 150 479 115S585 83 654 109L728 143C638 171 587 131 529 153S408 185 329 155S209 145 136 167Z"
+            fill={`url(#${id}-haze)`} filter={`url(#${id}-soft)`}
+          />
         </g>
       </>
     )}

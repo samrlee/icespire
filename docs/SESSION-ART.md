@@ -74,6 +74,15 @@ cloud haze is clipped to the mine picture's upper-left sky. No figure or
 architecture moves, no mine interior is revealed, and the emerald gains no
 new aura or identified property. Animation is an illustration treatment.
 
+Calibrate motion at a 390-pixel viewport, where the artwork is only about
+358 pixels wide. Dust must visibly drift within a few seconds; small source
+coordinates and very low opacity can produce a running animation that looks
+still. The emerald treatment combines drifting motes with a soft moving light
+shaft and reflected light on the stone palms. The candle has a swaying flame
+and local warm reflections. Separate light and grey cloud wisps use normal
+compositing in the clipped sky, since screen blending washes into pale clouds.
+Keep these changes local; the underlying image never pans, zooms, or changes.
+
 Keep the readable image and its alt text as the content. Effects are hidden
 from assistive technology and do not receive pointer or keyboard events. The
 controller in `src/scripts/living-session-cover.ts` enables the visible control
@@ -88,3 +97,9 @@ anchors. The preset name is not a generic filter for arbitrary art. Verify
 desktop and phone alignment, light/dark themes, keyboard pause/resume,
 reduced motion, hidden/offscreen suspension, no JavaScript and print. Removing
 the optional `motion` field restores the standard still hero.
+
+`tests/browser/living-cover-motion.spec.ts` captures actual rendered effect
+regions at several points within four seconds, excluding the playback control.
+It checks visible pixel and brightness changes while the source image stays
+fixed, under the production Content Security Policy. Inspect the attached
+frames as well: declared animation counts alone do not establish useful motion.
