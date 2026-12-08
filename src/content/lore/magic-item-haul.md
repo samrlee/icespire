@@ -39,10 +39,12 @@ The running inventory:
   Grayshard's dead hand on the road, the second put on the bar by his brother
   Norbus, who had no use for half a pair. **Thom carries one; the other travels
   with the party** and has not been assigned to anyone. The word limit is
-  strict: Thom's first message was cut off one word short of his own name.
+  strict: Thom's first message was cut off one word short of his own name. Dax used a stone to reach Thom outside the
+  shrine and heard back that at least seven orcs had been seen (Session 10).
 - **The temple +1 longsword** — found by Barnaby under a bed frame in the
   priests' sleeping chamber (Session 6). No additional special properties.
-  He kept it when he sold his ordinary longsword in Session 9.
+  He kept it when he sold his ordinary longsword in Session 9. He detected a faint aura on the blade
+  at the roadside camp (Session 10).
 
 ## Suspicious acquisitions (not yet identified)
 
@@ -55,9 +57,18 @@ The running inventory:
   taken off this god's dead (Session 6).
 - **A manticore tail spike** — pulled from a corpse by Rut, who kept it
   without saying why. Now filed alongside a mimic tentacle and a green orc
-  eyeball, optic nerve attached (Session 7).
+  eyeball, optic nerve attached (Session 7). The spike was missing when he
+  searched his pack after leaving the mine. Rut blamed the wererats. What
+  happened to it is unknown (Session 10).
 
 ## Notable mundane gear
+
+- **Rut’s cowbell** — taken from the dead cow in Conyberry’s stable. He had
+  already bought a bell and now has two (Session 10).
+- **Three silver pieces** — Bean found them at the ruined inn’s bar and kept
+  the money and the discovery to herself (Session 10).
+- **Dax’s thrown handaxe** — missed the sentry and fell from the northeastern
+  tower. Recovery is unrecorded (Session 10).
 
 - **A thousand ball bearings** — Barnaby's, scattered across the orcs' only
   way in, and most of what made that fight winnable (Session 6).

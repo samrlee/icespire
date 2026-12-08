@@ -22,7 +22,7 @@ in this one.
    the DM is, the house rules, and the spellings the transcript mangles. Short,
    and it is the one thing you cannot work out by reading the repo.
 3. **[`docs/CAMPAIGN-CANON.md`](docs/CAMPAIGN-CANON.md)** — what is established
-   in play through Session 9, who witnessed it, what was paid, and what is only
+   in play through Session 10, who witnessed it, what was paid, and what is only
    somebody's report. Read it before asserting an in-world fact.
 4. **[`README.md`](README.md)** — the reference manual. Every collection, every
    frontmatter field, the map, the graph, search, the Ask endpoint, the CSP,
@@ -154,7 +154,7 @@ could retrieve.
 **The maps are traced, not invented.** Every map on this site is a measured
 tracing of its official scan in `offical-assets/Maps/`, redrawn in the design
 system's ink — the module's geometry, our palette, and only what the party has
-seen. The eleven undiscovered local maps are still in the old invented style and
+seen. The nine undiscovered local maps are still in the old invented style and
 get redrawn to [`docs/MAP-STYLE.md`](docs/MAP-STYLE.md) on the day they publish.
 Do not compose map geometry by eye; the guide has the coordinate spaces.
 

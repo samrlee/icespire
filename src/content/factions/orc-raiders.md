@@ -28,6 +28,12 @@ established a common motive or command structure for every band in the region.
   white-dragon work. The party did not see the attack or the dragon; no tie
   to a particular band was established (Session 9).
 
+- A wererat guard said the dragon had killed orcs outside the mine. Zeleen
+  connected the attack to the six bodies and said orcs had driven her people
+  out of the Shrine of Savras. Bean, Rut and Sage each reported seeing seven
+  at the shrine. Sage saw two ogres as well. Bean killed the sentry Sage had
+  wounded. Whether he figured in the counts is unknown (Session 10).
+
 ## What they know about the party
 
 The war-leader of the seven stopped dead when it saw Dax and asked whether he

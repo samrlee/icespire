@@ -1,12 +1,16 @@
-sourceSession: session-9
+sourceSession: session-10
 groups:
-  - label: Inside Mountain's Toe's entrance
-    characters: [barnaby, bean-hootwhistle, dax, hamish, rut, sage, thom]
-    location: mountains-toe-gold-mine
-    summary: >-
-      Don-Jon has just led the party in.
-      No rooms or occupants have been observed yet.
+  - label: On the northeastern tower
+    characters: [sage]
+    location: shrine-of-savras
+    summary: Sage has quietly lowered the sentry Bean killed. Phantom waits at the foot of the tower.
+  - label: At the north wall
+    characters: [barnaby, bean-hootwhistle, dax, rut, thom]
+    location: shrine-of-savras
+    summary: Barnaby has stopped outside the gatehouse within speaking distance. Thom has cast Mage Armor. The portcullis is down.
     details:
-      - He wants the interior made safe before providing his completion note; the 150 gp escort reward remains unpaid.
-      - His extra offer covers loose gold found inside, while Thom claimed anything not bolted down. That broader claim was not explicitly accepted.
-      - Nothing has been recovered.
+      - Orcs and ogres still occupy the shrine. Whether anyone else noticed the attack is unknown.
+      - Don-Jon stayed at the mine. The group's 450 gp and any loose property are still outstanding.
+  - label: Hamish’s last sighting
+    characters: [hamish]
+    summary: Hamish held back with Dax and Barnaby when the scouts went ahead. His position after the two moved up is unknown.

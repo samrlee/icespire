@@ -6,7 +6,7 @@ kicker: The story so far
 showCurrentState: true
 ---
 
-_A living reference for Owen's campaign. Last updated: Session 9 (9/18/26)._
+_A living reference for Owen's campaign. Last updated: Session 10 (12/7/26)._
 
 **Setting:** Forgotten Realms, Phandalin region — *Dragon of Icespire Peak*,
 D&D 5e (2014 rules), level cap 6.
@@ -15,6 +15,20 @@ except special ammunition or absurd loads.
 
 ## Open threads
 
+- **Who heard the sentry fall?** Sage lowered him quietly. The scouts each
+  reported seven orcs and Sage saw two ogres. Whether their counts included
+  the sentry and where the others went are open. Dax’s handaxe fell from
+  the tower.
+- **Two promises at Mountain’s Toe.** Will the wererats be able to go home?
+  Zeleen promised Don-Jon would come to no harm. He stayed to negotiate.
+  His **450 gp total** and any loose property are still outstanding. The
+  original miners have yet to be accounted for.
+- **Rut’s missing spike.** He blames the wererats and intends to look for
+  it when they return. Only Rut saw the bodies through the shrine door.
+  Some resembled the wererats.
+- **The stone arrow.** Who laid it beside the trail? A branch struck Thom
+  before he set the tree alight. The scream went unexplained. Dax alone
+  heard the cackle, and Barnaby found illusion magic at the stones.
 - **Don-Jon's employers.** He threatened trouble for Harbin through them but
   never named them. Thom's Zhentarim accusation was not confirmed.
 - **The logging delivery and ranch.** Return to Phandalin for the cart, take
@@ -29,8 +43,8 @@ except special ammunition or absurd loads.
   caught snooping again and singled out Thom. The infiltrators say their faces
   were unseen, but the escape hatch was heard. The three inn searchers' target
   remains unconfirmed. Their two known routes are not a complete tunnel map.
-- **The white dragon.** A messenger reported Umbrage Hill destroyed; the six
-  cold-damaged orcs on the mine road look like further evidence. The party has
+- **The white dragon.** A messenger reported Umbrage Hill destroyed. A guard at the mine
+  reported two visits, and Zeleen connected one to the six dead orcs. The party has
   still not seen the dragon or located its lair. No replacement for Adabra's
   potion workshop has been established.
 - **Harbin's defence of Phandalin.** His earlier jobs found no weapon to kill
@@ -428,3 +442,23 @@ was not explicitly accepted. Don-Jon led the way in, and the party followed.
 **All seven remain Level 3 and received a long rest before leaving Phandalin.
 No mine interior features, treasure, completion note or escort payment have
 been established.**
+
+### Session 10 — A Deed, a Cowbell, and Seven Squeaks (12/7/26)
+
+Two guards escorted the party to **Zeleen Varnaster**. Don-Jon produced his
+deed and asked after his miners. Zeleen said orcs had driven her people from
+the Shrine of Savras. If the party cleared it, the wererats would go home.
+Don-Jon had offered triple for killing them. At Dax’s urging Thom secured
+the same fee for a peaceful departure. Don-Jon stayed behind.
+
+They camped on the road. In the morning Rut found his manticore spike
+missing. Farther on, a stone arrow pointed Thom to a tree with a sack of
+rotten food in it. The sack outlasted the tree. In **Conyberry**, Rut unbuckled
+a bell from a dead cow and Bean pocketed three silver pieces at the ruined
+inn. They spent a wet night under shelter.
+
+At the shrine **Bean, Rut and Sage** each sent Thom a count of seven. Rut
+made his report one squeak at a time. From the western room he looked through
+a hole in a door at a chamber strewn with bodies. Sage saw two ogres through
+the eastern wall. She climbed the northeastern tower and wounded the sentry.
+Dax’s axe missed. Bean’s arrow killed him and Sage caught him as he fell.

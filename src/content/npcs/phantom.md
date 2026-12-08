@@ -7,6 +7,7 @@ note: 'Found Thom''s pack by scent and warned Sage about figures searching town.
 firstAppearance: 7
 portrait: '/images/npcs/phantom.webp'
 portraitCredit: 'AI-generated campaign portrait, based on Sage’s portrait'
+reviewedThrough: session-10
 ---
 
 A black panther who walked out of the underbrush on the road north in Session
@@ -59,3 +60,9 @@ suspicion to the party.
 
 Spent the night with Sage and Bean and had a raw steak at breakfast. Rut's
 feeding warnings continued; Sage later reassured Rut on the road.
+
+## Session 10
+
+Patrolled the road near camp at Sage’s request. Rut tossed him a piece of
+jerky, which he sniffed and left. He scouted with Sage along the shrine’s
+eastern wall and waited at the foot of the northeastern tower when she climbed.

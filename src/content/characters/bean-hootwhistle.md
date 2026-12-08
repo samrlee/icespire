@@ -8,6 +8,7 @@ status: active
 portrait: '/images/characters/bean-hootwhistle.webp'
 tagline: '"I''m Bean!" Loves gold. Finds gold. Keeps gold.'
 traits: ['Loves Gold', 'Sneak Attacker', 'Unauthorized Visits']
+reviewedThrough: session-10
 ---
 
 Bean Hootwhistle is small, cheerful, and extremely good at ending fights and
@@ -58,6 +59,11 @@ acquiring other people's valuables.
   damage looked like the white dragon's work (Session 9).
 - Called Don-Jon Raskin stupid in Halfling during the dispute over his escort.
   He appeared not to understand her (Session 9).
+- Found three silver pieces at the bar in Conyberry’s ruined inn. She pocketed
+  them and kept the find to herself (Session 10).
+- Reported seven orcs to Thom from the west side of the shrine. He brought
+  her the combined reports. From behind Dax, she killed the wounded tower
+  sentry with her shortbow (Session 10).
 
 **House rule:** Owen ruled in Session 7 that Bean can **appraise** valuables —
 an Intelligence check, at disadvantage, always, because she is a thief with an

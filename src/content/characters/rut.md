@@ -8,6 +8,7 @@ status: active
 portrait: '/images/characters/rut.webp'
 tagline: 'Only Sage knows his name. To the others, he is still "Friend."'
 traits: ['Goes by "Friend"', 'Wild Shaper', 'Frees Prisoners', 'Carries a Cursed-Looking Necklace', 'Struggles to Change Back']
+reviewedThrough: session-10
 ---
 
 Rut introduced himself to Thom on the road to Phandalin as "Friend," and the
@@ -81,3 +82,11 @@ allowed her to share it. She has not yet done so.
   reassured him that Phantom would not eat him (Session 9).
 - Examined the six dead orcs with Bean and Hamish; their cold injuries looked
   like the white dragon's work (Session 9).
+- Found his manticore spike missing after leaving the mine. He blamed the
+  wererats and agreed to wait until the return trip to look. The message
+  Thom suggested was never written. Took a dead cow’s bell at Conyberry,
+  his second bell (Session 10).
+- In weasel form he answered Thom’s Message with seven squeaks. Through a hole
+  in a door he saw bodies, some resembling the wererats. He could not fit
+  through. Back in gnome form, he used Minor Illusion to set two orcs arguing
+  by the cooking fires (Session 10).

@@ -18,6 +18,7 @@ illustrations:
     credit: AI-generated character scene · Based on the existing portraits
     sourceSession: session-7
     sourceScene: scene-sec840c7d26
+reviewedThrough: session-10
 ---
 
 The party's other wood elf ranger. Sage would rather calm an animal than kill
@@ -74,6 +75,12 @@ it — but when it comes to it, she doesn't miss.
 - Learned Rut's name privately over breakfast. He gave her permission to tell
   the others; she has not told them yet. Reassured him on the road that Phantom
   would not eat him (Session 9).
+- Let Phantom patrol the roadside camp. From the shrine’s eastern wall she
+  counted seven orcs and spotted two ogres. She reported both sightings to
+  Thom, who later told her of fourteen more orcs (Session 10).
+- Climbed the northeastern tower while Phantom waited below. She wounded
+  the sentry with two daggers, caught him when Bean’s arrow killed him, and
+  lowered him quietly (Session 10).
 
 ## The panther
 

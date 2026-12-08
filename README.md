@@ -36,7 +36,7 @@ This README stays the reference manual for the collections and subsystems below.
 ## Adding content
 
 All content lives as Markdown files — one file per entry. Copy an existing file,
-rename it, and edit. Everything here is the real campaign — Sessions 0–9 as
+rename it, and edit. Everything here is the real campaign — Sessions 0–10 as
 played, with the roster, NPCs, factions, lore and places they turned up in. The
 design system's original sample data is gone; match what is already written
 rather than the shape of a fresh install. [`docs/WRITING-STYLE.md`](docs/WRITING-STYLE.md)
@@ -132,7 +132,7 @@ Campaign Map section of `src/styles/global.css` and follow both themes.
 per site, registered in `registry.ts` with a numbered legend). A sub-map page
 (`/map/<slug>/`) is only built — and only linked from the region map's
 detail panel — while its location's status is `visited`. Every official site
-has a component, including the places the party has not found, but eleven of
+has a component, including the places the party has not found, but nine of
 those are old placeholders rather than publishable tracings. Before revealing
 one after a session, redraw and audit its component and registry entry, then
 flip its location's `status` (`unknown` → `visited` shows both the region
@@ -457,7 +457,7 @@ in the required integrity/Ask suites.
 
 ## Recap artwork
 
-Sessions 0–9 have individual painterly covers. They appear on the recap page,
+Sessions 0–10 have individual painterly covers. They appear on the recap page,
 archive cards, the homepage's latest recap, and session social previews.
 `docs/SESSION-ART.md` records the subjects and art direction;
 `docs/session-cover-art.json` retains generation prompts/briefs and review notes.

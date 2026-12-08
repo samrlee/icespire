@@ -1,12 +1,13 @@
 ---
 name: 'Don-Jon Raskin'
-role: 'Mine escort client'
+role: 'Mine overseer'
 affiliation: 'Employers unnamed'
 status: unresolved
-note: 'Wants safety inside the mine before signing off the escort. His employers remain unnamed.'
+note: 'Stayed at the mine to negotiate. The group’s 450 gp depends on the wererats leaving.'
 firstAppearance: 9
 portrait: '/images/creatures/don-jon-raskin.webp'
 portraitCredit: 'Official D&D Essentials Kit art · Olga Drebas'
+reviewedThrough: session-10
 ---
 
 A human in a leather jacket and an upturned-brim hat, waiting at the Phandalin
@@ -25,9 +26,21 @@ Thom accused him of being Zhentarim; he did not confirm it.
 
 Dax negotiated a separate arrangement. Don-Jon offered **whatever loose gold
 they found inside**; Thom answered that they would take anything not bolted
-down. Acceptance of that broader claim is not established. No gold has been
-recovered and no completion note given.
+down. Don-Jon gave no answer to the wider claim at the entrance.
 
 Bean called him stupid in Halfling. He appeared not to understand. Dax asked
 whether he could fend for himself in a fight, and Don-Jon led the way into the
 mine with the party following. That is where the session ended.
+
+## The deed and the bargain
+
+Don-Jon showed Zeleen his deed and introduced himself as the new overseer.
+He said they had bought the property from Phandalin about five years earlier
+and had lost contact with the miners sent to work it.
+
+He first offered triple Harbin’s fee to kill the wererats. Dax wanted the
+peaceful price in plain words. On his second appeal Thom secured **450 gp
+for the group**, including the escort fee, once the wererats leave. Don-Jon
+also let them take whatever loose property they found. He stayed to negotiate
+while they went to the shrine. The reward, salvage and completion note are
+all outstanding. [The agreement at the mine](/sessions/session-10/#scene-the-price-of-leaving)

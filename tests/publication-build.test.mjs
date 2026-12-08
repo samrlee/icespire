@@ -235,10 +235,11 @@ test('production publication across assembled routes, indexes, maps and navigati
     await symlink(path.join(root, 'node_modules'), path.join(site, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
     await fixtures(site);
     // Review metadata is authored only in this disposable fixture, never inferred.
-    for (const [profile, checkpoint] of [['characters/dax', published[1].id], ['npcs/holia-thornton', published[2].id]]) {
+    for (const [profile, checkpoint] of [['characters/dax', published[1].id], ['npcs/holia-thornton', published[2].id], ['characters/rut', null]]) {
       const file = `src/content/${profile}.md`;
       const original = await readFile(path.join(site, file), 'utf8');
-      await put(site, file, original.replace('---', `---\nreviewedThrough: ${checkpoint}`));
+      const withoutReview = original.replace(/^reviewedThrough:.*\n/m, '');
+      await put(site, file, checkpoint ? withoutReview.replace('---', `---\nreviewedThrough: ${checkpoint}`) : withoutReview);
     }
     await build(site);
     const dist = path.join(site, 'dist');
@@ -485,12 +486,12 @@ test('production publication across assembled routes, indexes, maps and navigati
         assert.ok(search.some(doc => doc.href === `/sessions/${session.id}/`));
         const pager = page.match(/<nav class="session-pager"[\s\S]*?<\/nav>/)?.[0];
         assert.ok(pager);
-        const prev = i === 0 ? 'session-9' : published[i - 1].id;
+        const prev = i === 0 ? 'session-10' : published[i - 1].id;
         assert.ok(pager.includes(`href="/sessions/${prev}/"`));
         if (i + 1 < published.length) assert.ok(pager.includes(`href="/sessions/${published[i + 1].id}/"`));
         else assert.ok(!pager.includes('pager-link next'));
       }
-      assert.ok((await html('sessions/session-9/index.html')).includes(`href="/sessions/${published[0].id}/"`));
+      assert.ok((await html('sessions/session-10/index.html')).includes(`href="/sessions/${published[0].id}/"`));
       assert.ok((await html('index.html')).includes(`href="/sessions/${published.at(-1).id}/"`));
     });
 
@@ -554,7 +555,8 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.ok((await html(`lore/${a.id}/index.html`)).includes(`href="/map/${a.id}/"`));
       assert.ok((await html(`lore/${shut.id}/index.html`)).includes(`href="/map/#${shut.id}"`));
       assert.ok((await html('map/gnomengarde/index.html')).includes('gn-room-walls'));
-      assert.ok(!files.includes(path.join(dist, 'map/mountains-toe-gold-mine/index.html')));
+      assert.ok((await html('map/mountains-toe-gold-mine/index.html')).includes('Zeleen’s chamber'));
+      assert.ok((await html('map/shrine-of-savras/index.html')).includes('Hole in the closed door'));
       assert.ok(!files.some(f => f.includes('offical-assets')));
       const headers = await html('_headers');
       assert.match(headers, /script-src 'self' 'sha256-/);

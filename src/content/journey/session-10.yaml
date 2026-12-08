@@ -1,0 +1,18 @@
+session: 10
+route:
+  - mountains-toe-gold-mine
+  - conyberry
+  - shrine-of-savras
+events:
+  - title: The price of leaving
+    at: mountains-toe-gold-mine
+    kind: social
+    note: Don-Jon agrees to pay the group 450 gp once the wererats leave, even if they walk out alive.
+  - title: A second bell
+    at: conyberry
+    kind: discovery
+    note: The party shelters overnight in the burned town. Rut takes a bell from a dead cow in the stable.
+  - title: The tower sentry
+    at: shrine-of-savras
+    kind: battle
+    note: Sage wounds the northeastern tower sentry with both daggers and catches him when Bean’s arrow kills him.
