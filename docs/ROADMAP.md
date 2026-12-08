@@ -49,6 +49,8 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated journal homepage.** The newest published session leads with its painting, followed by the party’s positions, two earlier recaps and reference links. The campaign introduction and book cover now appear on Story so far. _(Dec 2026)_
+
 - **Recap and atlas layouts.** Encounter figures and cover previews fit their frames, the recap itinerary lists each stop in order, and full session titles wrap. Atlas zoom controls sit below the drawing and tooltips stay inside its edges. _(Dec 2026)_
 
 - **Session 10 local maps** — traced the escorted route inside Mountain’s Toe

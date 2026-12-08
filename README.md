@@ -250,7 +250,7 @@ publishing a recap; do not duplicate the snapshot in campaign prose.
 | --- | --- |
 | `sourceSession` | Published recap ID, such as `session-9`; supplies the as-of number and date |
 | `groups` | One or more groups at the continuation point; separate them when the party splits |
-| `groups[].label` | Short heading for the group's situation |
+| `groups[].label` | Short heading shown on the homepage and in the full update. When the party splits, identify who is where. |
 | `groups[].characters` | Nonempty list of character IDs; no character may repeat across groups |
 | `groups[].summary` | Brief situation grounded in the cited recap |
 | `groups[].details` | Optional plain-text bullet points; preserve knowledge, agreements and payment distinctions |
@@ -315,7 +315,7 @@ paths with mocked retrieval/model calls as well as the passage-selection logic.
 
 Three ways in, because a feature nobody finds may as well not exist: the
 header button (**Search or ask**), an **Ask the chronicle** button in the
-homepage hero, and `⌘K`/`/` as before — all opening the same palette. Opening
+homepage’s Explore row, and `⌘K`/`/` as before — all opening the same palette. Opening
 it empty now shows what the chronicler does, with a few real questions as
 one-click examples, rather than an empty box that only looks like search.
 
@@ -574,8 +574,9 @@ they do not replace physical iPhone or screen-reader testing.
 Each recap opens with its cast: the party who were at the table, then the NPCs
 and factions the session involves, as chips linking to their pages.
 On phones, a Show cast button expands the complete list. Desktop, printing and
-the no-JavaScript fallback retain the full cast. The homepage's latest-recap,
-summary and Ask actions appear before the snapshot and introductory text.
+the no-JavaScript fallback retain the full cast. The homepage features the latest
+published recap, a short continuation point linked to the full campaign update,
+and the two preceding recaps.
 
 Party membership uses optional `charactersPresent` character IDs when supplied.
 An explicit empty array selects no party characters. Otherwise `playersPresent`

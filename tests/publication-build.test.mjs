@@ -632,12 +632,14 @@ groups:
         await build(site);
         for (const route of ['index.html', 'campaign/index.html']) {
           const page = await html(route);
-          for (const sentinel of ['CURRENT_STATE_A', 'CURRENT_STATE_B', 'newer recap is available']) assert.ok(page.includes(sentinel));
-          assert.ok(page.includes(`/sessions/${published[1].id}/`));
-          assert.ok(page.includes('href="/map/#phandalin"'));
+          for (const sentinel of ['CURRENT_GROUP_A', 'CURRENT_GROUP_B', 'newer recap is available']) assert.ok(page.includes(sentinel));
           assert.ok(!page.includes(`/map/#${known.id}`));
         }
         const campaignPage = await html('campaign/index.html');
+        assert.ok((await html('index.html')).includes('href="/campaign/#where-we-left-off"'));
+        for (const detail of ['CURRENT_STATE_A', 'CURRENT_STATE_B', 'href="/map/#phandalin"', `/sessions/${published[1].id}/`]) {
+          assert.ok(campaignPage.includes(detail));
+        }
         assert.ok(campaignPage.indexOf('id="open-threads"') < campaignPage.indexOf('id="the-story-so-far"'));
         const snapshot = JSON.parse(await html('search-index.json')).find(doc => doc.href === '/campaign/#where-we-left-off');
         assert.match(snapshot.text, /As of Session 1004/);

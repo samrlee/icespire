@@ -1,11 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import { isSessionPublished } from '../lib/session-publication';
-import { isMapLocationPublished } from '../lib/map-publication';
+import { getCurrentState } from '../lib/current-state';
 import Base from '../layouts/Base.astro';
-import SessionRecapCard from '../components/SessionRecapCard.astro';
+import SessionCover from '../components/SessionCover.astro';
 import Portrait from '../components/Portrait.astro';
-import CurrentState from '../components/CurrentState.astro';
 import { url } from '../utils/url';
 
 const sessions = (await getCollection('sessions', isSessionPublished)).sort(
@@ -14,102 +13,75 @@ const sessions = (await getCollection('sessions', isSessionPublished)).sort(
 const characters = (await getCollection('characters')).sort((a, b) =>
   a.data.name.localeCompare(b.data.name)
 );
-const npcs = await getCollection('npcs');
-const locations = await getCollection('locations');
-const placesVisited = locations.filter(isMapLocationPublished).length;
-
-// The homepage shows the newest few recaps; the full archive lives on /sessions/.
-const recentSessions = sessions.slice(0, 3);
 const latest = sessions[0];
+const earlierSessions = sessions.slice(1, 3);
+const { source, groups, newerRecap } = await getCurrentState();
 ---
 
 <Base title="Home">
-  <section class="home-hero">
-    <div class="hero-body">
-      <div class="kicker">A campaign journal</div>
-      <h1 class="page-title">Dragon of <span class="gold">Icespire Peak</span></h1>
-      <div class="hero-actions">
-        {latest && <a class="btn-gold" href={url(`/sessions/${latest.id}/`)}>Read the latest recap</a>}
-        <a class="btn-ghost" href={url('/campaign/')}>The story so far</a>
-        <button class="btn-ghost" type="button" data-search-open aria-haspopup="dialog" hidden>
-          Ask the chronicle
-        </button>
+  {latest && (
+    <article class:list={['journal-lead', { 'with-cover': latest.data.cover }]}>
+      <div class="journal-lead-copy">
+        <p class="kicker">Latest recap · Session {latest.data.sessionNumber}</p>
+        <h1>{latest.data.title}</h1>
+        {latest.data.summary && <p class="journal-deck">{latest.data.summary}</p>}
+        <a class="journal-read" href={url(`/sessions/${latest.id}/`)}>
+          Read the latest recap <span aria-hidden="true">→</span>
+        </a>
       </div>
-      <CurrentState />
-      <div class="prose">
-        <p>
-          A white dragon has moved into the region, and the frontier town of Phandalin
-          is hiring anyone reckless enough to take a job from its quest board. This is
-          the running chronicle of the party trying to stay ahead of the storm —
-          session recaps, the story so far, the roster, an NPC directory, and a codex
-          of factions and lore. Kept by the party, for the party.
-        </p>
-      </div>
-      <ul class="hero-stats">
-        <li><span class="stat-num">{sessions.length}</span> sessions logged</li>
-        <li><span class="stat-num">{characters.length}</span> adventurers</li>
-        <li><span class="stat-num">{npcs.length}</span> NPCs recorded</li>
-        <li><span class="stat-num">{placesVisited}</span> places visited</li>
-      </ul>
+      {latest.data.cover && (
+        <SessionCover class="journal-art" src={latest.data.cover.image} alt={latest.data.cover.alt}
+          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) 50vw, 548px"
+          loading="eager" fetchpriority="high" />
+      )}
+    </article>
+  )}
+
+  <section class="journal-note" aria-labelledby="where-we-left-off">
+    <h2 id="where-we-left-off">Where we left off</h2>
+    <div class="journal-positions">
+      {groups.map(group => <p>{group.label}</p>)}
+      {newerRecap && <p>A <a href={url(`/sessions/${newerRecap.id}/`)}>newer recap is available</a>.</p>}
     </div>
-    <a class="hero-cover" href={url('/campaign/')} aria-label="Campaign summary">
-      <img
-        src={url('/images/campaign-cover.jpg')}
-        alt="Dragon of Icespire Peak cover art: two adventurers face a white dragon among snow-covered ruins"
-        width="900"
-        height="1171"
-        loading="eager"
-      />
-    </a>
+    <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
   </section>
 
-  <section class="home-section">
-    <div class="section-head">
-      <div>
-        <div class="kicker">The chronicle</div>
-        <h2 class="section-title">Latest recaps</h2>
+  {earlierSessions.length > 0 && (
+    <section class="journal-earlier" aria-labelledby="earlier-recaps">
+      <div class="section-head">
+        <h2 id="earlier-recaps" class="section-title">Earlier recaps</h2>
+        <a class="section-link" href={url('/sessions/')}>All {sessions.length} recaps →</a>
       </div>
-      <a class="section-link" href={url('/sessions/')}>All {sessions.length} recaps →</a>
-    </div>
-    {
-      recentSessions.length === 0 ? (
-        <p class="prose">No sessions recorded yet. The tale has yet to begin.</p>
-      ) : (
-        <div class="recap-feed">
-          {recentSessions.map((session) => (
-            <SessionRecapCard
-              sessionNumber={session.data.sessionNumber}
-              date={session.data.date}
-              title={session.data.title}
-              excerpt={session.data.summary}
-              href={url(`/sessions/${session.id}/`)}
-              cover={session.data.cover}
-              encounters={session.data.encounters.map((e) => ({
-                name: e.name,
-                image: url(e.image),
-              }))}
-            />
-          ))}
-        </div>
-      )
-    }
-    {
-      sessions.length > recentSessions.length && (
-        <a class="archive-link" href={url('/sessions/')}>
-          Browse the full archive — {sessions.length} recaps and counting
-        </a>
-      )
-    }
-  </section>
+      <div class="journal-pair">
+        {earlierSessions.map(session => (
+          <a class="journal-entry" href={url(`/sessions/${session.id}/`)}>
+            {session.data.cover && (
+              <SessionCover src={session.data.cover.image} alt="" sizes="(max-width: 640px) 24vw, 150px" maximum={480} />
+            )}
+            <div>
+              <p class="kicker">Session {session.data.sessionNumber}</p>
+              <h3>{session.data.title}</h3>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <nav class="journal-explore" aria-label="Explore the chronicle">
+    <h2>Explore</h2>
+    <a href={url('/campaign/')}>Story so far</a>
+    <a href={url('/map/')}>Campaign map</a>
+    <a href={url('/npcs/')}>NPC directory</a>
+    <a href={url('/codex/')}>Codex</a>
+    <button type="button" data-search-open aria-haspopup="dialog" hidden>Ask the chronicle</button>
+  </nav>
 
   {
     characters.length > 0 && (
       <section class="home-section">
         <div class="section-head">
-          <div>
-            <div class="kicker">The party</div>
-            <h2 class="section-title">Souls against the storm</h2>
-          </div>
+          <h2 class="section-title">The party</h2>
           <a class="section-link" href={url('/characters/')}>Full roster →</a>
         </div>
         <div class="party-strip">
@@ -138,35 +110,4 @@ const latest = sessions[0];
     )
   }
 
-  <section class="home-section">
-    <div class="section-head">
-      <div>
-        <div class="kicker">Reference</div>
-        <h2 class="section-title">Explore the chronicle</h2>
-      </div>
-    </div>
-    <div class="explore-grid">
-      <a class="card explore-card" href={url('/map/')}>
-        <h3>Campaign Map</h3>
-        <p>
-          The Phandalin region, hex by hex — every route the party has walked, with
-          pins for battles and discoveries along the way.
-        </p>
-      </a>
-      <a class="card explore-card" href={url('/npcs/')}>
-        <h3>NPC Directory</h3>
-        <p>
-          Allies, threats, and unresolved question marks — everyone the party has met,
-          and where they stand.
-        </p>
-      </a>
-      <a class="card explore-card" href={url('/codex/')}>
-        <h3>Codex</h3>
-        <p>
-          Factions, lore, and the deeper history behind the jobs — from Gnomengarde to
-          the Zhentarim.
-        </p>
-      </a>
-    </div>
-  </section>
 </Base>

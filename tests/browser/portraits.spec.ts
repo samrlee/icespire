@@ -48,20 +48,36 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://**', route => route.abort());
 });
 
-test('homepage actions precede the cover on phones and remain usable', async ({ page, isMobile }) => {
+test('homepage leads with the latest published recap and two earlier entries', async ({ page, isMobile }) => {
+  await page.goto('/sessions/');
+  const newest = (await page.locator('.recap-card h2 a').evaluateAll(links =>
+    links.map(link => ({ title: link.textContent!.trim(), href: link.getAttribute('href')! }))
+  )).slice(0, 3);
   await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(newest[0].title);
+  const read = page.getByRole('link', { name: 'Read the latest recap' });
+  await expect(read).toHaveAttribute('href', newest[0].href);
+  const earlier = page.getByRole('region', { name: 'Earlier recaps' });
+  await expect(earlier.getByRole('heading', { level: 3 })).toHaveText(newest.slice(1).map(entry => entry.title));
+  for (const entry of newest.slice(1)) {
+    const link = earlier.locator('a').filter({ hasText: entry.title });
+    await expect(link).toHaveAttribute('href', entry.href);
+  }
+  const art = page.locator('.journal-art');
+  await expect(art).toHaveAttribute('loading', 'eager');
+  await expect(art).toHaveAttribute('alt', /\S/);
   if (isMobile) {
-    const actions = await page.locator('.hero-actions').boundingBox();
-    const cover = await page.locator('.hero-cover').boundingBox();
-    const state = await page.locator('.current-state').boundingBox();
-    expect(actions!.y + actions!.height).toBeLessThan(state!.y);
-    expect(actions!.y + actions!.height).toBeLessThan(cover!.y);
+    const link = await read.boundingBox();
+    const cover = await art.boundingBox();
+    const note = await page.getByRole('region', { name: 'Where we left off' }).boundingBox();
+    expect(link!.y + link!.height).toBeLessThanOrEqual(cover!.y);
+    expect(cover!.y + cover!.height).toBeLessThanOrEqual(note!.y + 1);
   }
   await page.getByRole('button', { name: 'Ask the chronicle', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Search the chronicle' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Read the latest recap' }).click();
-  await expect(page).toHaveURL(/\/sessions\/session-\d+\/$/);
+  await read.click();
+  await expect(page).toHaveURL(newest[0].href);
 });
 
 test('phone cast is compact, expands with the keyboard, and remains complete when printed', async ({ page, isMobile }) => {

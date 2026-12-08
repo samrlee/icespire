@@ -4,16 +4,19 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://**', route => route.abort());
 });
 
-test('home and campaign show the same sourced current state', async ({ page }) => {
+test('the compact homepage update leads to the complete sourced campaign update', async ({ page }) => {
   await page.goto('/');
   const state = page.getByRole('region', { name: 'Where we left off' });
-  const text = await state.innerText();
-  await expect(state).toContainText('As of Session 10');
-  await expect(state).toContainText('450 gp and any loose property are still outstanding');
+  const positions = await state.locator('.journal-positions p').allTextContents();
+  expect(positions).toHaveLength(2);
+  await expect(state).not.toContainText('450 gp');
+  await state.getByRole('link', { name: 'Session 10 details' }).click();
+  await expect(page).toHaveURL('/campaign/#where-we-left-off');
+  await expect(state.getByRole('heading', { level: 3 })).toHaveText(positions);
   await expect(state.getByRole('link', { name: 'Session 10', exact: true })).toHaveAttribute('href', '/sessions/session-10/');
+  await expect(state).toContainText('450 gp and any loose property are still outstanding');
   await state.getByRole('link', { name: 'Open threads' }).click();
   await expect(page).toHaveURL('/campaign/#open-threads');
-  expect(await page.getByRole('region', { name: 'Where we left off' }).innerText()).toBe(text);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   const open = await page.locator('#open-threads').boundingBox();
   const history = await page.locator('#the-story-so-far').boundingBox();
@@ -24,7 +27,7 @@ test('home and campaign show the same sourced current state', async ({ page }) =
 
 
 test('current-state details stay available in the page and search evidence', async ({ page, request }) => {
-  await page.goto('/');
+  await page.goto('/campaign/');
   const state = page.getByRole('region', { name: 'Where we left off' });
   const details = await state.locator('.current-state-details li').allTextContents();
   expect(details).toHaveLength(2);
