@@ -70,10 +70,12 @@ issue stays open through final review; its older recommendations are historical.
   load responsively and open in full without JavaScript. Storyboard and
   provenance are in [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
 
-- **Illustrated character moments** — four portrait-referenced scenes: Sage's
-  first panther meeting, Thom carrying the emerald, Rut telling Sage his name
-  and Dax's private offer to Norbus. Each appears once on its character's
-  profile with a caption, credit, full view and exact Session 7 or 9 citation.
+- **Illustrated character moments** — the seven-profile series is complete:
+  Sage's first panther meeting, Thom carrying the emerald, Rut telling Sage
+  his name, Dax's private offer to Norbus, Hamish keeping watch, Bean opening
+  the offering chest and Barnaby reviving Dax. Each appears once on its
+  character's profile with a caption, credit, full view and exact Session 6,
+  7, 8 or 9 citation. The first four merged in PRs #113 and #123.
   Shared illustration metadata, source validation and responsive assets cover
   characters and lore. Reference notes are in
   [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
@@ -366,9 +368,10 @@ without shipping. Animation and video are not the next automatic work: any
 retry needs a newly agreed concept and a convincing prototype, with deliberate
 music or speech considered for video, reviewed at normal phone and desktop
 sizes. The artifact studies, first character moments and comic strip merged in
-PRs #112, #113 and #114; the party panorama merged in PR #121. The character
-series now has four still scenes, reusing the existing source-linked profile
-pipeline. Keep the existing decision against a treasury index.
+PRs #112, #113 and #114; the party panorama merged in PR #121 and two more
+character scenes in PR #123. The character series now covers all seven party
+profiles, reusing the existing source-linked illustration pipeline. Keep the
+existing decision against a treasury index.
 
 ### Campaign maps
 

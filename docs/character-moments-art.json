@@ -3,8 +3,8 @@
   "generator": "OpenAI image generation",
   "credit": "AI-generated campaign illustration",
   "format": "Landscape WebP masters, with PNG originals outside the repository",
-  "referenceInspection": "Original Sage, Phantom and Thom references were inspected for the first batch. Rut, Sage, Dax and Norbus original WebP portraits were opened with view_image before generating the second batch. All original portraits are preserved unchanged.",
-  "independentReview": "Art-direction agent independently compared both finals with the portraits and Session 7. Confirmed Sage's face/ears/braids/green-fur-leathers, natural black amber-eyed panther without contact, adult Thom with stubble/navy-gold uniform/dirty cream shirt, credible closed pack and no emerald display or glow. Dawn ridge light does not contradict the sun remaining below the local crags. No correction needed. On December 8, the art-direction reviewer also independently compared the Rut/Sage and Dax/Norbus finals with their portraits and exact Session 9/7 scenes; both passed identity, anatomy, cast, timing and item-state checks without correction.",
+  "referenceInspection": "Original Sage, Phantom and Thom references were inspected for the first batch. Rut, Sage, Dax and Norbus original WebP portraits were opened with view_image before generating the second batch. All original portraits are preserved unchanged. Third batch: Hamish, Bean Hootwhistle, Barnaby and Dax original portraits were viewed before generation; all originals are unchanged.",
+  "independentReview": "Art-direction agent independently compared both finals with the portraits and Session 7. Confirmed Sage's face/ears/braids/green-fur-leathers, natural black amber-eyed panther without contact, adult Thom with stubble/navy-gold uniform/dirty cream shirt, credible closed pack and no emerald display or glow. Dawn ridge light does not contradict the sun remaining below the local crags. No correction needed. On December 8, the art-direction reviewer also independently compared the Rut/Sage and Dax/Norbus finals with their portraits and exact Session 9/7 scenes; both passed identity, anatomy, cast, timing and item-state checks without correction. The final three paintings (Hamish watch, Bean lockwork, Barnaby healing Dax) also passed independent portrait, adult anatomy, source timing/cast and equipment review without repair.",
   "illustrations": [
     {
       "id": "sage-panther",
@@ -164,6 +164,122 @@
       "width": 1672,
       "height": 941,
       "cropNotes": "Preserve full landscape composition on phones and desktop; no detail crop."
+    },
+    {
+      "id": "hamish-keeps-watch",
+      "profile": "hamish",
+      "title": "Watch in the ruins",
+      "image": "/images/moments/hamish-keeps-watch.webp",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-s689dc0dbb5",
+      "caption": "Hamish kept watch from a burned-out house in Phandalin.",
+      "alt": "Hamish sits behind a broken wall in a ruined house, watching the empty street at night.",
+      "references": [
+        "public/images/characters/hamish.webp"
+      ],
+      "prompt": "Create a NEW wide landscape 16:9 narrative painting for an established fantasy campaign website. Use the supplied portrait reference(s) to preserve each exact recognizable identity, physical features, familiar clothing and equipment, but create a new natural pose, setting and composition. Rich traditional oil painting with expressive visible brushwork, tactile materials, cool slate/charcoal shadows, restrained antique-gold highlights and subdued olive/brown local color. Mature atmospheric illustration, NOT photography, CGI, anime or cartoon. Middle-distance composition with readable faces, hands and action; full landscape will be shown on phones. No text, captions, lettering, speech bubbles, logo, border, watermark or parchment. Natural anatomy and believable body weight; no extra fingers, limbs or warped faces. ONE FIGURE ONLY: Hamish, the adult male wood elf ranger in the reference. He is taking a solitary watch inside an old burned-out house in Phandalin at NIGHT. These are OLD weathered ruins, not a new attack: NO active flames, fire, smoke, dragon or recent destruction. Hamish sits upright with his back near a broken stone wall, one knee bent naturally, resting while staying watchful. His longbow is lowered, relaxed beside his knee or held loosely, NOT drawn or aimed. His shortsword stays sheathed. He looks quietly out toward the empty lane through a gap beside the broken wall, watchful but visibly tired, not asleep. Preserve his exact handsome angular masculine face, long brown hair loosely pulled back with loose strands and narrow braids, pointed elf ears, clean-shaven/lightly weathered features, familiar eyes, olive-green worn hooded cloak with hood down, cream sleeves, dark brown fitted leather armor and bracers, quiver, practical boots and small dagger-shaped pendant with a red stone from the portrait. Do not confuse him with female Sage, shorten his hair or add a beard, helmet, whip or new magic. Place him on the left-middle, the rough broken wall framing his body; the right half opens onto a shallow view of an empty town lane and softly indistinct old buildings. This is atmospheric framing, NOT a map or a privileged view inside another building. Cool reflected night light and a restrained hint of distant warm town light make his face and hands readable without a new fire or overt spotlight. No other party members, silhouettes, passersby, enemies, panther or animals. No visible Exchange interior, papers, spy targets or new discovery. Quiet endurance and practical scouting rather than an action pose.",
+      "sourcePNG": "exec-161c5a3d-0233-424e-8ea7-9a4b1fbf300b.png",
+      "sourceFiles": [
+        "src/content/sessions/session-8.md",
+        "src/content/characters/hamish.md"
+      ],
+      "identityChecks": [
+        "Recognizable adult male wood elf face, long swept-back chestnut hair and loose strands, pointed ears, olive cloak, cream sleeves, brown leathers and bracers.",
+        "Familiar lowered longbow/quiver, sheathed shortsword, boots and dagger-shaped pendant; natural seated posture, hands and legs."
+      ],
+      "canonChecks": [
+        "Sitting awake behind a broken wall in an old burned house, not standing patrol or asleep.",
+        "Cold weathered damage has no active fire, smoke, fresh attack or dragon; no cause of the old destruction is asserted.",
+        "Only Hamish appears; the empty lane supplies framing without an Exchange interior, tunnel discovery or other unearned information.",
+        "No S9 whip or new magic; lighting and shallow town background are illustrative, not measured geography or a recorded moon phase."
+      ],
+      "inspection": "Root and independent art-direction reviewer compared the final with the original portrait and exact Session 8 scene. Likeness, seated watch, natural anatomy and source limits pass without repair.",
+      "created": "2026-12-08",
+      "credit": "AI-generated character scene · Based on existing portraits",
+      "transparent_background": false,
+      "asset": "/images/moments/hamish-keeps-watch.webp",
+      "width": 1672,
+      "height": 941,
+      "cropNotes": "Full landscape composition at all viewport sizes; no detail crop."
+    },
+    {
+      "id": "bean-opens-the-offering",
+      "profile": "bean-hootwhistle",
+      "title": "The last locked chest",
+      "image": "/images/moments/bean-opens-the-offering.webp",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s5100d73fb7",
+      "caption": "Bean opened the locked offering chest in the temple’s hidden alcove.",
+      "alt": "Bean works two small thieves’ tools in the lock of a closed chest on a stone pedestal.",
+      "references": [
+        "public/images/characters/bean-hootwhistle.webp"
+      ],
+      "prompt": "Create a NEW wide landscape 16:9 narrative painting for an established fantasy campaign website. Use the supplied portrait reference(s) to preserve each exact recognizable identity, physical features, familiar clothing and equipment, but create a new natural pose, setting and composition. Rich traditional oil painting with expressive visible brushwork, tactile materials, cool slate/charcoal shadows, restrained antique-gold highlights and subdued olive/brown local color. Mature atmospheric illustration, NOT photography, CGI, anime or cartoon. Middle-distance composition with readable faces, hands and action; full landscape will be shown on phones. No text, captions, lettering, speech bubbles, logo, border, watermark or parchment. Natural anatomy and believable body weight; no extra fingers, limbs or warped faces. ONE LIVING FIGURE ONLY: Bean Hootwhistle, the cheerful but focused ADULT female HALFLING rogue of the reference. She stands at a LOW stone pedestal, using TWO simple hand-held thieves' tools, one slim pick and one tension tool, in the single front keyhole of a SMALL CLOSED weathered offering chest. Her attention is on the delicate lock work, with a faint confident familiar smile; not looking at the viewer. Show both hands naturally and clearly, separate fingers gripping the tiny tools. She is a small adult with adult proportions, not a child, gnome, dwarf or elf. Preserve the reference's exact recognizable lightly freckled round/heart-shaped face, lively familiar eyes, tousled curly auburn-brown shoulder-length hair with a few tiny braids/beads, the reference's small subtly pointed halfling ears, burgundy/plum scarf and cloak, cream rolled sleeves, dark fitted leather armor, fingerless gloves/bracers, practical belt, pouches, dark olive trousers and brown boots. No bald head, huge projecting ears, heavy beard, gold crown or new clothing. Scene is a cramped stone ALCOVE barely larger than a closet in an ancient ruined temple; the alcove has a low ceiling with a small air vent if it naturally fits, not an open sky. Chest sits ON a pedestal, not on the floor or a desk. If flanking context is visible, include two small worn stone dwarf devotional idols bent in prayer toward the chest, one on either side; these are miniatures, not living figures, and should not dominate. Focus tightly enough on Bean, the lock and chest to avoid inventing a room map. Lid remains fully CLOSED at this instant while the lock is being opened; NO visible gold, silver, gems, emerald, note, readable writing, lock explosion, traps or magic. The other party members are present elsewhere outside the crop, not witnesses being erased from canon. Soft warm off-frame adventuring light grazes her face and working hands against cool old masonry, with dust and texture but no glowing particles or unnatural effects. Skill and concentration are the subject.",
+      "sourcePNG": "exec-5fdc8394-c577-4908-aa05-3ac339cfc2ad.png",
+      "sourceFiles": [
+        "src/content/sessions/session-7.md",
+        "src/content/characters/bean-hootwhistle.md"
+      ],
+      "identityChecks": [
+        "Recognizable mature halfling face, freckles, auburn-brown curls with small braids/beads, small pointed ears and familiar maroon cowl.",
+        "Cream sleeves, fitted brown leathers, fingerless gloves/bracers, pouches, sheathed dagger and patched trousers match the reference.",
+        "Both hands hold separate small lock tools naturally at the keyhole; adult proportions and focused expression inspected."
+      ],
+      "canonChecks": [
+        "Visible Bean opens the S7 offering chest, not the S8 hatch where she was invisible.",
+        "Small closed chest sits on a pedestal in the cramped alcove, with two miniature praying figures and a ceiling vent.",
+        "No revealed gold, silver, note, emerald or trapped mechanism; no intact emerald statue or new spell.",
+        "Other companions remain outside the tight crop; this illustration does not claim a solo discovery or measured room layout."
+      ],
+      "inspection": "Root and independent art-direction reviewer compared the final with Bean portrait and exact Session 7 scene. Mature identity, natural two-hand lockwork, closed chest and scene staging pass without repair.",
+      "created": "2026-12-08",
+      "credit": "AI-generated character scene · Based on existing portraits",
+      "transparent_background": false,
+      "asset": "/images/moments/bean-opens-the-offering.webp",
+      "width": 1672,
+      "height": 941,
+      "cropNotes": "Full landscape composition at all viewport sizes; no detail crop."
+    },
+    {
+      "id": "barnaby-revives-dax",
+      "profile": "barnaby",
+      "title": "Enough to stand",
+      "image": "/images/moments/barnaby-revives-dax.webp",
+      "sourceSession": "session-6",
+      "sourceScene": "scene-se9e35161b2",
+      "caption": "Barnaby crossed the room and used the last of his Lay on Hands to revive Dax.",
+      "alt": "Barnaby kneels beside the wounded Dax on the temple floor, laying a faintly lit hand on his chest.",
+      "references": [
+        "public/images/characters/barnaby.webp",
+        "public/images/characters/dax.webp"
+      ],
+      "prompt": "Create a NEW wide landscape 16:9 narrative painting for an established fantasy campaign website. Use the supplied portrait reference(s) to preserve each exact recognizable identity, physical features, familiar clothing and equipment, but create a new natural pose, setting and composition. Rich traditional oil painting with expressive visible brushwork, tactile materials, cool slate/charcoal shadows, restrained antique-gold highlights and subdued olive/brown local color. Mature atmospheric illustration, NOT photography, CGI, anime or cartoon. Middle-distance composition with readable faces, hands and action; full landscape will be shown on phones. No text, captions, lettering, speech bubbles, logo, border, watermark or parchment. Natural anatomy and believable body weight; no extra fingers, limbs or warped faces. Exactly TWO figures: Barnaby the blue dragonborn paladin from reference 1, and wounded human Dax from reference 2. A tight, compassionate beat DURING a desperate fight inside a ruined stone temple. Other combatants and companions remain entirely outside this crop; no corpses or extra figures are needed. On the LEFT/middle, Barnaby kneels on one knee beside Dax, leaning forward with quiet urgency and placing ONE natural draconic armored hand firmly on Dax's clothed upper chest while his other hand braces naturally beside him or rests on his own raised knee. Barnaby is already battered and spends the LAST small measure of his healing, not casting a huge miracle. The source describes light in his hands: use ONLY a very subtle warm light directly beneath the contacting hand, illuminating a little cloth and scale, NO beams, floating runes, aura, lightning, particles, fire breath or levitation. Preserve Barnaby's exact recognizable blue-scaled DRAGONBORN head, reptilian long muzzle, pale throat plates, swept backward angular horns and ridge spines, familiar gold eye, heavy practical plate/chain armor, battered off-white tabard with dark blue vertical bands and familiar antique-gold sun-like emblem, dark blue cloak and round pendant. No wings, human hair, human face, halo or extra horns. His sword stays sheathed/out of crop and shield can rest off crop; no new sword property or visible weapon spell. On the RIGHT/lower middle, Dax lies semi-reclined on the stone floor, head supported naturally by his own bundled cloak/shoulder position, eyes just opening as breath returns. Preserve Dax's exact familiar angular human face, short textured brown hair, blue eyes, light scruff, fair skin, lean adult build, dark charcoal-green shirt and worn brown leather vest/straps. He has been hit across the chest; show dust, scuffs and a SMALL dark blood stain on fully clothed chest with no exposed wound, gore, organs or severed limbs. No new armor, shield or helmet. His arms lie naturally, hands relaxed, knees/boots proportionate; he is not dead, not standing, not embracing Barnaby or holding a weapon. Show his face clearly enough to recognize him. Tight landscape framing contains both heads, Barnaby's healing hand and Dax's upper body with space around them. Low warm adventuring light and cool stone shadows, plain ruined masonry in the background, no altar inscriptions, treasure, architectural overview or mapped room invention. Real physical contact and believable anatomy carry the moment; the very faint localized healing light is secondary.",
+      "sourcePNG": "exec-cfa8a601-6767-475e-a394-a72ce9647945.png",
+      "sourceFiles": [
+        "src/content/sessions/session-6.md",
+        "src/content/characters/barnaby.md",
+        "src/content/characters/dax.md"
+      ],
+      "identityChecks": [
+        "Barnaby preserves the familiar blue scales, pale throat plates, swept horns/spined crest, amber eye, battered plate/mail, cream/navy sun-emblem tabard and navy cloak.",
+        "Dax preserves his familiar angular human face, short brown hair, light scruff, fair skin and green/brown practical clothing.",
+        "Kneeling/reclining body weight, natural hands and contacting gauntlet inspected; no drawn weapon or added limb."
+      ],
+      "canonChecks": [
+        "Barnaby kneels to use his remaining Lay on Hands during the ongoing temple fight after Rut revived him.",
+        "Dax is wounded and recovering, not resurrected from death or already standing triumphant.",
+        "Small localized light at the hand is supported by the recap's light-in-his-hands wording; no giant aura, runes, lightning or new sword property.",
+        "Clothed chest has a small blood stain without exposed injury or gore. Other participants remain outside the close crop.",
+        "No later armor/shield purchase, extra living figure, visible emerald or invented room map."
+      ],
+      "inspection": "Root and independent art-direction reviewer compared both original portraits and exact Session 6 source. Likenesses, gauntleted/scaled hands, contact healing light, recovery posture and non-graphic injury pass without repair.",
+      "created": "2026-12-08",
+      "credit": "AI-generated character scene · Based on existing portraits",
+      "transparent_background": false,
+      "asset": "/images/moments/barnaby-revives-dax.webp",
+      "width": 1672,
+      "height": 941,
+      "cropNotes": "Full landscape composition at all viewport sizes; no detail crop."
     }
   ],
   "updated": "2026-12-08"

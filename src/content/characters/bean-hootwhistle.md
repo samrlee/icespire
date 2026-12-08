@@ -8,6 +8,14 @@ status: active
 portrait: '/images/characters/bean-hootwhistle.webp'
 tagline: '"I''m Bean!" Loves gold. Finds gold. Keeps gold.'
 traits: ['Loves Gold', 'Sneak Attacker', 'Unauthorized Visits']
+illustrations:
+  - title: The last locked chest
+    image: /images/moments/bean-opens-the-offering.webp
+    alt: Bean works two small thieves’ tools in the lock of a closed chest on a stone pedestal.
+    caption: Bean opened the locked offering chest in the temple’s hidden alcove.
+    credit: AI-generated character scene · Based on existing portraits
+    sourceSession: session-7
+    sourceScene: scene-s5100d73fb7
 reviewedThrough: session-10
 ---
 

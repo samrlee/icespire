@@ -8,6 +8,14 @@ status: active
 portrait: '/images/characters/barnaby.webp'
 tagline: 'Breath weapon up front, Lay on Hands in the back.'
 traits: ["Dragon's Breath", 'Shield of the Party', 'Front Line', 'Carries the Temple Longsword']
+illustrations:
+  - title: Enough to stand
+    image: /images/moments/barnaby-revives-dax.webp
+    alt: Barnaby kneels beside the wounded Dax on the temple floor, laying a faintly lit hand on his chest.
+    caption: Barnaby crossed the room and used the last of his Lay on Hands to revive Dax.
+    credit: AI-generated character scene · Based on existing portraits
+    sourceSession: session-6
+    sourceScene: scene-se9e35161b2
 reviewedThrough: session-10
 ---
 

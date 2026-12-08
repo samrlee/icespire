@@ -1,11 +1,11 @@
 # Illustrated character moments
 
 Created December 7, 2026 as Phase 3 of [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md),
-extended December 8 with Rut's and Dax's scenes. Four landscape scenes extend
-the painterly recap and artifact series. The
-existing portraits remain the identity references and profile portraits.
-Each new scene appears once, after its character's prose, with a direct source
-scene citation and a full-illustration link.
+extended December 8 with Rut's, Dax's, Hamish's, Bean's and Barnaby's scenes.
+Seven landscape scenes complete the series with one illustration on each party
+profile. The existing portraits remain the identity references and profile
+portraits. Each scene appears once, after its character's prose, with a direct
+source scene citation and a full-illustration link.
 
 ## Reference sheet
 
@@ -15,8 +15,11 @@ scene citation and a full-illustration link.
 | Panther | Sage's portrait and `public/images/npcs/phantom.webp` | Black coat with subtle rosettes, broad muzzle, rounded ears, amber eyes and natural big-cat proportions | No collar, saddle or aura. He is not yet named aloud in Session 7. |
 | Thom | `public/images/characters/thom.webp` | Recognizable adult half-elf face, short tousled brown hair, pointed ears, light stubble, torn navy/gold uniform, dirty cream shirt, loose tie and pack | Twenty-two after the Session 5 aging. The emerald stays inside the closed pack; no visible gem, glow or spell. His companions are ahead outside the crop. |
 | Rut | `public/images/characters/rut.webp` | Small forest gnome, familiar bald head, large ears, brown eyes, leaf-textured cloak and bare feet | His breakfast conversation is with Sage. Preserve his small scale beside her; the rest of the party is outside the composition. |
-| Dax | `public/images/characters/dax.webp` | Familiar human face, short brown hair, light scruff, dark practical clothes and sheathed sword | His private offer includes only Dax and Norbus. No other party member witnesses the payment. |
+| Dax | `public/images/characters/dax.webp` | Familiar human face, short brown hair, light scruff, dark practical clothes and sheathed sword | His private offer includes only Dax and Norbus. No other party member witnesses the payment. In the earlier healing scene he is wounded; do not add gear acquired after that fight. |
 | Norbus | `public/images/npcs/norbus-ithermel.webp` | Broad dwarf face, long brown beard, worn shirt and leather vest | Keep the private conversation separate from the party's earlier payment. A closed purse does not establish a visible coin count. |
+| Hamish | `public/images/characters/hamish.webp` | Familiar wood elf face, pointed ears, long brown hair, green cloak, leather gear, bow and quiver | Seated behind a broken wall at night. Keep the street empty; do not invent a visible pursuer or a view into the Exchange. |
+| Bean | `public/images/characters/bean-hootwhistle.webp` | Small halfling proportions, curly auburn hair, freckles, burgundy scarf, leather gear and fingerless gloves | Both thieves' tools work at the chest's lock. The chest remains closed; its contents and note are not visible in this moment. |
+| Barnaby | `public/images/characters/barnaby.webp` | Blue-gray dragonborn scales, horn silhouette, familiar armored proportions, pale tabard and dark cloak | Kneeling beside the wounded Dax during the Session 6 fight. Keep the hand light faint and local; do not add another spell or a weapon acquired later. |
 
 The scene compositions and landscape details are illustrative, not measured
 maps or new facts about the figures. Preserve the established chronological
@@ -61,6 +64,32 @@ come from their existing portraits. The purse and staging illustrate the
 recorded payment without inventing an exact visible arrangement of coins or
 adding witnesses.
 
+**Watch in the ruins** — Session 8, `scene-s689dc0dbb5`:
+
+> Hamish kept watch from a burned-out house in Phandalin.
+
+Hamish is seated behind the broken wall with his bow at rest. The empty street
+and distant buildings provide illustrative framing, not a measured view of
+Phandalin. No other party member, pursuer or hidden figure is added.
+
+**The last locked chest** — Session 7, `scene-s5100d73fb7`:
+
+> Bean opened the locked offering chest in the temple’s hidden alcove.
+
+The painting catches the work at the lock, before the lid opens. Two small
+tools meet the same mechanism; the small chest, pedestal and miniature praying
+figures follow the source scene. Surface designs remain interpretive and do
+not supply readable inscriptions or reveal the contents early.
+
+**Enough to stand** — Session 6, `scene-se9e35161b2`:
+
+> Barnaby crossed the room and used the last of his Lay on Hands to revive Dax.
+
+Barnaby's hand rests on Dax's chest with a restrained warm light. The image
+isolates the recorded healing moment from the wider fight, with no invented
+combatants in the background. The armor, faces and scale follow their existing
+portraits; the light illustrates Lay on Hands without adding another effect.
+
 ## Assets and review
 
 Final masters live in `public/images/moments/`:
@@ -69,10 +98,14 @@ Final masters live in `public/images/moments/`:
 - `thoms-burden.webp`
 - `rut-tells-sage.webp`
 - `daxs-private-offer.webp`
+- `hamish-keeps-watch.webp`
+- `bean-opens-the-offering.webp`
+- `barnaby-revives-dax.webp`
 
 Keep each landscape aspect ratio to preserve the space between the figures
 and their full poses. Responsive variants reuse the existing illustration
-asset pipeline; the two additions need no new schema, component or runtime.
+asset pipeline; the three final additions need no new schema, component or
+runtime. All seven profiles now have one scene.
 
 Exact generation prompts, repository-relative portrait references, original
 PNG filenames, identity/anatomy checks and independent review notes are in
