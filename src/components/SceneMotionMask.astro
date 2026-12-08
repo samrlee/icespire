@@ -1,0 +1,12 @@
+---
+import type { SceneMask } from '../lib/scene-motion';
+interface Props { id: string; shapes: SceneMask[]; clip?: boolean }
+const { id,shapes,clip=false }=Astro.props;
+---
+<defs>
+  {shapes.map((shape,index)=><filter id={`${id}-feather-${index}`} x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation={shape.feather}/>{shape.inward&&<feComponentTransfer><feFuncA type="linear" slope="2" intercept="-1"/></feComponentTransfer>}</filter>)}
+  <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941">
+    {shapes.map((shape,index)=>shape.path?<path d={shape.path} fill="white" filter={`url(#${id}-feather-${index})`}/>:shape.ellipse?<ellipse cx={shape.ellipse[0]} cy={shape.ellipse[1]} rx={shape.ellipse[2]} ry={shape.ellipse[3]} fill="white" filter={`url(#${id}-feather-${index})`}/>:shape.rect&&<rect x={shape.rect[0]} y={shape.rect[1]} width={shape.rect[2]} height={shape.rect[3]} fill="white" filter={`url(#${id}-feather-${index})`}/>)}
+  </mask>
+  {clip&&<clipPath id={`${id}-clip`}>{shapes.map(shape=>shape.path?<path d={shape.path}/>:shape.ellipse?<ellipse cx={shape.ellipse[0]} cy={shape.ellipse[1]} rx={shape.ellipse[2]} ry={shape.ellipse[3]}/>:shape.rect&&<rect x={shape.rect[0]} y={shape.rect[1]} width={shape.rect[2]} height={shape.rect[3]}/>)}</clipPath>}
+</defs>

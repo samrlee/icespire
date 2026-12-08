@@ -75,9 +75,13 @@ for (const route of ['/sessions/session-9/', '/campaign/']) {
     await expect(prose.locator('p').last()).toBeVisible();
     if (route.startsWith('/sessions/')) {
       await expect(page.locator('.session-cover')).toBeHidden();
-      await expect(page.locator('.living-cover-toggle, .living-cover-effects')).toHaveCount(0);
+      await expect(page.locator('.living-session-cover button, .living-session-cover input')).toHaveCount(0);
+      await expect(page.locator('.scene-motion-effects')).toBeHidden();
+      await expect(page.locator('[data-scene-motion-preference]')).toBeHidden();
       await expect.poll(() => page.locator('.living-session-cover').evaluate(element => element
         .getAnimations({ subtree: true }).filter(animation => animation.playState === 'running').length)).toBe(0);
+      await expect.poll(() => page.locator('.scene-motion-effects').evaluate((element: SVGSVGElement) =>
+        !element.querySelector('animate, animateTransform, animateMotion') || element.animationsPaused())).toBe(true);
       await expect(page.locator('.reading-position')).toBeHidden();
       await expect(page.locator('.session-meta')).toBeVisible();
       await expect(page.locator('.dramatis')).toBeVisible();

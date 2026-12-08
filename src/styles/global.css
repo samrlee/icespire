@@ -386,6 +386,50 @@ body {
   color: var(--link-hover);
 }
 
+.scene-motion-preference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+}
+
+.scene-motion-preference[hidden],
+.scene-motion-description[hidden] {
+  display: none;
+}
+
+.scene-motion-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.scene-motion-label:has(input:disabled) {
+  cursor: default;
+}
+
+.scene-motion-label input {
+  margin: 0;
+  accent-color: var(--accent-gold);
+}
+
+.scene-motion-label input:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+@media print {
+  .scene-motion-preference { display: none !important; }
+}
+
 /* ---------- Search: header trigger + ⌘K palette ---------- */
 
 .search-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
@@ -2012,27 +2056,30 @@ body {
   .lore-illustration figcaption { padding: var(--space-4); }
 }
 
-/* A finite camera move, clipped inside the unchanged illustration frame. */
+/* Natural scene pilots: the original painting stays entirely still. */
 .living-session-cover {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
 }
-
-.living-session-cover > img {
-  border: 0;
-  border-radius: 0;
-  transform-origin: 50% 50%;
+.living-session-cover > img { border: 0; border-radius: 0; }
+.scene-motion-effects {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  display: none;
+  pointer-events: none;
 }
-
+.scene-motion-effects [data-scene-mote] { opacity: 0; }
+.living-session-cover[data-motion-state='playing'] .scene-motion-effects,
+.living-session-cover[data-motion-state='paused'] .scene-motion-effects { display: block; }
 @media (prefers-reduced-motion: reduce) {
-  .living-session-cover > img { transform: none !important; }
+  .scene-motion-effects { display: none !important; }
 }
-
 @media print {
   .session-cover { display: none; }
-  .living-session-cover > img { transform: none !important; }
 }
 
 .session-title {
