@@ -31,7 +31,7 @@ test('the briefing uses the shared continuation point and cites unpaid work and 
   await expect(page.locator('#name-boundary')).toContainText('She has not yet done so');
   await expect(page.locator('#next-jobs')).toContainText('neither journey nor collection');
   await expect(page.locator('#name-boundary').getByRole('link')).toHaveAttribute('href', '/sessions/session-9/#scene-sc1f02db775');
-  await page.goto('/');
+  await page.goto('/campaign/');
   expect(await page.getByRole('region', { name: 'Where we left off' }).innerText()).toBe(text);
 });
 

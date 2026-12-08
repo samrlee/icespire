@@ -1,10 +1,10 @@
 sourceSession: session-10
 groups:
-  - label: On the northeastern tower
+  - label: Sage on the northeastern tower of the Shrine of Savras
     characters: [sage]
     location: shrine-of-savras
     summary: Sage has quietly lowered the sentry Bean killed. Phantom waits at the foot of the tower.
-  - label: Outside the shrine
+  - label: The rest of the party outside the shrine
     characters: [barnaby, bean-hootwhistle, dax, hamish, rut, thom]
     location: shrine-of-savras
     summary: Barnaby has stopped outside the gatehouse within speaking distance. Thom has cast Mage Armor. The portcullis is down.

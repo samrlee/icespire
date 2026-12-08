@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import CurrentState from '../components/CurrentState.astro';
+import { url } from '../utils/url';
 
 interface Props {
   frontmatter: {
@@ -24,7 +25,19 @@ const showToc = toc.length >= 3;
 
 <Base title={frontmatter.title} description={frontmatter.description} printable>
   {frontmatter.kicker && <div class="kicker">{frontmatter.kicker}</div>}
-  {frontmatter.showCurrentState && <h1 class="page-title" id="campaign-summary">{frontmatter.title}</h1>}
+  {frontmatter.showCurrentState && (
+    <header class="campaign-intro">
+      <div>
+        <h1 class="page-title" id="campaign-summary">{frontmatter.title}</h1>
+        <p>A white dragon has moved into the region, and the frontier town of Phandalin
+          is hiring anyone reckless enough to take a job from its quest board.
+          This is the running chronicle of the party trying to stay ahead of the storm.</p>
+      </div>
+      <img src={url('/images/campaign-cover.jpg')}
+        alt="Two adventurers face a white dragon among snow-covered ruins on the campaign book cover."
+        width="900" height="1171" />
+    </header>
+  )}
   {showToc && (
     <details class="doc-toc doc-toc-mobile">
       <summary>On this page</summary>
