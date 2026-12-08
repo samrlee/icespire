@@ -1,24 +1,24 @@
 /** Source-space masks, inspected against these exact 1672 × 941 paintings. */
-export type SceneMask = { feather: number; path?: string; ellipse?: [number,number,number,number]; rect?: [number,number,number,number]; inward?: boolean };
+export type SceneMask = { feather: number; bounds?: [number,number,number,number]; path?: string; ellipse?: [number,number,number,number]; rect?: [number,number,number,number]; inward?: boolean };
 type LightScene = { kind: 'light'; name: string; flames: SceneMask[]; reflections: SceneMask[]; coupling: number };
 type DustScene = { kind: 'dust'; name: string; beam: SceneMask; motes: [number,number,number][] };
 type TextureScene = { kind: 'texture'; name: string; mask: SceneMask; mode: 'displace'|'translate'; amplitude: number; duration: number; frequency?: string; seed?: number; horizontal?: boolean };
 export type SceneMotion = LightScene | DustScene | TextureScene;
-const flame8: SceneMask = {path:'M302 230C303 244 315 262 313 278C311 290 304 295 299 289C288 282 290 265 295 249Z',feather:1.8};
+const flame8: SceneMask = {bounds:[288,230,27,65],path:'M302 230C303 244 315 262 313 278C311 290 304 295 299 289C288 282 290 265 295 249Z',feather:1.8};
 const sceneMotion: Record<string,SceneMotion> = {
   '/images/sessions/session-0.webp': {
     kind:'light',name:'candle',coupling:.33,
-    flames:[{path:'M1356 0C1352 22 1346 37 1356 58C1368 87 1330 91 1341 139C1345 164 1354 179 1368 179C1389 161 1383 129 1387 109C1392 75 1365 43 1362 0Z',feather:3}],
+    flames:[{bounds:[1330,0,65,180],path:'M1356 0C1352 22 1346 37 1356 58C1368 87 1330 91 1341 139C1345 164 1354 179 1368 179C1389 161 1383 129 1387 109C1392 75 1365 43 1362 0Z',feather:3}],
     reflections:[{ellipse:[1390,392,180,85],feather:25},{ellipse:[1420,495,160,55],feather:30}],
   },
   '/images/sessions/session-1.webp': {
     kind:'light',name:'campfire',coupling:.33,
-    flames:[{path:'M131 529C104 575 132 607 153 628C94 650 109 701 128 728C95 758 66 800 71 846L331 874C333 832 295 801 282 773C283 729 248 707 240 669C223 643 208 605 181 585C180 616 161 623 156 604Z',feather:5}],
+    flames:[{bounds:[66,529,269,345],path:'M131 529C104 575 132 607 153 628C94 650 109 701 128 728C95 758 66 800 71 846L331 874C333 832 295 801 282 773C283 729 248 707 240 669C223 643 208 605 181 585C180 616 161 623 156 604Z',feather:5}],
     reflections:[{ellipse:[174,829,180,70],feather:20},{ellipse:[420,803,105,67],feather:24}],
   },
   '/images/sessions/session-2.webp': {
     kind:'light',name:'lantern',coupling:.33,
-    flames:[{path:'M133 405L177 407L175 462L129 461Z',feather:2}],
+    flames:[{bounds:[129,405,48,57],path:'M133 405L177 407L175 462L129 461Z',feather:2}],
     reflections:[{ellipse:[76,418,68,87],feather:25}],
   },
   '/images/sessions/session-3.webp': {
@@ -52,3 +52,16 @@ const sceneMotion: Record<string,SceneMotion> = {
   },
 };
 export function sceneMotionFor(source: string): SceneMotion | undefined { return sceneMotion[source]; }
+
+/** Shared, phase-aligned source-light gains are emitted into native SVG. */
+export function sceneLightSignals(count: number, coupling: number) {
+  const flame = [.98,.92,1.03,.94,.87,.99,1.04,.96,.90,1.01,.95,.82,.94,1.02,.97,.91,1.06,.99,.93,1.01,.88,.96,1.03,.95,.89,.99,1.05,.97,.92,1.01,.96,.98];
+  const core = flame.slice(0,-1);
+  const flames = Array.from({length:count},(_,index) => {
+    const shift = Math.floor(index * core.length / count);
+    const signal = core.map((_,position) => core[(position+shift)%core.length]);
+    return [...signal,signal[0]];
+  });
+  const reflection = flame.map((_,index) => 1 + (flames.reduce((sum,signal)=>sum+signal[index],0)/flames.length-.98)*coupling);
+  return {flames,reflection,duration:9700};
+}

@@ -1,10 +1,12 @@
 ---
 import SessionCover from './SessionCover.astro';
 import SceneMotionMask from './SceneMotionMask.astro';
-import { sceneMotionFor } from '../lib/scene-motion';
+import SceneLightFilter from './SceneLightFilter.astro';
+import { sceneMotionFor, sceneLightSignals } from '../lib/scene-motion';
 interface Props { src: string; alt: string }
 const { src,alt }=Astro.props;
 const motion=sceneMotionFor(src);
+const lightSignals=motion?.kind==='light'?sceneLightSignals(motion.flames.length,motion.coupling):undefined;
 const sizes='(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px';
 const id=`scene-${src.split('/').at(-1)?.replace(/\W/g,'-')}`;
 const splines='.4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1';
@@ -27,9 +29,10 @@ const filterBox = (() => {
     <SessionCover src={src} alt={alt} sizes={sizes} loading="eager" fetchpriority="high"/>
     <svg class="scene-motion-effects" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       {motion.kind==='light'&&<>
-        {motion.flames.map((mask,index)=><><SceneMotionMask id={`${id}-flame-${index}`} shapes={[mask]}/><g mask={`url(#${id}-flame-${index})`}><image class="scene-flame-pixels" data-source-pixels x="0" y="0" width="1672" height="941" preserveAspectRatio="none"/></g></>)}
+        {motion.flames.map((mask,index)=><><SceneMotionMask id={`${id}-flame-${index}`} shapes={[mask]}/><SceneLightFilter id={`${id}-flame-light-${index}`} shapes={[mask]} gains={lightSignals!.flames[index]} duration={lightSignals!.duration}/><g mask={`url(#${id}-flame-${index})`}><image class="scene-flame-pixels" data-source-pixels x="0" y="0" width="1672" height="941" preserveAspectRatio="none" filter={`url(#${id}-flame-light-${index})`}/></g></>)}
         <SceneMotionMask id={`${id}-reflections`} shapes={motion.reflections}/>
-        <g mask={`url(#${id}-reflections)`}><image class="scene-reflection-pixels" data-source-pixels x="0" y="0" width="1672" height="941" preserveAspectRatio="none"/></g>
+        <SceneLightFilter id={`${id}-reflection-light`} shapes={motion.reflections} gains={lightSignals!.reflection} duration={lightSignals!.duration}/>
+        <g mask={`url(#${id}-reflections)`}><image class="scene-reflection-pixels" data-source-pixels x="0" y="0" width="1672" height="941" preserveAspectRatio="none" filter={`url(#${id}-reflection-light)`}/></g>
       </>}
       {motion.kind==='dust'&&<>
         <SceneMotionMask id={`${id}-beam`} shapes={[motion.beam]}/>
