@@ -193,10 +193,16 @@ for (const [number, detail] of details.entries()) {
     const initial = await renderSceneFrame(page, cover, 0);
     const frame = await cover.boundingBox();
     const measurements = [];
+    const adjacentMeasurements = [];
+    let previousFrame = initial;
+    let previousTime = 0;
     const outside: SourceRegion = number === 9 ? [1450, 750, 150, 150] : [20, 20, 100, 100];
     for (const time of [1100, 2700, 3900]) {
       const sample = await renderSceneFrame(page, cover, time);
       measurements.push({ time, ...await pixelChange(initial, sample, detail.region) });
+      adjacentMeasurements.push({ from: previousTime, to: time, ...await pixelChange(previousFrame, sample, detail.region) });
+      previousFrame = sample;
+      previousTime = time;
       expect((await pixelChange(initial, sample, outside)).changed, 'subjects outside the local effect must remain fixed').toBe(0);
       await expect(image).toHaveCSS('transform', 'none');
       await expect(image).toHaveCSS('filter', 'none');
@@ -205,13 +211,16 @@ for (const [number, detail] of details.entries()) {
       await testInfo.attach(`session-${number}-${time}ms.png`, { body: sample, contentType: 'image/png' });
     }
     const strongest = [...measurements].sort((a, b) => b.meanChannelDifference - a.meanChannelDifference)[0];
-    const evidence = { session: number, project: testInfo.project.name, viewport: page.viewportSize(), sourceRegion: detail.region, productionCspApplied: true, browserErrors, measurements };
+    const evidence = { session: number, project: testInfo.project.name, viewport: page.viewportSize(), sourceRegion: detail.region, productionCspApplied: true, browserErrors, measurements, adjacentMeasurements };
     await testInfo.attach(`session-${number}-scene-measurements.json`, { body: JSON.stringify(evidence, null, 2), contentType: 'application/json' });
     await testInfo.attach(`session-${number}-initial.png`, { body: initial, contentType: 'image/png' });
     console.log('[recap-scene-pixels]', JSON.stringify(evidence));
     expect(browserErrors).toEqual([]);
     expect(strongest.changedFraction, 'the physical scene detail must visibly change within four seconds').toBeGreaterThan(detail.minimumChanged);
     expect(strongest.meanChannelDifference, 'local life must affect visible pixels rather than animation counts alone').toBeGreaterThan(detail.minimumDifference);
+    const visiblePairs = adjacentMeasurements.filter(measurement =>
+      measurement.changedFraction > detail.minimumChanged && measurement.meanChannelDifference > detail.minimumDifference);
+    expect(visiblePairs.length, 'local life must continue changing after the initial source-copy frame appears').toBeGreaterThanOrEqual(2);
     expect(await image.evaluate((element: HTMLImageElement) => element.currentSrc)).toBe(source);
     expect(await image.evaluate(element => element.getAnimations().length)).toBe(0);
   });
