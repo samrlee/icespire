@@ -65,16 +65,20 @@ async function pixelChange(before: Buffer, after: Buffer, region: typeof covers[
   };
 }
 
-test.beforeEach(async ({ page }) => {
-  await page.route('**/*', async route => {
-    if (route.request().url().startsWith('https://')) {
-      await route.abort();
-    } else if (route.request().resourceType() === 'document') {
-      const response = await route.fetch();
-      await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': productionCsp } });
-    } else {
-      await route.continue();
-    }
+test.beforeEach(async ({ page, baseURL }) => {
+  if (!baseURL) throw new Error('Configure a local preview baseURL for the production-CSP motion checks');
+  // WebKit applies upgrade-insecure-requests to HTTP loopback assets too.
+  // Give the document and its same-origin assets a secure browser origin,
+  // while the route fetches the real build from the configured local server.
+  // Other HTTPS hosts remain blocked, as in the font/CSP regression fixture.
+  await page.route('https://**', route => route.abort());
+  await page.route('https://chronicle.test/**', async route => {
+    const target = new URL(route.request().url());
+    const response = await route.fetch({ url: new URL(target.pathname + target.search, baseURL).href });
+    await route.fulfill({ response, headers: {
+      ...response.headers(),
+      ...(route.request().resourceType() === 'document' ? { 'content-security-policy': productionCsp } : {}),
+    } });
   });
   await page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', event => {
@@ -89,7 +93,7 @@ for (const scene of covers) {
     const browserErrors: string[] = [];
     page.on('console', message => { if (message.type() === 'error') browserErrors.push(message.text()); });
     page.on('pageerror', error => browserErrors.push(error.message));
-    const response = await page.goto(`/sessions/session-${scene.number}/`);
+    const response = await page.goto(`https://chronicle.test/sessions/session-${scene.number}/`);
     expect(response?.headers()['content-security-policy']).toBe(productionCsp);
     await page.evaluate(() => document.fonts.ready);
     const cover = page.locator(`.living-session-cover[data-living-cover="${scene.preset}"]`);
