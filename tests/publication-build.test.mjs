@@ -168,6 +168,17 @@ test('production publication across assembled routes, indexes, maps and navigati
     for (const item of ['src', 'public', 'docs', 'integrations', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
       await cp(path.join(root, item), path.join(site, item), { recursive: true });
     }
+    // Dependencies are reused through a symlink, but Astro's default
+    // node_modules/.astro cache contains parsed content. Keep every fixture's
+    // mutable content and Vite caches inside its disposable directory so a
+    // parallel real build can never read synthetic campaign entries.
+    const configPath = path.join(site, 'astro.config.mjs');
+    const config = await readFile(configPath, 'utf8');
+    const configStart = 'export default defineConfig({';
+    assert.equal(config.split(configStart).length, 2, 'fixture cache override needs the expected config entry point');
+    await writeFile(configPath, config.replace(configStart, `${configStart}
+  cacheDir: './.publication-cache/',
+  vite: { cacheDir: './.publication-vite-cache/' },`));
     await symlink(path.join(root, 'node_modules'), path.join(site, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
     await fixtures(site);
     // Review metadata is authored only in this disposable fixture, never inferred.
@@ -187,6 +198,13 @@ test('production publication across assembled routes, indexes, maps and navigati
     const sitemap = (await Promise.all(files.filter(f => /sitemap.*\.xml$/.test(f)).map(f => readFile(f, 'utf8')))).join('\n');
     const textFiles = files.filter(f => /\.(html|json|xml|js|txt)$/.test(f));
     const allText = (await Promise.all(textFiles.map(f => readFile(f, 'utf8')))).join('\n');
+
+    await t.test('fixture content cache stays in its disposable directory', async () => {
+      const cache = await readFile(path.join(site, '.publication-cache/data-store.json'), 'utf8');
+      for (const session of [...drafts, ...published]) {
+        assert.ok(cache.includes(session.id), `isolated content cache contains ${session.id}`);
+      }
+    });
 
     await t.test('plain, nested and YAML-comment drafts emit no artifacts or public contributions', () => {
       for (const draft of drafts) {
@@ -220,6 +238,8 @@ test('production publication across assembled routes, indexes, maps and navigati
         const page = await html(`sessions/${session.id}/index.html`);
         assert.ok(page.includes(`alt="PUBLICATION_COVER_ALT_${session.number}"`));
         assert.ok(page.includes(`PUBLICATION_COVER_CAPTION_${session.number}`));
+        assert.ok(!page.includes('data-scene-motion='), 'unregistered source artwork remains static rather than receiving invented motion');
+        assert.doesNotMatch(page, /living-cover-toggle/, 'the recap has no overlay playback control');
         walk(parse(page));
         const image = await readFile(path.join(site, `public/images/sessions/${prefix}-${session.number}.webp`));
         const hash = createHash('sha256').update(image).digest('hex').slice(0, 16);
@@ -244,7 +264,16 @@ test('production publication across assembled routes, indexes, maps and navigati
         }
         assert.ok(artPixels > social.info.width * social.info.height / 10, 'social preview contains its session artwork');
       }
-      walk(parse(await html('sessions/index.html')));
+      const registered = await html('sessions/session-7/index.html');
+      assert.ok(registered.includes('data-scene-motion="dust"'), 'registered scenes receive their source-specific detail layer');
+      assert.ok(registered.includes('data-motion-state="static"'), 'scene details remain still until supported JavaScript enables them');
+      assert.ok(registered.includes('class="scene-motion-effects"'));
+      for (const route of ['sessions/index.html', 'index.html']) {
+        const page = await html(route);
+        assert.ok(!page.includes('data-scene-motion='), 'recap cards remain static even when a hero has motion');
+        assert.ok(!/<(?:video|canvas)\b/i.test(page));
+        walk(parse(page));
+      }
       assert.ok(sources.size > 0);
       for (const [href, width] of sources) {
         const metadata = await sharp(await readFile(path.join(dist, href))).metadata();
@@ -258,6 +287,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
       const fallback = await html(`sessions/${published.at(-1).id}/index.html`);
       assert.doesNotMatch(fallback, /<img[^>]+src="\/session-covers\//);
+      assert.ok(!fallback.includes('data-scene-motion='), 'a recap without a cover has no scene-detail wrapper');
       const socialCard = await sharp(await readFile(path.join(dist, `og/sessions/${published.at(-1).id}.png`))).metadata();
       assert.equal(socialCard.width, 1200);
       assert.equal(socialCard.height, 630);
