@@ -9,18 +9,19 @@ import { url } from '../utils/url';
 const widths = [320, 640, 960, 1440, 1920];
 
 async function collectLoreIllustrations() {
-  // Lore pages all publish. Their evidence must still refer to a played,
-  // published scene; validate it before generating any derived illustration.
+  // Lore and character pages all publish. Keep the original endpoint/helper
+  // names and URLs while sharing the registry with character scene studies.
+  // Their evidence must still refer to an exact published recap scene.
   await validateContent();
-  const lore = await getCollection('lore');
-  const sources = [...new Set(lore.flatMap(entry => entry.data.illustrations.flatMap(illustration =>
+  const collections = await Promise.all([getCollection('lore'), getCollection('characters')]);
+  const sources = [...new Set(collections.flat().flatMap(entry => entry.data.illustrations.flatMap(illustration =>
     illustration.detailImage ? [illustration.image, illustration.detailImage] : [illustration.image]
   )))];
   return Promise.all(sources.map(async source => {
     const file = resolve('public', '.' + decodeURIComponent(source));
     const bytes = await readFile(file);
     const metadata = await sharp(bytes).metadata();
-    if (!metadata.width || !metadata.height) throw new Error(`Cannot size lore illustration ${source}`);
+    if (!metadata.width || !metadata.height) throw new Error(`Cannot size scene illustration ${source}`);
     return {
       source, file,
       key: createHash('sha256').update(bytes).digest('hex').slice(0, 16),
@@ -38,7 +39,7 @@ export function getLoreIllustrations() {
 
 export async function loreIllustrationSources(source: string, maximum = 1920) {
   const illustration = (await getLoreIllustrations()).find(item => item.source === source || url(item.source) === source);
-  if (!illustration) throw new Error(`Unregistered lore illustration ${source}`);
+  if (!illustration) throw new Error(`Unregistered scene illustration ${source}`);
   const candidates = illustration.widths.filter(width => width <= maximum);
   const href = (width: number) => url(`/lore-illustrations/${illustration.key}-${width}.webp`);
   return {

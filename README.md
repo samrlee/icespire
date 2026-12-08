@@ -504,7 +504,7 @@ Lore entries can add `illustrations`, each with `title`, `image`, optional
 `sourceScene`. Source IDs must identify a published recap and its stable scene
 anchor; missing master/detail images fail the shared content validation.
 
-`LoreIllustrations.astro` displays a single landscape figure before the article
+`SceneIllustrations.astro` displays a single landscape figure before the article
 or multiple square detail cards after it. Captions link directly to the source
 scene and offer an ordinary full-illustration link. The responsive
 `/lore-illustrations/<hash>-<width>.webp` endpoint emits only registered images
@@ -512,6 +512,13 @@ at 320, 640, 960, 1440 and 1920px, capped at source width. These variants have
 immutable caching and stay out of the sitemap. There is no JavaScript gallery
 or new inventory page. Art direction, sources and generation provenance are in
 [`docs/ARTIFACT-ART.md`](docs/ARTIFACT-ART.md).
+
+Character profiles accept the same `illustrations` metadata. Their scenes render
+after prose and load lazily, while the existing identity portrait stays in the
+profile card. The shared source validator and asset registry cover both lore and
+characters; `/lore-illustrations/` keeps its existing URL for compatibility.
+The first two scenes and portrait reference sheet are recorded in
+[`docs/CHARACTER-MOMENTS.md`](docs/CHARACTER-MOMENTS.md).
 
 ## Social preview cards
 

@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated character moments** — portrait-referenced scenes of Sage's
+  first panther meeting and Thom carrying the emerald, displayed once on their
+  profiles with captions, credits, full views and exact Session 7 citations.
+  Shared illustration metadata, source validation and responsive assets cover
+  characters and lore. Reference notes are in
+  [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
+
 - **Illustrated artifacts** — source-cited studies of the sending stones,
   temple ledger and Barnaby's longsword on their existing lore/item pages,
   with square details, full illustration links, responsive WebPs and generated
@@ -332,10 +339,10 @@ Ordered high → low by rough impact-per-effort.
 ### Campaign illustration and motion
 
 The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). The living
-cover pilot and first three artifact studies are implemented. Character moments
-are next, followed by one comic strip, a party panorama and a short session
+cover pilot, first three artifact studies and first two character moments are
+implemented. Next come one comic strip, a party panorama and a short session
 trailer. Reference studies let later scenes reuse consistent props and likenesses.
-Further motion presets need an individual source-image review. The four later
+Further motion presets need an individual source-image review. The three later
 formats are planned, not yet generated or published. Keep the existing decision
 against a treasury index.
 

@@ -9,8 +9,10 @@ import { url } from '../utils/url';
 
 interface Props {
   illustrations: CollectionEntry<'lore'>['data']['illustrations'];
+  label?: string;
+  loading?: 'eager' | 'lazy';
 }
-const { illustrations } = Astro.props;
+const { illustrations, label, loading } = Astro.props;
 await validateContent();
 const sessions = await getCollection('sessions', isSessionPublished);
 const single = illustrations.length === 1;
@@ -25,7 +27,7 @@ const studies = illustrations.map(illustration => {
 
 <section
   class:list={['lore-illustration-gallery', { 'lore-illustration-feature': single }]}
-  aria-label={single ? 'Artifact illustration' : 'Illustrated artifacts'}
+  aria-label={label ?? (single ? 'Artifact illustration' : 'Illustrated artifacts')}
 >
   {!single && <h2 class="section-title">Illustrated artifacts</h2>}
   <div class="lore-illustration-grid">
@@ -44,8 +46,8 @@ const studies = illustrations.map(illustration => {
               ? '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px'
               : '(max-width: 640px) calc(100vw - 34px), (max-width: 1120px) calc((100vw - 90px) / 2), 515px'}
             maximum={single ? 1920 : 1440}
-            loading={single ? 'eager' : 'lazy'}
-            fetchpriority={single ? 'high' : 'auto'}
+            loading={loading ?? (single ? 'eager' : 'lazy')}
+            fetchpriority={(loading ?? (single ? 'eager' : 'lazy')) === 'eager' ? 'high' : 'auto'}
           />
           <span class="lore-illustration-view" aria-hidden="true">View full illustration ↗</span>
         </a>

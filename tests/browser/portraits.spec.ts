@@ -313,3 +313,62 @@ test('illustrated lore remains usable without JavaScript', async ({ browser }) =
     await expect(page).toHaveURL(new RegExp(`${href}$`));
   } finally { await context.close(); }
 });
+
+test('character moments follow profile prose with landscape art and native source links on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const character of ['sage', 'thom']) {
+    await page.goto(`/characters/${character}/`);
+    const moments = page.locator('.character-moments');
+    const gallery = moments.locator('.lore-illustration-gallery');
+    await expect(gallery.locator('.lore-illustration')).toHaveCount(1);
+    await expect(gallery.locator('video, canvas, .living-session-cover, button')).toHaveCount(0);
+    expect(await page.locator('.prose').first().evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.character-moments')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await moments.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.recap-mentions')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    await expect(page.locator('.character-card.page .portrait')).toHaveCSS('background-image', new RegExp(`/images/characters/${character}\\.webp`));
+    const image = gallery.locator('.lore-illustration-image');
+    await expect(image).toHaveAttribute('loading', 'lazy');
+    await expect(image).toHaveAttribute('alt', /\S/);
+    await expect(image).toHaveAttribute('width', /^\d+$/);
+    await expect(image).toHaveAttribute('height', /^\d+$/);
+    await expect(image).toHaveAttribute('sizes', /\S/);
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+    expect(await image.evaluate((node: HTMLImageElement) => node.currentSrc)).toContain('/lore-illustrations/');
+    const bounds = await image.boundingBox();
+    expect(bounds!.width / bounds!.height).toBeCloseTo(16 / 9, 1);
+    await expect(gallery.locator('.lore-illustration-caption')).toContainText(/\S/);
+    await expect(gallery.locator('.lore-illustration-credit')).toContainText(/\S/);
+    const full = gallery.locator('.lore-illustration-full');
+    await expect(full).toHaveAccessibleName(/^View full illustration: \S/);
+    const original = await page.request.get((await full.getAttribute('href'))!);
+    expect(original.ok()).toBe(true);
+    expect(original.headers()['content-type']).toContain('image/webp');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const source = gallery.locator('.lore-illustration-source');
+    const href = (await source.getAttribute('href'))!;
+    expect(href).toMatch(/^\/sessions\/session-7\/#scene-/);
+    await source.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.locator(`[id="${new URL(href, page.url()).hash.slice(1)}"]`)).toHaveCount(1);
+  }
+});
+
+test('character moment illustrations and citations work without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.route('https://**', route => route.abort());
+    for (const character of ['sage', 'thom']) {
+      await page.goto(`http://127.0.0.1:4322/characters/${character}/`);
+      const gallery = page.locator('.character-moments .lore-illustration-gallery');
+      const image = gallery.locator('.lore-illustration-image');
+      await image.scrollIntoViewIfNeeded();
+      await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      const source = gallery.locator('.lore-illustration-source');
+      const href = (await source.getAttribute('href'))!;
+      await source.click();
+      await expect(page).toHaveURL(new RegExp(`${href}$`));
+    }
+  } finally { await context.close(); }
+});

@@ -109,6 +109,36 @@ test('lore illustrations cite an exact scene in a published recap, including nes
   assert.match(contentReferenceErrors(content).join('\n'), /illustrations\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
 });
 
+test('character moments inventory master and detail art without replacing the portrait', () => {
+  const content = fixture();
+  content.characters[0].data.illustrations = [{ image: '/images/moments/meeting.webp', detailImage: '/images/moments/meeting-detail.webp' }];
+  const images = contentImages(content).filter(image => image.source.startsWith('characters/hero:'));
+  assert.deepEqual(images, [
+    { source: 'characters/hero: portrait', path: '/images/hero.webp' },
+    { source: 'characters/hero: illustrations[0].image', path: '/images/moments/meeting.webp' },
+    { source: 'characters/hero: illustrations[0].detailImage', path: '/images/moments/meeting-detail.webp' },
+  ]);
+});
+
+test('character moments require a published source and a scene in that exact recap', () => {
+  const content = fixture();
+  content.sessions[0].data.draft = false;
+  content.sessions[0].body = '<span id="scene-meeting" data-scene-label="The meeting" class="recap-scene-anchor" tabindex="-1"></span>\n\nA companion arrived.';
+  content.sessions.push({ ...entry('another-recap', { sessionNumber: 1, draft: false, playersPresent: [], encounters: [] }),
+    body: '<span id="scene-another-meeting" data-scene-label="Another meeting" class="recap-scene-anchor" tabindex="-1"></span>\n\nAnother encounter.' });
+  content.characters[0].data.illustrations = [{ image: '/images/moments/meeting.webp', sourceSession: 'nested/session-zero', sourceScene: 'scene-meeting' }];
+  assert.deepEqual(contentReferenceErrors(content), []);
+  const moment = content.characters[0].data.illustrations[0];
+  moment.sourceSession = 'missing-moment-source';
+  assert.match(contentReferenceErrors(content).join('\n'), /characters\/hero: illustrations\[0\]\.sourceSession must reference a published session ID/);
+  moment.sourceSession = 'nested/session-zero';
+  content.sessions[0].data.draft = true;
+  assert.match(contentReferenceErrors(content).join('\n'), /characters\/hero: illustrations\[0\]\.sourceSession must reference a published session ID/);
+  content.sessions[0].data.draft = false;
+  moment.sourceScene = 'scene-another-meeting';
+  assert.match(contentReferenceErrors(content).join('\n'), /characters\/hero: illustrations\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
+});
+
 test('replacement characters require explicit selection even for retired originals and draft recaps', () => {
   const content = fixture();
   content.characters[0].data.status = 'retired';

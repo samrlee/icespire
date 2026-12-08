@@ -1897,6 +1897,10 @@ body {
 }
 
 /* ---------- Illustrated lore artifacts ---------- */
+.character-moments {
+  margin-top: var(--space-7);
+}
+
 .lore-illustration-gallery {
   margin: var(--space-7) 0 0;
 }

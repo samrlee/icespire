@@ -43,13 +43,15 @@ export function contentReferenceErrors(content: CampaignCollections): string[] {
     for (const player of entry.data.playersPresent) reference(players, player, source, 'playersPresent');
     errors.push(...resolveSessionParty(entry, content.characters).errors.map(error => `${source}: ${error}`));
   }
-  for (const entry of content.lore) {
-    for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
-      const source = `lore/${entry.id}: illustrations[${index}]`;
-      if (!publishedSessions.has(illustration.sourceSession)) {
-        errors.push(`${source}.sourceSession must reference a published session ID (${JSON.stringify(illustration.sourceSession)})`);
-      } else if (!publishedScenes.get(illustration.sourceSession)?.has(illustration.sourceScene)) {
-        errors.push(`${source}.sourceScene must reference a scene in ${illustration.sourceSession} (${JSON.stringify(illustration.sourceScene)})`);
+  for (const collection of ['lore', 'characters'] as const) {
+    for (const entry of content[collection]) {
+      for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
+        const source = `${collection}/${entry.id}: illustrations[${index}]`;
+        if (!publishedSessions.has(illustration.sourceSession)) {
+          errors.push(`${source}.sourceSession must reference a published session ID (${JSON.stringify(illustration.sourceSession)})`);
+        } else if (!publishedScenes.get(illustration.sourceSession)?.has(illustration.sourceScene)) {
+          errors.push(`${source}.sourceScene must reference a scene in ${illustration.sourceSession} (${JSON.stringify(illustration.sourceScene)})`);
+        }
       }
     }
   }
@@ -85,11 +87,13 @@ export function contentImages(content: CampaignCollections): { source: string; p
       images.push({ source: `sessions/${entry.id}: encounters.image (${encounter.name})`, path: encounter.image });
     }
   }
-  for (const entry of content.lore) {
-    for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
-      images.push({ source: `lore/${entry.id}: illustrations[${index}].image`, path: illustration.image });
-      if (illustration.detailImage) {
-        images.push({ source: `lore/${entry.id}: illustrations[${index}].detailImage`, path: illustration.detailImage });
+  for (const collection of ['lore', 'characters'] as const) {
+    for (const entry of content[collection]) {
+      for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
+        images.push({ source: `${collection}/${entry.id}: illustrations[${index}].image`, path: illustration.image });
+        if (illustration.detailImage) {
+          images.push({ source: `${collection}/${entry.id}: illustrations[${index}].detailImage`, path: illustration.detailImage });
+        }
       }
     }
   }
