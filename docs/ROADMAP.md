@@ -56,6 +56,20 @@ issue stays open through final review; its older recommendations are historical.
   load responsively and open in full without JavaScript. Storyboard and
   provenance are in [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
 
+- **Illustrated character moments** — portrait-referenced scenes of Sage's
+  first panther meeting and Thom carrying the emerald, displayed once on their
+  profiles with captions, credits, full views and exact Session 7 citations.
+  Shared illustration metadata, source validation and responsive assets cover
+  characters and lore. Reference notes are in
+  [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
+
+- **Illustrated artifacts** — source-cited studies of the sending stones,
+  temple ledger and Barnaby's longsword on their existing lore/item pages,
+  with square details, full illustration links, responsive WebPs and generated
+  art credits. Validate each published source scene and master/detail image;
+  keep the imagined appearance separate from recorded properties. See
+  [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_
+
 - **Natural recap motion** — local painted-light flicker, dust and material
   movement on all ten recap covers, with the original framing fixed. A quiet
   footer preference, OS reduced motion and offscreen/hidden-tab suspension
@@ -332,11 +346,11 @@ Ordered high → low by rough impact-per-effort.
 ### Campaign illustration and motion
 
 The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Natural
-cover motion is merged, and the first comic strip is implemented. The first
-artifact studies and character moments are ready in PRs #112 and #113. A party
-panorama and a short session trailer remain planned; their reference and
-storyboard requirements are recorded before production. Keep the existing
-decision against a treasury index.
+cover motion, the first artifact studies and the first character moments are
+merged in PRs #111, #112 and #113. The first comic strip is implemented in this
+change. A party panorama and a short session trailer remain planned; their
+reference and storyboard requirements are recorded before production. Keep the
+existing decision against a treasury index.
 
 ### Campaign maps
 

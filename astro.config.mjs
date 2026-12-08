@@ -23,6 +23,7 @@ export default defineConfig({
         if (path.startsWith('/og/')) return false;
         if (path.startsWith('/portraits/')) return false;
         if (path.startsWith('/session-covers/')) return false;
+        if (path.startsWith('/lore-illustrations/')) return false;
         if (path.endsWith('.json')) return false;
         // Draft recap routes are never generated. Inherit the authoritative
         // route list rather than parsing the content a second time here.

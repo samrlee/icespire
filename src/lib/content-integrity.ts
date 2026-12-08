@@ -16,6 +16,7 @@ export function contentReferenceErrors(content: CampaignCollections): string[] {
   const lore = new Set(content.lore.map(entry => entry.id));
   const locations = new Set(content.locations.map(entry => entry.id));
   const publishedSessions = new Set(content.sessions.filter(isSessionPublished).map(entry => entry.id));
+  const publishedScenes = new Map<string, Set<string>>();
   for (const collection of ['characters', 'npcs'] as const) {
     for (const entry of content[collection]) {
       if (entry.data.reviewedThrough !== undefined && !publishedSessions.has(entry.data.reviewedThrough)) {
@@ -34,10 +35,25 @@ export function contentReferenceErrors(content: CampaignCollections): string[] {
   };
   for (const entry of content.sessions) {
     const source = `sessions/${entry.id}`;
-    try { recapScenes(entry.body ?? ''); } catch (error) { errors.push(`${source}: ${(error as Error).message}`); }
+    try {
+      const scenes = recapScenes(entry.body ?? '');
+      if (publishedSessions.has(entry.id)) publishedScenes.set(entry.id, new Set(scenes.map(scene => scene.id)));
+    } catch (error) { errors.push(`${source}: ${(error as Error).message}`); }
     duplicate(sessions, entry.data.sessionNumber, source, 'sessionNumber');
     for (const player of entry.data.playersPresent) reference(players, player, source, 'playersPresent');
     errors.push(...resolveSessionParty(entry, content.characters).errors.map(error => `${source}: ${error}`));
+  }
+  for (const collection of ['lore', 'characters'] as const) {
+    for (const entry of content[collection]) {
+      for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
+        const source = `${collection}/${entry.id}: illustrations[${index}]`;
+        if (!publishedSessions.has(illustration.sourceSession)) {
+          errors.push(`${source}.sourceSession must reference a published session ID (${JSON.stringify(illustration.sourceSession)})`);
+        } else if (!publishedScenes.get(illustration.sourceSession)?.has(illustration.sourceScene)) {
+          errors.push(`${source}.sourceScene must reference a scene in ${illustration.sourceSession} (${JSON.stringify(illustration.sourceScene)})`);
+        }
+      }
+    }
   }
   for (const entry of content.journey) {
     const source = `journey/${entry.id}`;
@@ -69,6 +85,16 @@ export function contentImages(content: CampaignCollections): { source: string; p
     if (entry.data.cover) images.push({ source: `sessions/${entry.id}: cover.image`, path: entry.data.cover.image });
     for (const encounter of entry.data.encounters) {
       images.push({ source: `sessions/${entry.id}: encounters.image (${encounter.name})`, path: encounter.image });
+    }
+  }
+  for (const collection of ['lore', 'characters'] as const) {
+    for (const entry of content[collection]) {
+      for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
+        images.push({ source: `${collection}/${entry.id}: illustrations[${index}].image`, path: illustration.image });
+        if (illustration.detailImage) {
+          images.push({ source: `${collection}/${entry.id}: illustrations[${index}].detailImage`, path: illustration.detailImage });
+        }
+      }
     }
   }
   return images;

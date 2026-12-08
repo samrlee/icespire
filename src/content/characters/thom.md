@@ -8,6 +8,15 @@ status: active
 portrait: '/images/characters/thom.webp'
 tagline: 'Wild magic, smooth talk, and a face three years older than it was before the jelly fight.'
 traits: ['Wild Magic', 'Party Negotiator', 'Crossbow Magnet', 'Recently Aged']
+illustrations:
+  - title: Thom’s burden
+    image: /images/moments/thoms-burden.webp
+    alt: Thom leans under a loaded backpack on a rocky dawn trail, wearing his torn
+      navy school uniform.
+    caption: Thom came last from the temple at dawn, slowed by the emerald in his pack.
+    credit: AI-generated character scene · Based on the existing portraits
+    sourceSession: session-7
+    sourceScene: scene-s9647e4181d
 ---
 
 Thom made a "friend" named "Friend" on the road to Phandalin and has been the

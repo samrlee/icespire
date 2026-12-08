@@ -20,6 +20,19 @@ const sitePath = () =>
     .string()
     .regex(/^\/(?!\/)/, 'must be a site-relative path beginning with a single "/"');
 
+// A visual interpretation anchored to an exact published scene, shared by
+// artifact studies in lore and character moments on individual profiles.
+const sceneIllustrations = () => z.array(z.object({
+  title: filled(),
+  image: sitePath(),
+  detailImage: sitePath().optional(),
+  alt: filled(),
+  caption: filled(),
+  credit: filled(),
+  sourceSession: filled(),
+  sourceScene: filled(),
+})).default([]);
+
 const sessions = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/sessions' }),
   schema: z.object({
@@ -75,6 +88,7 @@ const characters = defineCollection({
     tagline: z.string().optional(),
     // Short descriptors rendered as pills ("Tinkerer", "Afraid of Dragons")
     traits: z.array(z.string()).default([]),
+    illustrations: sceneIllustrations(),
   }),
 });
 
@@ -186,6 +200,7 @@ const lore = defineCollection({
     title: filled(),
     category: filled().default('general'), // places, history, items, ...
     summary: z.string().optional(),
+    illustrations: sceneIllustrations(),
   }),
 });
 

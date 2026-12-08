@@ -1,0 +1,90 @@
+{
+  "created": "2026-12-07",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated campaign illustration",
+  "format": "Landscape WebP masters, with PNG originals outside the repository",
+  "referenceInspection": "All three provided local WebP portrait references were opened with view_image before calling the generator; originals preserved unchanged.",
+  "independentReview": "Art-direction agent independently compared both finals with the portraits and Session 7. Confirmed Sage's face/ears/braids/green-fur-leathers, natural black amber-eyed panther without contact, adult Thom with stubble/navy-gold uniform/dirty cream shirt, credible closed pack and no emerald display or glow. Dawn ridge light does not contradict the sun remaining below the local crags. No correction needed.",
+  "illustrations": [
+    {
+      "id": "sage-panther",
+      "alt": "Sage crouches beside a rocky woodland trail as a black panther approaches her.",
+      "caption": "The panther approached Sage on the road north. She used Speak with Animals to hear him.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-sec840c7d26",
+      "sourceFiles": [
+        "src/content/sessions/session-7.md",
+        "src/content/characters/sage.md",
+        "src/content/npcs/phantom.md"
+      ],
+      "identityChecks": [
+        "Sage's familiar angular face, pointed elf ears, long chestnut hair, narrow braids, beads, fur shoulder, olive cloak, cream sleeves, leather armor, tree brooch, pendant, bow and quiver preserved.",
+        "Panther retains the reference's black coat, faint rosettes, broad muzzle, rounded ears and amber eyes; no collar, saddle or aura.",
+        "Sage and panther have separate readable silhouettes; both hands and four plausible feline limbs checked. One rear limb is partly hidden naturally by the walk."
+      ],
+      "canonChecks": [
+        "First meeting is a calm approach with space between them; no contact, petting, hug or riding.",
+        "Hamish is out of crop rather than removed from the source scene.",
+        "The panther is not named aloud until Session 8; caption uses 'a panther'.",
+        "No visible spell glow, orcs, dragon, other companions or new location label."
+      ],
+      "inspection": "Inspected full landscape against all references. Likenesses, familiar clothing, anatomical hands/ears/paws and clear non-contact pose are convincing. Background mountains and natural vegetation are illustrative framing, not a measured map. No correction necessary.",
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.52
+      },
+      "cropNotes": "Prefer original landscape aspect ratio to preserve the gap and both figures. Sage face at roughly x=.31/y=.23; panther face x=.64/y=.47. Centered narrower detail can retain both faces but crops outer bodies/tail.",
+      "prompt": "Create a NEW wide landscape 16:9 character-moment composition, using the supplied portrait reference image(s) only to preserve identities, familiar clothing, and physical features. Do NOT reproduce the portrait's existing pose, framing or scenery. Repaint everything as a beautiful richly painterly traditional oil illustration consistent with a dark fantasy campaign series: visible expressive brushwork, tactile natural materials, cold slate and charcoal shadows, restrained antique-gold natural light, subdued natural local color. NOT photorealism, CGI, anime or cartoon. Comfortable middle distance so faces remain recognizable without huge closeups, central subjects contained within the middle 70% for a responsive website crop. No text, captions, readable writing, logo, banner, frame, panels, watermark or parchment texture. No unnecessary magic effects. Scene: Session 7 on a rocky forest trail and scrubby crags, early natural morning light, the FIRST time a black panther comes calmly out of the underbrush toward Sage. Only TWO figures in the image: Sage and this one cat. Hamish is elsewhere just outside the crop, so no extra person needs to be invented. Sage stands on the left, slightly bending her knees and leaning forward attentively, a gentle cautious expression as she watches the approaching animal. Her hands are empty and calmly lowered, clearly SEPARATE from the cat: NO contact, petting, embracing, hugging, riding or established cuddling. Her bow is safely slung behind her with quiver. The cat is walking in from the right with one front paw stepping forward, relaxed shoulders, alert ears, tail naturally carried, gaze toward Sage; there is clear air between the two. Preserve this exact young ADULT wood elf woman's recognizably angular slim lightly freckled warm fair/tan face, familiar eyes and eye color as in the portrait, pointed elf ears, long dark chestnut brown windblown hair partly pulled back with a few thin braids, small beads/feathers. Same familiar olive-green cloak/cowl, fur over one shoulder, cream sleeves, fitted dark brown leather armor/harness and bracers, tree brooch and small pendant, belted daggers. Do not redesign her as blonde, make her hair short, change her ancestry, give her glowing eyes, or turn her into a child. Match the separate black panther reference especially: realistic strong black leopard body, broad familiar muzzle, golden amber eyes, subtle black-on-black rosettes in side light, rounded ears and natural feline paws. NO extra legs, horns, saddle, collar, name tag or magic aura. He is not yet named aloud in this scene, so no wording anywhere. Keep four distinct paws anatomically credible even if one is partly obscured by walking. No visible orcs, ruins, buildings, snow covering the trail, dragon, other animals or companions. Quiet natural connection before either touches the other.",
+      "transparent_background": false,
+      "sourcePNG": "exec-52849ce1-cdfa-42ba-99d9-d970ad688095.png",
+      "references": [
+        "public/images/characters/sage.webp",
+        "public/images/npcs/phantom.webp"
+      ],
+      "title": "The panther finds Sage",
+      "image": "/images/moments/phantom-finds-sage.webp",
+      "credit": "AI-generated character scene · Based on the existing portraits",
+      "profile": "sage",
+      "asset": "/images/moments/phantom-finds-sage.webp"
+    },
+    {
+      "id": "thom-emerald-burden",
+      "alt": "Thom leans under a loaded backpack on a rocky dawn trail, wearing his torn navy school uniform.",
+      "caption": "Thom came last from the temple at dawn, slowed by the emerald in his pack.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s9647e4181d",
+      "sourceFiles": [
+        "src/content/sessions/session-7.md",
+        "src/content/characters/thom.md"
+      ],
+      "identityChecks": [
+        "Same recognizable adult half-elf face, short tousled brown hair, pointed ears, light jaw/upper-lip stubble and wry expression.",
+        "Worn navy uniform jacket with thin gold piping and familiar crest, dirty cream shirt, loose dark tie, leather straps, practical belt and trousers preserved.",
+        "Both hands grip separate backpack straps, fingers and thumbs checked; natural adult body and walking proportions."
+      ],
+      "canonChecks": [
+        "Thom is twenty-two after the Session 5 aging, not an earlier younger/child version.",
+        "Gem remains inside a fully closed pack: no visible emerald, green glow, new power or spellcasting.",
+        "Party is ahead outside the crop; this is not a newly invented solo journey.",
+        "Very early dawn: the sun itself remains below/behind the crags; no panther appears before the later meeting."
+      ],
+      "inspection": "Inspected full landscape against Thom portrait. Adult face and stubble, recognizable damaged uniform, tired forward lean and credible closed pack match the brief. Full figure/boots, hands, ears and pack shape are sound. No correction necessary.",
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.47
+      },
+      "cropNotes": "Thom is centered; portrait/detail crop can retain face, both hands and backpack. Preserve landscape for context and full walking posture.",
+      "prompt": "Create a NEW wide landscape 16:9 character-moment composition, using the supplied portrait reference image(s) only to preserve identities, familiar clothing, and physical features. Do NOT reproduce the portrait's existing pose, framing or scenery. Repaint everything as a beautiful richly painterly traditional oil illustration consistent with a dark fantasy campaign series: visible expressive brushwork, tactile natural materials, cold slate and charcoal shadows, restrained antique-gold natural light, subdued natural local color. NOT photorealism, CGI, anime or cartoon. Comfortable middle distance so faces remain recognizable without huge closeups, central subjects contained within the middle 70% for a responsive website crop. No text, captions, readable writing, logo, banner, frame, panels, watermark or parchment texture. No unnecessary magic effects. Scene: Session 7 just after leaving the temple in the very early dawn, on a rough rocky trail among dry brush and crags, sun still NOT risen over the ridge. Show Thom ALONE in crop, trailing behind the rest of the party who are entirely out of frame ahead. A new full three-quarter traveling pose, NOT his existing portrait pose: he is walking slowly forward, torso leaning under the weight of a bulky worn leather backpack, BOTH hands gripping the two shoulder straps at his chest. His face turns slightly three-quarter toward viewer, showing the SAME recognizable young ADULT half-elf face from the reference, now twenty-two years old, not a child: short shaggy brown hair, brown/hazel eyes as in reference, tapered pointed ears, familiar cheekbones, light stubble and a tired wry half-smile. He wears the SAME ragged dark navy school uniform jacket with restrained worn gold piping and its existing unobtrusive chest badge, filthy off-white open-collar shirt, loose dark tie, belt, practical dark trousers and worn boots. His jacket is torn and worn through, with the old puncture damage suggested in fabric, no fresh blood or active injury. His expression and body language convey 'this backpack is trying to sit down' with humorous restraint, not a dramatic collapse or crying. Backpack is fully CLOSED, plausible human-sized load on his back. The giant emerald is INSIDE the pack and is absolutely NOT visible: no exposed gem, gem silhouette poking out, green glow, magical aura or new power. No spell held in his hands, no floating magic, no school sign, town banner, readable lettering, new crest or flags. No panther, Sage or other person/animal in this earlier moment. Cold dawn air with faint gold light on the far ridge but no direct sunlight or snowstorm. Keep scene grounded, recognizable portrait likeness with believable adult proportions, natural fingers curled around straps and a readable silhouette at phone size.",
+      "transparent_background": false,
+      "sourcePNG": "exec-3f04ea9d-a6e0-4c85-ba42-3f3a79bd69f7.png",
+      "references": [
+        "public/images/characters/thom.webp"
+      ],
+      "title": "Thom’s burden",
+      "image": "/images/moments/thoms-burden.webp",
+      "credit": "AI-generated character scene · Based on the existing portraits",
+      "profile": "thom",
+      "asset": "/images/moments/thoms-burden.webp"
+    }
+  ]
+}

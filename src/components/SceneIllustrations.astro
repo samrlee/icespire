@@ -1,0 +1,65 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
+import LoreIllustrationImage from './LoreIllustrationImage.astro';
+import { isSessionPublished } from '../lib/session-publication';
+import { recapScenes } from '../lib/recap-scenes';
+import { validateContent } from '../lib/validate-content';
+import { url } from '../utils/url';
+
+interface Props {
+  illustrations: CollectionEntry<'lore'>['data']['illustrations'];
+  label?: string;
+  loading?: 'eager' | 'lazy';
+}
+const { illustrations, label, loading } = Astro.props;
+await validateContent();
+const sessions = await getCollection('sessions', isSessionPublished);
+const single = illustrations.length === 1;
+const studies = illustrations.map(illustration => {
+  // Validation above supplies useful authored-field diagnostics for either
+  // missing reference, rather than silently dropping a source link.
+  const session = sessions.find(session => session.id === illustration.sourceSession)!;
+  const scene = recapScenes(session.body ?? '').find(scene => scene.id === illustration.sourceScene)!;
+  return { ...illustration, sessionNumber: session.data.sessionNumber, sceneLabel: scene.label };
+});
+---
+
+<section
+  class:list={['lore-illustration-gallery', { 'lore-illustration-feature': single }]}
+  aria-label={label ?? (single ? 'Artifact illustration' : 'Illustrated artifacts')}
+>
+  {!single && <h2 class="section-title">Illustrated artifacts</h2>}
+  <div class="lore-illustration-grid">
+    {studies.map(study => (
+      <figure class="lore-illustration">
+        <a
+          class="lore-illustration-full"
+          href={url(study.image)}
+          aria-label={`View full illustration: ${study.title}`}
+        >
+          <LoreIllustrationImage
+            class="lore-illustration-image"
+            src={single ? study.image : study.detailImage ?? study.image}
+            alt={study.alt}
+            sizes={single
+              ? '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px'
+              : '(max-width: 640px) calc(100vw - 34px), (max-width: 1120px) calc((100vw - 90px) / 2), 515px'}
+            maximum={single ? 1920 : 1440}
+            loading={loading ?? (single ? 'eager' : 'lazy')}
+            fetchpriority={(loading ?? (single ? 'eager' : 'lazy')) === 'eager' ? 'high' : 'auto'}
+          />
+          <span class="lore-illustration-view" aria-hidden="true">View full illustration ↗</span>
+        </a>
+        <figcaption>
+          {single ? <p class="lore-illustration-title">{study.title}</p> : <h3 class="lore-illustration-title">{study.title}</h3>}
+          <p class="lore-illustration-caption">{study.caption}</p>
+          <p class="lore-illustration-credit">{study.credit}</p>
+          <a class="lore-illustration-source" href={url(`/sessions/${study.sourceSession}/#${study.sourceScene}`)}>
+            Session {study.sessionNumber} · {study.sceneLabel}
+          </a>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>

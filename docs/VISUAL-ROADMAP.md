@@ -1,19 +1,20 @@
 # Campaign visuals — production plan
 
 Planned December 7, 2026. Samuel approved implementing living covers now and
-planning the other five formats. Continuing that plan, the first three-panel
-comic is now implemented, with the artifact and character studies ready in
-PRs #112 and #113. This plan builds on the painterly recap covers in
-[SESSION-ART.md](SESSION-ART.md). The panorama and trailer remain planned work,
-not already generated assets or approved changes to campaign canon.
+planning the other five formats. Natural cover motion, three artifact studies
+and two character moments are now merged in PRs #111, #112 and #113. The first
+three-panel comic is implemented in this change. This plan builds on the
+painterly recap covers in [SESSION-ART.md](SESSION-ART.md). The panorama and
+trailer remain planned work, not already generated assets or approved changes
+to campaign canon.
 
 ## Release order
 
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
 | 1 — merged in PR #111 | Natural local motion on fixed recap paintings | All ten published recap paintings | Source-specific life reads on phones while the painting, materials and unaffected regions remain still. |
-| 2 — ready in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
-| 3 — ready in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
+| 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
+| 3 — merged in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 — this change | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
@@ -52,6 +53,10 @@ or third-party player is required.
 
 ## 2. Illustrated artifacts
 
+The first three studies are implemented on the existing item and ledger pages.
+[ARTIFACT-ART.md](ARTIFACT-ART.md) records the inspected assets, source boundaries
+and detail crops. The first character moments are merged as Phase 3.
+
 **First output:** three individual object studies, each with a landscape crop
 and a square detail crop. Match the oils, materials and subdued lighting of
 the recap series. Keep lettering in real page text, not generated inscriptions.
@@ -77,6 +82,11 @@ dashboard; the earlier decision against a loot index still applies. Captions
 link to the establishing recap scene, with art credit separate from narrative.
 
 ## 3. Character moments
+
+The first two scenes are implemented on Sage's and Thom's existing profiles.
+[CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md) records their inspected portrait
+references, source scenes and chronology. The first source-checked comic strip
+is implemented as Phase 4 in this change.
 
 **First output:** two landscape scenes: the panther finding Sage in Session 7,
 and Thom struggling under the emerald before its Session 9 sale. Use the
@@ -181,6 +191,8 @@ the fast-loading recap cover or start playing automatically on the homepage.
   credits together. Keep working originals outside the public repo until ready.
 - Inspect a full-size proof, small card, phone crop, light/dark page and text
   alternative. For motion/video, inspect the still fallback and pause behavior.
+  Compare rendered frames at normal phone size; a running animation declaration
+  alone does not establish visible movement.
 - Add schema/publication support only when the first asset needs it. Reuse
   existing gates, responsive images and source anchors; drafts stay unlisted.
 - Run the relevant type/build/publication/browser checks. Avoid new runtime

@@ -2046,6 +2046,126 @@ body {
   }
 }
 
+/* ---------- Illustrated lore artifacts ---------- */
+.character-moments {
+  margin-top: var(--space-7);
+}
+
+.lore-illustration-gallery {
+  margin: var(--space-7) 0 0;
+}
+
+.lore-illustration-feature {
+  margin: 0 0 var(--space-6);
+}
+
+.lore-illustration-gallery > h2 {
+  margin-bottom: var(--space-5);
+}
+
+.lore-illustration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.lore-illustration-feature .lore-illustration-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lore-illustration {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.lore-illustration-full {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--bg-inset);
+  color: var(--text-primary);
+}
+
+.lore-illustration-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.lore-illustration-feature .lore-illustration-image {
+  aspect-ratio: auto;
+}
+
+.lore-illustration-view {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  max-width: calc(100% - 24px);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #5e7182;
+  border-radius: var(--radius-md);
+  background: #11171de8;
+  color: #eef2f4;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  pointer-events: none;
+}
+
+.lore-illustration-full:hover .lore-illustration-view {
+  border-color: var(--accent-gold);
+}
+
+.lore-illustration-full:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -4px;
+}
+
+.lore-illustration figcaption {
+  padding: var(--space-5);
+}
+
+.lore-illustration .lore-illustration-title {
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.lore-illustration-caption {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+
+.lore-illustration-credit {
+  margin: var(--space-3) 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.lore-illustration-source {
+  display: inline-block;
+  padding-block: var(--space-2);
+  color: var(--accent-gold-strong);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .lore-illustration-grid { grid-template-columns: minmax(0, 1fr); }
+  .lore-illustration figcaption { padding: var(--space-4); }
+}
+
 /* Natural scene pilots: the original painting stays entirely still. */
 .living-session-cover {
   position: relative;
