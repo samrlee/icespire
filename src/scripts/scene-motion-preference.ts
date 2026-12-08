@@ -38,6 +38,8 @@ function update(): void {
     checkbox.checked = next;
     checkbox.disabled = media.matches;
     if (description) description.hidden = !media.matches;
+    if (media.matches && description?.id) checkbox.setAttribute('aria-describedby', description.id);
+    else checkbox.removeAttribute('aria-describedby');
     wrapper!.hidden = false;
   }
   if (next !== enabled) {
