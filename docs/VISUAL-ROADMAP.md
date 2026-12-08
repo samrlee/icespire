@@ -5,9 +5,9 @@ planning the other five formats. Cover motion shipped in PR #111 and was later
 withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
 static. Three artifact studies, the first two character moments and the first
 three-panel comic merged in PRs #112, #113 and #114; the party panorama merged
-in PR #121. Rut's and Dax's character moments merged in PR #123. This change
-adds Hamish's, Bean's and Barnaby's scenes, completing the seven-profile
-character series. This plan builds on the painterly recap covers in
+in PR #121. The character series is complete across all seven profiles after
+PRs #123 and #124. This change adds the second Session 8 comic strip, showing
+the third window boost. This plan builds on the painterly recap covers in
 [SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
 rejected and closed without shipping. Animation and video are deferred;
 continuing the still-art series does not restart either format. The ensemble
@@ -19,8 +19,8 @@ illustration establishes no new campaign event or current location.
 | --- | --- | --- | --- |
 | 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | Revisit only with a new agreed concept and a convincing source-faithful pilot reviewed at normal phone and desktop sizes. |
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
-| 3 — four merged in PRs #113 and #123; complete here | Character moments | One scene for each of the seven party profiles | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
-| 4 — merged in PR #114 | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
+| 3 — complete in PRs #113, #123 and #124 | Character moments | One scene for each of the seven party profiles | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
+| 4 — first merged in PR #114; second added here | Two comic strips | The concealed hatch; the third window boost | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 — merged in PR #121 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 — PR #122 rejected; deferred | Session trailer | The silent Session 7 proposal did not ship | Agree on a deliberate audiovisual concept and review a short prototype before resuming production. |
 
@@ -116,33 +116,24 @@ Avoid repeating the same full-size picture on every profile involved.
 
 ## 4. Comic-style scene strips
 
-The first strip merged in PR #114, inline at Session 8's existing hatch scene.
-[COMIC-ART.md](COMIC-ART.md) records the checked storyboard, source boundaries,
-consistent room reference and exported panels. The apparently unbroken floor,
-first lift and open ladder are shown without revealing the invisible people or
-their carried tools. Captions and an equivalent short description remain real
-HTML text. The source prose and stable scene anchors are retained.
+Two strips now accompany existing Session 8 scenes. The first merged in
+PR #114 at the hatch scene: the apparently unbroken floor, first lift and open
+ladder are shown without revealing the invisible people or their carried
+tools. The second shows Hamish seated on Barnaby's shoulders, straining at the
+high ledge and retreating after their noisy third attempt.
 
-**First output:** a three-panel storyboard, followed by finished panels only
-after the sequence and source text have been checked. Prefer one location,
-two focal characters and a single clear action.
+[COMIC-ART.md](COMIC-ART.md) records both checked storyboards, source boundaries
+and exported panels. [window-comic-art.json](window-comic-art.json) records the
+second strip's portrait references and production provenance. Each sequence
+uses one location, a small cast and the recorded action. Captions and the
+equivalent short descriptions remain real HTML text; the only spoken line in
+the window strip is the recap's “Go, go, go.”
 
-For the invisible break-in, use the open doorway, apparently empty office,
-and opened floor hatch as three readable beats. If invisible figures are shown
-for reader orientation, define that as an illustration convention explicitly;
-do not imply guards could see them. A literal empty-room treatment is simpler.
-
-For Rut under the door, illustrate only recorded actions. Sage's instruction
-to Phantom is not proof that a particular rescue action happened. The guard
-threw the knife and missed; do not attribute it to Sage.
-
-Keep any dialogue verbatim from the recap and in selectable HTML with a
-descriptive reading order. Do not invent thought bubbles or new punchlines.
-Export separate panels so they form a strip on desktop and stack in order on
-phones. Include an equivalent short text description. No auto-advancing carousel.
-
-**Website placement:** inline at the source scene, preserving its existing
-anchor and citation links. A first strip should replace no recap prose.
+Both use the same authored figure pattern and static responsive assets: three
+columns on desktop, ordered panels on phones, and ordinary full-image links.
+There is no carousel, runtime component or new schema. The window strip sits
+after the original scene's last paragraph; every original prose paragraph,
+stable anchor and the original hatch figure remain intact.
 
 ## 5. Party panoramas
 

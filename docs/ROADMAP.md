@@ -63,19 +63,20 @@ issue stays open through final review; its older recommendations are historical.
   and the explored portion of the Shrine of Savras. Scene-grounded Keys share
   the interior gates with the drawings. _(Dec 2026)_
 
-- **Three-panel hatch scene** — separate, source-checked paintings in Session 8
-  show the concealed floor, catch releasing and open ladder. The original prose
-  and stable scene anchors remain; real captions, citations and a short text
-  equivalent accompany a desktop strip that stacks in order on phones. Images
-  load responsively and open in full without JavaScript. Storyboard and
-  provenance are in [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
+- **Two Session 8 comic strips** — separate, source-checked panels show the
+  concealed hatch and Hamish and Barnaby's third window boost. The original
+  prose, stable scene anchors and first strip remain intact. Real captions,
+  citations and short text equivalents accompany three-column strips that
+  stack in order on phones. Images load responsively and open in full without
+  JavaScript. Storyboards and provenance are in
+  [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
 
 - **Illustrated character moments** — the seven-profile series is complete:
   Sage's first panther meeting, Thom carrying the emerald, Rut telling Sage
   his name, Dax's private offer to Norbus, Hamish keeping watch, Bean opening
   the offering chest and Barnaby reviving Dax. Each appears once on its
   character's profile with a caption, credit, full view and exact Session 6,
-  7, 8 or 9 citation. The first four merged in PRs #113 and #123.
+  7, 8 or 9 citation. The series merged in PRs #113, #123 and #124.
   Shared illustration metadata, source validation and responsive assets cover
   characters and lore. Reference notes are in
   [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
@@ -368,10 +369,11 @@ without shipping. Animation and video are not the next automatic work: any
 retry needs a newly agreed concept and a convincing prototype, with deliberate
 music or speech considered for video, reviewed at normal phone and desktop
 sizes. The artifact studies, first character moments and comic strip merged in
-PRs #112, #113 and #114; the party panorama merged in PR #121 and two more
-character scenes in PR #123. The character series now covers all seven party
-profiles, reusing the existing source-linked illustration pipeline. Keep the
-existing decision against a treasury index.
+PRs #112, #113 and #114; the party panorama merged in PR #121 and the remaining
+character scenes in PRs #123 and #124. The character series covers all seven
+party profiles. A second Session 8 comic strip reuses the existing static HTML
+pattern and source citations. Keep the existing decision against a treasury
+index.
 
 ### Campaign maps
 

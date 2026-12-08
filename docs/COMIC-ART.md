@@ -1,4 +1,10 @@
-# Three moments at the hatch
+# Session 8 comic strips
+
+Two static three-panel strips accompany their source scenes in Session 8.
+Both retain the original recap prose and scene anchors, with selectable HTML
+captions, source citations and a short text equivalent.
+
+## Three moments at the hatch
 
 Created December 8, 2026 as the first scene strip in
 [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Three separate 4:3 paintings follow the
@@ -6,7 +12,7 @@ concealed Exchange hatch from a flat floor to an open ladder. The Session 8
 cover supplies the room's visual reference. The furnishings, camera and exact
 geometry remain illustrative rather than a measured office map.
 
-## Checked storyboard
+### Checked hatch storyboard
 
 | Panel | Depiction | Selectable caption | Published source |
 | --- | --- | --- | --- |
@@ -31,7 +37,7 @@ upper ladder is shown. No underground floor plan, hall, occupants, traps or
 treasure appear. The caption records that Thom could see and Bean could not;
 these source scenes do not name the mechanism of his vision.
 
-## Files and website placement
+### Hatch files and website placement
 
 Masters and responsive variants live in
 `public/images/comics/session-8-hatch/`: `closed`, `catch` and `open`, each with
@@ -49,8 +55,48 @@ the short text equivalent and art credit are real page text. Each descriptive,
 lazy-loaded image has intrinsic dimensions, responsive candidates and an
 ordinary full-panel link. The strip works without JavaScript.
 
-Use the same small HTML pattern for another source-checked strip before adding
-a gallery, schema or Markdown insertion system. Keep source citations specific
-to each depicted moment. Generated HTML validation checks image, master and
-source links, including image/source `srcset` candidates. Draft sessions retain
-the existing route, search and social-card publication gates.
+## The third window boost
+
+The second strip follows Hamish and Barnaby's third attempt to reach the
+Exchange's high back window. All three panels cite Session 8's existing
+`scene-s8d4edca676` scene. The existing Hamish and Barnaby portraits supply the
+likenesses, clothing and relative proportions. The window, building and camera
+remain illustrative rather than a measured exterior map.
+
+### Checked window storyboard
+
+| Panel | Depiction | Selectable caption | Published source |
+| --- | --- | --- | --- |
+| 1 — Seated | Hamish sits on Barnaby's shoulders beneath the high window. | On the third attempt, Hamish sat on Barnaby’s shoulders. | Session 8, `scene-s8d4edca676` |
+| 2 — Straining | Hamish grips the ledge but remains seated, unable to pull himself higher. | He caught the ledge, but had no leverage to lift himself. | Session 8, `scene-s8d4edca676` |
+| 3 — Retreat | Both have come down and hurry away from the window. | “Go, go, go.” They came down and hurried away. | Session 8, `scene-s8d4edca676` |
+
+Keep the awkward seated position distinct from a successful standing boost.
+Hamish can see only the tops of the heads inside. The short text equivalent
+also records that their noise made the people inside turn toward the glass.
+Do not add an outside pursuer, invent a successful view of the room or place
+the rest of the party in the two-character composition. The only dialogue is
+the recap's “Go, go, go,” kept in real page text.
+
+### Window files and website placement
+
+Masters and 480px/960px responsive variants live in
+`public/images/comics/session-8-window/`: `seated`, `straining` and `retreat`.
+Each has a full-size WebP and preserves the same 4:3 composition. Exact prompts,
+portrait references, source boundaries, export details and review notes are in
+[window-comic-art.json](window-comic-art.json).
+
+The new figure follows the third-window scene's final paragraph, before the
+divider and the next scene marker. Its outer ID is `recap-comic-window`; its
+title ID is `recap-comic-window-title`. The original hatch figure, its IDs and
+all original prose remain unchanged.
+
+## Shared HTML pattern
+
+Both strips use the same small authored HTML pattern and existing CSS. They
+need no gallery, schema, component, Markdown insertion system or JavaScript.
+Each ordered list forms three equal columns on desktop and stacks in reading
+order on phones. Full images open through ordinary links. Generated HTML
+validation checks image, master and source links, including image/source
+`srcset` candidates. Draft sessions retain the existing route, search and
+social-card publication gates. Animation and video remain deferred.
