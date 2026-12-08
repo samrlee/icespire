@@ -151,7 +151,7 @@ export const submaps: Record<string, SubmapEntry> = {
     Component: ShrineOfSavras,
     width: 1960,
     height: 1248,
-    scaleNote: 'Northern approach and explored rooms · 1 square = 5 feet',
+    scaleNote: 'Compound perimeter and shrine footprint · 1 square = 5 feet',
     legend: shrineLandmarks,
   },
 

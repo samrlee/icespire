@@ -231,7 +231,10 @@ could not. These are observed capabilities, not an exhaustive spell list.
   a partly standing stable, a small farmhouse and a half-roofed storehouse.
   They spent the second night under a leaking roof. The sleeping place and
   those responsible for the town’s destruction are unknown.
-- **Shrine of Savras.** The party approached from the north. Thom inspected
+- **Shrine of Savras.** From outside, the scouts could see the compound’s
+  perimeter and the shape of the central building. Rut entered its western
+  room. Through a hole in the closed door he alone saw part of the central
+  chamber and bodies on its floor. Some resembled the wererats. Thom inspected
   the lowered portcullis, the ruined winch and the gap alongside. Rut used
   Minor Illusion to start a quarrel separate from the argument over food.
   Dax’s axe missed the sentry. Sage wounded him with two daggers and caught

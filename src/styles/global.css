@@ -4956,6 +4956,19 @@ body {
 .ref-map .ref-scale { fill: var(--map-label); font-family: var(--font-mono); font-size: 18px; text-anchor: middle; }
 .ref-map .ref-scale path { fill: none; stroke: var(--map-label); stroke-width: 2; }
 .ref-map .ref-elevation { fill: var(--map-label); font-family: var(--font-mono); font-size: 18px; text-anchor: middle; paint-order: stroke; stroke: var(--map-land); stroke-width: 6; }
+/* Shrine tracing uses a half-size reference inside a 2× group. */
+.submap-shrine .sv-plan .ref-building { stroke-width: 1.5; }
+.submap-shrine .sv-plan .ref-roof { stroke-width: .9; }
+.submap-shrine .sv-plan .ref-fence { stroke-width: 1.5; }
+.submap-shrine #sv-rubble .ref-rubble { stroke-width: .8; }
+.submap-shrine .sv-plan .ref-stone { stroke-width: 1; }
+.submap-shrine #sv-floor .ref-grid { opacity: .55; }
+.submap-shrine .sv-floor { fill: var(--bg-inset); }
+.submap-shrine .sv-room { fill: url(#sv-floor); stroke: var(--map-label); stroke-width: 1.4; }
+.submap-shrine .sv-hatch { fill: none; stroke: var(--map-label); stroke-width: 1.1; }
+.submap-shrine .sv-breach { fill: url(#sv-floor); }
+.submap-shrine .sv-door { stroke: var(--accent-gold-muted); stroke-width: 3; }
+.submap-shrine .sv-legend text { fill: var(--map-label); font: 22px var(--font-body); }
 .submap-umbrage .uh-contours { fill: none; stroke: var(--map-ridge); stroke-width: 2; opacity: .8; }
 .submap-phandalin .ph-contours { fill: none; stroke: var(--map-ridge); stroke-width: 1.6; opacity: .45; }
 .submap-phandalin .ph-stream { fill: none; stroke: var(--map-river); stroke-width: 7; }

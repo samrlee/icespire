@@ -11,7 +11,7 @@ export const shrineLandmarks = [
   { x: 685, y: 224, label: 'North gatehouse', note: 'Thom found a lowered portcullis, a broken winch and a gap beside the gate.', interior: true },
   { x: 472, y: 207, label: 'Broken north wall', note: 'Rut crossed the rubble here as a weasel.' },
   { x: 1087, y: 221, label: 'Northeastern tower', note: 'Sage climbed the outside. Phantom waited below.' },
-  { x: 681, y: 591, label: 'Central belfry', note: 'Visible above the roof from the northern approach.' },
+  { x: 681, y: 591, label: 'Central belfry', note: 'Visible above the peaked roof. The outline shows the cross-shaped building below it.' },
   { x: 487, y: 598, label: 'Western room', note: 'Rut found six beds, a broken table, a cauldron and scraps of cheese.', interior: true },
-  { x: 581, y: 578, label: 'Hole in the closed door', note: 'Rut alone looked into the vaulted chamber at the bodies. He could not pass through.', interior: true },
+  { x: 581, y: 578, label: 'Hole in the closed door', note: 'The hatched area marks Rut’s partial view of the central chamber. He saw bodies on the floor and could not pass through the door.', interior: true },
 ];
