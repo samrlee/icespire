@@ -8,6 +8,16 @@ status: active
 portrait: '/images/characters/sage.webp'
 tagline: 'Would rather soothe the beast. Will shoot it through the eye if she must. Has, at last, been found by a cat.'
 traits: ['Sharpshooter', 'Scout', 'Dual Daggers', "Keeper of Abbathor's Ledger", 'Panther Companion']
+illustrations:
+  - title: The panther finds Sage
+    image: /images/moments/phantom-finds-sage.webp
+    alt: Sage crouches beside a rocky woodland trail as a black panther approaches
+      her.
+    caption: The panther approached Sage on the road north. She used Speak with
+      Animals to hear him.
+    credit: AI-generated character scene · Based on the existing portraits
+    sourceSession: session-7
+    sourceScene: scene-sec840c7d26
 ---
 
 The party's other wood elf ranger. Sage would rather calm an animal than kill

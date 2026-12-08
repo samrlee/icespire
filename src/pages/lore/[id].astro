@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import { hasSubmapPage } from '../../components/map/submaps/registry';
 import { isMapLocationPublished } from '../../lib/map-publication';
 import { url } from '../../utils/url';
-import LoreIllustrations from '../../components/LoreIllustrations.astro';
+import SceneIllustrations from '../../components/SceneIllustrations.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('lore');
@@ -37,9 +37,9 @@ const hasLocalMap = location != null && hasSubmapPage(location);
       </p>
     )
   }
-  {entry.data.illustrations.length === 1 && <LoreIllustrations illustrations={entry.data.illustrations} />}
+  {entry.data.illustrations.length === 1 && <SceneIllustrations illustrations={entry.data.illustrations} />}
   <div class="prose">
     <Content />
   </div>
-  {entry.data.illustrations.length > 1 && <LoreIllustrations illustrations={entry.data.illustrations} />}
+  {entry.data.illustrations.length > 1 && <SceneIllustrations illustrations={entry.data.illustrations} />}
 </Base>

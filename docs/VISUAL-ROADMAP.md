@@ -2,8 +2,9 @@
 
 Planned December 7, 2026. Samuel approved implementing living covers now and
 planning the other five formats. Continuing that plan, Phase 2 now supplies
-three illustrated artifacts. This plan builds on the painterly recap covers
-in [SESSION-ART.md](SESSION-ART.md). The four later formats remain planned work,
+three illustrated artifacts. Phase 3 now supplies two portrait-referenced
+character moments. This plan builds on the painterly recap covers
+in [SESSION-ART.md](SESSION-ART.md). The three later formats remain planned work,
 not already generated assets or approved changes to campaign canon.
 
 ## Release order
@@ -11,8 +12,8 @@ not already generated assets or approved changes to campaign canon.
 | Phase | Deliverable | First subjects | Ready when |
 | --- | --- | --- | --- |
 | 1 — implemented in PR #111 | Natural local motion on fixed recap paintings | All ten published recap paintings | Source-specific life reads on phones while the painting, materials and unaffected regions remain still. |
-| 2 — this change | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
-| 3 | Character moments | Phantom finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
+| 2 — implemented in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
+| 3 — this change | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 | One comic strip | The concealed hatch, or Rut stuck under the door | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
@@ -53,7 +54,7 @@ or third-party player is required.
 
 The first three studies are implemented on the existing item and ledger pages.
 [ARTIFACT-ART.md](ARTIFACT-ART.md) records the inspected assets, source boundaries
-and detail crops. Character moments are the next production phase.
+and detail crops. Character moments follow as Phase 3.
 
 **First output:** three individual object studies, each with a landscape crop
 and a square detail crop. Match the oils, materials and subdued lighting of
@@ -80,6 +81,11 @@ dashboard; the earlier decision against a loot index still applies. Captions
 link to the establishing recap scene, with art credit separate from narrative.
 
 ## 3. Character moments
+
+The first two scenes are implemented on Sage's and Thom's existing profiles.
+[CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md) records their inspected portrait
+references, source scenes and chronology. A source-checked comic storyboard
+is the next production phase.
 
 **First output:** two landscape scenes: the panther finding Sage in Session 7,
 and Thom struggling under the emerald before its Session 9 sale. Use the

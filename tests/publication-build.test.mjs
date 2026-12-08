@@ -76,6 +76,7 @@ ${body}
 
 The report mentioned ${known.name} and ${rumored.name}.
 ${session.number === 1006 ? 'Only the queen was mentioned.' : 'Dax heard about Thornton. Dax discussed Thornton again.'}
+${session.number === published[1].number ? 'Moment Fixture Hero watched.' : ''}
 `);
     const route = session.number === 1002
       ? [a.id, known.id, b.id, rumored.id, unknown.id]
@@ -133,6 +134,31 @@ title: PUBLICATION_SINGLE_ILLUSTRATION
 illustrations:
 ${illustration('PUBLICATION_ARTIFACT_SINGLE')}---
 PUBLICATION_SINGLE_PROSE
+`);
+  for (const [name, width, height, background] of [
+    ['hero', 960, 540, '#9b8e7c'], ['hero-detail', 320, 320, '#5a7281'],
+  ]) {
+    await put(site, `public/images/moments/${prefix}-${name}.webp`,
+      await sharp({ create: { width, height, channels: 3, background } }).webp().toBuffer());
+  }
+  await put(site, `src/content/characters/${prefix}-hero.md`, `---
+name: Moment Fixture Hero
+player: MomentFixturePlayer
+ancestry: Wood Elf
+class: Ranger
+portrait: /images/characters/sage.webp
+reviewedThrough: ${published[1].id}
+illustrations:
+  - title: PUBLICATION_CHARACTER_MOMENT
+    image: /images/moments/${prefix}-hero.webp
+    detailImage: /images/moments/${prefix}-hero-detail.webp
+    alt: PUBLICATION_CHARACTER_MOMENT_ALT
+    caption: PUBLICATION_CHARACTER_MOMENT_CAPTION
+    credit: Generated character fixture
+    sourceSession: ${published[1].id}
+    sourceScene: scene-fixture-start
+---
+PUBLICATION_CHARACTER_PROSE
 `);
   // Synthetic geometry/legend exist only in the disposable copy. Every state
   // has a registered map, so missing output actually exercises the gates.
@@ -383,6 +409,38 @@ test('production publication across assembled routes, indexes, maps and navigati
       // Original public files remain public; merely adding one to that folder
       // must never register a generated gallery-image endpoint.
       assert.ok(!files.some(file => file.includes(`/lore-illustrations/${hashes.get('unregistered')}-`)));
+    });
+
+    await t.test('character moments use the shared registry after profile prose and retain portrait, review and recap links', async () => {
+      const page = await html(`characters/${prefix}-hero/index.html`);
+      const prose = page.indexOf('PUBLICATION_CHARACTER_PROSE');
+      const moment = page.indexOf('class="character-moments"');
+      const mentions = page.indexOf('class="recap-mentions"');
+      assert.ok(prose >= 0 && moment > prose && mentions > moment);
+      assert.ok(page.includes('/images/characters/sage.webp'), 'original profile portrait remains in use');
+      assert.ok(page.includes('aria-label="Profile review"'));
+      assert.ok(page.includes('Session 1004'));
+      assert.ok(page.includes(`href="/sessions/${published[1].id}/#scene-fixture-start"`));
+      assert.ok(page.includes(`href="/images/moments/${prefix}-hero.webp"`));
+      const image = page.match(/<img\b[^>]*class="lore-illustration-image"[^>]*>/)?.[0];
+      assert.ok(image, 'character moment uses a responsive static image');
+      assert.ok(image.includes('loading="lazy"'));
+      assert.ok(image.includes('width="960"') && image.includes('height="540"'));
+      assert.ok(image.includes('alt="PUBLICATION_CHARACTER_MOMENT_ALT"'));
+      const sources = image.match(/srcset="([^"]+)"/)?.[1];
+      assert.ok(sources);
+      for (const candidate of sources.split(', ')) {
+        const [href, descriptor] = candidate.split(' ');
+        const metadata = await sharp(await readFile(path.join(dist, href))).metadata();
+        assert.equal(metadata.width, Number(descriptor.slice(0, -1)));
+        assert.ok(Math.abs(metadata.height - metadata.width * 9 / 16) <= 1);
+      }
+      for (const name of ['hero', 'hero-detail']) {
+        const bytes = await readFile(path.join(site, `public/images/moments/${prefix}-${name}.webp`));
+        const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+        assert.ok(files.some(file => file.includes(`/lore-illustrations/${hash}-`)), 'character artwork is registered independently of lore');
+        if (name === 'hero') assert.ok(image.includes(hash), 'profile feature uses the landscape master, including when a detail is authored');
+      }
     });
 
     await t.test('explicit profile reviews link published checkpoints, distinguish freshness and omit missing claims', async () => {
@@ -660,6 +718,37 @@ portrait: /images/integrity-missing-npc.webp
 ---
 Disposable witness.
 `);
+      await put(site, `src/content/characters/${prefix}-broken-moments.md`, `---
+name: Invalid Moment Fixture
+player: InvalidMomentPlayer
+ancestry: Human
+class: Fighter
+illustrations:
+  - title: Draft character source
+    image: /images/creatures/orc.webp
+    alt: Fixture
+    caption: Fixture
+    credit: Fixture
+    sourceSession: ${drafts[0].id}
+    sourceScene: scene-fixture-start
+  - title: Missing character source
+    image: /images/creatures/orc.webp
+    alt: Fixture
+    caption: Fixture
+    credit: Fixture
+    sourceSession: missing-character-moment-source
+    sourceScene: scene-fixture-start
+  - title: Wrong character scene and missing artwork
+    image: /images/missing-character-master.webp
+    detailImage: /images/missing-character-detail.webp
+    alt: Fixture
+    caption: Fixture
+    credit: Fixture
+    sourceSession: ${published[0].id}
+    sourceScene: scene-unrecorded-character
+---
+Disposable character moment.
+`);
       await put(site, `src/content/lore/${prefix}-broken-illustrations.md`, `---
 title: Invalid illustration sources
 illustrations:
@@ -696,7 +785,12 @@ Disposable illustrated lore.
           `lore/${prefix}-broken-illustrations: illustrations[0].sourceSession must reference a published session ID`,
           `lore/${prefix}-broken-illustrations: illustrations[1].sourceSession must reference a published session ID`,
           `lore/${prefix}-broken-illustrations: illustrations[2].sourceScene must reference a scene`,
-          'illustrations[2].image: missing public image', 'illustrations[2].detailImage: missing public image']) {
+          'illustrations[2].image: missing public image', 'illustrations[2].detailImage: missing public image',
+          `characters/${prefix}-broken-moments: illustrations[0].sourceSession must reference a published session ID`,
+          `characters/${prefix}-broken-moments: illustrations[1].sourceSession must reference a published session ID`,
+          `characters/${prefix}-broken-moments: illustrations[2].sourceScene must reference a scene`,
+          `characters/${prefix}-broken-moments: illustrations[2].image: missing public image`,
+          `characters/${prefix}-broken-moments: illustrations[2].detailImage: missing public image`]) {
           assert.ok(error.message.includes(diagnostic), `missing diagnostic: ${diagnostic}\n${error.message}`);
         }
         return true;
