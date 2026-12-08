@@ -1,0 +1,26 @@
+---
+import type { SceneMask } from '../lib/scene-motion';
+interface Props { id: string; gains: number[]; duration: number; shapes: SceneMask[] }
+const {id,gains,duration,shapes}=Astro.props;
+const values=gains.map(gain=>Number(gain.toFixed(6))).join(';');
+const bounds=shapes.map(shape=>{
+  const box=shape.bounds??shape.rect??(shape.ellipse
+    ? [shape.ellipse[0]-shape.ellipse[2],shape.ellipse[1]-shape.ellipse[3],shape.ellipse[2]*2,shape.ellipse[3]*2]
+    : [0,0,1672,941]);
+  const padding=Math.ceil(shape.feather*3+2);
+  return {left:box[0]-padding,top:box[1]-padding,right:box[0]+box[2]+padding,bottom:box[1]+box[3]+padding};
+});
+const x=Math.min(...bounds.map(box=>box.left));
+const y=Math.min(...bounds.map(box=>box.top));
+const width=Math.max(...bounds.map(box=>box.right))-x;
+const height=Math.max(...bounds.map(box=>box.bottom))-y;
+---
+<defs>
+  <filter id={id} filterUnits="userSpaceOnUse" x={x} y={y} width={width} height={height} color-interpolation-filters="sRGB">
+    <feComponentTransfer in="SourceGraphic">
+      <feFuncR type="linear" slope={gains[0]}><animate data-scene-native attributeName="slope" begin="indefinite" values={values} dur={`${duration}ms`} repeatCount="indefinite" calcMode="linear"/></feFuncR>
+      <feFuncG type="linear" slope={gains[0]}><animate data-scene-native attributeName="slope" begin="indefinite" values={values} dur={`${duration}ms`} repeatCount="indefinite" calcMode="linear"/></feFuncG>
+      <feFuncB type="linear" slope={gains[0]}><animate data-scene-native attributeName="slope" begin="indefinite" values={values} dur={`${duration}ms`} repeatCount="indefinite" calcMode="linear"/></feFuncB>
+    </feComponentTransfer>
+  </filter>
+</defs>

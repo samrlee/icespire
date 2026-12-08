@@ -16,27 +16,9 @@ for (const cover of document.querySelectorAll<HTMLElement>('[data-scene-motion]'
   let inView = false;
   let pageActive = true;
 
-  const flickerFrames = (gains: number[]) => gains.map((gain, index) => ({
-    filter: `brightness(${gain})`, offset: index / (gains.length - 1), easing: 'linear',
-  }));
   const prepare = () => {
     if (animations.length) return;
-    if (cover.dataset.sceneKind === 'light') {
-      // Each original flame has an irregular signal. The painted light pool
-      // follows their combined signal at a much smaller amplitude.
-      const flame = [.98,.92,1.03,.94,.87,.99,1.04,.96,.90,1.01,.95,.82,.94,1.02,.97,.91,1.06,.99,.93,1.01,.88,.96,1.03,.95,.89,.99,1.05,.97,.92,1.01,.96,.98];
-      const images = [...effects.querySelectorAll('.scene-flame-pixels')];
-      const core = flame.slice(0,-1);
-      const signals = images.map((_,index) => {
-        const shift = Math.floor(index * core.length / images.length);
-        const signal = core.map((_,position) => core[(position+shift)%core.length]);
-        return [...signal,signal[0]];
-      });
-      const coupling = Number(cover.dataset.lightCoupling ?? '.33');
-      const reflection = flame.map((_,index) => 1 + (signals.reduce((sum,signal)=>sum+signal[index],0)/signals.length-.98)*coupling);
-      images.forEach((target,index) => animations.push(target.animate(flickerFrames(signals[index]), {duration:9700,iterations:Infinity})));
-      animations.push(effects.querySelector('.scene-reflection-pixels')!.animate(flickerFrames(reflection), {duration:9700,iterations:Infinity}));
-    } else if (cover.dataset.sceneKind === 'dust') {
+    if (cover.dataset.sceneKind === 'dust') {
       for (const [index, mote] of [...effects.querySelectorAll('[data-scene-mote]')].entries()) {
         const dx = -78 - index % 4 * 18;
         const dy = index % 3 === 0 ? -84 : 110 + index % 4 * 20;
