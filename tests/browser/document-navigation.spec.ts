@@ -35,34 +35,11 @@ for (const javaScriptEnabled of [true, false]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 
-    test('recap scene navigation collapses on phones and preserves published anchors', async ({ page, isMobile }) => {
-      await page.goto('/sessions/session-9/');
-      // Keep the full bookmark panel out of the recap introduction. Individual
-      // scene actions remain available alongside the authored headings.
-      expect(await page.locator('.session-layout').evaluate(element => !!(
-        element.compareDocumentPosition(document.querySelector('.scene-bookmarks')!) & Node.DOCUMENT_POSITION_FOLLOWING
-      ))).toBe(true);
-      const disclosure = page.locator('.recap-scenes-mobile');
-      const navigation = page.getByRole('navigation', { name: 'Jump within this recap', exact: true });
-      if (isMobile) {
-        await expect(disclosure).toBeVisible();
-        await expect(disclosure).not.toHaveAttribute('open', '');
-        await expect(navigation).toHaveCount(0);
-        expect((await disclosure.boundingBox())!.height).toBeLessThan(80);
-        await disclosure.locator('summary').focus();
-        await disclosure.locator('summary').press('Enter');
-      } else {
-        await expect(disclosure).toBeHidden();
-      }
-      await expect(navigation).toHaveCount(1);
-      const scene = navigation.getByRole('link').nth(1);
-      const fragment = (await scene.getAttribute('href'))!;
-      expect(fragment).toMatch(/^#scene-/);
-      await scene.focus();
-      await scene.press('Enter');
-      expect(new URL(page.url()).hash).toBe(fragment);
+    test('recaps open directly at cited scenes without reading controls', async ({ page }) => {
+      const fragment = '#scene-sa6a70d9cc0';
+      await page.goto(`/sessions/session-9/${fragment}`);
       await expect(page.locator(fragment)).toBeInViewport();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.getByText(/bookmark|jump to:|jump within this recap|remember my place/i)).toHaveCount(0);
     });
   });
 }

@@ -1,0 +1,16 @@
+---
+interface Props {
+  kind?: 'map' | 'graph';
+  hint?: string;
+}
+const { kind = 'map', hint } = Astro.props;
+---
+
+<div class="viewer-toolbar" hidden>
+  {hint && <span class="viewer-hint">{hint}</span>}
+  <div class={`${kind}-controls`} role="group" aria-label={kind === 'map' ? 'Map zoom controls' : 'Graph zoom controls'} tabindex="0">
+    <button type="button" id={`${kind}-zoom-in`} aria-label="Zoom in">+</button>
+    <button type="button" id={`${kind}-zoom-out`} aria-label="Zoom out">−</button>
+    <button type="button" id={`${kind}-zoom-reset`} aria-label="Reset view">⌂</button>
+  </div>
+</div>

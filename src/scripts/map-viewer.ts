@@ -34,6 +34,8 @@ export interface MapViewer {
 
 export function initMapViewer(config: MapViewerConfig): MapViewer {
   const { svg, frame, tooltip } = config;
+  const toolbar = frame.querySelector<HTMLElement>('.viewer-toolbar');
+  if (toolbar) toolbar.hidden = false;
   const interaction = frame.previousElementSibling;
   if (interaction instanceof HTMLElement && interaction.matches('[data-map-interaction]')) interaction.hidden = false;
   const BASE = { x: 0, y: 0, w: config.width, h: config.height };
@@ -298,9 +300,18 @@ export function initMapViewer(config: MapViewerConfig): MapViewer {
       tooltip.querySelector('.tip-sub')!.textContent = el.dataset.tipSub ?? '';
       const elRect = el.getBoundingClientRect();
       const frameRect = frame.getBoundingClientRect();
+      const drawing = svg.getBoundingClientRect();
       tooltip.hidden = false;
-      tooltip.style.left = `${elRect.left + elRect.width / 2 - frameRect.left}px`;
-      tooltip.style.top = `${elRect.top - frameRect.top}px`;
+      const tip = tooltip.getBoundingClientRect();
+      const gap = 8;
+      const centered = elRect.left + (elRect.width - tip.width) / 2;
+      const above = elRect.top - tip.height - gap;
+      const top = above >= drawing.top + gap ? above : elRect.bottom + gap;
+      // Flip at the top edge and keep long labels inside the drawing.
+      const x = Math.max(drawing.left + gap, Math.min(centered, drawing.right - tip.width - gap));
+      const y = Math.max(drawing.top + gap, Math.min(top, drawing.bottom - tip.height - gap));
+      tooltip.style.left = `${x - frameRect.left - frame.clientLeft}px`;
+      tooltip.style.top = `${y - frameRect.top - frame.clientTop}px`;
     });
     el.addEventListener('pointerleave', hideTip);
   }

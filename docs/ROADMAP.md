@@ -15,7 +15,7 @@ The implementation backlog from [issue #75](https://github.com/samrlee/icespire/
 was consolidated in [PR #96](https://github.com/samrlee/icespire/pull/96). See
 [CORE-COMPLETION.md](CORE-COMPLETION.md) for acceptance checks and limitations.
 
-- Shared stable recap parts feed jump navigation, profile mention links, timeline
+- Shared stable recap parts feed profile mention links, timeline
   navigation, search and Ask source URLs. Existing prose and breaks are preserved;
   initial labels are neutral part numbers. IDs survive renaming and insertion.
 - Explicit per-tab Q&A save/restore/forget, corpus-version invalidation, cancellation
@@ -48,6 +48,8 @@ The rejected quest board, treasury index and RSS feed remain rejected. The umbre
 issue stays open through final review; its older recommendations are historical.
 
 ## Done
+
+- **Recap and atlas layouts.** Encounter figures and cover previews fit their frames, the recap itinerary lists each stop in order, and full session titles wrap. Atlas zoom controls sit below the drawing and tooltips stay inside its edges. _(Dec 2026)_
 
 - **Session 10 local maps** — traced the escorted route inside Mountain’s Toe
   and the explored portion of the Shrine of Savras. Scene-grounded Keys share
@@ -372,6 +374,8 @@ existing decision against a treasury index.
    progress" caveat comes off the sub-map pages and the region map.
 
 ## Considered and dropped
+
+- **Recap bookmarks, scene menus and saved reading positions.** These controls interrupted short recaps. Published scene URLs still support citations and search.
 
 Kept here so they don't get re-proposed cold.
 

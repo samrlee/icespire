@@ -414,8 +414,8 @@ The design is implemented from the **Icespire Peak Campaign Design System**
 ## Player tools
 
 The **Tools** menu links the player reference, next-session briefing, session
-catch-up, bookmarks and evidence pilot. These pages have readable no-JavaScript
-fallbacks; personal browser storage and interactive filtering require JavaScript.
+catch-up and evidence pilot. These pages have readable no-JavaScript
+fallbacks. Interactive filtering requires JavaScript.
 
 - `/table/` reads standing rules from `docs/TABLE-FACTS.md` and player mappings
   from the roster. Sourced reminders use published recap scenes; recording and
@@ -431,14 +431,6 @@ fallbacks; personal browser storage and interactive filtering require JavaScript
   `/catch-up/<session-id>/` route includes only summaries and passages through
   that cutoff. Current entity previews are disabled on these pages; the rest
   of the site and global search remain current. Drafts have no cutoff route.
-- Recaps offer per-scene bookmarks and an editor; `/bookmarks/` lists them.
-  Nothing is saved before an explicit save action. Notes stay in localStorage
-  under `icespire-bookmarks-v1`, with limits of 50 bookmarks, 2,000 characters
-  per note and 256 KiB per record collection. No account, sync or upload exists.
-  The gated `/bookmark-catalog.json` supplies current titles, safe links and
-  source fingerprints; changed/removed sources retain notes for review.
-  Blocked, malformed, full and offline storage/catalog states have explicit
-  recovery controls. Clear-all requires a deliberate confirmation.
 - Ask sources can include optional `excerpt` text: exactly the passage admitted
   by `buildAskContext`, including omission markers. The client renders it as
   text in an expandable disclosure, validates it against the current corpus,
@@ -838,18 +830,6 @@ can express them:
   sitemap and a crawler-friendly `robots.txt`, but only this step actually
   asks Google to come and look.
 
-## Optional recap reading position
-
-Longer recaps offer “Remember my place in this tab.” It is off until selected.
-While enabled, scrolling records an approximate position within that recap in
-per-tab session storage. Returning shows Resume reading; the site never resumes
-automatically. Resume also enables tracking again. Uncheck or choose Forget saved
-place to stop tracking and delete the saved position. No account or server stores it.
-Closing the tab normally ends the storage lifetime (browser session restoration may
-restore it). A changed recap body or frontmatter invalidates its prior position.
-Blocked storage reports the limitation while leaving the recap readable. Controls
-are hidden without JavaScript and when printing. This is separate from Q&A retention.
-
 ## Stable recap parts and source links
 
 Recaps can contain explicit, stable scene anchors at existing narrative breaks:
@@ -863,7 +843,7 @@ label; new insertions get new IDs. IDs start with `scene-`, then a lowercase let
 and lowercase letters/digits/hyphens. Labels are plain text without HTML, quotes
 or ampersands. Do not reuse an ID within a recap. Existing thematic breaks remain.
 The initial migration uses neutral part labels, not newly asserted scene summaries.
-`recapScenes` is the shared representation for jump links, profile mention links,
+`recapScenes` is the shared representation for profile mention links,
 timeline part lists and search documents. Draft parts inherit the recap gate.
 The build checks IDs and all rendered navigation targets. Profiles say “mentioned
 in”; neither matching a part nor attending a session proves character knowledge.

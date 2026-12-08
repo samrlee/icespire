@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import MapTerrain from '../../components/map/MapTerrain.astro';
+import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
 import { hasSubmapPage } from '../../components/map/submaps/registry';
 import { url } from '../../utils/url';
@@ -282,7 +283,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
   <div class="map-layout">
     <div class="map-main">
     {scrubSessions.length > 1 && (
-      <div class="map-scrubber" id="map-scrubber">
+      <div class="map-scrubber" id="map-scrubber" hidden>
         <button type="button" class="scrub-play" id="scrub-play" aria-label="Play the journey" aria-pressed="false">
           <svg class="scrub-play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3 L13 8 L5 13 Z" /></svg>
         </button>
@@ -447,16 +448,11 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
         }
       </svg>
 
-      <div class="map-controls" role="group" aria-label="Map zoom controls" tabindex="0">
-        <button type="button" id="map-zoom-in" aria-label="Zoom in">+</button>
-        <button type="button" id="map-zoom-out" aria-label="Zoom out">−</button>
-        <button type="button" id="map-zoom-reset" aria-label="Reset view">⌂</button>
-      </div>
+      <ViewerToolbar hint="Select a place for details" />
       <div class="map-tooltip" id="map-tooltip" hidden>
         <div class="tip-title"></div>
         <div class="tip-sub"></div>
       </div>
-      <div class="map-zoom-note" aria-hidden="true">Tap a place to reveal what happened there</div>
     </div>
     <MapExplorer title="Campaign Map" />
 
@@ -826,6 +822,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
   const hereAnchor = document.getElementById('map-here-anchor');
 
   if (scrubDataEl && range && readout && playBtn) {
+    document.getElementById('map-scrubber')!.hidden = false;
     const rungs: ScrubRung[] = JSON.parse(scrubDataEl.textContent || '[]');
     const legs = [...svg.querySelectorAll<SVGGElement>('.map-route-leg[data-session]')];
     const tags = [...svg.querySelectorAll<SVGTextElement>('.map-route-tags text[data-session]')];
