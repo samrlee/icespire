@@ -31,7 +31,7 @@ const { source, groups, newerRecap } = await getCurrentState();
       </div>
       {latest.data.cover && (
         <SessionCover class="journal-art" src={latest.data.cover.image} alt={latest.data.cover.alt}
-          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) 50vw, 548px"
+          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 840px) calc(100vw - 64px), (max-width: 1120px) calc(60vw - 38.4px), 634px"
           loading="eager" fetchpriority="high" />
       )}
     </article>
@@ -54,11 +54,12 @@ const { source, groups, newerRecap } = await getCurrentState();
       </div>
       <div class="journal-pair">
         {earlierSessions.map(session => (
-          <a class="journal-entry" href={url(`/sessions/${session.id}/`)}>
+          <a class="journal-entry" href={url(`/sessions/${session.id}/`)} aria-labelledby={`earlier-${session.id}`}>
             {session.data.cover && (
-              <SessionCover src={session.data.cover.image} alt="" sizes="(max-width: 640px) 24vw, 150px" maximum={480} />
+              <SessionCover src={session.data.cover.image} alt={session.data.cover.alt}
+                sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(50vw - 44px), 516px" />
             )}
-            <div>
+            <div id={`earlier-${session.id}`}>
               <p class="kicker">Session {session.data.sessionNumber}</p>
               <h3>{session.data.title}</h3>
             </div>
