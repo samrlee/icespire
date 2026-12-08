@@ -92,7 +92,9 @@ Dust uses a few soft neutral specks of varied depth, including only a handful
 of phone-readable foreground motes. Grass, jelly and sky use local original
 texture, with native SVG animation and fixed masks. Noise seed and frequency
 never animate. The SVG timeline begins at zero only after enhancement is
-allowed, and is paused with the same lifecycle as the light/dust Web Animations.
+allowed, and is paused with the same lifecycle as dust Web Animations. Light gains use
+native SVG component-transfer slopes, with identical sRGB gains for all three
+color channels, so the painted materials retain their colors across browsers.
 
 A **Animate scene details** checkbox lives quietly in the footer. The shared
 `scene-motion-preference.ts` module gives OS reduced motion priority over an

@@ -297,6 +297,42 @@ test('blocked preference storage still permits a page-local scene pause', async 
   await expect(cover).toHaveAttribute('data-motion-state', 'playing');
 });
 
+test('native source-light timelines follow visibility and footer preferences without restarting', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/sessions/session-8/');
+  const cover = page.locator('.living-session-cover');
+  const svg = cover.locator('svg.scene-motion-effects');
+  const image = cover.locator(':scope > img');
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await expect(cover.locator('feComponentTransfer animate[data-scene-native]')).toHaveCount(6);
+  expect(await runningCoverAnimations(cover)).toBe(0);
+  await svg.evaluate((element: SVGSVGElement) => element.setCurrentTime(1.2));
+  await setDocumentVisibility(page, false);
+  await expect(cover).toHaveAttribute('data-motion-state', 'paused');
+  await expect.poll(() => svg.evaluate((element: SVGSVGElement) => element.animationsPaused())).toBe(true);
+  const pausedTime = await svg.evaluate((element: SVGSVGElement) => element.getCurrentTime());
+  await page.waitForTimeout(120);
+  expect(await svg.evaluate((element: SVGSVGElement) => element.getCurrentTime())).toBe(pausedTime);
+  await setDocumentVisibility(page, true);
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await expect.poll(() => svg.evaluate((element: SVGSVGElement) => element.getCurrentTime())).toBeGreaterThan(pausedTime);
+  const checkbox = page.getByRole('checkbox', { name: 'Animate scene details' });
+  await checkbox.uncheck();
+  await expect(cover).toHaveAttribute('data-motion-state', 'static');
+  await expect.poll(() => svg.evaluate((element: SVGSVGElement) => element.animationsPaused())).toBe(true);
+  const savedTime = await svg.evaluate((element: SVGSVGElement) => element.getCurrentTime());
+  await checkbox.check();
+  await cover.scrollIntoViewIfNeeded();
+  await expect(cover).toHaveAttribute('data-motion-state', 'playing');
+  await expect.poll(() => svg.evaluate((element: SVGSVGElement) => element.getCurrentTime())).toBeGreaterThan(savedTime);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(cover).toHaveAttribute('data-motion-state', 'static');
+  await expect.poll(() => svg.evaluate((element: SVGSVGElement) => element.animationsPaused())).toBe(true);
+  await expect(image).toHaveCSS('transform', 'none');
+  await expect(image).toHaveCSS('filter', 'none');
+});
+
 test('local scene loops preserve elapsed time while offscreen or hidden without moving the painting', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/sessions/session-7/');
