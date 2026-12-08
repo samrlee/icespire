@@ -46,7 +46,9 @@ process for adding a session.
 - **Sessions**: `session-8.md` etc. Frontmatter: `title`, `sessionNumber`, `date`,
   `summary` (the card excerpt), `playersPresent`, optional `charactersPresent`
   (explicit character IDs for the recap cast), optional `draft: true` to omit
-  the recap and its social image from the website entirely.
+  the recap and its social image from the website entirely. Optional `cover`
+  contains `image` (a local public path), descriptive `alt`, and optional
+  `caption` and `credit`; see [Recap artwork](#recap-artwork).
 - **Characters**: `name`, `player`, `ancestry`, `class`, optional `level`,
   `status` (active/retired/dead/missing), `tagline` (one-line bio on the card),
   `traits` (short pill labels), optional `portrait`.
@@ -453,6 +455,33 @@ Publication fixtures copy the authoritative `docs/` build inputs into their
 disposable workspace. Font, storage, provenance and ranking checks are included
 in the required integrity/Ask suites.
 
+## Recap artwork
+
+Sessions 0–9 have individual painterly covers. They appear on the recap page,
+archive cards, the homepage's latest recap, and session social previews.
+`docs/SESSION-ART.md` records the subjects and art direction;
+`docs/session-cover-art.json` retains generation prompts/briefs and review notes.
+These are illustrative interpretations of published play, not additional canon.
+
+```yaml
+cover:
+  image: '/images/sessions/session-7.webp'
+  alt: 'A spectral hand lifts an emerald from a horned dwarf statue.'
+  caption: 'A Mage Hand lifts the emerald in the hidden chamber.'
+  credit: 'AI-generated campaign illustration'
+```
+
+Source WebPs live in `public/images/sessions/`. The shared image validator checks
+cover paths, including on drafts. `src/lib/session-covers.ts` and
+`src/pages/session-covers/[image].webp.ts` generate content-hashed 480, 800, 1200
+and 1680px variants only for published recaps, capped at source width. The
+`SessionCover.astro` component supplies intrinsic dimensions and responsive
+`srcset`; full-page covers load eagerly, archive/card images lazily. Captions and
+credits appear under full-page art, while card images are decorative beside the
+recap title. Covers are hidden when printing. Recaps without art retain the
+text-only layout and original social card. Static public source files are not
+confidential: keep unapproved/spoiler originals outside `public/` and Git.
+
 ## Social preview cards
 
 Each published session gets its own Open Graph image, so a recap link shared in Discord
@@ -465,6 +494,8 @@ prop on `Base.astro`. The card fonts are bundled under `src/assets/og-fonts/`
 (Cinzel + Crimson Pro, `.woff`); every other page falls back to the static
 `/images/social-card.jpg`. To give another page type its own card, add an
 endpoint that calls `renderOgCard(...)` and point its `ogImage` at it.
+Recaps with a cover use that art beneath a dark gradient and readable title/date;
+the same published-session gate controls both social cards and cover variants.
 
 ## Reading and printing
 

@@ -57,12 +57,14 @@ test('attendance and entity references are checked without inferring knowledge',
     assert.ok(errors.some(error => error.includes(field)));
   }
 });
-test('image inventory includes draft encounters and both portrait collections', () => {
+test('image inventory includes draft covers, encounters and both portrait collections', () => {
   const content = fixture();
   content.npcs[0].data.portrait = '/images/witness.webp';
+  content.sessions[0].data.cover = { image: '/images/sessions/cover.webp', alt: 'A runed stone on a tavern counter' };
   content.sessions[0].data.encounters = [{ name: 'Creature', image: '/images/creature.webp' }];
-  assert.equal(contentImages(content).length, 3);
+  assert.equal(contentImages(content).length, 4);
   assert.ok(contentImages(content).some(image => image.source.includes('nested/session-zero') && image.path === '/images/creature.webp'));
+  assert.ok(contentImages(content).some(image => image.source === 'sessions/nested/session-zero: cover.image' && image.path === '/images/sessions/cover.webp'));
 });
 
 test('replacement characters require explicit selection even for retired originals and draft recaps', () => {

@@ -12,6 +12,11 @@ encounters:
     image: '/images/creatures/rock-gnome-recluse.webp'
     note: 'Opened fire on Thom with a crossbow ballista. Slept, tied up, robbed of 10 gold.'
     href: '/npcs/facktore/'
+cover:
+  image: /images/sessions/session-2.webp
+  alt: A heavy wood-and-steel crossbow ballista aimed across a lantern-lit cavern.
+  caption: Facktoré's heavy crossbow ballista awaits new targets in Gnomengarde.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s079c229890" data-scene-label="Dax joins and Facktoré fires" class="recap-scene-anchor" tabindex="-1"></span>

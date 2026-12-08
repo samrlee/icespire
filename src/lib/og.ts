@@ -61,9 +61,47 @@ export interface OgCard {
   title: string;
   /** Optional line under the title, e.g. the session date. */
   subtitle?: string;
+  /** Validated local cover bytes; omitted retains the original text card. */
+  artwork?: Buffer;
 }
 
 export async function renderOgCard(card: OgCard): Promise<Buffer> {
+  if (card.artwork) {
+    const tree = h('div', {
+      display: 'flex', flexDirection: 'column', width: OG_WIDTH, height: OG_HEIGHT,
+      color: COLOR.title, fontFamily: 'Crimson Pro',
+    }, [
+      h('div', { display: 'flex', height: 8, width: '100%', backgroundColor: COLOR.gold }),
+      h('div', {
+        display: 'flex', flexDirection: 'column', flexGrow: 1,
+        justifyContent: 'space-between', padding: '42px 56px',
+      }, [
+        h('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center' }, [
+          h('div', {
+            fontFamily: 'Cinzel', fontWeight: 600, fontSize: 28,
+            letterSpacing: 4, textTransform: 'uppercase', color: COLOR.goldSoft,
+          }, card.kicker),
+          h('div', {
+            fontFamily: 'Cinzel', fontWeight: 600, fontSize: 20,
+            letterSpacing: 2, color: COLOR.date,
+          }, 'Dragon of Icespire Peak'),
+        ]),
+        h('div', { display: 'flex', flexDirection: 'column' }, [
+          h('div', {
+            fontFamily: 'Cinzel', fontWeight: 700,
+            fontSize: Math.min(titleSize(card.title), 60), lineHeight: 1.1,
+          }, card.title),
+          ...(card.subtitle
+            ? [h('div', { display: 'flex', marginTop: 18, fontSize: 30, color: COLOR.date }, card.subtitle)]
+            : []),
+        ]),
+      ]),
+    ]);
+    const text = await satori(tree as never, { width: OG_WIDTH, height: OG_HEIGHT, fonts });
+    const shade = Buffer.from(`<svg width="${OG_WIDTH}" height="${OG_HEIGHT}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114" stop-opacity=".66"/><stop offset=".32" stop-color="#0d1114" stop-opacity=".08"/><stop offset=".72" stop-color="#0d1114" stop-opacity=".82"/><stop offset="1" stop-color="#0d1114" stop-opacity=".98"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#shade)"/></svg>`);
+    return sharp(card.artwork).resize(OG_WIDTH, OG_HEIGHT, { fit: 'cover' })
+      .composite([{ input: shade }, { input: Buffer.from(text) }]).png().toBuffer();
+  }
   const tree = h(
     'div',
     {

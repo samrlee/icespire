@@ -8,6 +8,12 @@ encounters:
   - name: 'Mimics'
     image: '/images/creatures/mimic.webp'
     note: 'Two of them, in a storage room. King Korboz was right to check everything.'
+cover:
+  image: /images/sessions/session-3.webp
+  alt: Two toothy, sticky mimics spread across the floor of a barrel-filled cavern
+    storeroom.
+  caption: Two very real mimics wait in Gnomengarde's storage room.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s34bdd7cc51" data-scene-label="The mimics and the king's reply" class="recap-scene-anchor" tabindex="-1"></span>

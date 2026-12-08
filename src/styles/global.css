@@ -1344,6 +1344,72 @@ body {
   gap: var(--space-5);
 }
 
+.recap-card {
+  position: relative;
+  min-width: 0;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.recap-card.has-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+
+.recap-card.has-cover .recap-card-body {
+  padding: var(--space-5);
+  min-width: 0;
+  align-self: center;
+}
+
+.recap-card-cover {
+  position: relative;
+  background: var(--bg-inset);
+  overflow: hidden;
+  min-height: 180px;
+}
+
+.recap-card-cover img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recap-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.recap-card:has(a:hover),
+.recap-card:focus-within {
+  border-color: var(--accent-gold-muted);
+}
+
+.recap-card h2 a:focus-visible {
+  outline: none;
+}
+
+.recap-card h2 a:focus-visible::after {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -3px;
+}
+
+@media (max-width: 640px) {
+  .recap-card.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recap-card-cover {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
 .recap-kicker {
   display: flex;
   flex-wrap: wrap;
@@ -1800,6 +1866,39 @@ body {
 }
 
 /* Full-page recap header */
+.session-cover {
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+.session-cover > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+}
+
+.session-cover figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--text-muted);
+}
+
+.session-cover-credit {
+  margin-left: auto;
+}
+
+@media print {
+  .session-cover { display: none; }
+}
+
 .session-title {
   font-family: var(--font-display);
   color: var(--text-primary);

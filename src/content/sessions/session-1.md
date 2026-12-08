@@ -4,6 +4,11 @@ sessionNumber: 1
 date: 2026-04-27
 summary: 'The party forms on the road, takes the Gnomengarde quest, hears the first dragon rumors, and kills a boar at midnight.'
 playersPresent: ['Nolan', 'Nate', 'Jay', 'Christa', 'Joseph', 'Brittany']
+cover:
+  image: /images/sessions/session-1.webp
+  alt: A bristling wild boar charges through brush toward a moonlit campfire.
+  caption: A wild boar interrupts the party's first camp on the road to Gnomengarde.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-sbb71839c09" data-scene-label="The road, the contract, and the boar" class="recap-scene-anchor" tabindex="-1"></span>

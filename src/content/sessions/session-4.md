@@ -8,6 +8,11 @@ encounters:
   - name: 'Manticores'
     image: '/images/creatures/manticore.webp'
     note: 'Two of them, circling the Umbrage Hill windmill. The windmill mostly survived.'
+cover:
+  image: /images/sessions/session-4.webp
+  alt: Two winged manticores claw at and circle a stone windmill on a rocky hill.
+  caption: Two manticores attacked Adabra’s windmill at Umbrage Hill.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s24c3e47fe8" data-scene-label="Payment, crossbows, and manticores" class="recap-scene-anchor" tabindex="-1"></span>

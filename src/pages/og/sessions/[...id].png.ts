@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { renderOgCard } from '../../../lib/og';
 import { isSessionPublished } from '../../../lib/session-publication';
+import { getSessionCovers } from '../../../lib/session-covers';
+import { readFile } from 'node:fs/promises';
 
 // One social-preview PNG per session, generated at build time as
 // /og/sessions/<id>.png. The session page points its og:image here so a shared
@@ -19,10 +21,12 @@ export const GET: APIRoute = async ({ props }) => {
     day: 'numeric',
     year: 'numeric',
   });
+  const cover = session.data.cover && (await getSessionCovers()).find(image => image.source === session.data.cover!.image);
   const png = await renderOgCard({
     kicker: `Session ${session.data.sessionNumber}`,
     title: session.data.title,
     subtitle: date,
+    artwork: cover ? await readFile(cover.file) : undefined,
   });
   // Wrap in a plain Uint8Array: a Node Buffer's ArrayBufferLike type isn't a
   // valid Response BodyInit, but the underlying bytes are identical.

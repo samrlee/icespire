@@ -193,6 +193,13 @@ approved-package handoff.
 creatures under `public/images/creatures/`; add `href` to point at an NPC page
 where there is one).
 
+Choose a cover moment from the approved recap and follow
+[`SESSION-ART.md`](SESSION-ART.md). Add the optional `cover` image, descriptive
+`alt`, scene `caption`, and art `credit`; publish the optimized WebP with the
+approved recap. Leave spoiler originals outside `public/` and Git while
+drafting. The same cover feeds the recap, archive, latest-session card and
+social preview. It does not establish new character appearance or discoveries.
+
 Everything about the prose itself is in **[`WRITING-STYLE.md`](WRITING-STYLE.md)**.
 Sessions 6 and 7 are the model.
 

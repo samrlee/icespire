@@ -66,6 +66,7 @@ export function contentImages(content: CampaignCollections): { source: string; p
     }
   }
   for (const entry of content.sessions) {
+    if (entry.data.cover) images.push({ source: `sessions/${entry.id}: cover.image`, path: entry.data.cover.image });
     for (const encounter of entry.data.encounters) {
       images.push({ source: `sessions/${entry.id}: encounters.image (${encounter.name})`, path: encounter.image });
     }

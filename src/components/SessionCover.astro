@@ -1,0 +1,16 @@
+---
+import { sessionCoverSources } from '../lib/session-covers';
+
+interface Props {
+  src: string;
+  alt: string;
+  class?: string;
+  sizes: string;
+  maximum?: number;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+const { src, maximum, loading = 'lazy', ...attributes } = Astro.props;
+const sources = await sessionCoverSources(src, maximum);
+---
+<img {...attributes} {...sources} loading={loading} decoding="async" />

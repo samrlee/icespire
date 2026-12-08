@@ -120,6 +120,10 @@ function headersFile(scriptSrc) {
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Recap cover variants include their source-content hash in the filename.
+/session-covers/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Social cards are regenerated on every build and keep their URL when a session
 # title is edited, so let scrapers re-check rather than pinning a stale card.
 /og/*
