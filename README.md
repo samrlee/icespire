@@ -484,20 +484,23 @@ recap title. Covers are hidden when printing. Recaps without art retain the
 text-only layout and original social card. Static public source files are not
 confidential: keep unapproved/spoiler originals outside `public/` and Git.
 
-Every full recap cover receives a short camera move through
-`LivingSessionCover.astro`: the original painting glides inward by about six
-percent, with a one-percent pan, over 4.2 seconds, then holds that final crop.
-This is a camera treatment of the still painting, not animated candle flames,
-clouds or characters. It plays once per page visit; archive/home cards and
-social previews stay still. There are no overlay controls or replay loops.
+Full recap covers use source-specific natural scene motion through
+`LivingSessionCover.astro`; the original responsive painting stays completely
+still and unfiltered. `src/lib/scene-motion.ts` registers masks against exact
+artwork paths: original flame/light pixels flicker in Sessions 0–3 and 8, dust
+floats only inside painted light in 6–7, foreground grass moves in 4, the left
+jelly's interior texture flexes in 5, and existing sky pixels drift in 9.
+No vector flames, painted haze, gem aura, camera move or new art asset is added.
+Unregistered artwork stays still until its own source is reviewed.
 
-The move waits until the image has decoded and at least 15% of its frame is
-visible. It pauses offscreen and in hidden tabs, then continues from the same
-point. Returning after it finishes does not replay it. Initial reduced-motion
-preferences, missing JavaScript or unsupported browser APIs keep the full
-original still; changing to reduced motion cancels the move immediately and
-restores that framing for the visit. Print hides covers and stops their motion.
-No extra assets, video, audio, dependencies or stored preference are needed.
+The quiet **Animate scene details** checkbox in the footer switches these ambient loops off
+and on; an explicit pause is remembered locally and across tabs. Reduced-motion
+preferences always take priority. Motion waits for decoded, visible art and
+pauses offscreen, in hidden tabs and when printing. JavaScript/API failures
+retain the original still. There are no controls on top of the artwork.
+Archive/home cards and social previews remain static. SVG source copies reuse
+the base image's decoded `currentSrc`; only their inspected local masks animate.
+See `docs/SESSION-ART.md` for the source audit and animation lifecycle.
 
 ## Social preview cards
 

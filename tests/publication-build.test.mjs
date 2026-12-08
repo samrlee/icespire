@@ -238,9 +238,8 @@ test('production publication across assembled routes, indexes, maps and navigati
         const page = await html(`sessions/${session.id}/index.html`);
         assert.ok(page.includes(`alt="PUBLICATION_COVER_ALT_${session.number}"`));
         assert.ok(page.includes(`PUBLICATION_COVER_CAPTION_${session.number}`));
-        assert.ok(page.includes('data-living-cover="camera"'), 'every published recap with a cover receives the finite camera enhancement');
-        assert.ok(page.includes('data-motion-state="static"'), 'the emitted image is still until the browser can enhance it');
-        assert.doesNotMatch(page, /living-cover-toggle|living-cover-effects/, 'the recap has no synthetic effect layer or playback controls');
+        assert.ok(!page.includes('data-scene-motion='), 'unregistered source artwork remains static rather than receiving invented motion');
+        assert.doesNotMatch(page, /living-cover-toggle/, 'the recap has no overlay playback control');
         walk(parse(page));
         const image = await readFile(path.join(site, `public/images/sessions/${prefix}-${session.number}.webp`));
         const hash = createHash('sha256').update(image).digest('hex').slice(0, 16);
@@ -265,9 +264,13 @@ test('production publication across assembled routes, indexes, maps and navigati
         }
         assert.ok(artPixels > social.info.width * social.info.height / 10, 'social preview contains its session artwork');
       }
+      const registered = await html('sessions/session-7/index.html');
+      assert.ok(registered.includes('data-scene-motion="dust"'), 'registered scenes receive their source-specific detail layer');
+      assert.ok(registered.includes('data-motion-state="static"'), 'scene details remain still until supported JavaScript enables them');
+      assert.ok(registered.includes('class="scene-motion-effects"'));
       for (const route of ['sessions/index.html', 'index.html']) {
         const page = await html(route);
-        assert.ok(!page.includes('data-living-cover="'), 'recap cards remain static even when a hero has motion');
+        assert.ok(!page.includes('data-scene-motion='), 'recap cards remain static even when a hero has motion');
         assert.ok(!/<(?:video|canvas)\b/i.test(page));
         walk(parse(page));
       }
@@ -284,7 +287,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
       const fallback = await html(`sessions/${published.at(-1).id}/index.html`);
       assert.doesNotMatch(fallback, /<img[^>]+src="\/session-covers\//);
-      assert.ok(!fallback.includes('data-living-cover='), 'a recap without a cover has no camera wrapper');
+      assert.ok(!fallback.includes('data-scene-motion='), 'a recap without a cover has no scene-detail wrapper');
       const socialCard = await sharp(await readFile(path.join(dist, `og/sessions/${published.at(-1).id}.png`))).metadata();
       assert.equal(socialCard.width, 1200);
       assert.equal(socialCard.height, 630);
