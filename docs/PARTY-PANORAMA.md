@@ -85,4 +85,5 @@ composition. Caption, credit and full-image link wrap below it. Keep the
 individual roster portraits as the close identification views rather than
 cropping someone out of the ensemble. This placement is confined to the Party
 Roster; the journal homepage and static recap covers retain their existing
-layouts. Cover animation remains deferred and the trailer remains planned.
+layouts. Animation and video remain deferred after the silent trailer proposal
+in PR #122 was closed without shipping; see [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md).

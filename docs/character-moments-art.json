@@ -3,8 +3,8 @@
   "generator": "OpenAI image generation",
   "credit": "AI-generated campaign illustration",
   "format": "Landscape WebP masters, with PNG originals outside the repository",
-  "referenceInspection": "All three provided local WebP portrait references were opened with view_image before calling the generator; originals preserved unchanged.",
-  "independentReview": "Art-direction agent independently compared both finals with the portraits and Session 7. Confirmed Sage's face/ears/braids/green-fur-leathers, natural black amber-eyed panther without contact, adult Thom with stubble/navy-gold uniform/dirty cream shirt, credible closed pack and no emerald display or glow. Dawn ridge light does not contradict the sun remaining below the local crags. No correction needed.",
+  "referenceInspection": "Original Sage, Phantom and Thom references were inspected for the first batch. Rut, Sage, Dax and Norbus original WebP portraits were opened with view_image before generating the second batch. All original portraits are preserved unchanged.",
+  "independentReview": "Art-direction agent independently compared both finals with the portraits and Session 7. Confirmed Sage's face/ears/braids/green-fur-leathers, natural black amber-eyed panther without contact, adult Thom with stubble/navy-gold uniform/dirty cream shirt, credible closed pack and no emerald display or glow. Dawn ridge light does not contradict the sun remaining below the local crags. No correction needed. On December 8, the art-direction reviewer also independently compared the Rut/Sage and Dax/Norbus finals with their portraits and exact Session 9/7 scenes; both passed identity, anatomy, cast, timing and item-state checks without correction.",
   "illustrations": [
     {
       "id": "sage-panther",
@@ -85,6 +85,86 @@
       "credit": "AI-generated character scene · Based on the existing portraits",
       "profile": "thom",
       "asset": "/images/moments/thoms-burden.webp"
+    },
+    {
+      "id": "rut-tells-sage",
+      "title": "A name over breakfast",
+      "profile": "rut",
+      "image": "/images/moments/rut-tells-sage.webp",
+      "sourceSession": "session-9",
+      "sourceScene": "scene-sc1f02db775",
+      "references": [
+        "public/images/characters/rut.webp",
+        "public/images/characters/sage.webp"
+      ],
+      "prompt": "Create a NEW wide landscape 16:9 character-moment composition. Use the supplied portrait references ONLY to preserve the identities, physical features, familiar clothing and likenesses; invent a new natural pose, composition and inn interior. Richly painterly traditional oil illustration consistent with a restrained dark fantasy campaign series: expressive visible brushwork, tactile worn wood, linen and leather, cold slate and charcoal shadows with gentle antique-gold natural light, muted olive and earth colors. Beautiful mature narrative illustration, not photorealistic, CGI, anime or cartoon. Faces and emotion should read at middle distance, with room around the two subjects; preserve the complete composition on a small website screen. No text, readable writing, captions, symbols, speech bubbles, logo, border, watermark or parchment. No magical glow or supernatural effects. Exactly TWO figures and no people in the background or reflected anywhere. Anatomically natural hands, limbs, faces and ears. Scene: a quiet morning conversation at the wooden BAR inside a modest fantasy village inn. On the LEFT, Rut sits very upright on a tall wooden bar stool. He is a VERY SMALL ADULT FOREST GNOME, not a child or dwarf, with the exact familiar finely wrinkled bald head, huge sideways projecting pointed ears, enormous dark brown eyes, slender old-weathered face and small somber mouth of reference 1. His ragged mossy olive and earth-brown hooded robe/cloak, rope belt, small pouch and bone/bead necklace are familiar. His small bare feet can rest on a high stool rung, leaving his legs distinctly shorter than the elf's. Convey his vulnerability and hesitant trust as he looks up and speaks quietly to Sage. Do not enlarge him to human dimensions or give him hair, beard, pointed hat or comic proportions. On the RIGHT, Sage, an adult female wood elf, sits on the adjacent stool with her body turned toward Rut, listening with soft attentive focus. Keep the exact familiar angular lightly freckled warm fair/tan face, pointed ears, long tousled chestnut-brown hair with narrow beaded braids, olive cloak/cowl, fur on one shoulder, cream sleeves, fitted worn brown leather harness/armor, bracers, tree brooch and small pendant from reference 2. Bow and quiver safely slung behind, hands relaxed on her own side of the bar, no touching Rut. The high stool brings their faces near enough for an intimate but unforced two-shot while their different body sizes stay clear. Rut has just entrusted Sage with his name; only she knows it at this moment. The innkeeper has gone to get breakfast, so NO innkeeper or other party member in view. Breakfast has NOT YET arrived: no food, plates, steak or served meal. Omit the panther entirely from the crop (the reference cat is not part of this composition). A few understated small change coins near Rut are optional, but no counted amount or conspicuous treasure. Natural morning window light on their faces; shelves and worn timber softly recede into the empty background. A quiet private friendship scene, not an action sequence or staged portrait.",
+      "sourcePNG": "exec-2a4851b0-2d30-4085-90ae-ea8cdd9ca527.png",
+      "alt": "Rut sits on a high stool at the inn bar, speaking with Sage beside him.",
+      "caption": "Over breakfast, Rut told Sage his name.",
+      "sourceFiles": [
+        "src/content/sessions/session-9.md",
+        "src/content/characters/rut.md",
+        "src/content/characters/sage.md"
+      ],
+      "identityChecks": [
+        "Rut retains the reference's bald wrinkled adult face, very large pointed ears, large dark eyes, ragged earth-toned cloak and bone necklace; his small stature remains visible on the high stool.",
+        "Sage retains the recognizable angular face, pointed ears, chestnut hair, narrow braids, olive cloak, fur shoulder, cream sleeves, leather gear and tree brooch.",
+        "Both characters' hands and Rut's visible bare feet inspected; natural separate silhouettes and relative body sizes."
+      ],
+      "canonChecks": [
+        "Only Rut and Sage are shown; no innkeeper, companions or panther in the crop.",
+        "No food or steak is served yet; understated change coins match the earlier breakfast payment.",
+        "Caption identifies the conversation without asserting that anyone else already knows his name; no readable dialogue or name lettering."
+      ],
+      "inspection": "Root and independent art-direction reviewer compared the full composition with both original portraits and Session 9. Adult Rut, attentive Sage, natural hands/feet, private cast and pre-breakfast timing all pass. No correction needed.",
+      "created": "2026-12-08",
+      "credit": "AI-generated character scene · Based on existing portraits",
+      "transparent_background": false,
+      "asset": "/images/moments/rut-tells-sage.webp",
+      "width": 1672,
+      "height": 941,
+      "cropNotes": "Preserve full landscape composition on phones and desktop; no detail crop."
+    },
+    {
+      "id": "daxs-private-offer",
+      "title": "Dax’s private offer",
+      "profile": "dax",
+      "image": "/images/moments/daxs-private-offer.webp",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s09baa7db28",
+      "references": [
+        "public/images/characters/dax.webp",
+        "public/images/npcs/norbus-ithermel.webp"
+      ],
+      "prompt": "Create a NEW wide landscape 16:9 character-moment composition. Use the supplied portrait references ONLY to preserve the identities, physical features, familiar clothing and likenesses; invent a new natural pose, composition and inn interior. Richly painterly traditional oil illustration consistent with a restrained dark fantasy campaign series: expressive visible brushwork, tactile worn wood, linen and leather, cold slate and charcoal shadows with gentle antique-gold natural light, muted olive and earth colors. Beautiful mature narrative illustration, not photorealistic, CGI, anime or cartoon. Faces and emotion should read at middle distance, with room around the two subjects; preserve the complete composition on a small website screen. No text, readable writing, captions, symbols, speech bubbles, logo, border, watermark or parchment. No magical glow or supernatural effects. Exactly TWO figures and no people in the background or reflected anywhere. Anatomically natural hands, limbs, faces and ears. Scene: a private exchange at the worn wooden bar inside a modest fantasy village inn. On the LEFT, Dax, the young adult human man from reference 1, stands and leans slightly toward the seated dwarf Norbus, speaking low. Preserve Dax's exact recognizable angular fair-skinned face, short textured brown hair with slightly longer styled top, blue eyes, light jaw scruff, lean muscular build, ordinary rounded human ears, dark charcoal-green rolled-sleeve shirt, weathered brown leather vest/cross-body straps and dark cloak. He is 25, no long hair, heavy beard, elf ears or tree heraldry on his clothes. A practical sword remains SHEATHED at his hip, never offered physically or drawn. No shield. Dax has just set a SINGLE SMALL CLOSED LEATHER COIN PURSE on the counter between them with his nearest hand resting naturally beside it. The purse is modest and believable, closed with a drawstring; NO visible loose coins, counted gold, gem, emerald, contract, receipt, letters or second bag. His other hand rests naturally at his side or on the counter. On the RIGHT, Norbus is a stocky adult dwarf prospector with the exact ruddy weathered face, broad nose, warm brown eyes, long wavy dark brown hair greying at the temples and very thick brown-and-grey beard of reference 2, including two narrow ringed braids. Coarse off-white sleeves and a heavily worn brown leather vest; he is a miner, not an armored warrior. He sits on a low stool beside the bar, looking up at Dax with quiet grief and sober recognition. His hands rest naturally on his own side of the counter. No handshake or celebratory smile. The other party members have already moved away: nobody else is visible or listening. This is a quiet private second payment and an offer of future swordwork, not an accepted job or contract. Do not depict his deceased brother's body, any burial, sending stones, blood, gore, battle or dramatic effects. Warm indirect window and hearth light pick out their faces and the small closed purse, with cool shadowed timber and a few indistinct inn shelves behind them. Respectful, understated character moment with rich brushwork.",
+      "sourcePNG": "exec-553f2d0b-25ba-4264-b70a-92930261b3f4.png",
+      "alt": "Dax leans toward Norbus at the inn bar, with a small closed purse between them.",
+      "caption": "Dax returned alone to give Norbus another fifteen gold and offer future swordwork.",
+      "sourceFiles": [
+        "src/content/sessions/session-7.md",
+        "src/content/characters/dax.md",
+        "src/content/npcs/norbus-ithermel.md"
+      ],
+      "identityChecks": [
+        "Dax retains his familiar human face, short brown hair, light scruff, lean build, dark green rolled sleeves, brown leather vest and cloak.",
+        "Norbus retains his ruddy weathered dwarf face, long brown-grey hair, thick beard with two narrow ringed braids, coarse off-white sleeves and worn brown vest.",
+        "Both figures' hands, seated/standing posture and separate silhouettes checked; Dax's sword remains sheathed."
+      ],
+      "canonChecks": [
+        "Only Dax and Norbus appear; the other party members did not witness the second payment or offer.",
+        "A single closed purse is featured; no visible counted coins, emerald, sending stones, receipt or contract.",
+        "Quiet grief and private conversation do not imply an accepted commission, new alliance or settled debt.",
+        "Dazlyn's body and the earlier payment remain outside the crop; no burial, gore or later shield."
+      ],
+      "inspection": "Root and independent art-direction reviewer compared the full composition with both portraits and Session 7. Recognizable likenesses, natural hands, closed purse, sheathed sword and private cast all pass. No correction needed.",
+      "created": "2026-12-08",
+      "credit": "AI-generated character scene · Based on existing portraits",
+      "transparent_background": false,
+      "asset": "/images/moments/daxs-private-offer.webp",
+      "width": 1672,
+      "height": 941,
+      "cropNotes": "Preserve full landscape composition on phones and desktop; no detail crop."
     }
-  ]
+  ],
+  "updated": "2026-12-08"
 }

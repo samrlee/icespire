@@ -8,6 +8,14 @@ status: active
 portrait: '/images/characters/rut.webp'
 tagline: 'Only Sage knows his name. To the others, he is still "Friend."'
 traits: ['Goes by "Friend"', 'Wild Shaper', 'Frees Prisoners', 'Carries a Cursed-Looking Necklace', 'Struggles to Change Back']
+illustrations:
+  - title: A name over breakfast
+    image: /images/moments/rut-tells-sage.webp
+    alt: Rut sits on a high stool at the inn bar, speaking with Sage beside him.
+    caption: Over breakfast, Rut told Sage his name.
+    credit: AI-generated character scene · Based on existing portraits
+    sourceSession: session-9
+    sourceScene: scene-sc1f02db775
 reviewedThrough: session-10
 ---
 

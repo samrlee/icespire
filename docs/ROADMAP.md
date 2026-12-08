@@ -70,9 +70,10 @@ issue stays open through final review; its older recommendations are historical.
   load responsively and open in full without JavaScript. Storyboard and
   provenance are in [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
 
-- **Illustrated character moments** — portrait-referenced scenes of Sage's
-  first panther meeting and Thom carrying the emerald, displayed once on their
-  profiles with captions, credits, full views and exact Session 7 citations.
+- **Illustrated character moments** — four portrait-referenced scenes: Sage's
+  first panther meeting, Thom carrying the emerald, Rut telling Sage his name
+  and Dax's private offer to Norbus. Each appears once on its character's
+  profile with a caption, credit, full view and exact Session 7 or 9 citation.
   Shared illustration metadata, source validation and responsive assets cover
   characters and lore. Reference notes are in
   [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
@@ -359,15 +360,15 @@ Ordered high → low by rough impact-per-effort.
 ### Campaign illustration and motion
 
 The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Cover
-motion shipped in PR #111 and was withdrawn for visual quality; Phase 1 is
-deferred. Any retry needs a convincing, source-faithful authored loop viewed at
-normal phone and desktop sizes, followed by visual review before rollout
-across all current covers (Sessions 0–10). The artifact studies,
-character moments and first comic strip are merged in PRs #112, #113 and #114.
-The party panorama is implemented as Phase 5 in this change, with an inspected
-lineup and a full-composition phone presentation. A short session trailer
-remains planned; its storyboard requirements are recorded before production.
-Keep the existing decision against a treasury index.
+motion shipped in PR #111 and was withdrawn for visual quality; Phase 1 remains
+deferred. The silent Session 7 trailer in PR #122 was rejected and closed
+without shipping. Animation and video are not the next automatic work: any
+retry needs a newly agreed concept and a convincing prototype, with deliberate
+music or speech considered for video, reviewed at normal phone and desktop
+sizes. The artifact studies, first character moments and comic strip merged in
+PRs #112, #113 and #114; the party panorama merged in PR #121. The character
+series now has four still scenes, reusing the existing source-linked profile
+pipeline. Keep the existing decision against a treasury index.
 
 ### Campaign maps
 
