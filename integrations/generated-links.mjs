@@ -22,7 +22,7 @@ function elements(node, result = []) {
 // Only browser-facing URL attributes, never strings inside scripts or prose.
 const attributes = {
   a: ['href'], area: ['href'], link: ['href'], script: ['src'],
-  img: ['src', 'srcset'], source: ['src', 'srcset'], video: ['src', 'poster'], audio: ['src'],
+  img: ['src', 'srcset'], source: ['src', 'srcset'], video: ['src', 'poster'], audio: ['src'], track: ['src'],
   iframe: ['src'], object: ['data'], image: ['href'], use: ['href'],
 };
 

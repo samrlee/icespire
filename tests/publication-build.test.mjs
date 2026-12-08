@@ -49,6 +49,10 @@ async function fixtures(site) {
       const image = await sharp({ create: { width, height: width * 9 / 16, channels: 3,
         background: { r: session.number % 20, g: 230, b: 70 } } }).webp().toBuffer();
       await put(site, `public/images/sessions/${prefix}-${session.number}.webp`, image);
+      // Tiny placeholders exercise publication and file existence only. Browser
+      // tests decode and seek the real, authored Session 7 MP4.
+      await put(site, `public/media/${prefix}-${session.number}.mp4`, `PUBLICATION_VIDEO_BYTES_${session.number}`);
+      await put(site, `public/media/${prefix}-${session.number}.vtt`, `WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nPUBLICATION_TRAILER_${session.number}\n`);
     }
     await put(site, `src/content/sessions/${session.id}.md`, `---
 title: Publication fixture ${session.number}
@@ -59,6 +63,21 @@ ${hasCover ? `cover:
   image: /images/sessions/${prefix}-${session.number}.webp
   alt: PUBLICATION_COVER_ALT_${session.number}
   caption: PUBLICATION_COVER_CAPTION_${session.number}
+trailer:
+  video: /media/${prefix}-${session.number}.mp4
+  poster: /images/sessions/${prefix}-${session.number}.webp
+  captions: /media/${prefix}-${session.number}.vtt
+  duration: 2
+  credit: PUBLICATION_TRAILER_CREDIT_${session.number}
+  transcript:
+    - start: 0
+      end: 2
+      text: PUBLICATION_TRAILER_${session.number}
+      sourceSession: ${published[0].id}
+      sourceScene: scene-fixture-start
+      artSource:
+        sourceSession: ${published[1].id}
+        sourceScene: scene-fixture-start
 ` : ''}encounters:
   - name: PUBLICATION_REPORTED_ENCOUNTER
     image: /images/creatures/orc.webp
@@ -275,6 +294,9 @@ test('production publication across assembled routes, indexes, maps and navigati
         assert.ok(!allText.includes(`PUBLICATION_DRAFT_EVENT_${draft.number}`));
         assert.ok(!allText.includes(`PUBLICATION_COVER_ALT_${draft.number}`));
         assert.ok(!allText.includes(`PUBLICATION_COVER_CAPTION_${draft.number}`));
+        assert.ok(!allText.includes(`PUBLICATION_TRAILER_${draft.number}`));
+        assert.ok(!allText.includes(`PUBLICATION_TRAILER_CREDIT_${draft.number}`));
+        assert.ok(!allText.includes(`/media/${prefix}-${draft.number}.mp4`));
         assert.ok(!map.includes(`data-session="${draft.number}"`));
       }
     });
@@ -355,6 +377,48 @@ test('production publication across assembled routes, indexes, maps and navigati
       const socialCard = await sharp(await readFile(path.join(dist, `og/sessions/${published.at(-1).id}.png`))).metadata();
       assert.equal(socialCard.width, 1200);
       assert.equal(socialCard.height, 630);
+    });
+
+    await t.test('optional trailers publish native paused media, captions and separately cited transcripts', async () => {
+      for (const session of published.slice(0, 2)) {
+        const page = await html(`sessions/${session.id}/index.html`);
+        const nodes = [];
+        const walk = node => {
+          if (node.tagName) nodes.push(node);
+          for (const child of node.childNodes ?? []) walk(child);
+        };
+        walk(parse(page));
+        const attrs = node => Object.fromEntries(node.attrs.map(attr => [attr.name, attr.value]));
+        const disclosure = nodes.find(node => node.tagName === 'details' && attrs(node).class === 'session-trailer');
+        assert.ok(disclosure, 'a trailer remains an optional native disclosure');
+        assert.ok(!('open' in attrs(disclosure)));
+        const video = attrs(nodes.find(node => node.tagName === 'video'));
+        assert.equal(video.preload, 'none');
+        assert.ok('controls' in video && 'playsinline' in video);
+        assert.ok(!('autoplay' in video) && !('loop' in video));
+        assert.equal(video.poster, `/images/sessions/${prefix}-${session.number}.webp`);
+        const track = attrs(nodes.find(node => node.tagName === 'track'));
+        assert.equal(track.kind, 'captions');
+        assert.equal(track.srclang, 'en');
+        assert.ok(!('default' in track), 'burned-in story text is not duplicated by default captions');
+        const source = attrs(nodes.find(node => node.tagName === 'source' && attrs(node).type === 'video/mp4'));
+        assert.equal(source.src, `/media/${prefix}-${session.number}.mp4`);
+        assert.equal(track.src, `/media/${prefix}-${session.number}.vtt`);
+        for (const href of [source.src, track.src, video.poster]) {
+          assert.deepEqual(await readFile(path.join(dist, href)), await readFile(path.join(site, 'public', href)), `published media bytes survive at ${href}`);
+        }
+        assert.match(await html(track.src), /^WEBVTT/);
+        assert.ok(page.includes(`PUBLICATION_TRAILER_${session.number}`));
+        assert.ok(page.includes(`PUBLICATION_TRAILER_CREDIT_${session.number}`));
+        for (const [label, href] of [
+          ['Read the source scene', `/sessions/${published[0].id}/#scene-fixture-start`],
+          ['Artwork source', `/sessions/${published[1].id}/#scene-fixture-start`],
+        ]) {
+          assert.ok(nodes.some(node => node.tagName === 'a' && attrs(node).href === href && node.childNodes.some(child => child.value === label)), `${label} retains its exact published scene`);
+        }
+      }
+      assert.ok(!(await html(`sessions/${published.at(-1).id}/index.html`)).includes('class="session-trailer"'), 'recaps without optional media keep their original layout');
+      for (const route of ['index.html', 'sessions/index.html']) assert.doesNotMatch(await html(route), /<video\b|session-trailer-video/);
     });
 
     await t.test('lore galleries publish only registered responsive art with full-image links and exact source scenes', async () => {
@@ -782,6 +846,34 @@ playersPresent: [UnknownPlayer]
 cover:
   image: /images/integrity-missing-cover.webp
   alt: Missing cover
+trailer:
+  video: /media/integrity-missing-trailer.mp4
+  poster: /images/integrity-missing-trailer.webp
+  captions: /media/integrity-missing-trailer.vtt
+  duration: 2
+  credit: Fixture
+  transcript:
+    - start: 0
+      end: 1
+      text: Draft narrative and missing art source
+      sourceSession: ${drafts[0].id}
+      sourceScene: scene-fixture-start
+      artSource:
+        sourceSession: missing-trailer-art-source
+        sourceScene: scene-fixture-start
+    - start: 0.5
+      end: 1
+      text: Missing narrative and draft art source
+      sourceSession: missing-trailer-source
+      sourceScene: scene-fixture-start
+      artSource:
+        sourceSession: ${drafts[0].id}
+        sourceScene: scene-fixture-start
+    - start: 1
+      end: 3
+      text: Missing source scene and excessive end
+      sourceSession: ${published[0].id}
+      sourceScene: scene-missing-trailer
 encounters:
   - name: Missing creature
     image: /images/integrity-missing.webp
@@ -860,6 +952,14 @@ Disposable illustrated lore.
           'UnknownPlayer', 'npcs/integrity-broken: faction', 'firstAppearance',
           'encounters.image (Missing creature): missing public image', 'portrait: missing public image',
           'cover.image: missing public image',
+          'trailer.poster: missing public image', 'trailer.video: missing public media', 'trailer.captions: missing public media',
+          'trailer.transcript[0].sourceSession must reference a published session ID',
+          'trailer.transcript[0].artSource.sourceSession must reference a published session ID',
+          'trailer.transcript[1].sourceSession must reference a published session ID',
+          'trailer.transcript[1].artSource.sourceSession must reference a published session ID',
+          'trailer.transcript[1].start must not overlap or precede the previous entry',
+          'trailer.transcript[2].sourceScene must reference a scene',
+          'trailer.transcript[2].end must not exceed trailer.duration',
           `lore/${prefix}-broken-illustrations: illustrations[0].sourceSession must reference a published session ID`,
           `lore/${prefix}-broken-illustrations: illustrations[1].sourceSession must reference a published session ID`,
           `lore/${prefix}-broken-illustrations: illustrations[2].sourceScene must reference a scene`,

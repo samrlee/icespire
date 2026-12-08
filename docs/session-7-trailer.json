@@ -1,0 +1,132 @@
+{
+  "created": "2026-12-08",
+  "type": "Silent illustrated session trailer",
+  "session": "session-7",
+  "duration": 26,
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "method": "Conventional editing of existing approved still paintings; fixed composition, 0.4-second dissolves, legible burned-in text, no generated actor/action footage or cover animation.",
+  "credit": "AI-generated source illustrations · Edited into a silent trailer",
+  "fonts": {
+    "display": "src/assets/og-fonts/cinzel-600.woff",
+    "body": "src/assets/og-fonts/crimson-600.woff"
+  },
+  "reviewBeforeRendering": "Chronology, character knowledge, naming, quote and image provenance reviewed against the published Session 7 recap before rendering. The panther is unnamed, the stones are a labeled interpretive pair study, and the dragon/destruction appear only as a messenger's report.",
+  "shots": [
+    {
+      "start": 0,
+      "end": 5,
+      "image": "public/images/sessions/session-7.webp",
+      "kicker": "SESSION SEVEN",
+      "lines": [
+        "Thom lifted the emerald.",
+        "The statue burst."
+      ],
+      "text": "A painted Mage Hand lifts the emerald. On-screen text: Thom lifted the emerald. The statue burst.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s5100d73fb7"
+    },
+    {
+      "start": 5,
+      "end": 10,
+      "image": "public/images/moments/thoms-burden.webp",
+      "lines": [
+        "Thom came last,",
+        "with the emerald in his pack."
+      ],
+      "text": "Thom walks at dawn with a closed backpack. On-screen text: Thom came last, with the emerald in his pack.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s9647e4181d"
+    },
+    {
+      "start": 10,
+      "end": 15,
+      "image": "public/images/moments/phantom-finds-sage.webp",
+      "lines": [
+        "A panther found Sage."
+      ],
+      "text": "A panther approaches Sage on the woodland trail. On-screen text: A panther found Sage. Hamish is outside this illustration's frame.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-sec840c7d26"
+    },
+    {
+      "start": 15,
+      "end": 20,
+      "image": "public/images/artifacts/sending-stones.webp",
+      "kicker": "ILLUSTRATIVE PAIRED STUDY",
+      "lines": [
+        "Dazlyn was dead. His brother answered.",
+        "“P.S. Pay me what you owe.”"
+      ],
+      "text": "A studio illustration shows the linked pair of sending stones, which were recovered separately. On-screen text: Dazlyn was dead. His brother answered. Norbus's exact reply excerpt: P.S. Pay me what you owe.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s177f7214f4",
+      "artSource": {
+        "sourceSession": "session-7",
+        "sourceScene": "scene-s79837e251b"
+      }
+    },
+    {
+      "start": 20,
+      "end": 23.5,
+      "card": true,
+      "kicker": "WORD AT THE INN",
+      "lines": [
+        "A messenger reported Umbrage Hill",
+        "destroyed by a dragon."
+      ],
+      "text": "A text-only card states: A messenger reported Umbrage Hill destroyed by a dragon. No dragon or attack is depicted; the party did not witness it.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s67c94f30b5"
+    },
+    {
+      "start": 23.5,
+      "end": 26,
+      "card": true,
+      "kicker": "THE STORY CONTINUES",
+      "lines": [
+        "Read the full Session Seven recap."
+      ],
+      "urlLines": [
+        "icespire.ghostbloods.net",
+        "/sessions/session-7/"
+      ],
+      "text": "Read the full Session Seven recap at icespire.ghostbloods.net/sessions/session-7/.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s771ec41d32"
+    }
+  ],
+  "output": {
+    "video": {
+      "path": "/media/sessions/session-7-trailer-48b38d3b4a3b.mp4",
+      "bytes": 4588367,
+      "sha256": "48b38d3b4a3bbc47b32524cbdec5f115350cef786f8db327b0c5fd68cd86d558"
+    },
+    "poster": {
+      "path": "/media/sessions/session-7-trailer-d23f9c566dc9.webp",
+      "bytes": 107134,
+      "sha256": "d23f9c566dc9f801dd63562136e79ba2152ed7db946b804dd17f33d8816494ee"
+    },
+    "captions": {
+      "path": "/media/sessions/session-7-trailer-97ea1a6567c8.vtt",
+      "bytes": 601,
+      "sha256": "97ea1a6567c8391c80d012b979918f0c80151bb4820835a34053fd21e5c5de6f"
+    },
+    "codec": "H.264",
+    "pixelFormat": "yuv420p",
+    "audioStreams": 0,
+    "fastStart": true
+  },
+  "sourceHashes": {
+    "public/images/sessions/session-7.webp": "b090b5589e2cfec5c9f2580ed9397a535efe72d5f60e7b3f466df03a74ca9dea",
+    "public/images/moments/thoms-burden.webp": "095182d53a840033e41f9567ab2f73404313f2cc7d62500fe329af67306850c9",
+    "public/images/moments/phantom-finds-sage.webp": "57ef73ca28317a2891bda2bdba1658b262995b3b196ef43589e1db341db173be",
+    "public/images/artifacts/sending-stones.webp": "db0706d2877c0e17dc3940f6c16cfe00e6a9363d22ac73b10a05870c1e5d1f3e"
+  },
+  "renderer": {
+    "command": "node scripts/render-session-trailer.mjs",
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "finalReview": "Independent source and frame review recommends shipping: chronology, exact Norbus quote, paired-study labeling and separate artwork source, unnamed panther, and explicitly reported dragon news preserved. Final frames extracted from the actual output were inspected at phone size. 320px/390px/desktop native-player captures confirm story text is clear of controls with the letterboxed minimum-height player."
+}

@@ -4,10 +4,11 @@ Planned December 7, 2026. Samuel initially approved living-cover work and
 planning the other five formats. Cover motion shipped in PR #111 and was later
 withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
 static. Three artifact studies, two character moments and the first three-panel
-comic are merged in PRs #112, #113 and #114. The party panorama is implemented
-as Phase 5 in this change. This plan builds on the painterly recap covers in
-[SESSION-ART.md](SESSION-ART.md). The trailer remains planned work; the ensemble
-illustration establishes no new campaign event or current location.
+comic are merged in PRs #112, #113 and #114. The party panorama merged in
+PR #121. The first illustrated session trailer is implemented as Phase 6 in
+this change. This plan builds on the painterly recap covers in
+[SESSION-ART.md](SESSION-ART.md); ensemble compositions and illustrated edits
+preserve the source events and introduce no new campaign canon.
 
 ## Release order
 
@@ -17,8 +18,8 @@ illustration establishes no new campaign event or current location.
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — merged in PR #113 | Character moments | The panther finds Sage; Thom carrying the emerald | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 — merged in PR #114 | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
-| 5 — this change | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
-| 6 | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
+| 5 — merged in PR #121 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
+| 6 — this change | One short session trailer | Session 7, using the established cover and selected stills | Storyboard, mobile playback, captions/transcript and export have been checked together. |
 
 Artifact studies establish reusable props. Character studies establish reusable
 likenesses. Those references support comics and the more difficult ensemble
@@ -158,14 +159,23 @@ retains its existing layout.
 
 ## 6. Short session trailers
 
+The first trailer is implemented for Session 7: a 26-second silent edit of four
+existing approved paintings, fixed compositions, 0.4-second dissolves and two
+closing text cards. A closed disclosure provides a native player, optional VTT
+and a source-linked HTML transcript. It generates no new AI action footage and
+adds no music. [SESSION-TRAILER.md](SESSION-TRAILER.md) records the storyboard,
+source boundaries, playback and ffmpeg authoring workflow;
+[session-7-trailer.json](session-7-trailer.json) owns current asset paths and
+hashes. All recap covers and the homepage retain their static presentation.
+
 **First output:** one 15–30 second Session 7 trailer assembled from approved
-stills, slow camera moves, clean title cards and a closing recap link. The
+stills, fixed-composition holds, clean title cards and a closing recap link. The
 emerald chamber, sending stone and road scenes provide a coherent sequence.
 The party did not witness the dragon attack: use the messenger's report as
 text, not invented footage of the attack or dragon.
 
-Storyboard four or five shots with exact source links and a timed text track
-before rendering. Start with existing art and conventional editing; full
+Storyboard each shot with exact source links and a timed text track before
+rendering. Start with existing art and conventional editing; full
 character/action generation is a separate production choice after a suitable
 video tool and its output quality are established. Do not promise lip-sync,
 consistent multi-shot actors or footage that has not been produced.

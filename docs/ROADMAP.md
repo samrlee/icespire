@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Session Seven illustrated trailer** — an optional 26-second silent edit of
+  existing paintings, with fixed compositions, dissolves and source-checked
+  story text. A closed disclosure contains native controls, optional timed
+  captions and a source-linked HTML transcript; still covers and the homepage
+  remain unchanged. Storyboard and authoring notes are in
+  [SESSION-TRAILER.md](SESSION-TRAILER.md). _(Dec 2026)_
+
 - **Party camp panorama** — a portrait-referenced ensemble on the Party Roster,
   with all seven adventurers and Phantom around an explicitly imagined campfire.
   The full composition fits phones, responsive Astro assets link to the master
@@ -364,10 +371,12 @@ deferred. Any retry needs a convincing, source-faithful authored loop viewed at
 normal phone and desktop sizes, followed by visual review before rollout
 across all current covers (Sessions 0–10). The artifact studies,
 character moments and first comic strip are merged in PRs #112, #113 and #114.
-The party panorama is implemented as Phase 5 in this change, with an inspected
-lineup and a full-composition phone presentation. A short session trailer
-remains planned; its storyboard requirements are recorded before production.
-Keep the existing decision against a treasury index.
+The party panorama merged in PR #121, with an inspected lineup and a
+full-composition phone presentation. The first short session trailer is
+implemented as Phase 6 in this change, reusing existing stills with a checked
+storyboard and an optional player/transcript. Further trailers begin with their
+own source and storyboard review. Keep the existing decision against a treasury
+index.
 
 ### Campaign maps
 

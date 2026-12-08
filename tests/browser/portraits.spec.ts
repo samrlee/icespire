@@ -476,3 +476,90 @@ test('the party panorama and original profile links work without JavaScript at 3
     await expect(page).toHaveURL(new URL(href, baseURL!).href);
   } finally { await context.close(); }
 });
+
+test('the illustrated trailer waits for deliberate playback and decodes, pauses and seeks natively', async ({ page, browserName }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const mediaRequests: string[] = [];
+  page.on('request', request => { if (new URL(request.url()).pathname.endsWith('.mp4')) mediaRequests.push(request.url()); });
+  await page.goto('/sessions/session-7/');
+  const trailer = page.locator('details.session-trailer');
+  const video = trailer.locator('video.session-trailer-video');
+  await expect(trailer).not.toHaveAttribute('open');
+  await expect(video).toBeHidden();
+  await expect(video).toHaveAttribute('preload', 'none');
+  expect(await video.evaluate((element: HTMLVideoElement) => ({ controls: element.controls, inline: element.playsInline, autoplay: element.autoplay, loop: element.loop, paused: element.paused, time: element.currentTime })))
+    .toEqual({ controls: true, inline: true, autoplay: false, loop: false, paused: true, time: 0 });
+  await page.locator('.session-cover img').evaluate((element: HTMLImageElement) => element.decode());
+  // Preload is a browser hint. Chromium honors it strictly; native WebKit may
+  // inspect media metadata, but must never begin playback on its own.
+  if (browserName === 'chromium') expect(mediaRequests).toEqual([]);
+  await trailer.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAccessibleName('Session 7 illustrated trailer');
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused && element.currentTime === 0)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused && element.currentTime === 0)).toBe(true);
+  if (browserName === 'chromium') expect(mediaRequests).toEqual([]);
+  await video.focus();
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(.15);
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.readyState)).toBeGreaterThanOrEqual(3);
+  expect(await video.evaluate((element: HTMLVideoElement) => ({ width: element.videoWidth, height: element.videoHeight, error: element.error?.message ?? null })))
+    .toEqual({ width: 1920, height: 1080, error: null });
+  expect(await video.evaluate((element: HTMLVideoElement) => element.duration)).toBeCloseTo(26, 0);
+  expect(mediaRequests.length).toBeGreaterThan(0);
+  await page.keyboard.press('Space');
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  await video.evaluate((element: HTMLVideoElement) => new Promise<void>(resolve => {
+    element.addEventListener('seeked', () => resolve(), { once: true });
+    element.currentTime = 13;
+  }));
+  expect(await video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeCloseTo(13, 1);
+  expect(await video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+  const track = video.locator('track[kind="captions"][srclang="en"]');
+  await expect(track).toHaveAttribute('label', 'English');
+  expect(await track.evaluate((element: HTMLTrackElement) => element.default)).toBe(false);
+  await video.evaluate((element: HTMLVideoElement) => { element.textTracks[0].mode = 'hidden'; });
+  await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.textTracks[0].cues?.length ?? 0)).toBeGreaterThan(0);
+  expect(await video.evaluate((element: HTMLVideoElement) => Array.from(element.textTracks[0].cues!).every(cue => cue.startTime >= 0 && cue.endTime <= element.duration))).toBe(true);
+});
+
+test('the optional trailer keeps its transcript, playback and source links usable without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 320, height: 800 } });
+  try {
+    const page = await context.newPage();
+    await page.route('https://**', route => route.abort());
+    await page.goto(new URL('/sessions/session-7/', baseURL!).href);
+    const trailer = page.locator('details.session-trailer');
+    await trailer.locator('summary').focus();
+    await page.keyboard.press('Enter');
+    const transcript = trailer.getByRole('list', { name: 'Trailer transcript in reading order' });
+    await expect(transcript).toBeVisible();
+    const entries = transcript.locator(':scope > li');
+    await expect(entries).toHaveCount(6);
+    for (const entry of await entries.all()) {
+      await expect(entry.locator('.session-trailer-time')).toHaveText(/^\d+:\d{2}(?:\.\d+)?–\d+:\d{2}(?:\.\d+)?$/);
+      await expect(entry.locator('p')).toContainText(/\S/);
+      await expect(entry.getByRole('link', { name: 'Read the source scene', exact: true })).toHaveAttribute('href', /\/sessions\/[^#]+\/#scene-/);
+    }
+    await expect(trailer.locator('.session-trailer-credit')).toContainText(/\S/);
+    const video = trailer.locator('video');
+    await expect(trailer.getByRole('link', { name: 'Open silent trailer (MP4)' })).toHaveAttribute('href', (await video.locator('source').getAttribute('src'))!);
+    const captions = trailer.getByRole('link', { name: 'Download timed captions (VTT)' });
+    const response = await page.request.get(new URL((await captions.getAttribute('href'))!, baseURL!).href);
+    expect(response.headers()['content-type']).toContain('text/vtt');
+    expect(await response.text()).toMatch(/^WEBVTT/);
+    await video.focus();
+    await page.keyboard.press('Space');
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime)).toBeGreaterThan(.15);
+    await page.keyboard.press('Space');
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.paused)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const source = entries.first().getByRole('link', { name: 'Read the source scene', exact: true });
+    const href = (await source.getAttribute('href'))!;
+    await source.click();
+    await expect(page).toHaveURL(new URL(href, baseURL!).href);
+    await expect(page.locator(`[id="${new URL(href, baseURL!).hash.slice(1)}"]`)).toHaveCount(1);
+  } finally { await context.close(); }
+});

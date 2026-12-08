@@ -55,6 +55,30 @@ export function contentReferenceErrors(content: CampaignCollections): string[] {
       }
     }
   }
+  for (const entry of content.sessions) {
+    if (!entry.data.trailer) continue;
+    const trailer = entry.data.trailer;
+    let previousEnd = 0;
+    for (const [index, cue] of trailer.transcript.entries()) {
+      const source = `sessions/${entry.id}: trailer.transcript[${index}]`;
+      if (cue.end <= cue.start) errors.push(`${source}.end must be after start`);
+      if (cue.start < previousEnd) errors.push(`${source}.start must not overlap or precede the previous entry`);
+      if (cue.end > trailer.duration) errors.push(`${source}.end must not exceed trailer.duration`);
+      previousEnd = cue.end;
+      if (!publishedSessions.has(cue.sourceSession)) {
+        errors.push(`${source}.sourceSession must reference a published session ID (${JSON.stringify(cue.sourceSession)})`);
+      } else if (!publishedScenes.get(cue.sourceSession)?.has(cue.sourceScene)) {
+        errors.push(`${source}.sourceScene must reference a scene in ${cue.sourceSession} (${JSON.stringify(cue.sourceScene)})`);
+      }
+      if (cue.artSource) {
+        if (!publishedSessions.has(cue.artSource.sourceSession)) {
+          errors.push(`${source}.artSource.sourceSession must reference a published session ID (${JSON.stringify(cue.artSource.sourceSession)})`);
+        } else if (!publishedScenes.get(cue.artSource.sourceSession)?.has(cue.artSource.sourceScene)) {
+          errors.push(`${source}.artSource.sourceScene must reference a scene in ${cue.artSource.sourceSession} (${JSON.stringify(cue.artSource.sourceScene)})`);
+        }
+      }
+    }
+  }
   for (const entry of content.journey) {
     const source = `journey/${entry.id}`;
     duplicate(journeys, entry.data.session, source, 'session');
@@ -83,6 +107,7 @@ export function contentImages(content: CampaignCollections): { source: string; p
   }
   for (const entry of content.sessions) {
     if (entry.data.cover) images.push({ source: `sessions/${entry.id}: cover.image`, path: entry.data.cover.image });
+    if (entry.data.trailer) images.push({ source: `sessions/${entry.id}: trailer.poster`, path: entry.data.trailer.poster });
     for (const encounter of entry.data.encounters) {
       images.push({ source: `sessions/${entry.id}: encounters.image (${encounter.name})`, path: encounter.image });
     }
@@ -98,4 +123,12 @@ export function contentImages(content: CampaignCollections): { source: string; p
     }
   }
   return images;
+}
+
+/** Media sources are checked even when their owning session is still a draft. */
+export function contentMedia(content: CampaignCollections): { source: string; path: string }[] {
+  return content.sessions.flatMap(entry => entry.data.trailer ? [
+    { source: `sessions/${entry.id}: trailer.video`, path: entry.data.trailer.video },
+    { source: `sessions/${entry.id}: trailer.captions`, path: entry.data.trailer.captions },
+  ] : []);
 }

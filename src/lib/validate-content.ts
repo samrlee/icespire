@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { stat } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
-import { contentImages, contentReferenceErrors } from './content-integrity';
+import { contentImages, contentMedia, contentReferenceErrors } from './content-integrity';
 
 async function validate(): Promise<void> {
   const [sessions, characters, npcs, factions, lore, locations, journey] = await Promise.all([
@@ -18,6 +18,14 @@ async function validate(): Promise<void> {
       exists = file.startsWith(publicDir + sep) && (await stat(file)).isFile();
     } catch { /* Report the source field, not an opaque filesystem error. */ }
     if (!exists) errors.push(`${image.source}: missing public image ${JSON.stringify(image.path)}`);
+  }
+  for (const media of contentMedia(content)) {
+    let exists = false;
+    try {
+      const file = resolve(publicDir, '.' + decodeURIComponent(media.path));
+      exists = file.startsWith(publicDir + sep) && (await stat(file)).isFile();
+    } catch { /* Report the authored field for missing or invalid local paths. */ }
+    if (!exists) errors.push(`${media.source}: missing public media ${JSON.stringify(media.path)}`);
   }
   if (errors.length) throw new Error(`Content reference validation failed:\n${errors.sort().join('\n')}`);
 }

@@ -18,6 +18,52 @@ cover:
     ruins of a second statue.
   caption: A Mage Hand lifts the emerald from the statue in the hidden chamber.
   credit: AI-generated campaign illustration
+trailer:
+  video: /media/sessions/session-7-trailer-48b38d3b4a3b.mp4
+  poster: /media/sessions/session-7-trailer-d23f9c566dc9.webp
+  captions: /media/sessions/session-7-trailer-97ea1a6567c8.vtt
+  duration: 26
+  credit: AI-generated source illustrations · Edited into a silent trailer
+  transcript:
+    - start: 0
+      end: 5
+      text: "A painted Mage Hand lifts the emerald. On-screen text: Thom lifted the emerald.
+        The statue burst."
+      sourceSession: session-7
+      sourceScene: scene-s5100d73fb7
+    - start: 5
+      end: 10
+      text: "Thom walks at dawn with a closed backpack. On-screen text: Thom came last, with
+        the emerald in his pack."
+      sourceSession: session-7
+      sourceScene: scene-s9647e4181d
+    - start: 10
+      end: 15
+      text: "A panther approaches Sage on the woodland trail. On-screen text: A panther found
+        Sage. Hamish is outside this illustration's frame."
+      sourceSession: session-7
+      sourceScene: scene-sec840c7d26
+    - start: 15
+      end: 20
+      text: "A studio illustration shows the linked pair of sending stones, which were
+        recovered separately. On-screen text: Dazlyn was dead. His brother answered.
+        Norbus's exact reply excerpt: P.S. Pay me what you owe."
+      sourceSession: session-7
+      sourceScene: scene-s177f7214f4
+      artSource:
+        sourceSession: session-7
+        sourceScene: scene-s79837e251b
+    - start: 20
+      end: 23.5
+      text: "A text-only card states: A messenger reported Umbrage Hill destroyed by a dragon.
+        No dragon or attack is depicted; the party did not witness it."
+      sourceSession: session-7
+      sourceScene: scene-s67c94f30b5
+    - start: 23.5
+      end: 26
+      text: Read the full Session Seven recap at icespire.ghostbloods.net/sessions/session-7/.
+      sourceSession: session-7
+      sourceScene: scene-s771ec41d32
 ---
 
 <span id="scene-s771ec41d32" data-scene-label="The orc dead" class="recap-scene-anchor" tabindex="-1"></span>

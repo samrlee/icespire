@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { contentReferenceErrors, contentImages } from '../src/lib/content-integrity.ts';
+import { contentReferenceErrors, contentImages, contentMedia } from '../src/lib/content-integrity.ts';
 import { resolveSessionParty } from '../src/lib/session-party.ts';
 
 const entry = (id, data) => ({ id, data });
@@ -65,6 +65,75 @@ test('image inventory includes draft covers, encounters and both portrait collec
   assert.equal(contentImages(content).length, 4);
   assert.ok(contentImages(content).some(image => image.source.includes('nested/session-zero') && image.path === '/images/creature.webp'));
   assert.ok(contentImages(content).some(image => image.source === 'sessions/nested/session-zero: cover.image' && image.path === '/images/sessions/cover.webp'));
+});
+
+test('trailer inventory checks posters, video and captions even on draft recaps', () => {
+  const content = fixture();
+  assert.deepEqual(contentMedia(content), []);
+  content.sessions[0].data.trailer = {
+    poster: '/media/trailer/poster.webp', video: '/media/trailer/trailer.mp4', captions: '/media/trailer/english.vtt',
+  };
+  for (const draft of [true, false]) {
+    content.sessions[0].data.draft = draft;
+    assert.deepEqual(contentImages(content).filter(image => image.source.startsWith('sessions/nested/session-zero: trailer.')), [
+      { source: 'sessions/nested/session-zero: trailer.poster', path: '/media/trailer/poster.webp' },
+    ]);
+    assert.deepEqual(contentMedia(content), [
+      { source: 'sessions/nested/session-zero: trailer.video', path: '/media/trailer/trailer.mp4' },
+      { source: 'sessions/nested/session-zero: trailer.captions', path: '/media/trailer/english.vtt' },
+    ]);
+  }
+});
+
+test('trailer text cites published scenes in the exact recap, including nested session zero', () => {
+  const content = fixture();
+  content.sessions[0].data.draft = false;
+  content.sessions[0].body = '<span id="scene-found-stone" data-scene-label="The stone" class="recap-scene-anchor" tabindex="-1"></span>\n\nA stone was found.';
+  content.sessions.push({ ...entry('trailer-draft', { sessionNumber: 1, draft: true, playersPresent: [], encounters: [],
+    trailer: { duration: 6, transcript: [{ start: 0, end: 6, text: 'The stone was found.', sourceSession: 'nested/session-zero', sourceScene: 'scene-found-stone' }] },
+  }), body: '' });
+  content.sessions.push({ ...entry('another-recap', { sessionNumber: 2, draft: false, playersPresent: [], encounters: [] }),
+    body: '<span id="scene-other-stone" data-scene-label="Another stone" class="recap-scene-anchor" tabindex="-1"></span>\n\nA different stone.' });
+  const cue = content.sessions[1].data.trailer.transcript[0];
+  cue.artSource = { sourceSession: 'another-recap', sourceScene: 'scene-other-stone' };
+  assert.deepEqual(contentReferenceErrors(content), []);
+  cue.sourceSession = 'missing-trailer-source';
+  assert.match(contentReferenceErrors(content).join('\n'), /sessions\/trailer-draft: trailer\.transcript\[0\]\.sourceSession must reference a published session ID/);
+  cue.sourceSession = 'nested/session-zero';
+  content.sessions[0].data.draft = true;
+  assert.match(contentReferenceErrors(content).join('\n'), /trailer\.transcript\[0\]\.sourceSession must reference a published session ID/);
+  content.sessions[0].data.draft = false;
+  cue.sourceScene = 'scene-other-stone';
+  assert.match(contentReferenceErrors(content).join('\n'), /trailer\.transcript\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
+  cue.sourceScene = 'scene-found-stone';
+  cue.artSource.sourceSession = 'missing-art-source';
+  assert.match(contentReferenceErrors(content).join('\n'), /trailer\.transcript\[0\]\.artSource\.sourceSession must reference a published session ID/);
+  cue.artSource.sourceSession = 'trailer-draft';
+  assert.match(contentReferenceErrors(content).join('\n'), /trailer\.transcript\[0\]\.artSource\.sourceSession must reference a published session ID/);
+  cue.artSource.sourceSession = 'another-recap';
+  cue.artSource.sourceScene = 'scene-found-stone';
+  assert.match(contentReferenceErrors(content).join('\n'), /trailer\.transcript\[0\]\.artSource\.sourceScene must reference a scene in another-recap/);
+  delete cue.artSource;
+  assert.deepEqual(contentReferenceErrors(content), []);
+});
+
+test('trailer intervals allow gaps but reject reversed, overlapping and overlong text', () => {
+  const content = fixture();
+  content.sessions[0].data.draft = false;
+  content.sessions[0].body = '<span id="scene-camp" data-scene-label="Camp" class="recap-scene-anchor" tabindex="-1"></span>\n\nThe party rested.';
+  const cue = { text: 'At camp.', sourceSession: 'nested/session-zero', sourceScene: 'scene-camp' };
+  content.sessions[0].data.trailer = { duration: 6, transcript: [{ ...cue, start: 0, end: 2 }, { ...cue, start: 3, end: 6 }] };
+  assert.deepEqual(contentReferenceErrors(content), []);
+  for (const [change, diagnostic] of [
+    [{ end: 3 }, '.end must be after start'],
+    [{ end: 2 }, '.end must be after start'],
+    [{ start: 1 }, '.start must not overlap or precede the previous entry'],
+    [{ end: 7 }, '.end must not exceed trailer.duration'],
+  ]) {
+    const invalid = structuredClone(content);
+    Object.assign(invalid.sessions[0].data.trailer.transcript[1], change);
+    assert.deepEqual(contentReferenceErrors(invalid), [`sessions/nested/session-zero: trailer.transcript[1]${diagnostic}`]);
+  }
 });
 
 test('lore illustrations inventory both the master and optional detail image', () => {

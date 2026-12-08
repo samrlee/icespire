@@ -541,6 +541,24 @@ source width. References, cast order, equipment limits and export provenance
 are in [docs/PARTY-PANORAMA.md](docs/PARTY-PANORAMA.md) and
 [docs/party-panorama-art.json](docs/party-panorama-art.json).
 
+## Illustrated session trailers
+
+Session 7 has an optional 26-second silent trailer in a closed disclosure below
+its cover. The native player uses deliberate playback, `preload="none"`, a
+poster and an optional English VTT track, with no autoplay. An ordered HTML
+transcript describes the visuals and story text and links to the source scenes;
+the sending-stone message and its illustrative paired artwork have separate
+citations. MP4 and VTT links remain available without a custom player.
+
+The edit reuses four approved still paintings with fixed compositions,
+0.4-second dissolves and text cards. Static recap covers and the homepage are
+unchanged. [docs/SESSION-TRAILER.md](docs/SESSION-TRAILER.md) describes the source
+limits, optional `trailer` metadata and authoring command
+`node scripts/render-session-trailer.mjs`. The bundled WOFF fonts and ffmpeg
+produce checked-in media; [docs/session-7-trailer.json](docs/session-7-trailer.json)
+owns the storyboard, current hashed asset paths, sizes and checksums. ffmpeg is
+not required by the site runtime.
+
 ## Social preview cards
 
 Each published session gets its own Open Graph image, so a recap link shared in Discord

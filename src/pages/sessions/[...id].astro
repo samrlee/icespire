@@ -9,6 +9,7 @@ import { isMapLocationPublished, isMapLinkPublished } from '../../lib/map-public
 import { submaps } from '../../components/map/submaps/registry';
 import { readingMinutes } from '../../lib/reading-time';
 import SessionCover from '../../components/SessionCover.astro';
+import SessionTrailer from '../../components/SessionTrailer.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -79,6 +80,7 @@ const hasAside = hasEncounters || hasJourney;
       )}
     </figure>
   )}
+  {session.data.trailer && <SessionTrailer trailer={session.data.trailer} sessionNumber={session.data.sessionNumber} />}
   {
     session.data.playersPresent.length > 0 && (
       <p class="session-meta">At the table: {session.data.playersPresent.join(', ')}</p>

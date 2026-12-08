@@ -39,3 +39,14 @@ for (const route of ['/sessions/session-9/', '/campaign/']) {
     await expect(page.locator('.site-header')).toBeVisible();
   });
 }
+
+test('printing a recap with a trailer preserves its prose and omits the optional player', async ({ page }) => {
+  await page.goto('/sessions/session-7/');
+  const paragraphs = await page.locator('.prose p').allTextContents();
+  await page.locator('.session-trailer summary').click();
+  await expect(page.locator('.session-trailer-transcript')).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.session-trailer')).toBeHidden();
+  expect(await page.locator('.prose p').allTextContents()).toEqual(paragraphs);
+  await expect(page.locator('.prose p').last()).toBeVisible();
+});

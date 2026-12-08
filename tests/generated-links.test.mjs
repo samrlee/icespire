@@ -88,3 +88,21 @@ test('srcset keeps data and external URLs out of local lookup and honors a confi
   });
   assert.deepEqual(await generatedLinkErrors(directory, 'https://example.com', '/campaign'), []);
 });
+
+test('caption tracks resolve relative local VTT files without fetching external tracks', async t => {
+  const directory = await fixture(t, {
+    'nested/index.html': `<video><track kind="captions" src="../captions/english%20text.vtt?download=1" srclang="en">
+<track kind="captions" src="https://elsewhere.example/missing.vtt" srclang="fr"></video>`,
+    'captions/english text.vtt': 'WEBVTT\n\n00:00.000 --> 00:02.000\nAt camp.\n',
+  });
+  assert.deepEqual(await generatedLinkErrors(directory, 'https://example.com'), []);
+});
+
+test('a missing local caption track reports the VTT URL and its source attribute', async t => {
+  const directory = await fixture(t, {
+    'index.html': '<video><track kind="captions" src="/captions/missing.vtt" srclang="en"></video>',
+  });
+  const errors = await generatedLinkErrors(directory, 'https://example.com');
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /index\.html:1 track\[src\].*missing target \/captions\/missing\.vtt/);
+});

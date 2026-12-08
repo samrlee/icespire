@@ -1897,6 +1897,118 @@ body {
   margin-left: auto;
 }
 
+.session-trailer {
+  margin: var(--space-5) 0 var(--space-6);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.session-trailer > summary {
+  padding: var(--space-4);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.session-trailer > summary:focus-visible,
+.session-trailer a:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+
+.session-trailer-content {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.session-trailer-description {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.session-trailer-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 240px;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--bg-inset);
+}
+
+.session-trailer-credit {
+  margin: var(--space-2) 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.session-trailer-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.session-trailer-downloads a,
+.session-trailer-transcript a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.session-trailer-transcript-section > h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.session-trailer-transcript {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.session-trailer-transcript > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+  font-size: var(--text-sm);
+}
+
+.session-trailer-time {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.session-trailer-transcript p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.session-trailer-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .session-trailer-transcript > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+@media print {
+  .session-trailer { display: none !important; }
+}
+
 /* An authored scene strip stays in the recap's normal reading order. */
 .prose .recap-comic {
   margin: var(--space-8) 0;

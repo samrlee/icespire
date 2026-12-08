@@ -48,6 +48,25 @@ const sessions = defineCollection({
       caption: filled().optional(),
       credit: filled().optional(),
     }).optional(),
+    // Optional, deliberately played video with a source-linked text equivalent.
+    trailer: z.object({
+      video: sitePath().regex(/\.mp4$/i, 'must reference a local MP4 file'),
+      poster: sitePath(),
+      captions: sitePath().regex(/\.vtt$/i, 'must reference a local WebVTT file'),
+      duration: z.number().finite().positive(),
+      credit: filled(),
+      transcript: z.array(z.object({
+        start: z.number().finite().nonnegative(),
+        end: z.number().finite().positive(),
+        text: filled(),
+        sourceSession: filled(),
+        sourceScene: filled(),
+        artSource: z.object({
+          sourceSession: filled(),
+          sourceScene: filled(),
+        }).optional(),
+      })).min(1),
+    }).optional(),
     // Which players were at the table (handy with a 7-player roster).
     playersPresent: z.array(z.string()).default([]),
     // Optional explicit cast, required when a player's roster has replacements.

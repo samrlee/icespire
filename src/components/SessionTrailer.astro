@@ -1,0 +1,63 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../utils/url';
+
+interface Props {
+  trailer: NonNullable<CollectionEntry<'sessions'>['data']['trailer']>;
+  sessionNumber: number;
+}
+
+const { trailer, sessionNumber } = Astro.props;
+const time = (seconds: number) => {
+  const milliseconds = Math.round(seconds * 1000);
+  const whole = Math.floor(milliseconds / 1000);
+  const fraction = (milliseconds % 1000).toString().padStart(3, '0').replace(/0+$/, '');
+  return `${Math.floor(whole / 60)}:${(whole % 60).toString().padStart(2, '0')}${fraction ? `.${fraction}` : ''}`;
+};
+---
+
+<details class="session-trailer">
+  <summary>Watch the illustrated trailer ({trailer.duration} seconds)</summary>
+  <div class="session-trailer-content">
+    <p class="session-trailer-description" id="session-trailer-description">A silent trailer with on-screen story text. Optional English captions are available in the video controls; a transcript follows.</p>
+    <video
+      class="session-trailer-video"
+      controls
+      preload="none"
+      playsinline
+      poster={url(trailer.poster)}
+      width="1920"
+      height="1080"
+      aria-label={`Session ${sessionNumber} illustrated trailer`}
+      aria-describedby="session-trailer-description"
+    >
+      <source src={url(trailer.video)} type="video/mp4" />
+      <track kind="captions" src={url(trailer.captions)} srclang="en" label="English" />
+      Your browser does not support this video. Read the transcript below or open the MP4 file.
+    </video>
+    <p class="session-trailer-credit">{trailer.credit}</p>
+    <p class="session-trailer-downloads">
+      <a href={url(trailer.video)}>Open silent trailer (MP4)</a>
+      <a href={url(trailer.captions)} download>Download timed captions (VTT)</a>
+    </p>
+    <section class="session-trailer-transcript-section" aria-labelledby="session-trailer-transcript-title">
+      <h2 id="session-trailer-transcript-title">Trailer transcript</h2>
+      <ol class="session-trailer-transcript" role="list" aria-label="Trailer transcript in reading order">
+        {trailer.transcript.map(cue => (
+          <li>
+            <span class="session-trailer-time">{time(cue.start)}–{time(cue.end)}</span>
+            <div>
+              <p>{cue.text}</p>
+              <div class="session-trailer-sources">
+                <a href={url(`/sessions/${cue.sourceSession}/#${cue.sourceScene}`)}>Read the source scene</a>
+                {cue.artSource && (
+                  <a href={url(`/sessions/${cue.artSource.sourceSession}/#${cue.artSource.sourceScene}`)}>Artwork source</a>
+                )}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</details>
