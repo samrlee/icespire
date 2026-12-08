@@ -74,6 +74,7 @@ for (const route of ['/sessions/session-9/', '/campaign/']) {
     expect(await prose.locator('p').allTextContents()).toEqual(paragraphs);
     await expect(prose.locator('p').last()).toBeVisible();
     if (route.startsWith('/sessions/')) {
+      await expect(page.locator('.session-cover')).toBeHidden();
       await expect(page.locator('.reading-position')).toBeHidden();
       await expect(page.locator('.session-meta')).toBeVisible();
       await expect(page.locator('.dramatis')).toBeVisible();

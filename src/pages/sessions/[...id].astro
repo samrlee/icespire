@@ -11,6 +11,7 @@ import { readingMinutes } from '../../lib/reading-time';
 import ReadingPosition from '../../components/ReadingPosition.astro';
 import { recapScenes } from '../../lib/recap-scenes';
 import SceneBookmarks from '../../components/SceneBookmarks.astro';
+import SessionCover from '../../components/SessionCover.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -65,6 +66,23 @@ const hasAside = hasEncounters || hasJourney;
     {minutes && <span class="reading-time">About {minutes} min read</span>}
   </div>
   <h1 class="session-title">{session.data.title}</h1>
+  {session.data.cover && (
+    <figure class="session-cover">
+      <SessionCover
+        src={session.data.cover.image}
+        alt={session.data.cover.alt}
+        sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {(session.data.cover.caption || session.data.cover.credit) && (
+        <figcaption>
+          {session.data.cover.caption && <span>{session.data.cover.caption}</span>}
+          {session.data.cover.credit && <span class="session-cover-credit">{session.data.cover.credit}</span>}
+        </figcaption>
+      )}
+    </figure>
+  )}
   {
     session.data.playersPresent.length > 0 && (
       <p class="session-meta">At the table: {session.data.playersPresent.join(', ')}</p>

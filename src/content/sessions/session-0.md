@@ -4,6 +4,12 @@ sessionNumber: 0
 date: 2026-04-27
 summary: 'Characters finalized, house rules set: no Neverwinter, no ammo or weight tracking, level cap 6.'
 playersPresent: ['Nolan', 'Nate', 'Jay', 'Christa', 'Joseph', 'Brittany']
+cover:
+  image: /images/sessions/session-0.webp
+  alt: A closed leather journal and polyhedral dice beside a candle on a dark
+    wooden table.
+  caption: "The table is set: characters, house rules, and a campaign about to begin."
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s9767c43460" data-scene-label="The table and house rules" class="recap-scene-anchor" tabindex="-1"></span>

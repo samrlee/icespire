@@ -24,6 +24,7 @@ const sessions = (await getCollection('sessions', isSessionPublished)).sort(
             title={session.data.title}
             excerpt={session.data.summary}
             href={url(`/sessions/${session.id}/`)}
+            cover={session.data.cover}
             encounters={session.data.encounters.map((e) => ({
               name: e.name,
               image: url(e.image),

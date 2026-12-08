@@ -49,6 +49,9 @@ test('the complete recap cast remains available without JavaScript', async ({ br
   await expect(page.locator('.dramatis-list')).toBeVisible();
   await expect(page.locator('.dramatis-list a')).toHaveCount(14);
   await expect(page.locator('.dramatis-toggle')).toBeHidden();
+  const cover = page.locator('.session-cover img');
+  await expect.poll(() => cover.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+  await expect(cover).toHaveAttribute('alt', /\S/);
   await context.close();
 });
 
@@ -84,4 +87,68 @@ test('profile artwork keeps its original source', async ({ page }) => {
   await expect(page.locator('.character-card.page .portrait')).toHaveCSS('background-image', /\/images\/characters\/dax.webp/);
   await page.goto('/npcs/adabra-gwynn/');
   await expect(page.locator('.npc-portrait-card img')).toHaveAttribute('src', '/images/npcs/adabra-gwynn.webp');
+});
+
+test('recap covers load promptly with descriptions, captions and reserved space', async ({ page }) => {
+  for (const route of ['/sessions/session-0/', '/sessions/session-7/', '/sessions/session-9/']) {
+    await page.goto(route);
+    const cover = page.locator('.session-cover img');
+    await expect.poll(() => cover.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+    await expect(cover).toHaveAttribute('alt', /\S/);
+    await expect(cover).toHaveAttribute('loading', 'eager');
+    await expect(cover).toHaveAttribute('fetchpriority', 'high');
+    await expect(cover).toHaveAttribute('width', /^\d+$/);
+    await expect(cover).toHaveAttribute('height', /^\d+$/);
+    await expect(cover).toHaveAttribute('sizes', /\S/);
+    expect(await cover.evaluate((node: HTMLImageElement) => node.currentSrc)).toContain('/session-covers/');
+    await expect(page.locator('.session-cover figcaption')).toContainText(/\S/);
+    const box = await cover.boundingBox();
+    expect(box!.width / box!.height).toBeCloseTo(16 / 9, 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test('recap card artwork stays decorative, loads responsive images and opens its recap', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/sessions/');
+  const cards = page.locator('.recap-card');
+  expect(await cards.count()).toBeGreaterThan(0);
+  await expect(page.locator('.recap-card-cover img')).toHaveCount(await cards.count());
+  for (const img of await page.locator('.recap-card-cover img').all()) {
+    await expect(img).toHaveAttribute('alt', '');
+    await expect(img).toHaveAttribute('loading', 'lazy');
+    await expect(img).toHaveAttribute('width', /^\d+$/);
+    await expect(img).toHaveAttribute('height', /^\d+$/);
+  }
+  const card = cards.first();
+  const link = card.locator('h2 a');
+  const destination = await link.getAttribute('href');
+  await expect(link).toHaveAccessibleName(await link.innerText());
+  const img = card.locator('.recap-card-cover img');
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+  expect(await img.evaluate((node: HTMLImageElement) => node.currentSrc)).toContain('/session-covers/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const box = await img.boundingBox();
+  // The title link's stretched hit area also makes the artwork clickable,
+  // while retaining a single, plainly named keyboard link per card.
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect(page).toHaveURL(new RegExp(`${destination}$`));
+});
+
+test('tablet recap artwork fills the full card height beside longer summaries', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await page.goto('/sessions/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const card of await page.locator('.recap-card.has-cover').all()) {
+    const row = await card.boundingBox();
+    const cover = await card.locator('.recap-card-cover').boundingBox();
+    const image = await card.locator('.recap-card-cover img').boundingBox();
+    const body = await card.locator('.recap-card-body').boundingBox();
+    expect(cover!.x + cover!.width).toBeLessThanOrEqual(body!.x + 1);
+    expect(cover!.height).toBeGreaterThanOrEqual(row!.height - 3);
+    expect(image!.height).toBeCloseTo(cover!.height, 0);
+    expect(image!.width).toBeCloseTo(cover!.width, 0);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(700);
 });

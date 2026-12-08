@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { parse } from 'parse5';
 
@@ -39,12 +40,26 @@ async function put(site, relative, contents) {
 async function fixtures(site) {
   for (const session of [...drafts, ...published]) {
     const body = session.body ?? `PUBLICATION_DRAFT_${session.number}`;
+    // Unique source bytes let the assembled-build test distinguish generated
+    // published cover routes from draft originals in public/. Keep the latest
+    // fixture without a cover to exercise the optional-art fallback too.
+    const hasCover = session !== published.at(-1);
+    if (hasCover) {
+      const width = session === published[1] ? 320 : 800;
+      const image = await sharp({ create: { width, height: width * 9 / 16, channels: 3,
+        background: { r: session.number % 20, g: 230, b: 70 } } }).webp().toBuffer();
+      await put(site, `public/images/sessions/${prefix}-${session.number}.webp`, image);
+    }
     await put(site, `src/content/sessions/${session.id}.md`, `---
 title: Publication fixture ${session.number}
 sessionNumber: ${session.number}
 date: 2026-09-19
 summary: ${body.split('\n').at(-1)}
-encounters:
+${hasCover ? `cover:
+  image: /images/sessions/${prefix}-${session.number}.webp
+  alt: PUBLICATION_COVER_ALT_${session.number}
+  caption: PUBLICATION_COVER_CAPTION_${session.number}
+` : ''}encounters:
   - name: PUBLICATION_REPORTED_ENCOUNTER
     image: /images/creatures/orc.webp
     href: /map/#${known.id}
@@ -181,8 +196,71 @@ test('production publication across assembled routes, indexes, maps and navigati
         assert.ok(!allText.includes(`Publication fixture ${draft.number}`));
         assert.ok(!allText.includes(`PUBLICATION_DRAFT_${draft.number}`));
         assert.ok(!allText.includes(`PUBLICATION_DRAFT_EVENT_${draft.number}`));
+        assert.ok(!allText.includes(`PUBLICATION_COVER_ALT_${draft.number}`));
+        assert.ok(!allText.includes(`PUBLICATION_COVER_CAPTION_${draft.number}`));
         assert.ok(!map.includes(`data-session="${draft.number}"`));
       }
+    });
+
+    await t.test('covers generate responsive published images, retain dimensions and preserve optional-art fallbacks', async () => {
+      assert.ok(!sitemap.includes('/session-covers/'));
+      const sources = new Map();
+      const walk = node => {
+        const attrs = Object.fromEntries((node.attrs ?? []).map(attr => [attr.name, attr.value]));
+        if (node.tagName === 'img' && attrs.src?.startsWith('/session-covers/')) {
+          assert.ok(attrs.width && attrs.height && attrs.sizes, 'cover reserves dimensions and declares display size');
+          for (const candidate of attrs.srcset.split(', ')) {
+            const [href, descriptor] = candidate.split(' ');
+            sources.set(href, Number(descriptor.slice(0, -1)));
+          }
+        }
+        for (const child of node.childNodes ?? []) walk(child);
+      };
+      for (const session of published.slice(0, 2)) {
+        const page = await html(`sessions/${session.id}/index.html`);
+        assert.ok(page.includes(`alt="PUBLICATION_COVER_ALT_${session.number}"`));
+        assert.ok(page.includes(`PUBLICATION_COVER_CAPTION_${session.number}`));
+        walk(parse(page));
+        const image = await readFile(path.join(site, `public/images/sessions/${prefix}-${session.number}.webp`));
+        const hash = createHash('sha256').update(image).digest('hex').slice(0, 16);
+        const generated = files.filter(file => file.includes(`/session-covers/${hash}-`));
+        assert.ok(generated.length > 0, 'published artwork emits responsive routes');
+        const original = await sharp(image).metadata();
+        for (const file of generated) {
+          const variant = await sharp(await readFile(file)).metadata();
+          assert.ok(variant.width <= original.width, 'small source artwork is not enlarged');
+          assert.equal(variant.format, 'webp');
+          assert.ok(Math.abs(variant.height - variant.width * 9 / 16) <= 1);
+        }
+        // The synthetic green artwork must appear in the actual social PNG,
+        // rather than a route silently falling back to the text-only card.
+        const social = await sharp(await readFile(path.join(dist, `og/sessions/${session.id}.png`)))
+          .removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        assert.equal(social.info.width, 1200);
+        assert.equal(social.info.height, 630);
+        let artPixels = 0;
+        for (let i = 0; i < social.data.length; i += social.info.channels) {
+          if (social.data[i + 1] > social.data[i] + 20 && social.data[i + 1] > social.data[i + 2] + 20) artPixels++;
+        }
+        assert.ok(artPixels > social.info.width * social.info.height / 10, 'social preview contains its session artwork');
+      }
+      walk(parse(await html('sessions/index.html')));
+      assert.ok(sources.size > 0);
+      for (const [href, width] of sources) {
+        const metadata = await sharp(await readFile(path.join(dist, href))).metadata();
+        assert.equal(metadata.width, width, href);
+        assert.equal(metadata.format, 'webp');
+      }
+      for (const draft of drafts) {
+        const image = await readFile(path.join(site, `public/images/sessions/${prefix}-${draft.number}.webp`));
+        const hash = createHash('sha256').update(image).digest('hex').slice(0, 16);
+        assert.ok(!files.some(file => file.includes(`/session-covers/${hash}-`)), 'draft artwork has no responsive route');
+      }
+      const fallback = await html(`sessions/${published.at(-1).id}/index.html`);
+      assert.doesNotMatch(fallback, /<img[^>]+src="\/session-covers\//);
+      const socialCard = await sharp(await readFile(path.join(dist, `og/sessions/${published.at(-1).id}.png`))).metadata();
+      assert.equal(socialCard.width, 1200);
+      assert.equal(socialCard.height, 630);
     });
 
     await t.test('explicit profile reviews link published checkpoints, distinguish freshness and omit missing claims', async () => {
@@ -301,6 +379,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       const headers = await html('_headers');
       assert.match(headers, /script-src 'self' 'sha256-/);
       assert.doesNotMatch(headers, /script-src[^;]*'unsafe-inline'/);
+      assert.match(headers, /\/session-covers\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
     });
     await t.test('portrait candidates exist at advertised widths and retain original art', async () => {
       assert.ok(!sitemap.includes('/portraits/'));
@@ -441,6 +520,9 @@ sessionNumber: 1001
 date: 2026-09-19
 draft: true
 playersPresent: [UnknownPlayer]
+cover:
+  image: /images/integrity-missing-cover.webp
+  alt: Missing cover
 encounters:
   - name: Missing creature
     image: /images/integrity-missing.webp
@@ -458,7 +540,8 @@ Disposable witness.
       await assert.rejects(build(site), error => {
         for (const diagnostic of ['Content reference validation failed', 'duplicate sessionNumber 1001',
           'UnknownPlayer', 'npcs/integrity-broken: faction', 'firstAppearance',
-          'encounters.image (Missing creature): missing public image', 'portrait: missing public image']) {
+          'encounters.image (Missing creature): missing public image', 'portrait: missing public image',
+          'cover.image: missing public image']) {
           assert.ok(error.message.includes(diagnostic), `missing diagnostic: ${diagnostic}\n${error.message}`);
         }
         return true;

@@ -11,6 +11,12 @@ encounters:
   - name: 'Seven Orcs'
     image: '/images/creatures/orc.webp'
     note: 'A raiding band scouting the ruin as a fort. Their leader knew Dax by his work at Gnomengarde.'
+cover:
+  image: /images/sessions/session-6.webp
+  alt: An orc carrying a greataxe steps toward steel ball bearings scattered
+    across a stone doorway.
+  caption: Barnaby scattered a thousand ball bearings across the temple entrance.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s4a378accf5" data-scene-label="The last jelly" class="recap-scene-anchor" tabindex="-1"></span>

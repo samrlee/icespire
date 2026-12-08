@@ -1,0 +1,107 @@
+{
+  "created": "2026-12-08",
+  "generator": "OpenAI image generation",
+  "style": "Traditional painterly fantasy; cold slate and charcoal, restrained antique gold; wide landscape compositions",
+  "illustrative": true,
+  "images": [
+    {
+      "alt": "A closed leather journal and polyhedral dice beside a candle on a dark wooden table.",
+      "caption": "The table is set: characters, house rules, and a campaign about to begin.",
+      "scene": "Symbolic tabletop still life, not an in-world event.",
+      "notes": "Generated background includes a snowy mountain and small ruin seen through the window. Treat as decorative framing, not a campaign location. No text or numbered dice.",
+      "prompt": "Create a beautiful single wide landscape fantasy painting, 16:9 composition, full artwork, for a personal Dragon of Icespire Peak campaign recap. Unifying series style: richly painted traditional oil illustration, visible confident expressive brushwork and realistic tactile stone, wood and fabric, cinematic lighting, cold slate blue and charcoal palette with restrained antique gold highlights and natural local colors. Strong memorable focal point inside central 70% of frame so crop remains readable at thumbnail scale. Sophisticated atmospheric dark fantasy book illustration, not photorealism or CGI. No typography, text, readable lettering, numerals, title, border, panels, logos, watermark, UI, parchment textures. No dragons or dragon-shaped clouds. Subject: a symbolic real-world tabletop still life for Session Zero, when the players finalized characters and house rules before play. A modest worn dark wood table, a closed plain deep slate leather notebook with an unobtrusive brass clasp, a few small polyhedral roleplaying dice in charcoal stone and muted ivory, a simple candle with warm flame in a metal holder. Dice surfaces have abstract shallow marks without readable digits. A simple pencil beside the notebook. No maps, written character sheets, named characters, fantasy relics, weapons, gems, figurines, hands or people. Rich shadows and inviting gold candlelight, a sense of adventure about to begin. Make arrangement elegant, intimate and restrained, the notebook and dice unmistakable. Symbolic setup image, not an asserted in-world event.",
+      "sessionNumber": 0,
+      "asset": "/images/sessions/session-0.webp",
+      "source": "exec-5484ba88-c25f-4fcd-b04f-2002b8d1fc6e.png"
+    },
+    {
+      "alt": "A bristling wild boar charges through brush toward a moonlit campfire.",
+      "caption": "A wild boar interrupts the party's first camp on the road to Gnomengarde.",
+      "scene": "The boar enters the midnight camp before the fight.",
+      "notes": "No adventurers visible; avoids assigning witnesses, appearances or exact attacks. No notable visual discrepancy.",
+      "prompt": "Create a beautiful single wide landscape fantasy painting, 16:9 composition, full artwork, for a personal Dragon of Icespire Peak campaign recap. Unifying series style: richly painted traditional oil illustration, visible confident expressive brushwork and realistic tactile stone, wood and fabric, cinematic lighting, cold slate blue and charcoal palette with restrained antique gold highlights and natural local colors. Strong memorable focal point inside central 70% of frame so crop remains readable at thumbnail scale. Sophisticated atmospheric dark fantasy book illustration, not photorealism or CGI. No typography, text, readable lettering, numerals, title, border, panels, logos, watermark, UI, parchment textures. No dragons or dragon-shaped clouds. Subject: a wild boar charges into a small travelers' camp at midnight on the wooded road toward Gnomengarde. This is BEFORE the camp fight, not a dead animal. One bristly realistic dark brown wild boar with short natural tusks is emerging through low brush at center, ears alert, hooves disturbing a little earth. A small ordinary campfire and plain rolled bedroll visible at lower edge, cold moonlight through branches, gold firelight catching the boar's flank, deep forest behind. Low eye-level dynamic composition, boar highly readable. All adventurers are outside the crop: no people, no faces, no humanoid silhouettes, no tents/castle, no dragon, no magic effects, no arrows embedded in animal, no blood. The scene is grounded, slightly ominous yet adventurous, natural proportions.",
+      "sessionNumber": 1,
+      "asset": "/images/sessions/session-1.webp",
+      "source": "exec-63390481-6441-4eb2-8dd1-cbaae0df85a8.png"
+    },
+    {
+      "alt": "A heavy wood-and-steel crossbow ballista aimed across a lantern-lit cavern.",
+      "caption": "Facktoré's heavy crossbow ballista awaits new targets in Gnomengarde.",
+      "scene": "The ballista encounter, with operator and party outside crop.",
+      "notes": "Machine design and cave framing are illustrative; image does not claim map geometry. No named-character faces invented.",
+      "prompt": "Create a beautiful single wide landscape fantasy painting, 16:9 composition, full artwork, for a personal Dragon of Icespire Peak campaign recap. Unifying series style: richly painted traditional oil illustration, visible confident expressive brushwork and realistic tactile stone, wood and fabric, cinematic lighting, cold slate blue and charcoal palette with restrained antique gold highlights and natural local colors. Strong memorable focal point inside central 70% of frame so crop remains readable at thumbnail scale. Sophisticated atmospheric dark fantasy book illustration, not photorealism or CGI. No typography, text, readable lettering, numerals, title, border, panels, logos, watermark, UI, parchment textures. No dragons or dragon-shaped clouds. Subject: Facktoré's heavy crossbow ballista in the gnomish settlement of Gnomengarde, an underground cave chamber. Dominant central focus is ONE formidable gnome-built oversized wooden crossbow siege machine on a sturdy pivoting wooden mount, steel bow arms and strong taut cord, a heavy bolt aimed diagonally just past the viewer. Practical believable hand-built machine with modest brass fittings and well-worn gears; not a modern gun, no steampunk pipes or absurd metal shapes. Operator and all adventurers are outside crop: no people, no faces, no silhouettes, no blood. Rocky cave walls recede into shadow, one small warm lantern on rough stone ledge provides antique gold accents. A few tiny natural cave mushrooms at bottom edge can hint at Gnomengarde, but no glowing fungus forest. Close three-quarter composition, threatening sense that the heavy crossbow has just been aimed. This illustrates the ballista encounter without inventing a map layout or named person's appearance. No readable signs or markings.",
+      "sessionNumber": 2,
+      "asset": "/images/sessions/session-2.webp",
+      "source": "exec-32ce5abf-83ed-44e3-928c-b149676dfeb6.png"
+    },
+    {
+      "alt": "Two toothy, sticky mimics spread across the floor of a barrel-filled cavern storeroom.",
+      "caption": "Two very real mimics wait in Gnomengarde's storage room.",
+      "scene": "Two-mimic encounter in storage room.",
+      "notes": "Recap explicitly records a chandelier, tables, barrels, two side paths and two mimics. Organic creature forms are artistic interpretations; no specific disguised object is asserted.",
+      "prompt": "Create a beautiful single wide landscape fantasy painting, 16:9 composition, full artwork, for a personal Dragon of Icespire Peak campaign recap. Unifying series style: richly painted traditional oil illustration, visible confident expressive brushwork and realistic tactile stone, wood and fabric, cinematic lighting, cold slate blue and charcoal palette with restrained antique gold highlights and natural local colors. Strong memorable focal point inside central 70% of frame so crop remains readable at thumbnail scale. Sophisticated atmospheric dark fantasy book illustration, not photorealism or CGI. No typography, text, readable lettering, numerals, title, border, panels, logos, watermark, UI, parchment textures. No dragons or dragon-shaped clouds. Subject: TWO distinct mimics revealed as sticky monstrous creatures inside a cramped underground gnomish storage room. Exact scene is the two-mimic encounter, no adventurers visible in the crop. Center foreground: one low, squat, amorphous leathery purple-brown mimic, mouth lined with irregular ivory teeth, a long wet tongue and sticky pseudopods. Second clearly separate smaller mimic in middle ground to the right, snarling from beside a plain wood barrel. Avoid treasure chest body forms: make them shapeshifting organic monsters surrounded by ordinary barrels and storage furniture, rather than asserting specific disguised objects from the record. Cave walls, a battered table and a simple hanging chandelier high in frame, two dark side passages only hinted at behind objects. Threatening but not gory, no corpses or blood. Warm dim chandelier catches wet surfaces and coarse wood; blue-grey cave shadow. TWO creatures exactly, no extras. Dynamic low view, strong silhouettes. No skulls or lavish treasure.",
+      "sessionNumber": 3,
+      "asset": "/images/sessions/session-3.webp",
+      "source": "exec-171e297f-5af3-4597-850d-909a610a0f01.png"
+    },
+    {
+      "sessionNumber": 4,
+      "alt": "Two winged manticores claw at and circle a stone windmill on a rocky hill.",
+      "caption": "Two manticores attacked Adabra’s windmill at Umbrage Hill.",
+      "scene": "The witnessed manticore attack near the end of Session 4.",
+      "review": "Exactly two manticores; windmill remains standing. No adventurers, dragon, fire or unseen event. Architectural and creature appearance is illustrative rather than a measured map.",
+      "prompt": "Create one full wide landscape fantasy illustration, 16:9 composition. Personal Dragon of Icespire Peak campaign recap cover. Match a sophisticated traditional oil-painted fantasy book-cover style: expressive visible brushwork, convincing stone and wood texture, cold slate grey and charcoal shadows, restrained antique-gold highlights and natural material color. Strong simple cinematic composition that reads at thumbnail scale; main action centered within central70% for card cropping. No text, letters, title, logo, border, panels, parchment, UI or watermark. Standalone artwork, not a collage. Scene: Two manticores attack a still-standing modest stone windmill on a windswept grassy rocky hill. Both are recognizable fantasy manticores, each with a muscular tawny lion body, a bestial vaguely humanlike face, broad leathery bat wings, and a long barbed tail. Exactly TWO manticores, NOT dragons or griffins. One grips and claws at the exterior stone tower below the sails; the other circles close beside the windmill with its wings arched, both bodies readable. The old stone windmill has four traditional wooden lattice sails and a modest conical roof; damaged wood and a few chips of stone, but it is substantially intact, not burning or collapsed. Low camera from rocky approach, cool moody daylight and subtle late light on beast fur and stone; soft grey cloud and hazy distant foothills. No people in frame because adventurers are out of the crop. This depicts the witnessed attack on Umbrage Hill, not its later reported destruction. No dragon in sky, no snowy dragon, no fire, no ruined fantasy city. Beautiful tactile painterly rendering, dramatic but grounded.",
+      "asset": "/images/sessions/session-4.webp",
+      "source": "exec-16397935-6dfc-4020-8543-5323d5fa8ddf.png"
+    },
+    {
+      "sessionNumber": 5,
+      "alt": "An ochre jelly divides into two amber masses around an embedded handaxe on the temple floor.",
+      "caption": "A thrown handaxe split an ochre jelly in the temple.",
+      "scene": "Dax throws a handaxe and discovers slashing causes the jelly to split.",
+      "review": "Two clear amorphous masses with embedded handaxe, no eyes/faces or invented magic. Unnamed decorative masonry interpreted artistically.",
+      "prompt": "Create one full wide landscape fantasy illustration, 16:9 composition. Personal Dragon of Icespire Peak campaign recap cover. Match a sophisticated traditional oil-painted fantasy book-cover style: expressive visible brushwork, convincing stone and wood texture, cold slate grey and charcoal shadows, restrained antique-gold highlights and natural material color. Strong simple cinematic composition that reads at thumbnail scale; main action centered within central70% for card cropping. No text, letters, title, logo, border, panels, parchment, UI or watermark. Standalone artwork, not a collage. Scene inside a dark ancient underground dwarven temple, a close dramatic view of a translucent ochre-amber jelly monster splitting into TWO irregular amorphous lobes around a thrown handaxe embedded in its gelatinous mass. It is a slime/ooze, not a humanoid, no eyes or face, no limbs or teeth. Its wet translucent ochre body catches modest incidental light, folding and sagging naturally over weathered black-grey flagstones, with one lobe climbing the base of a broad square stone pillar. A normal small one-handed iron handaxe with a short wooden haft is half embedded in the divide, recognizably an axe not a giant sword. It has no magical glow or sigils. Fine grit, old masonry, worn pillar and deep stone shadow suggest an ancient temple; no statues or altar details invented in frame. No humans visible, other adventurers entirely outside this close crop. The moment is Dax's slashing handaxe causing an ochre jelly to split, a witnessed Session5 encounter. Keep jelly natural amber/ochre as main local color against slate darkness; restrained warm gold glints only, not green slime or bright neon fantasy effects. Richly painterly, cinematic, readable distinct jelly lobes and embedded axe.",
+      "asset": "/images/sessions/session-5.webp",
+      "source": "exec-06ee7f27-6f6e-466c-85b2-e87ca1bcba38.png"
+    },
+    {
+      "sessionNumber": 6,
+      "alt": "An orc carrying a greataxe steps toward steel ball bearings scattered across a stone doorway.",
+      "caption": "Barnaby scattered a thousand ball bearings across the temple entrance.",
+      "scene": "The entryway funnel used to slow the seven orc invaders.",
+      "review": "Only cropped leading orc visible, no named character faces or implied exact arrangement of all seven. Hundreds of normal small steel spheres and greataxe, no blood. First generation added unsupported snow; final edited image removes it.",
+      "prompt": "Create one full wide landscape fantasy illustration, 16:9 composition. Personal Dragon of Icespire Peak campaign recap cover. Match a sophisticated traditional oil-painted fantasy book-cover style: expressive visible brushwork, convincing stone and wood texture, cold slate grey and charcoal shadows, restrained antique-gold highlights and natural material color. Strong simple cinematic composition that reads at thumbnail scale; main action centered within central70% for card cropping. No text, letters, title, logo, border, panels, parchment, UI or watermark. Standalone artwork, not a collage. Scene in the ruined Temple of Abbathor: very low floor-level viewpoint from inside looking toward a narrow stone entrance where the leading orc is entering. The foreground and middle ground are scattered with hundreds upon hundreds of SMALL polished steel ball bearings, normal tiny spheres glinting subtly on dark worn flagstones, not cannonballs, marbles or gold coins. They catch a few restrained gold highlights and cool grey reflected light. The approaching large stocky orc is only partly visible in the doorway: boots about to step onto the bearings, bent knees, lower torso in battered chainmail and one hand holding a greataxe down at its side; head and face are cropped out above frame so no portrait. The narrow threshold and thick stone jambs make the approach a funnel, cool outdoor rocky-canyon light beyond, dark interior slate. The orc is mid-step at an uncertain angle to imply precarious footing; no comical falling pose. No adventurers visible, no corpses, gore, blood, magic, text or temple symbols. This is a battle moment from Session6, Barnaby's thousand ball bearings across the entryway slowing the invading orcs. Depict only the cropped first orc; no claims about all seven being visible together. Make tiny steel spheres, boots and looming blade beautifully tactile and visually arresting with intentional depth of field and painterly edges.",
+      "editPrompt": "Edit this illustration with one precise environmental correction: remove ALL snow and ice from the canyon beyond the doorway. Replace every white snow patch outside with dry grey-brown bare rock, stone dust, and natural pale grey daylight on rugged canyon walls. The campaign recap does not establish snow here. Preserve exactly the strong existing composition, the cropped orc in chainmail, greataxe, boot midstep, hundreds of tiny steel ball bearings scattered over the dark worn temple floor, and visible painterly oil brushwork with slate shadows and restrained warm gold reflections. Do not add people, symbols, words or objects. The outside should be a dry rocky canyon in cool overcast daylight; no snow, frost, ice or winter conditions anywhere. No other changes.",
+      "asset": "/images/sessions/session-6.webp",
+      "source": "exec-6a24c1fb-85e1-4551-8bff-d57edd55ceae.png"
+    },
+    {
+      "sessionNumber": 7,
+      "alt": "A spectral hand lifts a great emerald from a horned dwarf statue beside the ruins of a second statue.",
+      "caption": "A Mage Hand lifts the emerald from the statue in the hidden chamber.",
+      "scene": "The emerald is lifted immediately before the statue explodes.",
+      "brief": "Cinematic oil painting in cold slate and charcoal with restrained antique gold highlights. A two-fist-sized diamond-cut emerald is lifted by a translucent Mage Hand from the cupped hands of an intact horned dwarf statue in a round underground chamber. A second statue is already shattered beside its pedestal. No characters visible in crop, no explosion yet and no light emitted by the emerald. Central focal point, wide 16:9, no text or border.",
+      "asset": "/images/sessions/session-7.webp",
+      "source": "exec-7883515f-2eaa-4fde-8585-ff6833495b8c.png"
+    },
+    {
+      "sessionNumber": 8,
+      "alt": "An open floor hatch and ladder behind a candlelit desk in the shuttered mining exchange.",
+      "caption": "Thom and Bean open the concealed hatch beneath the Exchange while invisible.",
+      "scene": "The hidden hatch and ladder at the end of Session 8.",
+      "brief": "Richly painted traditional oil fantasy illustration in cold slate and charcoal with restrained golden candlelight. Apparently empty rural mining exchange office, one candle on desk with mundane ledgers, open concealed floor hatch behind desk revealing wooden ladder into opaque darkness below. Invisible adventurers must not be shown, even as outlines. No tunnel route, treasure, guards or readable text. Strong central hatch focus, wide 16:9.",
+      "editPrompt": "Preserve composition and painterly style. Remove metal ring handle entirely from raised hatch lid leaving worn plain wooden boards. Fully close solid wooden window shutters to cover outdoor view. Keep exactly one candle as the light source. No people or text.",
+      "asset": "/images/sessions/session-8.webp",
+      "source": "exec-a6b86751-648d-4eae-b486-264e74c731a4.png"
+    },
+    {
+      "sessionNumber": 9,
+      "alt": "Don-Jon, seen from behind in a leather jacket and brimmed hat, steps into a dark mine beneath snowy mountains.",
+      "caption": "Don-Jon goes first into Mountain’s Toe Gold Mine. The party follows.",
+      "scene": "The mine threshold at the end of Session 9; no interior revealed.",
+      "brief": "Atmospheric oil/gouache landscape with visible expressive brushwork, cold slate blues and charcoal, muted natural stone and conifer green, subtle ochre leather. Overcast midday at foot of snow-capped mountain, scrub partly conceals modest mine entrance with weathered sign seen without legible lettering. Don-Jon from behind only, leather jacket, upturned-brim hat and travel pack, entering completely opaque black tunnel. Companions behind viewer out of crop. No interior, occupants, dragon, fire or battle. Main subject central70%, wide 16:9, no text or border.",
+      "asset": "/images/sessions/session-9.webp",
+      "source": "exec-6308df27-009b-4b04-9182-2c43ae7d6d49.png"
+    }
+  ]
+}

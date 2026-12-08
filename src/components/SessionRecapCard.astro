@@ -1,16 +1,19 @@
 ---
+import SessionCover from './SessionCover.astro';
+
 interface Props {
   sessionNumber: number;
   date: Date;
   title: string;
   excerpt?: string;
   href: string;
+  cover?: { image: string; alt: string; caption?: string; credit?: string };
   // Small creature-art chips shown in the card corner. Image URLs must
   // already be prefixed (see utils/url).
   encounters?: { name: string; image: string }[];
 }
 
-const { sessionNumber, date, title, excerpt, href, encounters = [] } = Astro.props;
+const { sessionNumber, date, title, excerpt, href, cover, encounters = [] } = Astro.props;
 const dateStr = date.toLocaleDateString('en-US', {
   timeZone: 'UTC',
   month: 'short',
@@ -19,7 +22,19 @@ const dateStr = date.toLocaleDateString('en-US', {
 });
 ---
 
-<article class="card recap-card">
+<article class:list={['card', 'recap-card', { 'has-cover': cover }]}>
+  {cover && (
+    <div class="recap-card-cover" aria-hidden="true">
+      <SessionCover
+        src={cover.image}
+        alt=""
+        sizes="(max-width: 640px) calc(100vw - 34px), (max-width: 1120px) 34vw, 360px"
+        maximum={1200}
+        loading="lazy"
+      />
+    </div>
+  )}
+  <div class="recap-card-body">
   <div class="recap-kicker">
     Session {sessionNumber}
     <span class="date">{dateStr}</span>
@@ -35,4 +50,5 @@ const dateStr = date.toLocaleDateString('en-US', {
   </div>
   <h2><a href={href}>{title}</a></h2>
   {excerpt && <p class="excerpt">{excerpt}</p>}
+  </div>
 </article>

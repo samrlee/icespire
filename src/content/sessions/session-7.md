@@ -12,6 +12,12 @@ encounters:
     image: '/images/creatures/young-white-dragon.webp'
     note: 'A messenger reports Umbrage Hill destroyed by a dragon the same day the party evacuated Adabra. The party did not see the attack.'
     href: '/npcs/the-white-dragon'
+cover:
+  image: /images/sessions/session-7.webp
+  alt: A spectral hand lifts a great emerald from a horned dwarf statue beside the
+    ruins of a second statue.
+  caption: A Mage Hand lifts the emerald from the statue in the hidden chamber.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s771ec41d32" data-scene-label="The orc dead" class="recap-scene-anchor" tabindex="-1"></span>

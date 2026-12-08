@@ -28,6 +28,13 @@ const sessions = defineCollection({
     date: z.coerce.date(),
     // One-liner shown in the session list.
     summary: z.string().optional(),
+    // One representative scene, reused on the recap, cards and social preview.
+    cover: z.object({
+      image: sitePath(),
+      alt: filled(),
+      caption: filled().optional(),
+      credit: filled().optional(),
+    }).optional(),
     // Which players were at the table (handy with a 7-player roster).
     playersPresent: z.array(z.string()).default([]),
     // Optional explicit cast, required when a player's roster has replacements.

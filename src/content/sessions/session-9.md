@@ -4,6 +4,12 @@ sessionNumber: 9
 date: 2026-09-18
 summary: 'Thom and Bean return with a story that requires an alibi, Sage learns what to call Friend, and a paid escort to a gold mine becomes a negotiation at its door.'
 playersPresent: ['Nolan', 'Nate', 'Jay', 'Christa', 'Joseph', 'Brittany', 'Samuel']
+cover:
+  image: /images/sessions/session-9.webp
+  alt: Don-Jon, seen from behind in a leather jacket and brimmed hat, steps into a
+    dark mine beneath snowy mountains.
+  caption: Don-Jon goes first into Mountain’s Toe Gold Mine. The party follows.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s5eb65c4ad3" data-scene-label="Waiting at the inn" class="recap-scene-anchor" tabindex="-1"></span>

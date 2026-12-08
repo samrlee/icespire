@@ -12,6 +12,12 @@ encounters:
     image: '/images/creatures/orc.webp'
     note: 'A large camp down a split trail — spotted from the tracks and carefully bypassed.'
     href: '/map/#orc-encampment'
+cover:
+  image: /images/sessions/session-5.webp
+  alt: An ochre jelly divides into two amber masses around an embedded handaxe on
+    the temple floor.
+  caption: A thrown handaxe split an ochre jelly in the temple.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s3b523e72cc" data-scene-label="Adabra and the first temple rooms" class="recap-scene-anchor" tabindex="-1"></span>

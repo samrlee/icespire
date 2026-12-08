@@ -4,6 +4,12 @@ sessionNumber: 8
 date: 2026-09-04
 summary: 'The dragon news gets out, Harbin puts a hundred gold on learning what the guildmaster wants — and two invisible thieves standing in her office get it for nothing.'
 playersPresent: ['Nolan', 'Nate', 'Jay', 'Christa', 'Joseph', 'Brittany', 'Samuel']
+cover:
+  image: /images/sessions/session-8.webp
+  alt: An open floor hatch and ladder behind a candlelit desk in the shuttered
+    mining exchange.
+  caption: Thom and Bean open the concealed hatch beneath the Exchange while invisible.
+  credit: AI-generated campaign illustration
 ---
 
 <span id="scene-s1677dc719e" data-scene-label="The inn's anger" class="recap-scene-anchor" tabindex="-1"></span>

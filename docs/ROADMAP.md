@@ -49,6 +49,14 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated session recaps** — individual painterly covers for Sessions
+  0–9, with descriptive captions and generated-art credits. Responsive WebP
+  variants serve recap headers, archive cards and the homepage's latest recap;
+  session social cards use the same art with readable title/date overlays.
+  Retain text-only fallbacks, print layouts, missing-image validation and
+  published-only cover/social routes. Subjects, briefs and provenance are in
+  `SESSION-ART.md` and `session-cover-art.json`. _(Dec 2026)_
+
 - **Player tools and source evidence** — complete the remaining October review
   recommendations: player-facing rules/roster reference, explicit scene bookmarks
   and private notes, expandable Ask passages, accent-tolerant lookup, source-linked
