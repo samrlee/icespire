@@ -36,6 +36,28 @@ test('homepage leads with the latest published recap and two earlier entries', a
   await expect(page).toHaveURL(newest[0].href);
 });
 
+test('homepage paintings keep their full proportions and fill the earlier recap cards', async ({ page }) => {
+  await page.goto('/');
+  const paintings = page.locator('.journal-art, .journal-entry img');
+  await expect(paintings.first()).toBeVisible();
+  for (const painting of await paintings.all()) {
+    await painting.scrollIntoViewIfNeeded();
+    const { displayedHeight, scaledHeight } = await painting.evaluate(async (img: HTMLImageElement) => {
+      await img.decode();
+      const box = img.getBoundingClientRect();
+      return { displayedHeight: box.height, scaledHeight: box.width * img.naturalHeight / img.naturalWidth };
+    });
+    expect(Math.abs(displayedHeight - scaledHeight)).toBeLessThan(1);
+    await expect(painting).toHaveAttribute('alt', /\S/);
+  }
+  for (const card of await page.locator('.journal-entry').filter({ has: page.locator('img') }).all()) {
+    const image = (await card.locator('img').boundingBox())!;
+    const title = (await card.getByRole('heading').boundingBox())!;
+    expect(image.width).toBeCloseTo((await card.boundingBox())!.width, 0);
+    expect(image.y + image.height).toBeLessThanOrEqual(title.y);
+  }
+});
+
 test('phone cast is compact, expands with the keyboard, and remains complete when printed', async ({ page, isMobile }) => {
   await page.goto('/sessions/session-9/');
   const toggle = page.locator('.dramatis-toggle');
