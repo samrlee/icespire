@@ -1,0 +1,16 @@
+---
+import { loreIllustrationSources } from '../lib/lore-illustrations';
+
+interface Props {
+  src: string;
+  alt: string;
+  class?: string;
+  sizes: string;
+  maximum?: number;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+const { src, maximum, loading = 'lazy', ...attributes } = Astro.props;
+const sources = await loreIllustrationSources(src, maximum);
+---
+<img {...attributes} {...sources} loading={loading} decoding="async" />

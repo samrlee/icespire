@@ -67,6 +67,48 @@ test('image inventory includes draft covers, encounters and both portrait collec
   assert.ok(contentImages(content).some(image => image.source === 'sessions/nested/session-zero: cover.image' && image.path === '/images/sessions/cover.webp'));
 });
 
+test('lore illustrations inventory both the master and optional detail image', () => {
+  const content = fixture();
+  content.lore[0].data.illustrations = [{
+    title: 'A recovered ledger', image: '/images/artifacts/ledger.webp',
+    detailImage: '/images/artifacts/ledger-detail.webp', alt: 'A tattered closed book',
+    caption: 'Illustrative detail of the recovered book', credit: 'Generated campaign illustration',
+    sourceSession: 'nested/session-zero', sourceScene: 'scene-ledger',
+  }];
+  const images = contentImages(content).filter(image => image.source.startsWith('lore/rumor:'));
+  assert.deepEqual(images, [
+    { source: 'lore/rumor: illustrations[0].image', path: '/images/artifacts/ledger.webp' },
+    { source: 'lore/rumor: illustrations[0].detailImage', path: '/images/artifacts/ledger-detail.webp' },
+  ]);
+  delete content.lore[0].data.illustrations[0].detailImage;
+  assert.equal(contentImages(content).filter(image => image.source.startsWith('lore/rumor:')).length, 1);
+});
+
+test('lore illustrations cite an exact scene in a published recap, including nested session zero', () => {
+  const content = fixture();
+  content.sessions[0].body = '<span id="scene-ledger" data-scene-label="The ledger" class="recap-scene-anchor" tabindex="-1"></span>\n\nA book was recovered.';
+  content.sessions[0].data.draft = false;
+  content.lore[0].data.illustrations = [{
+    title: 'The ledger', image: '/images/artifacts/ledger.webp', alt: 'A closed book',
+    caption: 'Illustration of the recovered ledger', credit: 'Generated campaign illustration',
+    sourceSession: 'nested/session-zero', sourceScene: 'scene-ledger',
+  }];
+  assert.deepEqual(contentReferenceErrors(content), []);
+  content.lore[0].data.illustrations[0].sourceSession = 'missing-recap';
+  assert.match(contentReferenceErrors(content).join('\n'), /lore\/rumor: illustrations\[0\]\.sourceSession must reference a published session ID/);
+  content.lore[0].data.illustrations[0].sourceSession = 'nested/session-zero';
+  content.sessions[0].data.draft = true;
+  assert.match(contentReferenceErrors(content).join('\n'), /illustrations\[0\]\.sourceSession must reference a published session ID/);
+  content.sessions[0].data.draft = false;
+  content.sessions.push({ ...entry('other-session', { sessionNumber: 1, draft: false, playersPresent: [], encounters: [] }),
+    body: '<span id="scene-wrong-book" data-scene-label="Another book" class="recap-scene-anchor" tabindex="-1"></span>\n\nA different session.' });
+  content.lore[0].data.illustrations[0].sourceScene = 'scene-wrong-book';
+  assert.match(contentReferenceErrors(content).join('\n'), /illustrations\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
+  content.sessions[0].body = '';
+  content.lore[0].data.illustrations[0].sourceScene = 'scene-ledger';
+  assert.match(contentReferenceErrors(content).join('\n'), /illustrations\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
+});
+
 test('replacement characters require explicit selection even for retired originals and draft recaps', () => {
   const content = fixture();
   content.characters[0].data.status = 'retired';

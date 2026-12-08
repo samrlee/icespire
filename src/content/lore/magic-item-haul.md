@@ -2,6 +2,26 @@
 title: 'The Party Magic Item Haul'
 category: 'items'
 summary: 'Everything magical (or suspiciously magical) the party has picked up so far.'
+illustrations:
+  - title: The sending stones
+    image: /images/artifacts/sending-stones.webp
+    detailImage: /images/artifacts/sending-stones-detail.webp
+    alt: A close view of the abstract runes cut into two smooth gray sending stones.
+    caption: The linked sending stones recovered from Dazlyn and Norbus. Thom
+      carries one; the other remains with the party, unassigned.
+    credit: AI-generated artifact study · Interpretive appearance and arrangement
+    sourceSession: session-7
+    sourceScene: scene-s79837e251b
+  - title: The temple longsword
+    image: /images/artifacts/temple-longsword.webp
+    detailImage: /images/artifacts/temple-longsword-detail.webp
+    alt: The plain steel crossguard, dark leather grip and lower blade of Barnaby’s
+      temple longsword.
+    caption: Barnaby’s +1 longsword, found beneath a bed frame in the temple’s
+      sleeping chamber. No other special properties are recorded.
+    credit: AI-generated artifact study · Interpretive appearance and arrangement
+    sourceSession: session-6
+    sourceScene: scene-sf8d77b5714
 ---
 
 The running inventory:

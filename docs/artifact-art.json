@@ -1,0 +1,118 @@
+{
+  "created": "2026-12-07",
+  "generator": "OpenAI image generation",
+  "format": "Optimized landscape WebP masters and square detail WebPs; PNG originals kept outside the repository",
+  "credit": "AI-generated artifact study",
+  "artifacts": [
+    {
+      "id": "sending-stones",
+      "alt": "A close view of the abstract runes cut into two smooth gray sending stones.",
+      "detailAlt": "A close view of the abstract runes engraved into the paired sending stones.",
+      "caption": "The linked sending stones recovered from Dazlyn and Norbus. Thom carries one; the other remains with the party, unassigned.",
+      "canonNotes": [
+        "Exactly two smooth palm-sized stones, with rune forms interpreted for the illustration.",
+        "Paired studio arrangement is symbolic; does not depict both stones together on the tavern bar.",
+        "No light emission, connecting beam, new power or ownership marker. Thom carries one; no permanent holder for the other is assigned."
+      ],
+      "sources": [
+        "src/content/sessions/session-7.md#scene-s177f7214f4",
+        "src/content/sessions/session-7.md#scene-s79837e251b",
+        "src/content/lore/magic-item-haul.md"
+      ],
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "inspection": "Both stones clearly distinct, smooth grey surfaces, shallow non-glowing abstract engraving, no props. Centered square detail will show the rune-bearing faces and intentionally crop some outer stone edges.",
+      "prompt": "Create one beautiful standalone wide landscape oil painting, 16:9 composition, for a D&D campaign's illustrated artifact collection. Match a coherent dark fantasy oil-painted series: richly tactile materials, confident visible brushwork, cold slate blue and charcoal shadows, restrained antique-gold natural reflected light, natural material colors, sophisticated cinematic still-life composition. This is a careful object study with the subject central enough for a useful square detail crop. Studio arrangement on a plain dark slate surface and very simple shadowed charcoal backdrop, not an asserted event or location from the campaign. No borders, panels, titles, labels, typography, readable text, logos, watermark, parchment-textured decorative background or GUI. No people, hands, portraits, creatures or extraneous relics. Show exactly TWO smooth palm-sized oval river stones, a linked pair of sending stones, side by side with a small gap between them. Both are cool pale grey with subtle natural speckling and worn rounded edges; similar size and shape but individually natural. Each stone bears three or four small engraved ABSTRACT fantasy rune-like marks, simple irregular lines and angular strokes, not an identifiable alphabet, not letters/numbers/words or known religious symbols. The exact marks are an artistic interpretation with no defined meaning. One stone lies slightly forward and the other just behind to the right; both comfortably inside the central 60% so a square crop contains the full pair. Camera close, low three-quarter view, oblique soft daylight reveals shallow engraving and stone grain; one narrow warm reflection across the slate balances the cool background. Do not make runes glow. No magic beams, aura, connecting light, lightning or illustrated communication, no coin pouch, coins, ownership signifiers, jewelry, leather ties, paper, wood bar or tavern. The pair is the sole focal point, understated and evocative.",
+      "transparent_background": false,
+      "title": "The sending stones",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s79837e251b",
+      "image": "/images/artifacts/sending-stones.webp",
+      "detailImage": "/images/artifacts/sending-stones-detail.webp",
+      "credit": "AI-generated artifact study · Interpretive appearance and arrangement",
+      "detailCrop": {
+        "left": 366,
+        "top": 0,
+        "width": 941,
+        "height": 941,
+        "outputWidth": 800
+      },
+      "sourcePNG": "exec-e5c05b26-7878-4089-a7ba-13597289f31b.png"
+    },
+    {
+      "id": "temple-ledger",
+      "alt": "A tattered open ledger with faded, unreadable accounting marks and a worn leather binding.",
+      "detailAlt": "The ledger's frayed binding and faded columns of unreadable writing.",
+      "caption": "The tattered temple ledger carried by Sage records generations of offerings to Abbathor.",
+      "canonNotes": [
+        "Tattered old accounting book recovered beside a dead dwarf in Session 6; Sage carries it.",
+        "Rows and columns suggest accounts, while all writing is impressionistic and unreadable.",
+        "No invented translation, dates, room diagram, identified rune meanings, new lore or magical property is shown. Leather color, binding and fine material design are artistic interpretation."
+      ],
+      "sources": [
+        "src/content/sessions/session-6.md#scene-s340036aba3",
+        "src/content/lore/abbathor-ledger.md"
+      ],
+      "cropFocus": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "inspection": "Open pages have frayed paper edges, faded rows and columns, exposed coarse binding and old dark leather. No readable prose, numbers, illustrations or glowing details. Central square emphasizes the spine and account rows.",
+      "prompt": "Create one beautiful standalone wide landscape oil painting, 16:9 composition, for a D&D campaign's illustrated artifact collection. Match a coherent dark fantasy oil-painted series: richly tactile materials, confident visible brushwork, cold slate blue and charcoal shadows, restrained antique-gold natural reflected light, natural material colors, sophisticated cinematic still-life composition. This is a careful object study with the subject central enough for a useful square detail crop. Studio arrangement on a plain dark slate surface and very simple shadowed charcoal backdrop, not an asserted event or location from the campaign. No borders, panels, titles, labels, typography, readable text, logos, watermark, parchment-textured decorative background or GUI. No people, hands, portraits, creatures or extraneous relics. Show one old TATTERED accounting ledger lying OPEN at a shallow angle on plain dark slate. A thick practical hand-bound book with a worn nearly black leather cover, frayed edges, rough old paper leaves and visible old thread at a partly weakened spine; it is still a book, not a pile of loose scraps. The open pages are dull cool ivory-grey with accumulated age, and contain faint indistinct Dwarvish-like scribal marks grouped in loose accounting rows and columns with occasional simple hand-ruled lines. ALL markings must be unreadable and purely impressionistic: no recognizable letters, numerals, words, sentence, symbols with known meanings, charts with readable values or page numbers. The pages suggest many generations of accounting without disclosing ANY new information. No legible incantation, map, room plan, illustration, holy symbol, skull, blood, gold/gem pile, coin, pen, candle or other prop. Center the open spread so a square detail crop shows the spine, binding and central unreadable rows. Soft oblique daylight picks out tattered page edges and worn leather; subdued antique-gold reflection at edge of the slate. Preserve a sober, archaeological object-study feeling, beautiful tactile brushwork. Do not make it a clean modern book or a magical glowing tome.",
+      "transparent_background": false,
+      "title": "Abbathor’s ledger",
+      "sourceSession": "session-6",
+      "sourceScene": "scene-s340036aba3",
+      "image": "/images/artifacts/temple-ledger.webp",
+      "detailImage": "/images/artifacts/temple-ledger-detail.webp",
+      "credit": "AI-generated artifact study · Interpretive appearance and arrangement",
+      "detailCrop": {
+        "left": 366,
+        "top": 0,
+        "width": 941,
+        "height": 941,
+        "outputWidth": 800
+      },
+      "sourcePNG": "exec-97ab0392-0a6c-4191-8ff6-f1fd19a4aa66.png"
+    },
+    {
+      "id": "temple-longsword",
+      "alt": "The plain steel crossguard, dark leather grip and lower blade of Barnaby’s temple longsword.",
+      "detailAlt": "The temple longsword's plain steel guard, leather grip and lower blade.",
+      "caption": "Barnaby’s +1 longsword, found beneath a bed frame in the temple’s sleeping chamber. No other special properties are recorded.",
+      "canonNotes": [
+        "Sound longsword found by Barnaby under a bed frame in Session 6; retained after he sold his ordinary sword in Session 9.",
+        "+1 is the recorded mechanic; no added magical effect is depicted.",
+        "Entire sword visible in landscape. Plain guard, leather grip, round pommel and fuller are interpreted design details, not newly discovered properties. No inscription, emblem, rune, gemstone, flame or glow."
+      ],
+      "sources": [
+        "src/content/sessions/session-6.md",
+        "src/content/sessions/session-9.md#scene-s889c33c40d",
+        "src/content/lore/magic-item-haul.md"
+      ],
+      "cropFocus": {
+        "x": 0.35,
+        "y": 0.62
+      },
+      "inspection": "Blade, crossguard, grip and round pommel read as credible simple weapon, proportioned long blade. Grey reflected steel highlight is natural, not emitted light. Square detail should focus on guard/grip and lower blade, deliberately excluding most of the point.",
+      "prompt": "Create one beautiful standalone wide landscape oil painting, 16:9 composition, for a D&D campaign's illustrated artifact collection. Match a coherent dark fantasy oil-painted series: richly tactile materials, confident visible brushwork, cold slate blue and charcoal shadows, restrained antique-gold natural reflected light, natural material colors, sophisticated cinematic still-life composition. This is a careful object study with the subject central enough for a useful square detail crop. Studio arrangement on a plain dark slate surface and very simple shadowed charcoal backdrop, not an asserted event or location from the campaign. No borders, panels, titles, labels, typography, readable text, logos, watermark, parchment-textured decorative background or GUI. No people, hands, portraits, creatures or extraneous relics. Show ONE complete credible medieval longsword laid diagonally on the dark slate, blade tip toward the upper RIGHT and pommel toward the lower LEFT, entire sword visible in the wide frame with generous margin. A straight double-edged STEEL blade with a simple central fuller and realistically sharp taper, a PLAIN straight steel crossguard, a weathered dark brown leather two-hand grip and a modest plain round metal pommel. The steel blade remains SOUND despite its age, grey metallic with subtle wear and a modest natural highlight, not corroded, cracked or broken. The sword is +1 in the campaign and has NO additional special properties, so it must look like a well-kept simple weapon: NO magical light, flame, glow, glowing edge, aura, runes, inscription, emblems, holy insignia, gemstones, gold inlay, fancy sculpted guard, winged hilt, ornate decoration or supernatural effects. No scabbard, shield, other weapon or bones. Realistic practical blade-to-grip proportions, long blade roughly three-quarters of total length. Place the crossguard around x=0.35 and y=0.62 of the full image, blade extends diagonally up/right, with the hilt/guard and lower blade as deliberate central detail subject for a square crop even though the wide image shows the whole sword. Restrained natural soft side light grazes the steel and leather. Museum-quality evocative material study rendered in rich traditional oil brushwork, no display label.",
+      "transparent_background": false,
+      "title": "The temple longsword",
+      "sourceSession": "session-6",
+      "sourceScene": "scene-sf8d77b5714",
+      "image": "/images/artifacts/temple-longsword.webp",
+      "detailImage": "/images/artifacts/temple-longsword-detail.webp",
+      "credit": "AI-generated artifact study · Interpretive appearance and arrangement",
+      "detailCrop": {
+        "left": 31,
+        "top": 0,
+        "width": 941,
+        "height": 941,
+        "outputWidth": 800
+      },
+      "sourcePNG": "exec-1e524e72-fc3f-4eb5-a67e-7738eb09ed45.png"
+    }
+  ]
+}

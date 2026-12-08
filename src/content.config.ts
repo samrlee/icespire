@@ -188,6 +188,17 @@ const lore = defineCollection({
     title: filled(),
     category: filled().default('general'), // places, history, items, ...
     summary: z.string().optional(),
+    // Authored visual studies, with the played scene that establishes the item.
+    illustrations: z.array(z.object({
+      title: filled(),
+      image: sitePath(),
+      detailImage: sitePath().optional(),
+      alt: filled(),
+      caption: filled(),
+      credit: filled(),
+      sourceSession: filled(),
+      sourceScene: filled(),
+    })).default([]),
   }),
 });
 
