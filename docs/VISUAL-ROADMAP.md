@@ -5,8 +5,9 @@ planning the other five formats. Cover motion shipped in PR #111 and was later
 withdrawn for visual quality; Phase 1 is deferred and all recap covers are now
 static. Three artifact studies, the first two character moments and the first
 three-panel comic merged in PRs #112, #113 and #114; the party panorama merged
-in PR #121. This change adds Rut's and Dax's character moments, bringing the
-series to four. This plan builds on the painterly recap covers in
+in PR #121. Rut's and Dax's character moments merged in PR #123. This change
+adds Hamish's, Bean's and Barnaby's scenes, completing the seven-profile
+character series. This plan builds on the painterly recap covers in
 [SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
 rejected and closed without shipping. Animation and video are deferred;
 continuing the still-art series does not restart either format. The ensemble
@@ -18,7 +19,7 @@ illustration establishes no new campaign event or current location.
 | --- | --- | --- | --- |
 | 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | Revisit only with a new agreed concept and a convincing source-faithful pilot reviewed at normal phone and desktop sizes. |
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
-| 3 — first two merged in PR #113; two added here | Character moments | Sage, Thom, Rut and Dax | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
+| 3 — four merged in PRs #113 and #123; complete here | Character moments | One scene for each of the seven party profiles | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
 | 4 — merged in PR #114 | One comic strip | The concealed hatch | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 — merged in PR #121 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 — PR #122 rejected; deferred | Session trailer | The silent Session 7 proposal did not ship | Agree on a deliberate audiovisual concept and review a short prototype before resuming production. |
@@ -79,7 +80,8 @@ link to the establishing recap scene, with art credit separate from narrative.
 
 ## 3. Character moments
 
-Four scenes are implemented on Sage's, Thom's, Rut's and Dax's existing profiles.
+The seven-profile series is complete: Sage, Thom, Rut, Dax, Hamish, Bean and
+Barnaby each have one scene on their existing profile.
 [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md) records their inspected portrait
 references, source scenes and chronology. The first source-checked comic strip
 is merged as Phase 4 in PR #114.
@@ -94,11 +96,19 @@ relative scale, distinguishing features and session-specific appearance. Check
 hands, ears, equipment, proportions and recognizable face crops before a
 scene goes on a page. Thom's aged appearance must not leak into earlier scenes.
 
-The two additions show Rut telling Sage his name at breakfast in Session 9 and
-Dax's private offer to Norbus in Session 7. The latter includes only those two;
-the other party members did not witness it. The portraits, prose and existing
-profile review checkpoints remain intact. In Sage's Session 7 scene the panther
-is not yet named aloud. These distinctions belong in captions and dialogue too.
+PR #123 added Rut telling Sage his name at breakfast in Session 9 and Dax's
+private offer to Norbus in Session 7. The final three scenes show Hamish
+watching from a burned-out house in Session 8, Bean opening the offering chest
+in Session 7, and Barnaby reviving Dax with Lay on Hands in Session 6. Their
+exact source markers and composition limits are recorded in
+[CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md).
+
+Keep each scene's cast and timing intact: Dax's offer is private; Hamish's
+street is empty; Bean's chest is still closed while she works its lock; and
+Barnaby's healing does not acquire additional spell effects. The portraits,
+prose and existing profile review checkpoints remain intact. In Sage's
+Session 7 scene the panther is not yet named aloud. These distinctions belong
+in captions and dialogue too.
 
 **Website placement:** one source-linked illustration within the relevant recap
 or character profile, with a static enlargement link if detail warrants it.

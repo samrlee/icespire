@@ -8,6 +8,14 @@ status: active
 portrait: '/images/characters/hamish.webp'
 tagline: 'Scout, mushroom enthusiast, and the one who recognized the Zhentarim pin.'
 traits: ['Scout', 'Mushroom Enthusiast', 'Knows the Zhentarim Mark']
+illustrations:
+  - title: Watch in the ruins
+    image: /images/moments/hamish-keeps-watch.webp
+    alt: Hamish sits behind a broken wall in a ruined house, watching the empty street at night.
+    caption: Hamish kept watch from a burned-out house in Phandalin.
+    credit: AI-generated character scene · Based on existing portraits
+    sourceSession: session-8
+    sourceScene: scene-s689dc0dbb5
 reviewedThrough: session-10
 ---
 

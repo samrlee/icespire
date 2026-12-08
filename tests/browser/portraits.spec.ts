@@ -340,7 +340,7 @@ test('illustrated lore remains usable without JavaScript', async ({ browser }) =
 
 test('character moments follow profile prose with landscape art and native source links on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const [character, sourceSession] of [['sage', 7], ['thom', 7], ['rut', 9], ['dax', 7]] as const) {
+  for (const [character, sourceSession] of [['sage', 7], ['thom', 7], ['rut', 9], ['dax', 7], ['hamish', 8], ['bean-hootwhistle', 7], ['barnaby', 6]] as const) {
     await page.goto(`/characters/${character}/`);
     const moments = page.locator('.character-moments');
     const gallery = moments.locator('.lore-illustration-gallery');
@@ -382,7 +382,7 @@ test('character moment illustrations and citations work without JavaScript', asy
   try {
     const page = await context.newPage();
     await page.route('https://**', route => route.abort());
-    for (const [character, sourceSession] of [['sage', 7], ['thom', 7], ['rut', 9], ['dax', 7]] as const) {
+    for (const [character, sourceSession] of [['sage', 7], ['thom', 7], ['rut', 9], ['dax', 7], ['hamish', 8], ['bean-hootwhistle', 7], ['barnaby', 6]] as const) {
       await page.goto(`http://127.0.0.1:4322/characters/${character}/`);
       const gallery = page.locator('.character-moments .lore-illustration-gallery');
       const image = gallery.locator('.lore-illustration-image');
