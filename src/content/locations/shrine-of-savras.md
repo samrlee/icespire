@@ -14,10 +14,12 @@ summary: A ruined shrine with a lowered north gate and a belfry visible through 
 Zeleen marked the shrine on Thom’s map. She said her people had lived here
 until orcs drove them out. [Zeleen’s account](/sessions/session-10/#scene-the-price-of-leaving)
 
-The northern approach brought the belfry and the last standing corner tower
-into view. The portcullis was down, its winch broken. Rut slipped through
-rubble and reached the western room. Through a hole in its closed door he
-alone saw a vaulted chamber strewn with bodies. Some resembled the wererats.
+From outside, the scouts could make out the compound’s perimeter and the
+cross-shaped shrine with its central belfry. Three corner towers had fallen.
+The northeastern tower still stood. The north portcullis was down, its winch
+broken. Rut slipped through the rubble and entered the western room. Through
+a hole in its closed door he alone saw part of the vaulted central chamber.
+Bodies lay across the floor. Some resembled the wererats.
 He could go no farther. [The scouts’ reports](/sessions/session-10/#scene-seven-squeaks)
 
 Sage climbed the northeastern tower. Bean killed the sentry Sage had wounded,

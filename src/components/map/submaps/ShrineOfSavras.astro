@@ -1,6 +1,6 @@
 ---
-// Traced from map-11.02-shrine-of-savras.jpg at 1960 × 1248.
-// Five feet = 29.4 units. The northern detail starts at (180, 135).
+// Traced on a 980 × 624 reference sheet. The 2× group restores the shared
+// 1960 × 1248 drawing space used by the landmark positions and scale bar.
 import { shrineLandmarks } from './session-10-landmarks';
 interface Props { interior?: boolean }
 const { interior = false } = Astro.props;
@@ -10,38 +10,72 @@ const { interior = false } = Astro.props;
     <pattern id="sv-grid" x="7" y="6" width="29.4" height="29.4" patternUnits="userSpaceOnUse">
       <path class="ref-grid" d="M29.4 0 H0 V29.4" />
     </pattern>
+    <pattern id="sv-rubble" width="21" height="17" patternUnits="userSpaceOnUse">
+      <path class="ref-rubble" d="m2 3 3 -2 3 2 -1 3 -4 1 z M13 8 l3 -2 2 3 -2 3 -4 -1 z M4 13 l2 -1 2 2 -1 2 -3 -1 z" />
+    </pattern>
+    {interior && <>
+      <pattern id="sv-floor" x="3.5" y="3" width="14.7" height="14.7" patternUnits="userSpaceOnUse">
+        <rect width="14.7" height="14.7" class="sv-floor" />
+        <path class="ref-grid" d="M14.7 0 H0 V14.7" />
+      </pattern>
+      <pattern id="sv-sight" width="6" height="6" patternUnits="userSpaceOnUse">
+        <rect class="sv-floor" width="6" height="6" />
+        <path class="sv-hatch" d="M-1 1 L1 -1 M0 6 L6 0 M5 7 L7 5" />
+      </pattern>
+    </>}
   </defs>
   <rect class="sm-ground" width="1960" height="1248" />
   <rect width="1960" height="1248" fill="url(#sv-grid)" />
-  <g transform="translate(180 135)">
-    <path class="ref-roof" d="M476 -130 L475 12 M533 -130 L534 12" />
+  <g class="sv-plan" transform="scale(2)">
+    <path class="ref-roof" d="M328 3 V74 M357 3 V74" />
+    <!-- The rubble follows the original wall line, with open ground at the breaks. -->
+    <g fill="url(#sv-rubble)">
+      <path d="M102 86 Q112 60 151 69 L176 85 H220 L231 77 L254 81 L266 88 L280 84 L284 70 L327 70 V90 H298 L297 151 L283 144 L270 121 L252 119 L244 134 L222 122 L217 112 H176 L166 135 L119 146 Q93 129 102 86 Z" />
+      <path d="M113 170 L151 153 L154 185 L146 216 L151 233 L137 252 L151 267 L147 291 L136 282 L118 299 L113 280 L121 259 L113 244 L119 223 L113 205 Z M120 315 L146 323 L144 348 L151 370 L143 386 L151 411 L147 449 L152 470 L119 481 L111 449 L116 426 L111 408 L119 377 L115 357 Z" />
+      <path d="M103 483 L140 468 L174 480 L218 487 L232 482 L250 491 L271 485 L290 478 L310 486 L343 486 L342 522 L309 519 L284 525 L264 517 L242 524 L220 515 L203 530 L179 519 L157 535 L121 537 L101 517 Z M361 482 L379 489 L397 482 L416 490 L434 481 L483 487 L509 480 L533 465 L570 473 L583 492 L577 524 L557 537 L526 533 L504 518 L476 526 L451 518 L430 525 L408 517 L381 520 L363 512 Z" />
+      <path d="M534 234 L561 231 L572 253 L567 280 L571 298 L563 323 L569 348 L562 376 L573 385 L565 408 L569 433 L564 453 L535 460 L528 437 L536 416 L529 391 L535 370 L530 350 L538 326 L530 301 L537 280 L527 258 Z" />
+    </g>
     <g class="ref-building">
-      <path d="M172 41 L195 42 Q213 75 235 52 L272 41 L263 66 L269 99 L174 102 Z" />
-      <path d="M324 43 L385 43 L389 19 L411 14 L425 20 L475 15 L475 43 H416 V111 L392 113 L383 102 L323 102 L331 82 Z" />
-      <path d="M532 16 H575 L600 21 L611 43 L628 52 L646 42 L676 43 Q700 65 727 64 Q750 66 773 45 L801 44 Q818 68 837 45 L854 42 Q875 11 902 16 Q944 5 964 45 Q1000 99 951 148 L949 208 L934 237 L950 277 L949 336 L926 350 L907 345 L891 357 L890 161 L865 147 L845 131 L831 101 L756 101 Q720 76 685 92 L646 103 H624 L620 149 L607 161 H535 V133 H593 V45 H531 Z" />
-      <path d="M892 402 L916 413 L923 405 L948 418 L950 480 L938 495 L947 523 L946 591 L925 606 L893 607 L898 568 L889 540 Z" />
-      <path d="M441 132 H474 V163 H440 L434 153 Z" />
+      <!-- Northwest tower, northern curtain and gatehouse. -->
+      <path d="M119 141 Q96 121 107 93 L119 82 L129 80 L135 74 L150 75 L156 82 L168 84 L172 89 H188 Q197 99 205 91 L224 88 L221 101 L224 117 H178 L172 132 L149 150 L149 163 L138 168 L129 178 L119 177 Z" />
+      <path d="M254 89 H282 L285 76 L294 73 L305 77 L327 75 V89 H298 V123 L287 121 L279 117 H252 L257 105 Z M312 134 H327 V148 H310 L307 142 Z" />
+      <path d="M357 75 H382 L388 79 L396 79 L402 89 L413 92 L421 88 L431 89 Q443 98 453 98 Q466 100 473 90 H491 Q498 100 506 91 L517 88 Q530 69 551 76 Q570 78 577 97 Q585 125 565 141 V172 L559 187 L565 201 L565 236 L553 243 L538 247 L535 245 V148 L522 142 L511 133 L505 118 H477 Q455 103 434 117 L403 120 L401 144 L393 149 H357 V134 H389 V90 H357 Z" />
+      <path d="M536 270 L546 278 L552 276 L565 281 V311 L561 317 L565 331 V368 L556 375 L535 375 L537 354 L533 343 Z" />
+      <!-- Surviving runs of the south wall, with the two ruined corner towers. -->
+      <path d="M119 463 V450 L127 445 L142 445 L149 450 L149 464 L159 468 Q173 473 178 490 H213 L225 494 L219 504 L216 517 L203 520 L182 516 L170 517 Q156 535 134 533 L123 525 L116 525 L108 513 L111 502 L107 493 L111 477 Z" />
+      <path d="M251 492 L269 491 L279 490 L283 499 L289 506 L282 517 L267 519 L258 515 L248 517 L245 509 L251 501 Z" />
+      <path d="M420 496 L429 491 L455 491 L461 488 L474 491 H507 Q510 476 524 468 L535 463 L535 447 L544 443 L559 444 L564 448 L563 466 L571 473 L569 481 L576 487 L577 503 L572 518 L559 528 L551 527 L541 533 L530 530 L519 521 L510 520 L503 516 L484 519 L463 515 L453 514 L444 519 L417 519 L415 510 Z" />
     </g>
-    <g class="ref-rubble">
-      {[[286,52],[304,66],[280,88],[308,104],[294,125],[397,125],[416,143],[403,158],[907,367],[929,366],[944,384],[899,394],[921,392],[69,227],[106,249],[61,278],[94,304],[84,341],[52,397],[103,528],[77,569]].map(([x,y]) =>
-        <path d={`M${x} ${y} l7 -5 8 4 -2 7 -9 3 z`} />)}
-    </g>
-    <path class="ref-roof" d="M863 113 A46 46 0 1 1 884 130 M864 114 L845 131 M884 130 L865 147" />
+    <path class="ref-roof" d="M522 124 A23 23 0 1 1 532 133 M522 124 L512 133 M532 133 L522 142" />
+
+    <!-- A single silhouette gives the building's outside dimensions. -->
+    <path class="ref-building sv-footprint" d="M283 206 Q281 197 290 194 L305 195 L313 191 L329 195 H357 L367 191 L379 195 L388 192 L400 198 L402 210 V253 H419 L432 251 L448 256 L461 254 L477 253 L488 257 L491 276 L487 285 L492 297 L489 310 L491 324 L486 341 L469 339 L447 343 L424 339 L416 342 H401 V366 L399 383 L402 398 L399 428 L391 433 H379 C370 471 314 470 305 432 H291 L282 424 L284 408 L281 391 L285 371 L282 355 V341 L270 339 L256 342 L243 339 L230 343 L218 340 L200 343 L196 333 L198 314 L194 301 L199 286 L198 268 L201 257 L214 254 L228 257 L243 252 L259 256 L271 253 H283 Z" />
+
     {interior && <>
-      <g class="ref-fence">
-        <path d="M475 145 H534 M475 150 H534 M478 141 v14 M489 141 v14 M500 141 v14 M511 141 v14 M522 141 v14 M533 141 v14" />
+      <path class="ref-fence" d="M328 140 H357 M328 143 H357 M329 138 v7 M335 138 v7 M341 138 v7 M347 138 v7 M353 138 v7" />
+      <!-- The western room has a gridded floor. Hatching beyond the door
+           indicates a partial view, without assigning a far wall or a distance. -->
+      <path class="sv-room" d="M208 268 H282 V282 H289 V297 H282 V327 H208 V308 H214 V283 H208 Z" />
+      <path class="sv-breach" d="M194 293 L209 286 H215 V301 H208 L194 303 Z" />
+      <path fill="url(#sv-sight)" d="M294 285 Q302 275 318 275 Q333 271 348 276 Q365 273 377 278 Q390 282 385 300 Q382 314 365 316 Q343 320 326 314 Q312 309 294 293 Z" />
+      <g class="ref-stone">
+        <circle cx="312" cy="290" r="2.4" /><circle cx="372" cy="290" r="2.4" />
       </g>
-      <path class="ref-building" d="M217 384 L236 373 L257 378 L280 372 L321 372 L341 382 L362 372 L385 372 V400 H238 V429 H245 V446 H219 L215 421 Z M215 465 L241 454 V491 H238 V518 H385 V459 H396 V533 L386 547 L365 537 L343 546 L317 542 L296 550 L273 545 L250 549 L217 548 L210 537 Z" />
-      <path class="ref-building" d="M385 400 H416 V430 H405 V458 H385 Z" />
-      <rect class="ref-stone" x="396" y="438" width="9" height="14" />
+      <path class="sv-door" d="M290 285 V294" />
     </>}
   </g>
+
   {shrineLandmarks.map((p, i) => (interior || !p.interior) &&
     <g class="sm-poi ref-poi" data-tip-title={p.label} data-tip-sub={p.note}>
       <circle cx={p.x} cy={p.y} r="17" /><text x={p.x} y={p.y}>{i + 1}</text>
     </g>)}
   <text class="ref-title" x="1250" y="168">Shrine of Savras</text>
-  <text class="ref-subtitle" x="1253" y="206">THE NORTHERN APPROACH</text>
+  <text class="ref-subtitle" x="1253" y="206">THE SHRINE COMPOUND</text>
+  {interior && <g class="sv-legend" transform="translate(1253 261)">
+    <rect class="ref-building" width="36" height="25" /><text x="55" y="20">Exterior outline</text>
+    <rect class="sv-room" y="45" width="36" height="25" /><text x="55" y="65">Room Rut entered</text>
+    <rect y="90" width="36" height="25" fill="url(#sv-sight)" /><text x="55" y="110">View through the door</text>
+  </g>}
   <g class="ref-scale" transform="translate(1280 1000)">
     <text x="147" y="-23">1 square = 5 feet</text><path d="M0 -6 V6 M0 0 H294 M147 -6 V6 M294 -6 V6" />
     <text x="0" y="29">0</text><text x="147" y="29">25</text><text x="294" y="29">50 ft</text>

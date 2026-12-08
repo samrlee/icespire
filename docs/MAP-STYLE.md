@@ -286,10 +286,12 @@ when the last map is redrawn and the set finally settles.
 - Mountain’s Toe Gold Mine, from `map-10.02-mountains-toe-gold-mine.jpg`.
   The Session 9 entrance and the escorted route to Zeleen are mapped.
   The mine remains interior-only.
-- Shrine of Savras, from `map-11.02-shrine-of-savras.jpg`. The approach,
-  observed wall breaks, gatehouse, tower and Rut’s western room are mapped.
-  The door marks the limit of his exploration. The belfry is an exterior
-  sighting. Enemy movements are too uncertain to plot.
+- Shrine of Savras, from `map-11.02-shrine-of-savras.jpg`. The exterior drawing follows
+  the full compound perimeter, its ruined stretches, and the outline of the
+  central building. The belfry was visible from outside. Behind the interior
+  gate, the gridded western room is the room Rut entered. Hatching beyond its
+  closed door represents his partial view of the central chamber. It gives no
+  measured sight distance. Enemy movements are too uncertain to plot.
 
 ## The maps still to draw
 

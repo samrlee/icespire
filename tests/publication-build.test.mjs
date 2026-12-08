@@ -169,6 +169,11 @@ const { interior = false } = Astro.props;
 <g id="PUBLICATION_EXTERIOR"><path d="M0 0 H10" /></g>
 {interior && <g id="PUBLICATION_INTERIOR_GEOMETRY"><title>PUBLICATION_INTERIOR_TOOLTIP</title><path d="M1 1 H9" /></g>}
 `);
+  await put(site, `src/pages/${prefix}-shrine-exterior.astro`, `---
+import ShrineOfSavras from '../components/map/submaps/ShrineOfSavras.astro';
+---
+<svg><ShrineOfSavras interior={false} /></svg>
+`);
   const registryPath = path.join(site, 'src/components/map/submaps/registry.ts');
   const registry = await readFile(registryPath, 'utf8');
   await writeFile(registryPath,
@@ -556,7 +561,13 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.ok((await html(`lore/${shut.id}/index.html`)).includes(`href="/map/#${shut.id}"`));
       assert.ok((await html('map/gnomengarde/index.html')).includes('gn-room-walls'));
       assert.ok((await html('map/mountains-toe-gold-mine/index.html')).includes('Zeleen’s chamber'));
-      assert.ok((await html('map/shrine-of-savras/index.html')).includes('Hole in the closed door'));
+      const shrine = await html('map/shrine-of-savras/index.html');
+      const exterior = await html(`${prefix}-shrine-exterior/index.html`);
+      for (const drawing of [shrine, exterior]) assert.match(drawing, /<path class="ref-building sv-footprint"/);
+      for (const detail of ['fill="url(#sv-sight)"', 'class="sv-room"', 'Hole in the closed door']) {
+        assert.ok(shrine.includes(detail), `explored shrine is missing ${detail}`);
+        assert.ok(!exterior.includes(detail), `exterior-only drawing leaked ${detail}`);
+      }
       assert.ok(!files.some(f => f.includes('offical-assets')));
       const headers = await html('_headers');
       assert.match(headers, /script-src 'self' 'sha256-/);
