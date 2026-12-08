@@ -18,7 +18,7 @@ Phandalin region. **Level cap 6**; the party hit level 3 before Session 8.
 
 Sessions 0 through 9 were played between 27 April and 18 September 2026 —
 roughly monthly, occasionally twice in a month, and Session 0 and Session 1 ran
-the same evening. A session's `date` frontmatter is the **real-world date it was
+the same evening. Session 10 followed on 7 December 2026. A session's `date` frontmatter is the **real-world date it was
 played**, never an in-fiction date. The chronicle does not track a calendar.
 
 ## The DM
@@ -89,7 +89,7 @@ guess.
 **People:** Abbathor · Adabra Gwynn · Barnaby · Barthen · Bean Hootwhistle ·
 Dax · Dazlyn Grayshard · Don-Jon Raskin · Facktoré (with the é) · Hamish ·
 Harbin Wester · Holia Thornton · King Korboz · Norbus Ithermel · Phantom ·
-Queen Gnerkli · Rut · Sage · Savras · Thom
+Queen Gnerkli · Rut · Sage · Savras · Thom · Zeleen Varnaster
 
 **Places and groups:** Axeholm · Barthen's Provisions · Butterskull Ranch ·
 Conyberry · Gnomengarde · Icespire Peak · Leilon · Loggers' Camp · Miner's Exchange ·

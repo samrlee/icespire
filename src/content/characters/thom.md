@@ -17,6 +17,7 @@ illustrations:
     credit: AI-generated character scene · Based on the existing portraits
     sourceSession: session-7
     sourceScene: scene-s9647e4181d
+reviewedThrough: session-10
 ---
 
 Thom made a "friend" named "Friend" on the road to Phandalin and has been the
@@ -104,7 +105,14 @@ front of his life; the peach fuzz is new, and so is being asked how old he is.
 - Distributed Rut's remaining Goodberries on the road. Disputed Don-Jon's demand
   for safety inside the mine and voiced an unconfirmed suspicion that he was
   Zhentarim (Session 9).
+- Suggested hiring the wererats as guards. At Dax’s urging he secured the
+  same 450 gp for their peaceful departure, including the escort fee. Don-Jon
+  agreed to loose property as well. Neither has been collected (Session 10).
+- Gathered three reports of seven at the shrine. He told Dax about the first
+  seven, Bean about the combined sightings and the ogres, and Sage about the
+  other fourteen. Cast Mage Armor after the sentry fell (Session 10).
 
 **Scroll work:** Owen allows the required work to accumulate during downtime
 and suitable travel, such as riding in a cart. Buying supplies did not complete
-a scroll (Session 9).
+a scroll (Session 9). Another hour at the roadside camp left six hours of eight
+still to go. The spell is unknown (Session 10).

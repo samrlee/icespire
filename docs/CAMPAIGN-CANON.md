@@ -1,7 +1,7 @@
 # Campaign canon
 
 A concise reference for humans and AI tools: durable in-world facts established
-through play, checked against Sessions 0–9. This is a reference to the repository,
+through play, checked against Sessions 0–10. This is a reference to the repository,
 not an independent source that overrides it.
 
 ## Using and maintaining this file
@@ -35,7 +35,7 @@ not an independent source that overrides it.
 Session references below mean the corresponding files in
 [the session collection](../src/content/sessions/). Supplemental facts that are
 more specific than the recaps cite their entity source explicitly. Knowledge
-and possession statements are last verified through Session 9, not guarantees
+and possession statements are last verified through Session 10, not guarantees
 about subsequent play.
 
 ## Player characters
@@ -119,7 +119,7 @@ could not. These are observed capabilities, not an exhaustive spell list.
   houses. The Coster sells arms and armor; Barnaby found it locked at night, and the
   party shopped there the next morning. Barthen's Provisions supplied Thom
   and bought the party's gems. (Session 9)
-  Do not equate the town-square shrine with the undiscovered Shrine of Savras.
+  Do not equate the town-square shrine with the separate Shrine of Savras.
   (Sessions 1, 4, 7–8; [Phandalin](../src/content/lore/phandalin.md))
 - **Wayside camp:** the overnight stop on the Gnomengarde road where the party
   killed a wild boar and preserved it for food. Dax was met nearby the next
@@ -190,15 +190,54 @@ could not. These are observed capabilities, not an exhaustive spell list.
 - **Mountain's Toe Gold Mine:** reached after about half a day's travel from
   Phandalin. A signed tunnel entrance among bushes at a snow-capped mountain's
   foot. Don-Jon led the party in at the close; no interior features or occupants
-  were established. Keep the local interior map withheld.
+  were established. The escorted interior route was first seen in Session 10.
 - **Six dead orcs:** on the approach, not assigned an exact mapped position.
   Bean, Hamish and Rut examined them after Thom's inconclusive attempt. Cold
   injuries looked like white-dragon work. No attack, dragon or direction of
-  travel was witnessed.
+  travel was witnessed. The guard and Zeleen later described the attack.
 - **Loggers' Camp and Butterskull Ranch:** heard of in Harbin's job notices,
   neither visited. Harbin's unnamed half-brother needs provisions at the camp;
   the ranch was reportedly attacked by orcs. The withdrawn Woodland Manse and
   Falcon briefing establishes no discoveries.
+
+## The mine bargain and the shrine (Session 10)
+
+- **Mountain’s Toe.** Thom, Sage and Barnaby recognized rats. The two guards
+  took the party from the western entrance through the room to the right and
+  south to Zeleen Varnaster. Seven armed men changed form at her word. Four
+  giant rats rooted through debris at the northeastern end. The invitation
+  to tour the mine went no further than the escorted route. One guard was
+  called Guard. Her companion’s spelling is unsettled.
+- **The miners.** Don-Jon presented his deed as overseer. He said they had
+  bought the mine from Phandalin about five years earlier and lost contact
+  with its miners. Zeleen first said they had left and later said her people
+  had found the place empty. Their fate is unknown.
+- **The six orcs.** A guard reported two dragon visits in about a week and
+  orcs killed outside. Zeleen connected that attack to the bodies the party
+  passed in Session 9. Owen confirmed the dragon killed all six. The party
+  saw the aftermath. Zeleen was unsure what it carried off on the other visit.
+- **Zeleen’s promise.** She said orcs had driven her people from the shrine,
+  perhaps thirty or fewer at the time. She marked it on Thom’s map and
+  promised to leave Don-Jon unharmed and to move back if the orcs were
+  killed or driven away. Don-Jon stayed to negotiate.
+- **Two nights on the road.** Hamish took first watch at the roadside camp.
+  Dax spat out the old goodberry and ate jerky. Barnaby detected magic on
+  the berry and his sword and a stronger, shifting aura around Thom. The
+  next day a branch struck Thom. His Fire Bolt set the tree alight, a human
+  scream sounded and the tree vanished. The rotten lunch remained. Barnaby
+  detected illusion magic strongest at the stone arrow. Its maker and the
+  source of the scream are unknown.
+- **Conyberry.** The party saw burned buildings, bones, a ruined inn and bar,
+  a partly standing stable, a small farmhouse and a half-roofed storehouse.
+  They spent the second night under a leaking roof. The sleeping place and
+  those responsible for the town’s destruction are unknown.
+- **Shrine of Savras.** The party approached from the north. Thom inspected
+  the lowered portcullis, the ruined winch and the gap alongside. Rut used
+  Minor Illusion to start a quarrel separate from the argument over food.
+  Dax’s axe missed the sentry. Sage wounded him with two daggers and caught
+  him when Bean’s shortbow killed him. Phantom waited at the tower’s foot.
+  Thom cast Mage Armor and Barnaby stopped outside the gatehouse within
+  speaking distance. Hamish’s exact position and any alarm remain unknown.
 
 ## Important items and documents
 
@@ -207,7 +246,7 @@ inventory. Do not infer a curse, enchantment, appraisal, or later expenditure.
 
 | Item | Established provenance and disposition |
 | --- | --- |
-| Sending stones | **Both are with the party.** Hamish recovered one from Dazlyn; Thom used it to contact Norbus, who later surrendered the other. Thom took one; the second was initially unassigned and Dax tried using a stone in Session 8. That does not establish permanent ownership by Dax. The recorded limits are 25 words, one message a day, any distance. (Sessions 7–8; [haul](../src/content/lore/magic-item-haul.md)) |
+| Sending stones | **Both are with the party.** Hamish recovered one from Dazlyn; Thom used it to contact Norbus, who later surrendered the other. Thom took one; the second was initially unassigned and Dax tried using a stone in Session 8 and reached Thom at the shrine in Session 10. That does not establish permanent ownership by Dax. The recorded limits are 25 words, one message a day, any distance. (Sessions 7–8; [haul](../src/content/lore/magic-item-haul.md)) |
 | Gemstone coffer contents | Rubies, emeralds and topaz found by Dax in a pillar base; gems went to Thom and the empty coffer was returned to its hiding place. Later references call the holdings “the coffer.” Undeclared to the dwarves; sold by Thom to Barthen for **150 gp** in Session 9. (Sessions 5, 7, 9) |
 | Great emerald | Diamond-cut, about eight pounds and the size of two fists. Thom's Mage Hand removed it from a statue, triggering an explosion; the gem survived. Carrying it slowed him although he could lift it one-handed. Phantom helped recover Thom's hidden backpack; Thom then sold the emerald to Barthen for **350 gp** without identifying its properties. (Sessions 7–9; haul) |
 | Abbathor necklace | Gold, original nameplate illegible, overwritten in ancient Dwarvish: “This is what happens to those who displease me.” Rut retrieved it from jelly remains with the Pole of Collapsing; Sage read it aloud. Rut carries it. No curse is confirmed. (Session 5) |
@@ -220,7 +259,11 @@ inventory. Do not infer a curse, enchantment, appraisal, or later expenditure.
 | Clockwork Amulet | Carried by Dax, used during the temple orc fight; his character entry records recharge at dawn. It steadied his first swing after revival, not the later beheading. (Session 6) |
 | Hat of Wizardry; Pole of Collapsing | Recorded in the haul. Rut used the pole; permanent individual ownership is not specified. |
 | Orc leader's chain mail and map | Dax stripped the mail and identified it as human-made Neverwinter garrison work. Nearby raids were his inference. Hamish read the sheepskin map's orcish scouting marks: raid targets around Leilon, Phandalin, the Triboar Trail and High Road, with a preference for mountains. A separate note's meaning was unclear at the table. The leader's exact rank was not identified. (Session 7) |
-| Rut's trophies | Manticore tail spike, mimic tentacle, and green orc eye supplied by Thom. No special powers or settled purpose recorded. (Sessions 5, 7; [haul](../src/content/lore/magic-item-haul.md) — the tentacle has no session of record) |
+| Rut's trophies | A mimic tentacle and the green orc eye that Thom supplied. Rut found the manticore tail spike missing after leaving the mine. He blamed the wererats. Its whereabouts are unknown, and he wrote no message (Session 10). No special powers or settled purpose recorded. (Sessions 5, 7; [haul](../src/content/lore/magic-item-haul.md) — the tentacle has no session of record) |
+| Rut’s bells | Took the bell off the dead cow in Conyberry. He already owned a purchased bell, making two. (Session 10) |
+| Bean’s three silver | Found at the ruined inn’s bar. Bean pocketed the silver and kept the find to herself. (Session 10) |
+| Dax’s handaxe | Dax used Action Surge to throw it. It struck the tower and fell. Recovery is unrecorded. (Session 10) |
+| Thom’s scroll | One more hour of work at the first camp left six hours of eight. The spell is unknown. (Session 10) |
 | Orc packs | Hamish hauled the bodies apart and took rations, waterskins, **ten gold**, and a child's doll with its head torn off. The doll was not pursued and nothing explains it. (Session 7) |
 | Barnaby's supplies | Scattered a thousand ball bearings across the temple entrance; later collected orc blood in his waterskin. Retrieval of the bearings and a purpose for the blood are not established. (Sessions 6–7) |
 
@@ -304,6 +347,12 @@ inventory. Do not infer a curse, enchantment, appraisal, or later expenditure.
   note, threatening consequences for Harbin through his employers. Dax secured
   an offer of loose gold found inside; Thom's broader claim to anything not
   bolted down was not explicitly accepted. No treasure or note received.
+- **Revised mine terms (Session 10):** Thom suggested employing the wererats
+  as guards. Don-Jon offered triple to kill them. Dax asked Thom to secure
+  the peaceful alternative, and Don-Jon agreed on the second appeal. **450 gp
+  total for the group**, inclusive of the original escort fee, if the wererats
+  leave. Loose property was expressly included this time. No payment, salvage
+  or completion note received. The logging delivery and ranch lead remain open.
 - **Alibi and rest:** Thom paid the innkeeper **3 gp**. Three hooded figures
   searched the inn; the innkeeper supported the alibi. Phantom reported the
   search to Sage without knowing its target. The whole party slept undisturbed
@@ -319,6 +368,9 @@ Do not promote reader knowledge to party knowledge without a recorded telling.
 | --- | --- |
 | Rut's name | Sage learned it privately in Session 9 and may share it, but has not. The others still know “Friend.” |
 | Barnaby supposedly needing food to avoid eating people | A belief Dax induced in Rut privately, not a fact about Barnaby. Rut repeated it to Sage as his own, raised feeding with Barnaby directly, and mentioned it to Adabra Gwynn, who called it advisable. In Session 9 Barnaby told Rut he was a fake dragon and would not eat them; Rut reported this to Dax. Dax suggested real dragons fly and asked about a panther form, which Rut did not try. Sage reassured him about Phantom. The rest have not learned that Dax originated the belief. The idea was also applied to Phantom. (Sessions 7, 9) |
+| Shrine sightings | Bean, Rut and Sage each reported seven to Thom. Rut replied in seven squeaks. Sage also saw two ogres. Thom told Dax of at least seven by sending stone, Bean about the combined sightings and ogres, and Sage of the other fourteen. Further recipients, inclusion of the sentry and the enemies’ final positions are unknown. (Session 10) |
+| Beyond the western door | Only Rut is recorded looking through the hole at the vaulted chamber. Some corpses resembled the wererats. He could not enter and no telling is recorded. (Session 10) |
+| The stone arrow | Dax alone heard a snicker in his head when he replaced the stone. The others heard the tree’s scream. (Session 10) |
 | Chamber explosion | Rut, Thom, Bean and Barnaby were inside. Dax, Hamish and Sage were outside; Dax and Hamish entered afterward and Thom explained. Sage stayed with injured Rut. (Session 7) |
 | Norbus's extra 15 gp and job offer | Dax and Norbus only; the rest of the party did not witness it. Norbus also remains unaware of the gems and emerald. (Session 7) |
 | Dazlyn's death | Known to the party and Norbus; Harbin was not told. (Session 7) |
@@ -343,8 +395,8 @@ No blocking contradictions remain after Samuel's September 19 clarifications.
 The escape hatch's surface position, exact entrance information sold to Harbin,
 and the identity/holder of the transcript's “priest's medallion” remain unknown.
 The medallion reference does not establish a transfer or sale of either known
-religious necklace. Don-Jon's employers and acceptance of Thom's broader loot
-claim also remain unconfirmed. Preserve these limits rather than guessing.
+religious necklace. Don-Jon's employers remain unnamed. His Session 10 agreement
+explicitly broadened the earlier loose-gold offer. Preserve these limits rather than guessing.
 
 ### Rulings on record
 

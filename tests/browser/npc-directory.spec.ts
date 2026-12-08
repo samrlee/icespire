@@ -53,7 +53,7 @@ test('without JavaScript every NPC remains available and inactive filters stay h
   try {
     await page.goto(`${baseURL}/npcs/`);
     await expect(page.getByRole('form', { name: 'Filter NPCs' })).toBeHidden();
-    await expect(page.locator('#npc-directory > li:visible')).toHaveCount(13);
+    await expect(page.locator('#npc-directory > li:visible')).toHaveCount(14);
     await page.getByRole('link', { name: 'Adabra Gwynn', exact: true }).click();
     await expect(page).toHaveURL(/\/npcs\/adabra-gwynn\/$/);
   } finally { await context.close(); }

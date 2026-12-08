@@ -38,6 +38,7 @@ import DragonBarrow from './DragonBarrow.astro';
 import FalconsHuntingLodge from './FalconsHuntingLodge.astro';
 import IcespireHold from './IcespireHold.astro';
 import LoggersCamp from './LoggersCamp.astro';
+import { mineLandmarks, shrineLandmarks } from './session-10-landmarks';
 import MountainsToeGoldMine from './MountainsToeGoldMine.astro';
 import ShrineOfSavras from './ShrineOfSavras.astro';
 import TowerOfStorms from './TowerOfStorms.astro';
@@ -138,6 +139,22 @@ export const submaps: Record<string, SubmapEntry> = {
     ],
   },
 
+  'mountains-toe-gold-mine': {
+    Component: MountainsToeGoldMine,
+    width: 1960,
+    height: 1248,
+    scaleNote: 'Escorted route · 1 square = 5 feet',
+    interiorOnly: true,
+    legend: mineLandmarks,
+  },
+  'shrine-of-savras': {
+    Component: ShrineOfSavras,
+    width: 1960,
+    height: 1248,
+    scaleNote: 'Northern approach and explored rooms · 1 square = 5 feet',
+    legend: shrineLandmarks,
+  },
+
   // ---- Not yet discovered: these render nowhere until their location's
   // status flips to `visited` in src/content/locations/.
   axeholm: {
@@ -227,28 +244,6 @@ export const submaps: Record<string, SubmapEntry> = {
       { label: 'Tent rows', note: "the loggers' camp proper" },
       { label: 'Churned earth', note: 'broken ground across the clearing' },
       { label: 'Old foundations', note: 'an earlier camp, long gone' },
-    ],
-  },
-  'mountains-toe-gold-mine': {
-    // Session 9 ends at entry; no interior features are established. Keep the
-    // old component unbuilt until its measured redraw and discovery audit.
-    Component: MountainsToeGoldMine,
-    width: 900,
-    height: 560,
-    interiorOnly: true,
-    scaleNote: 'Interior map withheld pending exploration and redraw',
-    legend: [],
-  },
-  'shrine-of-savras': {
-    Component: ShrineOfSavras,
-    width: 900,
-    height: 560,
-    scaleNote: 'A walled compound gone to ruin',
-    legend: [
-      { label: 'The gatehouse', note: 'the old north gate' },
-      { label: 'The shrine', note: 'a cross-shaped hall to the All-Seeing' },
-      { label: 'The belfry hole', note: 'a gap in the ceiling — a way up, or down', interior: true },
-      { label: 'The standing tower', note: 'the only whole corner' },
     ],
   },
   'tower-of-storms': {

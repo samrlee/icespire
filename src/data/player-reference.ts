@@ -1,7 +1,7 @@
 import type { BriefingItem, EvidenceClaim, SceneCitation } from '../lib/provenance';
 
 /** Curated facts require an editorial update; references are validated, not inferred. */
-export const referenceReview = 'session-9';
+export const referenceReview = 'session-10';
 const party = ['barnaby', 'bean-hootwhistle', 'dax', 'hamish', 'rut', 'sage', 'thom'] as const;
 const templeChamber: SceneCitation = { sessionId: 'session-7', sceneId: 'scene-s5100d73fb7' };
 const negotiation: SceneCitation = { sessionId: 'session-8', sceneId: 'scene-s2aa70599ef' };
@@ -94,7 +94,36 @@ export const evidenceClaims: readonly EvidenceClaim[] = [
   },
 ];
 
+const mineTerms: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-the-price-of-leaving' };
+const shrineScouts: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-seven-squeaks' };
+const shrineTower: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-the-northeast-tower' };
+
 export const briefingItems: readonly BriefingItem[] = [
+  {
+    id: 'shrine-sentry', title: 'The fallen sentry',
+    text: 'Sage wounded the sentry on the northeastern tower. Bean killed him with her shortbow and Sage lowered him quietly. Phantom waits below. Barnaby stopped outside the gatehouse. Whether anyone else heard is open.',
+    citations: [shrineTower],
+  },
+  {
+    id: 'shrine-counts', title: 'Who heard the scouts’ reports',
+    text: 'Bean, Rut and Sage each reported seven to Thom. Sage also saw two ogres. Thom told Dax of at least seven by sending stone, took the combined reports to Bean and told Sage of another fourteen. Whether the sentry figured in those counts and where the other orcs went are open.',
+    citations: [shrineScouts, shrineTower],
+  },
+  {
+    id: 'mine-agreement', title: 'Two promises at the mine',
+    text: 'Zeleen promised to leave Don-Jon unharmed and move home if the orcs leave the shrine. Don-Jon agreed to 450 gp total for the group, including the escort fee, if the wererats leave peacefully or otherwise. The money and any loose property are still outstanding. The miners’ fate is unknown.',
+    citations: [mineTerms],
+  },
+  {
+    id: 'western-room', title: 'What Rut saw through the door',
+    text: 'Only Rut is recorded looking through the hole at the bodies. Some resembled the wererats. He could not enter the vaulted chamber.',
+    citations: [shrineScouts],
+  },
+  {
+    id: 'missing-spike', title: 'Rut’s missing trophy',
+    text: 'Rut found the manticore spike missing. He blames the wererats. He agreed to look on the return trip and wrote no message.',
+    citations: [{ sessionId: 'session-10', sceneId: 'scene-the-missing-spike' }],
+  },
   {
     id: 'next-jobs', title: 'The work after the mine',
     text: 'The plan is to return to Phandalin for the cart, deliver provisions to Harbin’s unnamed half-brother at Loggers’ Camp, then investigate the reported orc attack at Butterskull Ranch. Both jobs promise 150 gp; neither journey nor collection of the supplies has happened.',
@@ -102,8 +131,9 @@ export const briefingItems: readonly BriefingItem[] = [
   },
   {
     id: 'dragon-evidence', title: 'The dragon remains unseen',
-    text: 'A messenger reported Umbrage Hill destroyed. On the mine road, Bean, Hamish and Rut found that six dead orcs’ cold injuries looked like white-dragon work. The party witnessed neither attack and has not seen the dragon or found its lair.',
-    citations: [{ sessionId: 'session-7', sceneId: 'scene-s67c94f30b5' }, { sessionId: 'session-9', sceneId: 'scene-s7bb5ada9e8' }],
+    text: 'A messenger reported Umbrage Hill destroyed. On the mine road, Bean, Hamish and Rut found that six dead orcs’ cold injuries looked like white-dragon work. A guard reported two dragon visits and orcs killed outside. Zeleen connected the attack to those six bodies. The party has yet to see the dragon or find its lair.',
+    citations: [{ sessionId: 'session-7', sceneId: 'scene-s67c94f30b5' }, { sessionId: 'session-9', sceneId: 'scene-s7bb5ada9e8' },
+      { sessionId: 'session-10', sceneId: 'scene-rats-at-the-door' }, mineTerms],
   },
   {
     id: 'name-boundary', title: 'Sage knows Rut’s name',

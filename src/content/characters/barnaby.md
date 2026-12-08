@@ -8,6 +8,7 @@ status: active
 portrait: '/images/characters/barnaby.webp'
 tagline: 'Breath weapon up front, Lay on Hands in the back.'
 traits: ["Dragon's Breath", 'Shield of the Party', 'Front Line', 'Carries the Temple Longsword']
+reviewedThrough: session-10
 ---
 
 The party's dragonborn paladin: heavy hitter, healer of last resort, and the
@@ -61,3 +62,9 @@ one who ends up carrying people (and tied-up gnomes) when things go sideways.
   which has no additional special properties (Session 9).
 - Told Rut he was a fake dragon and would not eat the party. No telling of Dax's
   part in the original belief is recorded (Session 9).
+- Detected faint magic on his longsword and Dax’s goodberry. The stronger
+  aura around Thom kept changing. On the road he detected illusion magic
+  strongest at the stone arrow, fading where the tree had screamed and
+  disappeared (Session 10).
+- Followed Dax through the trees and stopped outside the shrine’s north
+  gatehouse, near enough to talk with the others (Session 10).

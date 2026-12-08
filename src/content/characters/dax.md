@@ -6,8 +6,9 @@ class: 'Fighter'
 level: 3
 status: active
 portrait: '/images/characters/dax.webp'
-tagline: 'Follows the coin. The coin is currently in Phandalin.'
+tagline: 'Follows the coin. Don-Jon has promised triple for an empty mine.'
 traits: ['Mercenary', 'Ex-Soldier', 'Ring Fighter', 'Speaks Dwarvish', 'True Neutral']
+reviewedThrough: session-10
 ---
 
 The party found Dax in Session 2, wounded amid five dead orcs on a parallel
@@ -154,6 +155,12 @@ anyway").
 - Urged the warning to Harbin and asked for another gem buyer. At the mine,
   negotiated a separate payment for taking Don-Jon safely inside: whatever
   loose gold they found there, still unrecovered (Session 9).
+- Asked Thom to secure the same triple fee for getting the wererats out alive.
+  At camp he spat out his old goodberry and ate jerky. On the road he alone
+  heard a cackle when he replaced a stone in the arrow (Session 10).
+- Heard of at least seven orcs from Thom over the sending stone. Used Action
+  Surge to throw a handaxe at the tower sentry. It missed and fell from the
+  tower. Its recovery is unrecorded (Session 10).
 
 **Standing with the dwarves:** the goodwill he earned in Dwarvish in Session 5
 was spent by his failed lie in Session 6. In Session 7 he made a private

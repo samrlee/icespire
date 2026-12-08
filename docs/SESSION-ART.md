@@ -36,6 +36,7 @@ witnessed event or reveal a later session's discoveries in an earlier cover.
 | 7 | Mage Hand lifting the great emerald | Before the intact statue explodes; the other statue is already shattered. |
 | 8 | The opened Exchange hatch and ladder | The thieves are invisible; no tunnel layout or later rooms revealed. |
 | 9 | Don-Jon entering Mountain's Toe | Viewed from behind; mine interior remains opaque and unseen. |
+| 10 | Rut in weasel form among the breakfast pots | Ground-level view on his way to the western room, before his report to Thom. |
 
 The Session 7 and Session 9 examples were retained from the initial comparison.
 The sending-stone example remains a concept outside the published asset set.

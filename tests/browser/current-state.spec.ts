@@ -8,9 +8,9 @@ test('home and campaign show the same sourced current state', async ({ page }) =
   await page.goto('/');
   const state = page.getByRole('region', { name: 'Where we left off' });
   const text = await state.innerText();
-  await expect(state).toContainText('As of Session 9');
-  await expect(state).toContainText('150 gp escort reward remains unpaid');
-  await expect(state.getByRole('link', { name: 'Session 9', exact: true })).toHaveAttribute('href', '/sessions/session-9/');
+  await expect(state).toContainText('As of Session 10');
+  await expect(state).toContainText('450 gp and any loose property are still outstanding');
+  await expect(state.getByRole('link', { name: 'Session 10', exact: true })).toHaveAttribute('href', '/sessions/session-10/');
   await state.getByRole('link', { name: 'Open threads' }).click();
   await expect(page).toHaveURL('/campaign/#open-threads');
   expect(await page.getByRole('region', { name: 'Where we left off' }).innerText()).toBe(text);
@@ -18,8 +18,8 @@ test('home and campaign show the same sourced current state', async ({ page }) =
   const open = await page.locator('#open-threads').boundingBox();
   const history = await page.locator('#the-story-so-far').boundingBox();
   expect(open!.y).toBeLessThan(history!.y);
-  await page.getByRole('region', { name: 'Where we left off' }).getByRole('link', { name: 'View location on the map' }).click();
-  await expect(page).toHaveURL('/map/#mountains-toe-gold-mine');
+  await page.getByRole('region', { name: 'Where we left off' }).getByRole('link', { name: 'View location on the map' }).first().click();
+  await expect(page).toHaveURL('/map/#shrine-of-savras');
 });
 
 
@@ -27,12 +27,13 @@ test('current-state details stay available in the page and search evidence', asy
   await page.goto('/');
   const state = page.getByRole('region', { name: 'Where we left off' });
   const details = await state.locator('.current-state-details li').allTextContents();
-  expect(details).toHaveLength(3);
+  expect(details).toHaveLength(2);
   const response = await request.get('/search-index.json');
   const docs = await response.json();
   const snapshot = docs.find((doc: { currentState?: boolean }) => doc.currentState);
   for (const detail of details) expect(snapshot.text).toContain(detail);
   const members = state.locator('.current-state-members');
-  await expect(members).toBeVisible();
+  await expect(members).toHaveCount(3);
+  for (const group of await members.all()) await expect(group).toBeVisible();
   await expect(members.getByRole('link')).toHaveCount(7);
 });

@@ -26,8 +26,8 @@ test('the briefing uses the shared continuation point and cites unpaid work and 
   await page.goto('/briefing/');
   const state = page.getByRole('region', { name: 'Where we left off' });
   const text = await state.innerText();
-  await expect(state).toContainText('150 gp escort reward remains unpaid');
-  await expect(state).toContainText('That broader claim was not explicitly accepted');
+  await expect(state).toContainText('450 gp and any loose property are still outstanding');
+  await expect(state).toContainText('Whether anyone else noticed the attack is unknown');
   await expect(page.locator('#name-boundary')).toContainText('She has not yet done so');
   await expect(page.locator('#next-jobs')).toContainText('neither journey nor collection');
   await expect(page.locator('#name-boundary').getByRole('link')).toHaveAttribute('href', '/sessions/session-9/#scene-sc1f02db775');
@@ -56,10 +56,14 @@ test('catch-up changes the cutoff deliberately and excludes later content and cu
   await page.goto('/catch-up/session-9/');
   await expect(page.locator('[data-catchup-entry]')).toHaveCount(10);
   await expect(page.getByRole('main')).toContainText('Don-Jon');
+  await expect(page.locator('[data-catchup-entry]').filter({ hasText: 'Zeleen' })).toHaveCount(0);
   const latest = page.locator('[data-session-number="9"]');
   await latest.getByText('Read passages from Session 9', { exact: true }).click();
   await expect(latest).toContainText('Payments & Sales');
   await expect(latest).not.toContainText('Payments &amp; Sales');
+  await page.goto('/catch-up/session-10/');
+  await expect(page.locator('[data-catchup-entry]')).toHaveCount(11);
+  await expect(page.locator('[data-session-number="10"]')).toContainText('Zeleen');
 });
 
 test('the evidence selector preserves original witnesses and later tellings and resets', async ({ page }) => {

@@ -3,10 +3,18 @@ name: 'Conyberry'
 x: 1112
 y: 990
 kind: settlement
-status: unknown
+status: visited
+firstVisited: 10
 labelPlacement: top
-summary: 'A ruined town on the Triboar Trail, abandoned to the weeds.'
+summary: A burned town where the party spent a wet night on the way to the shrine.
 ---
 
-Once a farming town at the northeast end of the Triboar Trail, now a ruin. The
-trail still passes through what's left of it.
+They reached Conyberry in the rain. Beyond the fallen walls, Sage and
+Phantom found a small farmhouse and Thom a half-roofed storehouse.
+Dax spotted the ruined inn and the stable, part of its roof still standing.
+Rut took a bell from a dead cow in the stalls. Bean found three silver
+pieces at the bar and kept them to herself.
+
+The party slept under a leaking roof. Which building they chose and who
+destroyed the town remain unknown. At dawn they took the marked trail
+toward the shrine. [A roof in Conyberry](/sessions/session-10/#scene-the-cowbell)

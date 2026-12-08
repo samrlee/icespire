@@ -49,6 +49,10 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Session 10 local maps** — traced the escorted route inside Mountain’s Toe
+  and the explored portion of the Shrine of Savras. Scene-grounded Keys share
+  the interior gates with the drawings. _(Dec 2026)_
+
 - **Three-panel hatch scene** — separate, source-checked paintings in Session 8
   show the concealed floor, catch releasing and open ladder. The original prose
   and stable scene anchors remain; real captions, citations and a short text
@@ -354,15 +358,13 @@ existing decision against a treasury index.
 
 ### Campaign maps
 
-1. **Redraw the eleven hidden local maps, as they publish.** Axeholm,
+1. **Redraw the nine hidden local maps, as they publish.** Axeholm,
    Butterskull Ranch, Circle of Thunder, Dragon Barrow, Falcon's Hunting Lodge,
-   Icespire Hold, Loggers' Camp, Mountain's Toe Gold Mine, Shrine of Savras,
+   Icespire Hold, Loggers' Camp,
    Tower of Storms and the Woodland Manse are still in the pre-redraw invented
    style. Their publication gates keep them unbuilt, so this is
    not work to do in a batch — it is one map's work before its local map
-   publishes. Mountain's Toe was reached in Session 9, but no interior features
-   are established; `interiorOnly: true` and `interiorSeen: false` keep its
-   placeholder unbuilt until exploration and redraw.
+   publishes.
    [`MAP-STYLE.md`](MAP-STYLE.md) has the method and the numbers: every one of
    those scans is 2888 × 1838, so every one of those maps is 1960 × 1248 at
    29.4 units to the five-foot square, exactly like Gnomengarde, the Dwarven
