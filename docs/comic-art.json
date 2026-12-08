@@ -1,0 +1,142 @@
+{
+  "created": "2026-12-08",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated campaign illustration",
+  "title": "Three moments at the hatch",
+  "sourceSession": "session-8",
+  "productionPipeline": "First reframed existing Session 8 cover into a 4:3 open-hatch panel; then independently edited that new panel into closed and barely edge-lifted states. All images inspected at full size; original reference preserved.",
+  "canonNotes": [
+    "Literal empty-room treatment: Thom, Bean, all worn/carried clothing and tools are invisible. No silhouettes, hands, shadows, footprints or floating tools are used to represent them.",
+    "Thornton and all three guards have departed through the hatch; no other party member is shown.",
+    "Window shutters remain closed.",
+    "Stage one is the flat floor after the guard shuts the concealed hatch. No handle or visible rectangular hatch seam remains.",
+    "Stage two interprets the recorded first lift: Bean raises the near edge just enough for fingers. No tool, catch, hand or ladder is visible.",
+    "Stage three shows the open hatch and upper wooden ladder only; opaque darkness prevents inventing an underfloor layout, guards, traps or treasure.",
+    "Furnishings, precise camera, materials and lighting are artistic interpretations derived from the published cover, not a measured office map.",
+    "All lettering, dialogue, numbering and captions are reserved for real HTML text; ledger marks in the artwork remain unreadable."
+  ],
+  "independentReview": "Art-direction agent reviewed all three full-size images. Initial panel2 had extra lower wall paneling and a slightly rearward hatch edge; a targeted imagegen repair restored the plain wall and adjusted the footprint. Repaired panel2 approved with panel1 and panel3: remaining slight lid-versus-frame perspective difference is immaterial at normal strip size; all key props and canon boundaries pass. No further generation recommended.",
+  "captionConvention": "Selectable HTML narration, not dialogue or lettering embedded in the paintings.",
+  "panels": [
+    {
+      "id": "closed",
+      "order": 1,
+      "caption": "The trap door closed. The floor was flat.",
+      "alt": "A candlelit office with a desk and an apparently unbroken plank floor.",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-sb893d2e8ff",
+      "originalPng": "exec-5f73ac38-7f0f-4652-949b-379031574814.png",
+      "prompt": "Edit the provided 4:3 room painting into another panel of a three-panel sequence. Preserve the EXACT same camera angle, 4:3 framing, aspect ratio, perspective, floorboard direction, dimensions, room geometry, furniture, walls, shutters, shelves, every prop and lighting. Keep desk/open ledger/papers/inkwell/bronze candle holder/flame at the exact same left positions; keep sack/crate in back center, chair/barrel on right and shutters closed at back left. Same painterly oil brushwork and rich wood materials. NO reframing or new scenery, no change to unrelated objects. There is exactly one concealed floor hatch, at the same location as the opening in source. All characters, their clothing and tools are invisible: NO people, hands, gloves, silhouettes, ghosts, shadows shaped like people, footprints, floating tools, magic effects or speech. No visible mechanism, hatch handle, ring, keyhole, exposed catch, lock or hardware on the top of the floor. No text, lettering, labels, numbers, dialogue, panel borders, title, logo or watermark. Change ONLY the state of the hatch as specified next. PANEL ONE: the hatch is FULLY CLOSED and is visually indistinguishable from the ordinary surrounding plank floor. Replace both the raised lid and its rectangular opening with a completely flat, unbroken continuation of ordinary floorboards in the same plane and perspective, with ordinary floorboard joints continuing naturally across where the hatch was. There must be NO rectangular outline, square border, frame, trapdoor-shaped panel, outlined lid edge, special seam, horizontal cross-grain hatch surface, visible hinge, handle, gap, black line around the hatch footprint, light leak or change in wood color that reveals where the hatch is. The reader should see only an ordinary plank floor: nothing to say a door had ever been there. No ladder or hole is visible at all. Extend the existing vertical/diagonal perspective floorboard lines smoothly THROUGH the former hatch footprint and former raised lid area. Keep the same candle reflections naturally across those floorboards, including where the hole used to be. Behind the former raised lid, restore the plain dark lower wall visible from this same room angle, without adding new objects. The raised lid is gone because now closed, not because a new lid lies in the room. The floor has no special central rectangle. This is the only edit: everything else stays precisely fixed.",
+      "references": [
+        "original-png:exec-bf2930f6-656e-47c5-93cd-4c95ef8a0bcf.png"
+      ],
+      "inspection": "Locked camera and room landmarks preserved. Ordinary floorboard lines continue across former hatch area without a special rectangular boundary, hinge, handle, ring or light leak. No ladder, figures, tools or magical effects. Candle, desk books/inkwell, sack/crate, shelf, closed shutters, right chair/barrel all retained.",
+      "assets": [
+        {
+          "path": "/images/comics/session-8-hatch/closed.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 265194,
+          "sha256": "2ed75c3e721198bde1614f850b366df0b53bd26724544ab9e8dc5903da624efa"
+        },
+        {
+          "path": "/images/comics/session-8-hatch/closed-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 32780,
+          "sha256": "e664a663655b21bda8cd8cd6ff2adf725627f44b51e6c43cb7d22d92e21d8628"
+        },
+        {
+          "path": "/images/comics/session-8-hatch/closed-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 121926,
+          "sha256": "905a48da7c002aad0b08fc16dad504a229b825d50f18c1ea4d44c63962db55b9"
+        }
+      ]
+    },
+    {
+      "id": "catch",
+      "order": 2,
+      "caption": "Bean worked the catch. The door lifted off the floor.",
+      "alt": "One edge of the concealed hatch lifts from the floor beside the desk.",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-s4fb47213c9",
+      "originalPng": "exec-34d8a5c8-156a-41c7-bf61-be078c697b32.png",
+      "prompt": "Edit the provided 4:3 room painting into another panel of a three-panel sequence. Preserve the EXACT same camera angle, 4:3 framing, aspect ratio, perspective, floorboard direction, dimensions, room geometry, furniture, walls, shutters, shelves, every prop and lighting. Keep desk/open ledger/papers/inkwell/bronze candle holder/flame at the exact same left positions; keep sack/crate in back center, chair/barrel on right and shutters closed at back left. Same painterly oil brushwork and rich wood materials. NO reframing or new scenery, no change to unrelated objects. There is exactly one concealed floor hatch, at the same location as the opening in source. All characters, their clothing and tools are invisible: NO people, hands, gloves, silhouettes, ghosts, shadows shaped like people, footprints, floating tools, magic effects or speech. No visible mechanism, hatch handle, ring, keyhole, exposed catch, lock or hardware on the top of the floor. No text, lettering, labels, numbers, dialogue, panel borders, title, logo or watermark. Change ONLY the state of the hatch as specified next. PANEL TWO: the hatch has JUST begun to lift, with ONLY its NEAREST/front edge a few centimeters above the floor, just enough clearance for fingers, roughly a two-finger narrow dark gap. Its far/back edge is still in its original hinge location and stays almost flush to floor. Lid is nearly HORIZONTAL, only a tiny angle of about 3 degrees; do NOT leave it standing upright or halfway open. Use the SAME wooden lid and matching floorboard grain as source, now almost flat over its own opening. Its TOP side is plain floorboards that blend with surrounding floorboards, no visible cross battens on top. Show only a very narrow dark sliver along the near edge and tiny side taper; the lid still covers virtually the ENTIRE hole. There is NO visible ladder, ladder rung, underground wall, large black hole, interior room, person, hand or tool. No hand actually lifts it; invisible Bean and her tools cannot be seen. Hinges and catch remain concealed. Preserve the far-edge hinge side and hatch size exactly. Behind the former raised lid, the same plain dark lower wall is visible, no new furnishings. Everything except the hatch state stays precisely fixed.",
+      "references": [
+        "original-png:exec-bf2930f6-656e-47c5-93cd-4c95ef8a0bcf.png"
+      ],
+      "continuityRepair": {
+        "previousPng": "exec-72b71cd8-3588-4968-9dd6-55f21b43b50c.png",
+        "prompt": "Make TWO precise continuity repairs to the FIRST supplied image (the almost-flat, barely lifted hatch panel). Keep its full 4:3 framing and EVERY other pixel/shape, camera, desk, candle, open book, inkpot, sacks/crates, shutters, shelves, chair/barrel, floorboard grain and oil brushwork as unchanged as possible. The SECOND supplied image is the fully closed panel, used ONLY as reference for the correct plain wall texture. The THIRD supplied image is the fully open panel, used ONLY to confirm the hatch footprint and far-edge hinge location. DO NOT make a composite/collage or copy hatch state from other references. Output the FIRST panel with its tiny-lift state retained, no text or extra elements.\n\nRepair 1: On the BACK WALL between the crate and the central vertical wall timber, the first image has accidentally gained dark horizontal wooden wainscot/planks. Remove that extra lower wall paneling. Restore exactly the same uninterrupted dark mottled plaster/stone-textured wall as the SECOND image, from just right of the crate to central upright, with only the single plain baseboard along the bottom. The wall patch is approximately x=710–990 and y=315–440 in the 1448×1086 picture; continue the textured wall naturally, no horizontal board lines halfway up wall. Keep the original baseboard and upright.\n\nRepair 2: The almost-flat hatch's FAR/REAR edge is currently slightly too far toward the back wall. Bring ONLY this rear edge FORWARD and slightly LEFT to match the far hinge/opening edge in the THIRD reference: approximately from (750,555) to (1100,610) in the 1448×1086 frame, rather than the current edge around (730,508)–(1135,564). This makes the lid footprint a little shorter front-to-back and consistent with the open panel. Keep the same near/front edge and tiny 2-finger dark gap approximately (525,720)–(975,815). Its top remains nearly horizontal with floorboard grain matching the floor and NO cross battens on top. The far hinge itself is concealed, not visible. The lid still covers nearly the entire opening. NO ladder rung, hole, hands, visible tool, catch, handle, ring, keyhole, person, silhouette, shadow figure, footprint or magical effect. The result remains the middle 'edge just lifted' panel, not closed and not fully open. No dialogue, caption, number, readable lettering, border, logo or watermark. Preserve all unrelated detail exactly.",
+        "references": [
+          "original-png:exec-72b71cd8-3588-4968-9dd6-55f21b43b50c.png",
+          "original-png:exec-5f73ac38-7f0f-4652-949b-379031574814.png",
+          "original-png:exec-bf2930f6-656e-47c5-93cd-4c95ef8a0bcf.png"
+        ]
+      },
+      "inspection": "Same camera, hatch position and room furnishings. Hatch is almost horizontal, near edge only slightly lifted with a narrow dark gap; far edge stays in same hinge position. No visible rungs, large opening, hands, tools, catch or top-side hardware. Hatch top matches floorboard direction and surrounding wood.",
+      "assets": [
+        {
+          "path": "/images/comics/session-8-hatch/catch.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 262614,
+          "sha256": "7f02417ebfc049f2f1c2ec18d5a87de276197d53d9bbee562e6b3efd6547c540"
+        },
+        {
+          "path": "/images/comics/session-8-hatch/catch-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 34472,
+          "sha256": "433898d58f29646d6234f3e5c0123e9033ba3bbe5dad54d50824428aeec706c1"
+        },
+        {
+          "path": "/images/comics/session-8-hatch/catch-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 121464,
+          "sha256": "d1cc2babda4da4456bf30e368e0c4d36d393a023713ab7c33142ad3f876dc113"
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "order": 3,
+      "caption": "They went down the ladder. Thom could see; Bean could not.",
+      "alt": "An open floor hatch beside the desk reveals wooden ladder rungs descending into darkness.",
+      "sourceSession": "session-8",
+      "sourceScene": "scene-s4fb47213c9",
+      "originalPng": "exec-bf2930f6-656e-47c5-93cd-4c95ef8a0bcf.png",
+      "prompt": "Edit the supplied campaign cover into a NEW composition for the THIRD panel of a three-panel comic told with an apparently empty room. Output one standalone LANDSCAPE 4:3 panel, approximately 1600 by 1200, NOT 16:9. Reframe only as needed to fit all essential room landmarks while preserving the source's room, materials and subdued traditional oil-painted style. Slightly elevated, locked camera looking into the office. Keep the heavy dark wooden desk with open ledger and loose papers at foreground LEFT, small black inkwell and bronze candle holder with a single warm candle on its top; desk legs visible. Keep closed solid wooden window shutters at BACK LEFT, plain burlap sack and crate near BACK CENTER, simple chair and barrel on RIGHT, dark shelf high back right. Closed shutters with no outdoors visible. Keep the concealed floor hatch at CENTER RIGHT behind/beside desk, a bit smaller than the desk's tabletop. HATCH IS FULLY OPEN like reference: lid raised away from the viewer, far edge hinged at BACK side, entire wooden lid and rectangular floor opening visible. Its underside is plain warm wood with cross battens; hinge belongs only to the far edge. A few upper wooden ladder rungs descend into completely opaque black darkness. Do not show an underfloor room, tunnel layout, floors, guards, traps or treasure. Preserve believable room perspective and continuous outer floorboards. Make the whole lid, entire opening and enough floor around it visible comfortably inside crop. Strong warm candle reflection local to the wood balanced by cold slate-charcoal shadow; naturally tactile expressive oil brushwork, not CGI or photograph. This is Session8 after Thornton and guards departed, while invisible Thom and Bean work in the room: NO people whatsoever, no hands, no ghost silhouettes, no shadows shaped like people, no floating tools, footprints, spells, magic ribbons or visible carried objects. All clothing and carried tools are invisible too. The mechanism remains hidden. NO hatch handle, metal ring, keyhole, exposed catch, additional door in the floor or extra ladder. No lettering, readable writing, dialogue, captions, panel numbers, comic borders, title, logo or watermark. Keep ledger writing as indistinct unreadable brush marks. This source composition will be edited into two other hatch states, so make one clear, stable room view with a single hatch and minimal incidental clutter.",
+      "references": [
+        "public/images/sessions/session-8.webp"
+      ],
+      "inspection": "Whole raised lid and rectangular floor opening are visible at center right, far-edge hinge side consistent with source cover. Only upper wooden ladder rungs and dark near masonry edges are shown, with no underfloor floorplan or occupants. No handle, ghost silhouettes, hands or tools. Closed window shutters and all specified office landmarks retained.",
+      "assets": [
+        {
+          "path": "/images/comics/session-8-hatch/open.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 308736,
+          "sha256": "8ef4c98840ef1d6e2a602fb805ef8f32937b358e318f0488ca474dfb234b11d0"
+        },
+        {
+          "path": "/images/comics/session-8-hatch/open-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 34916,
+          "sha256": "3daab0a4020f787f5af1019582cce6a7a755ab101931a521abfaad905819d8ad"
+        },
+        {
+          "path": "/images/comics/session-8-hatch/open-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 127448,
+          "sha256": "3c13904406ac75049524397689b4eb630da98a3d73ef8bb8b3f4db81d1871f7f"
+        }
+      ]
+    }
+  ]
+}

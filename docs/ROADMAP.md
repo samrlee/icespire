@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Three-panel hatch scene** — separate, source-checked paintings in Session 8
+  show the concealed floor, catch releasing and open ladder. The original prose
+  and stable scene anchors remain; real captions, citations and a short text
+  equivalent accompany a desktop strip that stacks in order on phones. Images
+  load responsively and open in full without JavaScript. Storyboard and
+  provenance are in [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
+
 - **Illustrated character moments** — portrait-referenced scenes of Sage's
   first panther meeting and Thom carrying the emerald, displayed once on their
   profiles with captions, credits, full views and exact Session 7 citations.
@@ -63,11 +70,11 @@ issue stays open through final review; its older recommendations are historical.
   keep the imagined appearance separate from recorded properties. See
   [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_
 
-- **Living cover pilot** — source-aligned dust/light, candle flicker and sky
-  haze on the Session 7–9 recap covers. Reader pause/resume, reduced-motion
-  defaults, explicit Play and offscreen/hidden-tab suspension preserve the
-  original still image and accessibility. Archive cards and social previews
-  stay static. The production plan for all six visual formats is in
+- **Natural recap motion** — local painted-light flicker, dust and material
+  movement on all ten recap covers, with the original framing fixed. A quiet
+  footer preference, OS reduced motion and offscreen/hidden-tab suspension
+  control the loops; there are no controls over the artwork. Archive cards and
+  social previews stay static. The production plan for all six visual formats is in
   [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). _(Dec 2026)_
 
 - **Illustrated session recaps** — individual painterly covers for Sessions
@@ -338,13 +345,12 @@ Ordered high → low by rough impact-per-effort.
 
 ### Campaign illustration and motion
 
-The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). The living
-cover pilot, first three artifact studies and first two character moments are
-implemented. Next come one comic strip, a party panorama and a short session
-trailer. Reference studies let later scenes reuse consistent props and likenesses.
-Further motion presets need an individual source-image review. The three later
-formats are planned, not yet generated or published. Keep the existing decision
-against a treasury index.
+The complete phased plan is in [VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). Natural
+cover motion, the first artifact studies and the first character moments are
+merged in PRs #111, #112 and #113. The first comic strip is implemented in this
+change. A party panorama and a short session trailer remain planned; their
+reference and storyboard requirements are recorded before production. Keep the
+existing decision against a treasury index.
 
 ### Campaign maps
 

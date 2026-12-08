@@ -54,3 +54,37 @@ test('configured base prefixes are resolved without checking another site root',
   assert.equal(errors.length, 1);
   assert.match(errors[0], /outside configured site base/);
 });
+
+test('resolves responsive width and density candidates on img and picture sources', async t => {
+  const directory = await fixture(t, {
+    'index.html': `<picture><source srcset="/images/small.webp 480w,/images/wide.webp?crop=1,2&amp;fit=cover 960w">
+<img src="/images/small.webp" srcset="images/small.webp 1x, images/a%20b.webp 2x"></picture>`,
+    'images/small.webp': '', 'images/wide.webp': '', 'images/a b.webp': '',
+    'nested/index.html': '<img srcset="../images/small.webp, ../images/a%20b.webp 2x">',
+  });
+  assert.deepEqual(await generatedLinkErrors(directory, 'https://example.com'), []);
+});
+
+test('reports missing srcset candidates with their source attribute and existing URL diagnostics', async t => {
+  const directory = await fixture(t, {
+    'index.html': `<img src="/present.webp" srcset="/present.webp 480w, /missing-wide.webp 960w">
+<picture><source srcset="/missing-density.webp 2x, /%zz 3x"></picture>`,
+    'present.webp': '',
+  });
+  const errors = await generatedLinkErrors(directory, 'https://example.com');
+  assert.equal(errors.length, 3);
+  assert.ok(errors.some(error => /index\.html:1 img\[srcset\].*missing target \/missing-wide\.webp/.test(error)));
+  assert.ok(errors.some(error => /index\.html:2 source\[srcset\].*missing target \/missing-density\.webp/.test(error)));
+  assert.ok(errors.some(error => /source\[srcset\].*invalid URL or encoding/.test(error)));
+});
+
+test('srcset keeps data and external URLs out of local lookup and honors a configured document base', async t => {
+  const directory = await fixture(t, {
+    'index.html': `<base href="/campaign/images/">
+<img srcset="data:image/svg+xml,%3Csvg%3E%3C/svg%3E 1x, local.webp 2x, https://elsewhere.example/missing,wide.webp 3x">
+<source srcset="//elsewhere.example/missing.webp 1x, local.webp 2x">
+<script>const sample = '<img srcset="/missing.webp 2x">';</script><!-- <img srcset="/also-missing.webp 2x"> -->`,
+    'images/local.webp': '',
+  });
+  assert.deepEqual(await generatedLinkErrors(directory, 'https://example.com', '/campaign'), []);
+});

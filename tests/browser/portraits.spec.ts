@@ -445,6 +445,62 @@ test('tablet recap artwork fills the full card height beside longer summaries', 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(700);
 });
 
+test('the hatch comic keeps ordered responsive panels and native source links at 320px without JavaScript', async ({ browser, baseURL }) => {
+  const sceneIds = [
+    'scene-s1677dc719e', 'scene-seeb00737c2', 'scene-s19f716e801', 'scene-s655721627f',
+    'scene-sfd3c8ac0f3', 'scene-s2afd62fe4b', 'scene-s2aa70599ef', 'scene-s86eb54229a',
+    'scene-s52e62f9e6b', 'scene-s8d4edca676', 'scene-sfe24fe67e9', 'scene-s689dc0dbb5',
+    'scene-sb893d2e8ff', 'scene-s4fb47213c9',
+  ];
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 320, height: 800 } });
+    try {
+      const page = await context.newPage();
+      await page.route('https://**', route => route.abort());
+      await page.goto(new URL('/sessions/session-8/', baseURL!).href);
+      const comic = page.locator('[data-recap-comic]');
+      await expect(comic).toHaveCount(1);
+      await expect(comic.locator('figure')).toHaveCount(3);
+      await expect(comic.locator('button, canvas, video')).toHaveCount(0);
+      for (const [index, name] of ['closed', 'catch', 'open'].entries()) {
+        const panel = comic.locator('figure').nth(index);
+        const image = panel.locator('img');
+        await expect(image).toHaveAttribute('alt', /\S/);
+        await expect(image).toHaveAttribute('width', '960');
+        await expect(image).toHaveAttribute('height', '720');
+        await expect(image).toHaveAttribute('loading', 'lazy');
+        const folder = '/images/comics/session-8-hatch/';
+        await expect(image).toHaveAttribute('srcset', /\S/);
+        const candidates = (await image.getAttribute('srcset'))!.split(',').map(candidate => candidate.trim().replace(/\s+/g, ' '));
+        expect(candidates).toEqual([`${folder}${name}-480.webp 480w`, `${folder}${name}-960.webp 960w`]);
+        await expect(image).toHaveAttribute('sizes', /\S/);
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+        expect(await image.evaluate((node: HTMLImageElement) => node.currentSrc)).toMatch(new RegExp(`${name}-(480|960)\\.webp$`));
+        await expect(panel.locator('figcaption')).toContainText(/\S/);
+        const full = panel.locator(`a[href="${folder}${name}.webp"]`);
+        await expect(full).toHaveCount(1);
+        const response = await page.request.get(new URL((await full.getAttribute('href'))!, baseURL!).href);
+        expect(response.ok()).toBe(true);
+        expect(response.headers()['content-type']).toContain('image/webp');
+      }
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      for (const id of sceneIds) await expect(page.locator(`[id="${id}"]`)).toHaveCount(1);
+      for (const id of ['scene-sb893d2e8ff', 'scene-s4fb47213c9']) {
+        const sources = comic.locator(`a[href$="#${id}"]`);
+        expect(await sources.count()).toBeGreaterThan(0);
+        await sources.first().click();
+        await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      }
+      if (!javaScriptEnabled) {
+        await comic.locator('a[href="/images/comics/session-8-hatch/closed.webp"]').click();
+        await expect(page).toHaveURL(/\/images\/comics\/session-8-hatch\/closed\.webp$/);
+      }
+    } finally { await context.close(); }
+  }
+});
+
 test('illustrated lore has responsive static artwork, full images and cited recap scenes', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   for (const [route, count] of [['/lore/magic-item-haul/', 2], ['/lore/abbathor-ledger/', 1]] as const) {

@@ -22,9 +22,38 @@ function elements(node, result = []) {
 // Only browser-facing URL attributes, never strings inside scripts or prose.
 const attributes = {
   a: ['href'], area: ['href'], link: ['href'], script: ['src'],
-  img: ['src'], source: ['src'], video: ['src', 'poster'], audio: ['src'],
+  img: ['src', 'srcset'], source: ['src', 'srcset'], video: ['src', 'poster'], audio: ['src'],
   iframe: ['src'], object: ['data'], image: ['href'], use: ['href'],
 };
+
+function srcsetUrls(value) {
+  const urls = [];
+  const whitespace = char => char !== undefined && /[\t\n\f\r ]/.test(char);
+  let position = 0;
+  while (position < value.length) {
+    while (whitespace(value[position]) || value[position] === ',') position++;
+    const start = position;
+    // HTML srcset URL tokens end at whitespace, not every comma: data URLs
+    // and ordinary image URLs may contain commas of their own.
+    while (position < value.length && !whitespace(value[position])) position++;
+    const token = value.slice(start, position);
+    if (token.endsWith(',')) {
+      const url = token.replace(/,+$/, '');
+      if (url) urls.push(url);
+      continue;
+    }
+    if (token) urls.push(token);
+    // Width/density descriptors belong to this candidate, not its URL.
+    let parentheses = 0;
+    while (position < value.length) {
+      const char = value[position++];
+      if (char === '(') parentheses++;
+      else if (char === ')') parentheses = Math.max(0, parentheses - 1);
+      else if (char === ',' && parentheses === 0) break;
+    }
+  }
+  return urls;
+}
 
 export async function generatedLinkErrors(directory, site, base = '/') {
   const files = new Set(await filesUnder(directory));
@@ -53,7 +82,9 @@ export async function generatedLinkErrors(directory, site, base = '/') {
         hasBase = true;
       }
       for (const attr of attributes[node.tagName] ?? []) {
-        if (attrs[attr] !== undefined) links.push({ value: attrs[attr], label: `${node.tagName}[${attr}]`, line: node.sourceCodeLocation?.startLine });
+        if (attrs[attr] === undefined) continue;
+        const values = attr === 'srcset' ? srcsetUrls(attrs[attr]) : [attrs[attr]];
+        for (const value of values) links.push({ value, label: `${node.tagName}[${attr}]`, line: node.sourceCodeLocation?.startLine });
       }
     }
     pages.set(file, { anchors, links, documentBase });
