@@ -171,12 +171,20 @@ test('timeline chapters keep ordered, accessible recap links and full paintings 
           await expect(image).toHaveAttribute('srcset', /\/session-covers\/.+ \d+w/);
           await expect(image).toHaveAttribute('sizes', /\S/);
           await image.scrollIntoViewIfNeeded();
-          const art = await image.evaluate(async (element: HTMLImageElement) => {
-            await element.decode();
-            const box = element.getBoundingClientRect();
-            return { width: box.width, height: box.height, ratio: element.naturalWidth / element.naturalHeight, source: element.currentSrc };
-          });
+          let art!: { width: number; height: number; ratio: number; source: string };
+          await expect.poll(async () => {
+            const loaded = await image.evaluate((element: HTMLImageElement) => {
+              if (!element.complete || !element.naturalWidth || !element.naturalHeight) return null;
+              const box = element.getBoundingClientRect();
+              return { width: box.width, height: box.height, ratio: element.naturalWidth / element.naturalHeight, source: element.currentSrc };
+            });
+            if (!loaded) return false;
+            art = loaded;
+            return true;
+          }).toBe(true);
           expect(art.source).toContain('/session-covers/');
+          const candidates = (await image.getAttribute('srcset'))!.split(',').map(candidate => new URL(candidate.trim().split(/\s+/)[0], baseURL!).href);
+          expect(candidates).toContain(art.source);
           expect(Math.abs(art.height - art.width / art.ratio)).toBeLessThan(2);
           const imageBox = (await image.boundingBox())!;
           const copyBox = (await header.locator('.tl-chapter-copy').boundingBox())!;
