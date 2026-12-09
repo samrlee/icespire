@@ -22,6 +22,14 @@ illustrations:
     credit: AI-generated artifact study · Interpretive appearance and arrangement
     sourceSession: session-6
     sourceScene: scene-sf8d77b5714
+  - title: The great emerald
+    image: /images/artifacts/great-emerald.webp
+    detailImage: /images/artifacts/great-emerald-detail.webp
+    alt: A large green emerald with broad cut facets rests on charcoal cloth.
+    caption: Thom sold the great emerald to Barthen for 350 gp in Session 9. Its properties were never identified.
+    credit: AI-generated artifact study · Interpretive appearance and arrangement
+    sourceSession: session-9
+    sourceScene: scene-s9ba2a11016
 ---
 
 The running inventory:

@@ -88,6 +88,66 @@
         "bytes": 262416,
         "sha256": "759a2d7469c95b5c0f7626a953147880d9b4b9cc73acab271d637c2325c36381"
       }
+    },
+    {
+      "id": "phandalin-inn",
+      "profile": "phandalin",
+      "title": "The inn at Phandalin",
+      "image": "/images/places/phandalin-inn.webp",
+      "caption": "The party visited Phandalin’s inn before setting out for Gnomengarde.",
+      "sourceSession": "session-1",
+      "sourceScene": "scene-sbb71839c09",
+      "prompt": "Create a NEW standalone wide LANDSCAPE 16:9 environmental oil painting for an established fantasy campaign website. A beautifully observed traditional narrative illustration, expressive visible brushwork, tactile worn materials, cold slate-gray shadows, muted earth brown and olive, restrained antique-gold natural reflected highlights. Match a mature hand-painted campaign landscape, not a photograph, CGI, anime, a video-game screenshot, a map, or a parchment graphic. Full composition will be shown on phones, so contain all important architecture comfortably within the landscape frame.\n\nSubject: the modest inn in the frontier village of Phandalin, an eye-level, fairly close exterior study in soft natural DAYLIGHT. Its known public map shows an asymmetric joined building with several connected roof volumes. Paint a believable unpretentious timber-and-stone inn with a low rough-fieldstone ground floor, weathered dark timber above, and a compact asymmetrical arrangement of intersecting pitched gables and a small attached wing. Let the main facade and attached gabled roofline read as one coherent practical inn, human scale, about two storeys, rather than a huge grand tavern, palace, fortress or castle. Include the complete roof silhouette and base/threshold with comfortable framing. Nothing ornamental or lavish. Natural material wear, dark wooden shingles, a shut heavy wooden door and a few dark or shuttered windows. No visible interior, furniture or people through openings. The precise facade, joinery, window details and materials are an illustrative interpretation; do not make an architectural diagram or pretend to establish a new measured layout.\n\nA plain worn DIRT lane and a little restrained scrubby grass in the foreground, natural dirt under the walls rather than a paved city street. Keep the camera tight enough that no other named town landmark, shop, shrine, exchange, tower or new street relationship enters the composition. No whole-town panorama or distant city. A little neutral overcast daylight sky and softly indistinct landscape at the extreme edges is enough. No dramatic special weather or event, no battle damage, new fire, attack, dragon or omen. This is an illustrative view of a visited inn, associated with the party's early stop before setting off for Gnomengarde, not a new story event.\n\nNO people, silhouettes, animals or creatures anywhere. No innkeeper, adventurers, watcher, guard, weapons, caravan, camp, gang banner, insignia, secret hatch, underground cutaway, floor plan or room reveal. No readable writing, lettering, inn name, sign text, symbols, shop label, logo, border, watermark, compass, map marks or scale. No magical glow or smoke effects. Quiet, grounded, richly painterly daylight architecture with complete landscape framing.",
+      "sourcePNG": "exec-ed2d9caa-034e-4cf4-9273-92d8fbca48dd.png",
+      "references": [],
+      "inspectedReferences": [
+        "public/images/places/umbrage-hill.webp",
+        "src/components/map/submaps/Phandalin.astro"
+      ],
+      "sourceFiles": [
+        "src/content/sessions/session-1.md",
+        "src/content/lore/phandalin.md",
+        "src/content/locations/phandalin.md",
+        "src/components/map/submaps/Phandalin.astro",
+        "docs/CAMPAIGN-CANON.md"
+      ],
+      "generator": "OpenAI image generation",
+      "transparent_background": false,
+      "export": {
+        "format": "webp",
+        "quality": 85,
+        "effort": 6,
+        "resize": "none",
+        "crop": "none"
+      },
+      "asset": {
+        "path": "/images/places/phandalin-inn.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 297910,
+        "sha256": "72c443d6d3ea89af0b0ee5660d281741ff8568a79b43ddb7107b1d013be07277"
+      },
+      "inspection": "Root and independent art-direction reviewer approved the source-faithful facade, closed/dark openings and painterly daylight. A framing-only repair adds comfortable roof and side clearance without new buildings, figures or interior detail. Both final full-size composition and source boundaries passed review.",
+      "framingRepair": {
+        "previousPNG": "exec-45d05bcd-949f-4f3b-bba1-6e1401ffe21f.png",
+        "prompt": "Edit this one supplied inn painting ONLY to improve framing slightly. Preserve EXACTLY the SAME single modest joined timber-and-stone inn, its asymmetric gables, roof angles and volumes, dark shingles, fieldstone chimney, facade, shutters, dark upper window, closed wooden door, joinery, masonry, natural wear, colors, soft daylight, painterly oil brushwork, dirt lane and foreground plants. This is NOT a redesigned building, restoration, newly abandoned inn or a different camera angle.\n\nPull the virtual camera back only about 8–10 percent and position the unchanged building slightly lower within the SAME wide16:9 landscape, so the highest LEFT GABLE PEAK gains roughly50–70pixels of clear sky above it at this1672px-wide output rather than the current10pixels. Give the leftmost and rightmost roof ends similarly modest extra side margins. Keep the complete building, roof, chimney, base and threshold visible inside frame, and keep the ground foreground modest. The result remains a fairly close eye-level frontage study; do not turn it into a distant view or whole-town panorama. Preserve every facade/window/door/roof design and the existing dirt-lane geometry within the original composition.\n\nExtend ONLY the same softly brushed overcast sky, a little plain dirt/grass and softly indistinct existing edge foliage around the painting as needed. NO new buildings or town landmarks, additional streets, fences, props, barrels, carts, signs, symbols or readable writing. No people, silhouettes, animals, creatures, guards, smoke, dramatic weather, fire, interior view, cutaway, room furniture, map, magical effect, logo, border or watermark. The sole change is a small, natural framing expansion around the unchanged inn so its full silhouette has breathing room on a phone.",
+        "references": [
+          "original-png:exec-45d05bcd-949f-4f3b-bba1-6e1401ffe21f.png"
+        ],
+        "reason": "Highest gable originally had about10px sky clearance, visually only about2px in a phone rendering. A restrained wider view preserves the building while giving the full silhouette comfortable breathing room."
+      },
+      "canonChecks": [
+        "The exact Session 1 scene records the inn visit before the party left for Gnomengarde.",
+        "No newly named inn/sign, named watcher, party cast, gang insignia, attack or extraordinary event.",
+        "No interior or hidden passage shown, no additional town landmark or geographic relationship.",
+        "Asymmetric joined/gabled volumes follow the established public footprint only in broad form; eye-level perspective and unmeasured facade details are illustrative.",
+        "No people is framing, not a claim about occupancy at the witnessed visit."
+      ],
+      "credit": "AI-generated place illustration",
+      "independentReview": "Final reframe approved: joined gables, shuttered/dark windows, closed door, weathered stone/timber and daylight remain intact. Added sky and edge vegetation are illustrative framing; no new structure, person, interior or landmark.",
+      "created": "2026-12-08",
+      "alt": "A weathered timber-and-stone inn with joined gabled roofs and a closed wooden door beside a dirt lane.",
+      "createdTimezone": "America/Chicago"
     }
   ]
 }

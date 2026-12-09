@@ -113,6 +113,89 @@
         "outputWidth": 800
       },
       "sourcePNG": "exec-1e524e72-fc3f-4eb5-a67e-7738eb09ed45.png"
+    },
+    {
+      "id": "great-emerald",
+      "profile": "magic-item-haul",
+      "title": "The great emerald",
+      "image": "/images/artifacts/great-emerald.webp",
+      "detailImage": "/images/artifacts/great-emerald-detail.webp",
+      "caption": "Thom sold the great emerald to Barthen for 350 gp in Session 9. Its properties were never identified.",
+      "alt": "A large green emerald with broad cut facets rests on charcoal cloth.",
+      "sourceSession": "session-9",
+      "sourceScene": "scene-s9ba2a11016",
+      "sourceFiles": [
+        "src/content/sessions/session-7.md",
+        "src/content/sessions/session-9.md",
+        "src/content/lore/magic-item-haul.md",
+        "docs/CAMPAIGN-CANON.md"
+      ],
+      "establishingScene": {
+        "session": "session-7",
+        "scene": "scene-s5100d73fb7"
+      },
+      "references": [
+        "public/images/sessions/session-7.webp"
+      ],
+      "prompt": "Edit the supplied fantasy oil-painting reference into a NEW standalone OBJECT STUDY of its ONE great emerald. Preserve the emerald's identity: one very large green diamond-cut gemstone, broad brilliant triangular facets, a wide crown/table and tapering pointed pavilion, rich transparent forest/emerald greens with a few deep dark facets and restrained pale natural reflected highlights. Its established size is roughly two fists and eight pounds, but do NOT introduce a hand, coin, measuring tool or any other scale prop. Completely REMOVE the original statue, stone hands, spectral Mage Hand, temple, pedestal, columns, rubble, cave and all narrative setting. Show ONLY the single whole emerald resting plausibly on its side on softly folded plain charcoal fabric in a quiet dark studio arrangement. No floating gem: a soft, believable contact shadow anchors it to the cloth. The cloth and background are simple cold slate/charcoal, with just enough tactile oil brushwork and a few natural folds to keep the scene readable. This is an interpretive still-life arrangement, not a transaction, ownership display, altar or new historical location. Natural soft window/daylight from upper left illuminates the facets, with restrained warm off-white reflections on the crown and darker natural green reflections below. The gem does NOT produce light: NO internal glow, aura, halo, beams, magical energy, sparkle stars, luminescent fog, green light cast into the scene, spectral effect or implied newly discovered power. Transparent mineral refraction is acceptable but keep its light source visibly external and understated. Traditional hand-painted oil illustration, mature tactile visible brushwork and subtle imperfect edges, cold slate shadows, earthy charcoal surfaces, muted surrounding palette and restrained antique-gold/off-white reflected highlights, matching the painterly campaign artwork. NOT product photography, photoreal CGI, 3D render, game screenshot, anime or line-art. Wide LANDSCAPE 16:9 composition. Center the COMPLETE emerald with comfortable margin on all four sides; its silhouette must fit entirely inside the centered square area of this wide image, so an 800px square technical thumbnail will retain the whole gemstone. Make the gem substantial and easily readable in that square while leaving clear charcoal cloth and background around it. No severed corners or cropped point. Keep a low three-quarter still-life view that shows the broad crown and several side/pavilion facets without inventing extra gems. Exactly ONE gemstone, no diamond, gold setting, chain, jewelry mount, ring, additional objects, people, hands, faces, animals, merchant, buyer, coins, book, inscription, engraving, runes, letters, numbers, readable text, title, label, logo, watermark, border, parchment texture or map marks. Do not depict a sale or imply it remains owned by the party. The image is only a source-faithful study of the known emerald; all captions and historical sale information will be real HTML outside the image.",
+      "sourcePNG": "exec-d0eebd14-c33c-49ab-8bb6-abdf978ceb8f.png",
+      "generator": "OpenAI image generation",
+      "transparent_background": false,
+      "created": "2026-12-08",
+      "technicalExport": {
+        "master": "Full composition, no resizing, WebP quality85 effort6",
+        "detail": {
+          "left": 340,
+          "top": 0,
+          "width": 941,
+          "height": 941,
+          "outputWidth": 800,
+          "outputHeight": 800,
+          "quality": 85,
+          "effort": 6,
+          "reason": "The complete gemstone remains inside the square, with dark-cloth clearance around its silhouette; crop shifts 25px left from exact center to balance the asymmetric gem."
+        }
+      },
+      "canonChecks": [
+        "One diamond-cut green emerald, roughly two fists and about eight pounds in the establishing source; no added scale object or engraved weight.",
+        "Known Session7 gem identity and broad facets are reused from the cover without its statue, hands, temple or spell effects.",
+        "The source gem survived the statue explosion. This studio arrangement depicts no explosion or new historical scene.",
+        "Single gemstone on plain charcoal cloth; no gold setting, chain, runes, other gems, coins, merchant, holder or ownership display.",
+        "Natural externally reflected facet highlights, dark facets and a contact shadow; no aura, magical beam, sparkle star or invented power.",
+        "Historical sale to Barthen for350gp is retained in the caption; the study does not show the gem as current party inventory and identifies no properties.",
+        "No readable text, symbols, watermark, frame, people or unearned setting knowledge."
+      ],
+      "inspection": "Root and independent art-direction reviewer approved the full landscape and whole-gem square crop. Broad faceted green silhouette matches the reference. Bright reflections stay inside the gemstone without halo, rays or ambient green glow; cloth contact and shadow ground the tilted stone. No other object, owner, setting or power is depicted.",
+      "credit": "AI-generated artifact study · Interpretive appearance and arrangement",
+      "assets": [
+        {
+          "path": "/images/artifacts/great-emerald.webp",
+          "width": 1672,
+          "height": 941,
+          "bytes": 126586,
+          "sha256": "a84b2ae5b71f8a7464262aabf35ec62cf2bfabf0dbc84290c07f18ad74196b03"
+        },
+        {
+          "path": "/images/artifacts/great-emerald-detail.webp",
+          "width": 800,
+          "height": 800,
+          "bytes": 62786,
+          "sha256": "9a5de57b4fe12367774a66bf45e97bbcb548db9a9bc961903b3c6340d03520bd"
+        }
+      ],
+      "detailCrop": {
+        "left": 340,
+        "top": 0,
+        "width": 941,
+        "height": 941,
+        "outputWidth": 800,
+        "outputHeight": 800,
+        "quality": 85,
+        "effort": 6,
+        "reason": "The complete gemstone remains inside the square, with dark-cloth clearance around its silhouette; crop shifts 25px left from exact center to balance the asymmetric gem."
+      },
+      "independentReview": "Full and square views passed natural-light, grounded-contact, complete-silhouette and historical-sale review; no repair needed.",
+      "createdTimezone": "America/Chicago"
     }
   ]
 }

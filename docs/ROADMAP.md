@@ -56,12 +56,13 @@ issue stays open through final review; its older recommendations are historical.
   without covers remain readable. Dates, events, routes, source links and
   publication gates are preserved. _(Dec 2026)_
 
-- **Illustrated place exteriors** — two historical paintings on the existing
-  Umbrage Hill and Temple of Abbathor lore pages, with full views, generated-art
-  credits and exact published source scenes. The windmill predates Adabra's
+- **Illustrated place exteriors** — three paintings on the existing
+  Phandalin, Umbrage Hill and Temple of Abbathor lore pages, with full views,
+  generated-art credits and exact published source scenes. The windmill predates Adabra's
   evacuation; the canyon gate reflects the Session 5 arrival after dark.
-  Existing lore illustration metadata and responsive assets supply both, with
-  place-specific accessible labels. Prose, discovery flags and map/interior
+  Phandalin’s inn cites the first visit before the Gnomengarde journey.
+  Existing lore illustration metadata and responsive assets supply all three,
+  with place-specific accessible labels. Prose, discovery flags and map/interior
   gates remain unchanged. See [PLACE-ART.md](PLACE-ART.md). _(Dec 2026)_
 
 - **Party camp panorama** — a portrait-referenced ensemble on the Party Roster,
@@ -97,10 +98,11 @@ issue stays open through final review; its older recommendations are historical.
   [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
 
 - **Illustrated artifacts** — source-cited studies of the sending stones,
-  temple ledger and Barnaby's longsword on their existing lore/item pages,
-  with square details, full illustration links, responsive WebPs and generated
+  temple ledger, Barnaby's longsword and the great emerald on their existing
+  lore/item pages, with square details, full illustration links, responsive WebPs and generated
   art credits. Validate each published source scene and master/detail image;
-  keep the imagined appearance separate from recorded properties. See
+  keep the imagined appearance separate from recorded properties. The emerald
+  caption records its completed Session 9 sale to Barthen. See
   [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_
 
 - **Static recap covers** — withdrew the procedural motion shipped in PR #111
