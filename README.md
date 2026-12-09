@@ -530,6 +530,13 @@ immutable caching and stay out of the sitemap. There is no JavaScript gallery
 or new inventory page. Art direction, sources and generation provenance are in
 [`docs/ARTIFACT-ART.md`](docs/ARTIFACT-ART.md).
 
+The Codex index reuses the first illustration's complete master on each lore
+card. The image, category, heading and summary share one native link named by
+the heading; index artwork is decorative. Cards without art remain text-only.
+Images load lazily through the same endpoint, capped at 1440px for the stacked
+tablet layout, and printing hides them while retaining the text. Faction
+panels, alphabetical order and all existing card text and destinations remain.
+
 Character profiles accept the same `illustrations` metadata. Their scenes render
 after prose and load lazily, while the existing identity portrait stays in the
 profile card. The shared source validator and asset registry cover both lore and

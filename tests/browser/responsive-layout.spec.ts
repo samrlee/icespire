@@ -1,17 +1,94 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('narrow Codex panels fit the page and expose a complete heading hierarchy', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto('/codex/');
-  await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  expect(await page.locator('.faction-panel h2').count()).toBeGreaterThan(0);
-  for (const panel of await page.locator('.faction-panel').all()) {
-    const box = await panel.boundingBox();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+test('Codex cards preserve narrow panels, native links and complete artwork with or without JavaScript', async ({ browser, baseURL, isMobile }) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 320, height: 800 } });
+    try {
+      const page = await context.newPage();
+      await page.route('https://**', route => route.abort());
+      await page.goto(new URL('/codex/', baseURL!).href);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      expect(await page.locator('.faction-panel h2').count()).toBeGreaterThan(0);
+      for (const panel of await page.locator('.faction-panel').all()) {
+        const box = await panel.boundingBox();
+        expect(box!.x).toBeGreaterThanOrEqual(0);
+        expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+      }
+      if (!isMobile) await page.setViewportSize({ width: 1280, height: 800 });
+      const cards = page.locator('article.codex-lore-card');
+      expect(await cards.count()).toBeGreaterThan(0);
+      const headingIds: string[] = [];
+      for (const card of await cards.all()) {
+        const link = card.locator('a.codex-lore-link');
+        await expect(card.locator('a')).toHaveCount(1);
+        const heading = link.getByRole('heading', { level: 2 });
+        const id = (await heading.getAttribute('id'))!;
+        headingIds.push(id);
+        await expect(link).toHaveAttribute('aria-labelledby', id);
+        await expect(link).toHaveAccessibleName((await heading.textContent())!.trim());
+        await expect(link).toHaveAttribute('href', /^\/lore\/[^/]+\/$/);
+        await expect(link.locator('.kicker')).toContainText(/\S/);
+        for (const summary of await link.locator('.panel-body > p').all()) {
+          await expect(summary).toBeVisible();
+          await expect(summary).toContainText(/\S/);
+        }
+        const image = link.locator(':scope > img.codex-lore-image');
+        if (await image.count()) {
+          await expect(image).toHaveAttribute('alt', '');
+          await expect(image).toHaveAttribute('loading', 'lazy');
+          await expect(image).toHaveAttribute('fetchpriority', 'auto');
+          await expect(image).toHaveAttribute('width', /^\d+$/);
+          await expect(image).toHaveAttribute('height', /^\d+$/);
+          await expect(image).toHaveAttribute('sizes', /\S/);
+          const candidates = (await image.getAttribute('srcset'))!.split(',').map(candidate => new URL(candidate.trim().split(/\s+/)[0], baseURL!).href);
+          await image.scrollIntoViewIfNeeded();
+          let art!: { width: number; height: number; ratio: number; source: string };
+          await expect.poll(async () => {
+            const loaded = await image.evaluate((element: HTMLImageElement) => {
+              if (!element.complete || !element.naturalWidth || !element.naturalHeight) return null;
+              const box = element.getBoundingClientRect();
+              return { width: box.width, height: box.height, ratio: element.naturalWidth / element.naturalHeight, source: element.currentSrc };
+            });
+            if (!loaded) return false;
+            art = loaded;
+            return true;
+          }).toBe(true);
+          expect(art.source).toContain('/lore-illustrations/');
+          expect(candidates).toContain(art.source);
+          expect(Math.abs(art.height - art.width / art.ratio)).toBeLessThan(2);
+          const imageBox = (await image.boundingBox())!;
+          const copyBox = (await link.locator('.codex-lore-copy').boundingBox())!;
+          expect(imageBox.y + imageBox.height).toBeLessThanOrEqual(copyBox.y + 1);
+        }
+      }
+      expect(new Set(headingIds).size).toBe(await cards.count());
+      expect(await cards.locator('.panel-body > p').count()).toBeGreaterThan(0);
+      const note = cards.filter({ has: page.locator('a[href="/lore/final-offering-note/"]') });
+      await expect(note.locator('img')).toHaveCount(1);
+      const fallback = cards.filter({ has: page.locator('a[href="/lore/trivial-trail-temple/"]') });
+      await expect(fallback).toHaveCount(1);
+      await expect(fallback.locator('img')).toHaveCount(0);
+      await expect(fallback.locator('.codex-lore-copy')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(isMobile ? 320 : 1280);
+      const grid = page.locator('.codex-grid');
+      const screenText = await grid.innerText();
+      await page.emulateMedia({ media: 'print' });
+      for (const image of await cards.locator('.codex-lore-image').all()) await expect(image).toBeHidden();
+      for (const copy of await cards.locator('.codex-lore-copy').all()) await expect(copy).toBeVisible();
+      expect(await grid.innerText()).toBe(screenText);
+      await page.emulateMedia({ media: 'screen' });
+      const destination = javaScriptEnabled ? note.locator('a.codex-lore-link') : fallback.locator('a.codex-lore-link');
+      const href = (await destination.getAttribute('href'))!;
+      if (javaScriptEnabled) await destination.locator('img').click();
+      else {
+        await destination.focus();
+        await page.keyboard.press('Enter');
+      }
+      await expect(page).toHaveURL(new URL(href, baseURL!).href);
+    } finally { await context.close(); }
   }
 });
 

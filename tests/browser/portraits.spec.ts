@@ -301,12 +301,12 @@ test('illustrated lore has responsive static artwork, full images and cited reca
   for (const [route, count, sourceSession] of [
     ['/lore/magic-item-haul/', 3, undefined], ['/lore/abbathor-ledger/', 1, undefined],
     ['/lore/umbrage-hill/', 1, 7], ['/lore/temple-of-abbathor/', 1, 5],
-    ['/lore/phandalin/', 1, 1],
+    ['/lore/phandalin/', 1, 1], ['/lore/final-offering-note/', 1, 7],
   ] as const) {
     await page.goto(route);
     const gallery = page.locator('.lore-illustration-gallery');
     await expect(gallery.locator('.lore-illustration')).toHaveCount(count);
-    if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
+    if (sourceSession !== undefined && route !== '/lore/final-offering-note/') await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
     await expect(gallery.locator('video, canvas, .living-session-cover, button')).toHaveCount(0);
     for (const figure of await gallery.locator('.lore-illustration').all()) {
       const image = figure.locator('.lore-illustration-image');
@@ -326,6 +326,7 @@ test('illustrated lore has responsive static artwork, full images and cited reca
       await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', /\/sessions\/session-\d+\/#scene-/);
       if (sourceSession !== undefined) await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', new RegExp(`^/sessions/session-${sourceSession}/#scene-`));
       if (route === '/lore/phandalin/') await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', '/sessions/session-1/#scene-sbb71839c09');
+      if (route === '/lore/final-offering-note/') await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', '/sessions/session-7/#scene-s5100d73fb7');
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const source = gallery.locator('.lore-illustration-source').first();
@@ -343,13 +344,13 @@ test('illustrated lore remains usable without JavaScript', async ({ browser }) =
     await page.route('https://**', route => route.abort());
     for (const [route, count, sourceSession] of [
       ['/lore/magic-item-haul/', 3, undefined], ['/lore/umbrage-hill/', 1, 7], ['/lore/temple-of-abbathor/', 1, 5],
-      ['/lore/phandalin/', 1, 1],
+      ['/lore/phandalin/', 1, 1], ['/lore/final-offering-note/', 1, 7],
     ] as const) {
       await page.goto(`http://127.0.0.1:4322${route}`);
       const gallery = page.locator('.lore-illustration-gallery');
       await expect(gallery).toBeVisible();
       await expect(gallery.locator('.lore-illustration')).toHaveCount(count);
-      if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
+      if (sourceSession !== undefined && route !== '/lore/final-offering-note/') await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
       for (const image of await gallery.locator('.lore-illustration-image').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
@@ -358,6 +359,7 @@ test('illustrated lore remains usable without JavaScript', async ({ browser }) =
       const href = (await source.getAttribute('href'))!;
       if (sourceSession !== undefined) expect(href).toMatch(new RegExp(`^/sessions/session-${sourceSession}/#scene-`));
       if (route === '/lore/phandalin/') expect(href).toBe('/sessions/session-1/#scene-sbb71839c09');
+      if (route === '/lore/final-offering-note/') expect(href).toBe('/sessions/session-7/#scene-s5100d73fb7');
       await source.click();
       await expect(page).toHaveURL(new RegExp(`${href}$`));
       await expect(page.locator(`[id="${new URL(href, page.url()).hash.slice(1)}"]`)).toHaveCount(1);

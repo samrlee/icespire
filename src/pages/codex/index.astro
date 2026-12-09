@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FactionPanel from '../../components/FactionPanel.astro';
+import LoreIllustrationImage from '../../components/LoreIllustrationImage.astro';
 import { url } from '../../utils/url';
 
 const factions = (await getCollection('factions')).sort((a, b) =>
@@ -35,14 +36,32 @@ const lore = (await getCollection('lore')).sort((a, b) =>
         </div>
         <div class="codex-col">
           {lore.map((entry) => (
-            <FactionPanel
-              title={entry.data.title}
-              kicker={entry.data.category}
-              variant="sidebar"
-              href={url(`/lore/${entry.id}/`)}
-            >
-              {entry.data.summary && <p>{entry.data.summary}</p>}
-            </FactionPanel>
+            <article class="faction-panel sidebar codex-lore-card">
+              <a
+                class="codex-lore-link"
+                href={url(`/lore/${entry.id}/`)}
+                aria-labelledby={`codex-lore-${entry.id}`}
+              >
+                {entry.data.illustrations[0] && (
+                  <LoreIllustrationImage
+                    class="codex-lore-image"
+                    src={entry.data.illustrations[0].image}
+                    alt=""
+                    sizes="(max-width: 640px) calc(100vw - 34px), (max-width: 800px) calc(100vw - 66px), (max-width: 1120px) calc((100vw - 102px) / 3), 339.34px"
+                    maximum={1440}
+                    loading="lazy"
+                    fetchpriority="auto"
+                  />
+                )}
+                <div class="codex-lore-copy">
+                  <div class="kicker">{entry.data.category}</div>
+                  <h2 id={`codex-lore-${entry.id}`}>{entry.data.title}</h2>
+                  <div class="panel-body">
+                    {entry.data.summary && <p>{entry.data.summary}</p>}
+                  </div>
+                </div>
+              </a>
+            </article>
           ))}
         </div>
       </div>

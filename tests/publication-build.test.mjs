@@ -408,11 +408,11 @@ test('production publication across assembled routes, indexes, maps and navigati
         hashes.set(name, createHash('sha256').update(bytes).digest('hex').slice(0, 16));
       }
       const advertised = new Map();
-      const imagesIn = page => {
+      const imagesIn = (page, className = 'lore-illustration-image') => {
         const images = [];
         const walk = node => {
           const attrs = Object.fromEntries((node.attrs ?? []).map(attr => [attr.name, attr.value]));
-          if (node.tagName === 'img' && attrs.class?.split(' ').includes('lore-illustration-image')) images.push(attrs);
+          if (node.tagName === 'img' && attrs.class?.split(' ').includes(className)) images.push(attrs);
           for (const child of node.childNodes ?? []) walk(child);
         };
         walk(parse(page));
@@ -441,6 +441,56 @@ test('production publication across assembled routes, indexes, maps and navigati
             const [href, descriptor] = candidate.split(' ');
             advertised.set(href, Number(descriptor.slice(0, -1)));
           }
+        }
+      }
+      const codex = await html('codex/index.html');
+      const attrsOf = node => Object.fromEntries((node.attrs ?? []).map(attr => [attr.name, attr.value]));
+      const textOf = node => node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(textOf).join('');
+      const cards = [];
+      const walkCards = node => {
+        if (node.tagName === 'article' && attrsOf(node).class?.split(' ').includes('codex-lore-card')) cards.push(node);
+        for (const child of node.childNodes ?? []) walkCards(child);
+      };
+      walkCards(parse(codex));
+      const titles = [];
+      for (const card of cards) {
+        const links = card.childNodes.filter(node => node.tagName === 'a');
+        assert.equal(links.length, 1, 'each Codex lore card keeps one native link');
+        const copy = links[0].childNodes.find(node => attrsOf(node).class?.split(' ').includes('codex-lore-copy'));
+        const heading = copy.childNodes.find(node => node.tagName === 'h2');
+        assert.equal(attrsOf(links[0])['aria-labelledby'], attrsOf(heading).id, 'the card link is named by its unique title');
+        titles.push(textOf(heading).trim());
+      }
+      assert.deepEqual(titles, [...titles].sort((a, b) => a.localeCompare(b)), 'Codex lore stays sorted by title');
+      for (const [id, title, hasArt] of [
+        [`${prefix}-illustrated`, 'PUBLICATION_ILLUSTRATED_LORE', true],
+        [`${prefix}-illustrated-single`, 'PUBLICATION_SINGLE_ILLUSTRATION', true],
+        [a.id, `Report about ${a.name}`, false],
+      ]) {
+        const card = cards.find(card => card.childNodes.some(node => node.tagName === 'a' && attrsOf(node).href === `/lore/${id}/`));
+        assert.ok(card, `${id} remains a native Codex destination`);
+        const link = card.childNodes.find(node => node.tagName === 'a');
+        assert.equal(attrsOf(link)['aria-labelledby'], `codex-lore-${id}`);
+        assert.ok(textOf(link).includes(title));
+        assert.ok(textOf(link).includes('general'), 'default category remains readable without artwork');
+        const cardImages = link.childNodes.filter(node => node.tagName === 'img').map(attrsOf);
+        assert.equal(cardImages.length, hasArt ? 1 : 0, 'coverless lore keeps its text-only card');
+        if (hasArt) {
+          assert.ok(cardImages[0].src.includes(hashes.get('master')), 'Codex cards display the complete first master, even when a detail crop exists');
+          assert.ok(cardImages[0].srcset.split(', ').every(candidate => candidate.includes(`/lore-illustrations/${hashes.get('master')}-`)), 'responsive Codex candidates also use the complete master');
+          assert.deepEqual([Number(cardImages[0].width), Number(cardImages[0].height)], [800, 450]);
+        }
+      }
+      for (const image of imagesIn(codex, 'codex-lore-image')) {
+        assert.equal(image.alt, '', 'Codex artwork is decorative beside its named lore link');
+        assert.equal(image.loading, 'lazy');
+        assert.equal(image.fetchpriority, 'auto');
+        assert.ok(image.width && image.height && image.sizes && image.srcset);
+        for (const candidate of image.srcset.split(', ')) {
+          const [href, descriptor] = candidate.split(' ');
+          const width = Number(descriptor.slice(0, -1));
+          assert.ok(width <= 1440, 'Codex variants are capped at their intended card size');
+          advertised.set(href, width);
         }
       }
       assert.ok(advertised.size > 0);

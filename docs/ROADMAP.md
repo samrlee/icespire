@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated Codex** — lore cards reuse each entry's first painting as a
+  complete landscape, with one native link around the image and existing
+  category, heading and summary. Text-only fallbacks, alphabetical order,
+  faction panels and destinations remain. Art is lazy, responsive and hidden
+  in print. A source-cited study of the Final Offering Note accompanies its
+  original readable quote and leaves its author unknown. _(Dec 2026)_
+
 - **Illustrated timeline** — existing recap paintings now mark each chapter
   on the chronological spine. One native link groups the complete landscape
   with its session heading, date and summary; desktop columns stack on phones
@@ -98,9 +105,10 @@ issue stays open through final review; its older recommendations are historical.
   [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
 
 - **Illustrated artifacts** — source-cited studies of the sending stones,
-  temple ledger, Barnaby's longsword and the great emerald on their existing
-  lore/item pages, with square details, full illustration links, responsive WebPs and generated
-  art credits. Validate each published source scene and master/detail image;
+  temple ledger, Barnaby's longsword, the great emerald and final offering note
+  on their existing lore/item pages, with full illustration links, responsive
+  WebPs and generated art credits. The first four studies also have square
+  details. Validate each published source scene and master/detail image;
   keep the imagined appearance separate from recorded properties. The emerald
   caption records its completed Session 9 sale to Barthen. See
   [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_
