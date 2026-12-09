@@ -49,6 +49,13 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated timeline** — existing recap paintings now mark each chapter
+  on the chronological spine. One native link groups the complete landscape
+  with its session heading, date and summary; desktop columns stack on phones
+  and tablets. Later art loads lazily, print keeps the text, and sessions
+  without covers remain readable. Dates, events, routes, source links and
+  publication gates are preserved. _(Dec 2026)_
+
 - **Illustrated place exteriors** — two historical paintings on the existing
   Umbrage Hill and Temple of Abbathor lore pages, with full views, generated-art
   credits and exact published source scenes. The windmill predates Adabra's

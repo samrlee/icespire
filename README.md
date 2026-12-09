@@ -476,6 +476,15 @@ recap title. Covers are hidden when printing. Recaps without art retain the
 text-only layout and original social card. Static public source files are not
 confidential: keep unapproved/spoiler originals outside `public/` and Git.
 
+The timeline reuses these paintings as illustrated chapter headers in ascending
+session order. Each full landscape shares one native recap link with its date,
+heading and summary; artwork is decorative beside the linked title. Headers
+use a small image column on desktop and stack on phones and tablets. Only the
+first chapter's art loads eagerly; later images load lazily through the same
+responsive endpoint, capped at 1200px. Printing hides the artwork and keeps the
+text. Sessions without art retain a text-only header, and draft sessions remain
+absent from the timeline.
+
 All recap covers are static, including the full-page art for Sessions 0–10.
 The original still assets, captions, responsive variants and Open Graph previews
 are unchanged. The animation runtime and footer **Animate scene details**

@@ -7,8 +7,9 @@ static. Three artifact studies, the first two character moments and the first
 three-panel comic merged in PRs #112, #113 and #114; the party panorama merged
 in PR #121. The character series is complete across all seven profiles after
 PRs #123 and #124. The second Session 8 comic strip, showing the third window
-boost, merged in PR #125. This change adds two historical exterior studies on
-existing place lore pages, reusing the same illustration pipeline. This plan
+boost, merged in PR #125. Two historical exterior studies on existing place
+lore pages merged in PR #126. The timeline now reuses the published recap
+paintings as illustrated chapter headers. This plan
 builds on the painterly recap covers in
 [SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
 rejected and closed without shipping. Animation and video are deferred;
@@ -202,6 +203,14 @@ native playback, a poster, captions for speech and meaningful sound, and an
 HTML transcript. Keep the recap's still cover and readable prose available.
 
 ## Shared production checklist
+
+The timeline uses the existing cover assets in chronological order, with a
+full landscape beside each session's linked heading and summary on desktop,
+stacked above them on smaller screens. It adds no new artwork or campaign
+facts. Dates, journey events, scene links and visited-place links retain their
+existing sources and gates. Only the first chapter's artwork loads eagerly;
+later images are lazy and printing keeps the text without the art. Coverless
+sessions retain a text-only header. Animation and video remain deferred.
 
 - Attach a published recap/scene to each depicted event. Distinguish literal
   moments, reported events and clearly labeled symbolic/ensemble illustrations.

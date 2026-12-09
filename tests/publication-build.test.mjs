@@ -282,8 +282,12 @@ test('production publication across assembled routes, indexes, maps and navigati
     await t.test('covers generate responsive published images, retain dimensions and preserve optional-art fallbacks', async () => {
       assert.ok(!sitemap.includes('/session-covers/'));
       const sources = new Map();
+      const timelineChapters = [];
+      const attrsOf = node => Object.fromEntries((node.attrs ?? []).map(attr => [attr.name, attr.value]));
+      const textOf = node => node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(textOf).join('');
       const walk = (node, images) => {
-        const attrs = Object.fromEntries((node.attrs ?? []).map(attr => [attr.name, attr.value]));
+        const attrs = attrsOf(node);
+        if (node.tagName === 'a' && attrs.class?.split(' ').includes('tl-chapter')) timelineChapters.push({ node, attrs });
         if (node.tagName === 'img' && attrs.src?.startsWith('/session-covers/')) {
           assert.ok(attrs.width && attrs.height && attrs.sizes, 'cover reserves dimensions and declares display size');
           images?.push(attrs);
@@ -294,6 +298,14 @@ test('production publication across assembled routes, indexes, maps and navigati
         }
         for (const child of node.childNodes ?? []) walk(child, images);
       };
+      walk(parse(timeline));
+      const timelineNumbers = timelineChapters.map(chapter => Number(chapter.attrs['aria-labelledby'].replace('timeline-session-', '')));
+      assert.ok(timelineNumbers.every(Number.isFinite), 'timeline chapter names identify session headings');
+      assert.deepEqual(timelineNumbers, [...timelineNumbers].sort((a, b) => a - b), 'timeline chapters stay chronological');
+      for (const draft of drafts) assert.ok(!timelineNumbers.includes(draft.number), 'drafts have no timeline chapter');
+      const firstChapterImage = timelineChapters[0].node.childNodes.find(node => node.tagName === 'img');
+      assert.equal(attrsOf(firstChapterImage).loading, 'eager');
+      assert.equal(attrsOf(firstChapterImage).fetchpriority, 'high');
       for (const session of published.slice(0, 2)) {
         const page = await html(`sessions/${session.id}/index.html`);
         assert.ok(page.includes(`alt="PUBLICATION_COVER_ALT_${session.number}"`));
@@ -305,6 +317,23 @@ test('production publication across assembled routes, indexes, maps and navigati
         const generated = files.filter(file => file.includes(`/session-covers/${hash}-`));
         assert.ok(generated.length > 0, 'published artwork emits responsive routes');
         const original = await sharp(image).metadata();
+        const chapter = timelineChapters.find(chapter => chapter.attrs.href === `/sessions/${session.id}/`);
+        assert.ok(chapter, `published Session ${session.number} has a native timeline chapter link`);
+        const headerImage = chapter.node.childNodes.find(node => node.tagName === 'img');
+        assert.ok(headerImage, `Session ${session.number} retains its timeline artwork`);
+        const headerAttrs = attrsOf(headerImage);
+        assert.ok(headerAttrs.class.split(' ').includes('tl-chapter-cover'));
+        assert.equal(headerAttrs.alt, '', 'chapter artwork is decorative beside its named recap link');
+        assert.equal(Number(headerAttrs.width), original.width);
+        assert.equal(Number(headerAttrs.height), original.height);
+        assert.equal(headerAttrs.loading, 'lazy');
+        assert.equal(headerAttrs.fetchpriority, 'auto');
+        assert.ok(headerAttrs.src.startsWith(`/session-covers/${hash}-`), 'timeline fallback source matches its recap artwork');
+        for (const candidate of headerAttrs.srcset.split(', ')) {
+          const [href, width] = candidate.split(' ');
+          assert.ok(href.startsWith(`/session-covers/${hash}-`), 'timeline artwork belongs to the matching published recap');
+          assert.ok(Number(width.slice(0, -1)) <= Math.min(1200, original.width), 'timeline artwork is capped without enlarging small sources');
+        }
         for (const file of generated) {
           const variant = await sharp(await readFile(file)).metadata();
           assert.ok(variant.width <= original.width, 'small source artwork is not enlarged');
@@ -322,6 +351,20 @@ test('production publication across assembled routes, indexes, maps and navigati
           if (social.data[i + 1] > social.data[i] + 20 && social.data[i + 1] > social.data[i + 2] + 20) artPixels++;
         }
         assert.ok(artPixels > social.info.width * social.info.height / 10, 'social preview contains its session artwork');
+      }
+      for (const session of published) {
+        const chapter = timelineChapters.find(chapter => chapter.attrs.href === `/sessions/${session.id}/`);
+        assert.ok(chapter, `Session ${session.number} remains linked with or without artwork`);
+        const headingId = `timeline-session-${session.number}`;
+        assert.equal(chapter.attrs['aria-labelledby'], headingId);
+        const copy = chapter.node.childNodes.find(node => attrsOf(node).class?.split(' ').includes('tl-chapter-copy'));
+        assert.ok(copy, 'timeline chapter retains its text equivalent');
+        const heading = copy.childNodes.find(node => node.tagName === 'h2');
+        assert.equal(attrsOf(heading).id, headingId);
+        assert.ok(textOf(heading).includes(`Publication fixture ${session.number}`));
+        assert.ok(textOf(copy).includes('September 19, 2026'));
+        assert.ok(textOf(copy).includes(session.body.split('\n').at(-1)));
+        if (session === published.at(-1)) assert.ok(!chapter.node.childNodes.some(node => node.tagName === 'img'), 'a coverless recap keeps a native text-only chapter link');
       }
       for (let number = 0; number <= 10; number++) {
         const page = await html(`sessions/session-${number}/index.html`);

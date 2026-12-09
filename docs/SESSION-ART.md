@@ -53,6 +53,16 @@ identifies the art's provenance. Credit stays separate from the narrative.
 The responsive component, public-source validation, derived variants and social
 card behavior are documented in the README's **Recap artwork** section.
 
+The chronological timeline also reuses each available painting as a decorative
+chapter image. Its complete landscape sits beside the linked session heading
+on desktop and above it on phones and tablets. The image, date, heading and
+summary share one native recap link; all journey events, routes and scene
+citations remain available below. The first chapter's cover loads eagerly and
+later covers lazily, using the existing responsive variants capped at 1200px.
+Printing hides the art and retains the text; coverless sessions need no
+placeholder. No new artwork, frontmatter or campaign facts are added for this
+presentation.
+
 Before adding a cover, inspect the full generated image against the recap,
 including backgrounds, visible characters, creature counts, ownership and
 knowledge boundaries. Then inspect its desktop card, phone crop, full recap and
