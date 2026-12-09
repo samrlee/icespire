@@ -196,6 +196,58 @@
       },
       "independentReview": "Full and square views passed natural-light, grounded-contact, complete-silhouette and historical-sale review; no repair needed.",
       "createdTimezone": "America/Chicago"
+    },
+    {
+      "id": "final-offering-note",
+      "profile": "final-offering-note",
+      "title": "The final offering note",
+      "created": "2026-12-08",
+      "createdTimezone": "America/Chicago",
+      "generator": "OpenAI image generation",
+      "image": "/images/artifacts/final-offering-note.webp",
+      "alt": "A partly unfolded sheet with soft lines of ink rests on dark slate.",
+      "caption": "The note in the last offering chest called for offerings to Abbathor to cease. Its author is unknown.",
+      "credit": "AI-generated artifact study · Interpretive appearance and arrangement",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s5100d73fb7",
+      "sourceFiles": [
+        "src/content/lore/final-offering-note.md",
+        "src/content/sessions/session-7.md",
+        "docs/ARTIFACT-ART.md"
+      ],
+      "references": [],
+      "inspectedReferences": [
+        "public/images/artifacts/temple-ledger.webp"
+      ],
+      "referenceInspection": "Inspected the existing temple ledger master for tactile oil paint, paper, slate and restrained lighting. No image was supplied to the generator for this new standalone study.",
+      "prompt": "Create a NEW standalone wide LANDSCAPE 16:9 traditional oil painting for an established fantasy campaign website: one quiet isolated document object study, beautifully observed tactile paper and slate, visible controlled brushwork, cold slate-gray and charcoal shadows, subdued off-white paper, a little restrained naturally warm reflected light. Mature painterly narrative illustration, not a photograph, CGI, vector art, a game screenshot, parchment webpage background or graphic design. No frame or border. Full composition will be displayed on phones; keep the complete document comfortably inside every edge with generous quiet dark background around it.\n\nPaint EXACTLY ONE thin loose rectangular sheet of plain off-white/gray paper, naturally folded in quarters and now mostly unfolded, lying at a gentle oblique angle on an otherwise plain dark neutral slate surface. It is one continuous sheet, not a stack, envelope, scroll, book, notebook, bound ledger or multiple pages. Natural cross creases and a very slight lift along one folded section show that it was folded before; all four paper edges and corners remain visible and intact. Paper is ordinary and unadorned, gently worn through handling but NOT burned, torn, crumbling, shredded or theatrically ancient. No missing fragments or obscured portion. Keep the surface broad, tactile and quietly believable.\n\nAcross part of the open sheet, paint a FEW soft horizontal impressions of ordinary fluid pen handwriting, natural dark gray-brown ink. They should read visually as lines of an ordinary handwritten message whose words are not legible because of the loose oil brushwork and viewing scale. The message is NOT physically erased, crossed out, censored, scratched off, washed away or damaged. Do not create angular runes, Dwarvish glyphs, mystical writing, pictograms or invented visible symbols. Do not make any word, letter sequence, numeral, heading, quotation, translation, signature, initial, date or author identification readable. Avoid the appearance of an accounting table: no columns, rules, diagrams or totals. This is an unsigned note written in Common, unlike the older Dwarvish ledger; the website will keep its exact known text in normal HTML beside the painting, not inside generated lettering.\n\nUse a neutral studio-like arrangement only: softly brushed slate continues to all sides, with no room, desk edge, cave, temple architecture, shrine or geographical backdrop. No additional papers, coins, chest, gem, key, quill, pen, inkpot, wax, seal, ribbon, pendant, deity emblem, scroll roller, hand, person, animal, candle, plant or ownership clue. No glow, beams, magical effect, smoke, blood, burning, dramatic storm light, readable writing anywhere else, logo or watermark. The painting illustrates the physical idea of the folded note only; it must not invent its author, date, writing place, current holder or magical properties. Restrained soft natural side light makes the folds and paper fibers visible, with believable contact shadows and a still, simple composition.",
+      "sourcePNG": "exec-5ae47831-b60f-4d2e-a45f-fa22533d89a3.png",
+      "transparent_background": false,
+      "export": {
+        "format": "webp",
+        "quality": 85,
+        "effort": 6,
+        "resize": "none",
+        "crop": "none",
+        "detailImage": "none; page and Codex use the full landscape"
+      },
+      "asset": {
+        "path": "/images/artifacts/final-offering-note.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 123824,
+        "sha256": "8fe573fd7acac89ac236fbe051862cd2441bee408505c155f2543d9c2b2df8e5"
+      },
+      "canonChecks": [
+        "One loose sheet with natural fold creases matches the folded note found with coin in the Session 7 alcove chest; the neutral object study does not reenact that location.",
+        "Ordinary fluid ink impressions suggest Common writing; no Dwarvish runes, readable transcription, title, date, signature, initials, seal or deity emblem.",
+        "The exact established quotation remains real HTML in the original lore page, not generated text inside the image.",
+        "Paper is intact and partly unfolded, without invented erasure, damage, censorship, binding, scroll form or extra pages.",
+        "No chest, coins, emerald, key, quill, inkpot, hand, candle, owner clue, new room, author identity or magical property.",
+        "Slate arrangement, paper appearance, lighting and handwriting shapes are interpretive; no current holder, writing place or date is established."
+      ],
+      "inspection": "Producing agent and independent art-direction reviewer inspected the full-size proof. One intact continuous loose sheet has complete edges and natural cross creases, with one gently lifted section, ample neutral slate and soft natural light. Ink reads as ordinary cursive-like painterly impressions without a coherent phrase, name, date, translation or rune alphabet. There are no censorship or erasure cues, extra props, seals, identifying marks, interiors, figures or glow. Approved without repair.",
+      "independentReview": "Passed on the first proof: ordinary unreadable painterly writing, one intact continuous folded sheet, complete silhouette and neutral slate, with no added author/owner/location clue or extra prop. No repair needed."
     }
   ]
 }

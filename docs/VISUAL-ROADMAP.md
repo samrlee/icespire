@@ -10,8 +10,9 @@ PRs #123 and #124. The second Session 8 comic strip, showing the third window
 boost, merged in PR #125. Two historical exterior studies on existing place
 lore pages merged in PR #126. The timeline reuses the published recap
 paintings as illustrated chapter headers after PR #127. A daylight study of
-Phandalin’s inn and an isolated great-emerald study extend the existing place
-and artifact series. This plan
+Phandalin’s inn and an isolated great-emerald study extended the existing place
+and artifact series in PR #128. The Final Offering Note now has its own study,
+and the Codex index reuses existing paintings on its lore cards. This plan
 builds on the painterly recap covers in
 [SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
 rejected and closed without shipping. Animation and video are deferred;
@@ -55,7 +56,7 @@ visual review.
 
 ## 2. Illustrated artifacts
 
-Four studies are implemented on the existing item and ledger pages.
+Five studies are implemented on existing item and document pages.
 [ARTIFACT-ART.md](ARTIFACT-ART.md) records the inspected assets, source boundaries
 and detail crops. The first character moments are merged as Phase 3.
 
@@ -79,6 +80,13 @@ caption records Thom’s Session 9 sale to Barthen for 350 gp, with the sale
 scene as its citation. The isolated arrangement is interpretive and adds no
 glow, identified property or claim that Thom still carries it. Both the
 landscape and square detail retain the complete stone.
+
+The Final Offering Note's study shows one loose, partly unfolded sheet on
+neutral slate. Its soft ink impressions remain indistinct in the painting;
+the exact Common wording stays readable in the original page text. No seal,
+signature, date, rune or other invented clue identifies its unknown author.
+The cited source is Session 7, `scene-s5100d73fb7`; the studio arrangement
+adds no location, owner or historical scene.
 
 **Website placement:** add illustrations to the existing item/lore entries or
 source recap at useful reading points. This is not a new treasury or ownership
@@ -213,6 +221,14 @@ native playback, a poster, captions for speech and meaningful sound, and an
 HTML transcript. Keep the recap's still cover and readable prose available.
 
 ## Shared production checklist
+
+The Codex index uses each lore entry's first full master as a decorative
+landscape beside its existing text. One heading-named native link contains
+the image, category, title and summary. Factions, card order and destinations
+stay intact; entries without art remain text-only. Index art loads lazily,
+uses responsive variants capped at 1440px for stacked tablets and disappears
+in print while all text remains. No new facts, schema or runtime are added
+for this presentation.
 
 The timeline uses the existing cover assets in chronological order, with a
 full landscape beside each session's linked heading and summary on desktop,
