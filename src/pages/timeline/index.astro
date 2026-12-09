@@ -5,6 +5,7 @@ import { url } from '../../utils/url';
 import { isSessionPublished } from '../../lib/session-publication';
 import { isMapLocationPublished } from '../../lib/map-publication';
 import { recapScenes } from '../../lib/recap-scenes';
+import SessionCover from '../../components/SessionCover.astro';
 
 // The timeline threads every session — and every event pinned to a location —
 // into a single chronological spine. The map paints where the story went; this
@@ -54,6 +55,8 @@ const nodes = sessions.map((session) => {
       year: 'numeric',
     }),
     summary: session.data.summary,
+    cover: session.data.cover,
+    headingId: `timeline-session-${session.data.sessionNumber}`,
     recapHref: url(`/sessions/${session.id}/`),
     scenes: recapScenes(session.body ?? '').map(scene => ({ label: scene.label, href: url(`/sessions/${session.id}/#${scene.id}`) })),
     encounters: session.data.encounters.map((e) => ({ name: e.name, image: url(e.image) })),
@@ -75,6 +78,7 @@ const nodes = sessions.map((session) => {
 
 const eventCount = nodes.reduce((sum, n) => sum + n.events.length, 0);
 const latestNumber = nodes.length ? nodes[nodes.length - 1].number : 0;
+const firstNumber = nodes[0]?.number;
 ---
 
 <Base
@@ -97,14 +101,27 @@ const latestNumber = nodes.length ? nodes[nodes.length - 1].number : 0;
       <ol class="timeline">
         {nodes.map((node) => (
           <li class:list={['tl-node', { latest: node.number === latestNumber }]}>
-            <div class="tl-date">{node.dateStr}</div>
-            <h2 class="tl-session">
-              <a href={node.recapHref}>
-                <span class="tl-session-num">Session {node.number}</span>
-                <span class="tl-session-title">{node.title}</span>
-              </a>
-            </h2>
-            {node.summary && <p class="tl-summary">{node.summary}</p>}
+            <a class:list={['tl-chapter', { 'with-cover': node.cover }]} href={node.recapHref} aria-labelledby={node.headingId}>
+              {node.cover && (
+                <SessionCover
+                  class="tl-chapter-cover"
+                  src={node.cover.image}
+                  alt=""
+                  sizes="(max-width: 640px) calc(100vw - 58px), (max-width: 800px) calc(100vw - 98px), 340px"
+                  maximum={1200}
+                  loading={node.number === firstNumber ? 'eager' : 'lazy'}
+                  fetchpriority={node.number === firstNumber ? 'high' : 'auto'}
+                />
+              )}
+              <div class="tl-chapter-copy">
+                <div class="tl-date">{node.dateStr}</div>
+                <h2 class="tl-session" id={node.headingId}>
+                  <span class="tl-session-num">Session {node.number}</span>
+                  <span class="tl-session-title">{node.title}</span>
+                </h2>
+                {node.summary && <p class="tl-summary">{node.summary}</p>}
+              </div>
+            </a>
             {node.scenes.length > 1 && <details><summary>Recap parts</summary><nav class="recap-scenes" aria-label={`Parts of Session ${node.number}`}>{node.scenes.map(scene => <a href={scene.href}>{scene.label}</a>)}</nav></details>}
 
             {node.stops.length > 0 && (

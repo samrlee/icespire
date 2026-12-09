@@ -130,3 +130,71 @@ test('the region overview keeps neighboring place names legible on phones', asyn
     }
   }
 });
+
+test('timeline chapters keep ordered, accessible recap links and full paintings on screen and in print', async ({ browser, baseURL, isMobile }) => {
+  const viewport = { width: isMobile ? 320 : 1280, height: 800 };
+  for (const javaScriptEnabled of [true, false]) {
+    const context = await browser.newContext({ javaScriptEnabled, viewport });
+    try {
+      const page = await context.newPage();
+      await page.route('https://**', route => route.abort());
+      await page.goto(new URL('/timeline/', baseURL!).href);
+      await page.evaluate(() => document.fonts.ready);
+      const timeline = page.locator('ol.timeline');
+      const chapters = timeline.locator(':scope > .tl-node');
+      const numbers = await chapters.locator('.tl-session-num').evaluateAll(elements => elements.map(element => Number(element.textContent!.match(/\d+/)![0])));
+      expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+      expect(new Set(numbers).size).toBe(numbers.length);
+      expect(numbers).toEqual(expect.arrayContaining(Array.from({ length: 11 }, (_, number) => number)));
+      for (const [index, chapter] of (await chapters.all()).entries()) {
+        const header = chapter.locator(':scope > a.tl-chapter');
+        await expect(header).toHaveCount(1);
+        const heading = header.getByRole('heading', { level: 2 });
+        await expect(heading).toHaveCount(1);
+        const title = (await heading.locator('.tl-session-num, .tl-session-title').allTextContents()).join(' ').replace(/\s+/g, ' ').trim();
+        await expect(header).toHaveAccessibleName(title);
+        await expect(header).toHaveAttribute('aria-labelledby', (await heading.getAttribute('id'))!);
+        await expect(header.locator('.tl-date')).toContainText(/\S/);
+        const href = (await header.getAttribute('href'))!;
+        await expect(chapter.locator('.tl-more a')).toHaveAttribute('href', href);
+        const image = header.locator(':scope > img.tl-chapter-cover');
+        if (numbers[index] <= 10) {
+          await expect(header).toHaveAttribute('href', `/sessions/session-${numbers[index]}/`);
+          await expect(image).toHaveCount(1);
+        }
+        if (await image.count()) {
+          await expect(image).toHaveAttribute('alt', '');
+          await expect(image).toHaveAttribute('loading', index === 0 ? 'eager' : 'lazy');
+          await expect(image).toHaveAttribute('fetchpriority', index === 0 ? 'high' : 'auto');
+          await expect(image).toHaveAttribute('width', /^\d+$/);
+          await expect(image).toHaveAttribute('height', /^\d+$/);
+          await expect(image).toHaveAttribute('srcset', /\/session-covers\/.+ \d+w/);
+          await expect(image).toHaveAttribute('sizes', /\S/);
+          await image.scrollIntoViewIfNeeded();
+          const art = await image.evaluate(async (element: HTMLImageElement) => {
+            await element.decode();
+            const box = element.getBoundingClientRect();
+            return { width: box.width, height: box.height, ratio: element.naturalWidth / element.naturalHeight, source: element.currentSrc };
+          });
+          expect(art.source).toContain('/session-covers/');
+          expect(Math.abs(art.height - art.width / art.ratio)).toBeLessThan(2);
+          const imageBox = (await image.boundingBox())!;
+          const copyBox = (await header.locator('.tl-chapter-copy').boundingBox())!;
+          if (isMobile) expect(imageBox.y + imageBox.height).toBeLessThanOrEqual(copyBox.y + 1);
+          else expect(imageBox.x + imageBox.width).toBeLessThanOrEqual(copyBox.x + 1);
+        }
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+      const screenText = await timeline.innerText();
+      await page.emulateMedia({ media: 'print' });
+      for (const image of await timeline.locator('.tl-chapter-cover').all()) await expect(image).toBeHidden();
+      for (const copy of await timeline.locator('.tl-chapter-copy').all()) await expect(copy).toBeVisible();
+      expect(await timeline.innerText()).toBe(screenText);
+      await page.emulateMedia({ media: 'screen' });
+      const firstHeader = chapters.first().locator('a.tl-chapter');
+      const destination = (await firstHeader.getAttribute('href'))!;
+      await firstHeader.locator('img').click();
+      await expect(page).toHaveURL(new URL(destination, baseURL!).href);
+    } finally { await context.close(); }
+  }
+});
