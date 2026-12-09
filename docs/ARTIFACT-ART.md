@@ -1,7 +1,7 @@
 # Illustrated artifacts
 
 Created December 7, 2026 as the second phase of
-[VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). These three generated object studies
+[VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). These four generated object studies
 extend the painterly recap series. They illustrate established items, with
 imagined appearance and studio arrangement; they add no discoveries or powers.
 
@@ -10,6 +10,7 @@ imagined appearance and studio arrangement; they add no discoveries or powers.
 | Sending stones | Item haul, square detail with full illustration link | Session 7, Norbus at the bar (`scene-s79837e251b`) |
 | Temple ledger | Ledger lore page, landscape illustration | Session 6, The ledger (`scene-s340036aba3`) |
 | Temple longsword | Item haul, hilt/guard detail with full illustration link | Session 6, What was behind the doors (`scene-sf8d77b5714`) |
+| Great emerald | Item haul, complete-gem square detail with full illustration link | Session 9, The mine job and the gem sale (`scene-s9ba2a11016`) |
 
 ## Art direction and source limits
 
@@ -28,6 +29,12 @@ and translations in HTML rather than generated lettering.
 - Barnaby's temple longsword remains sound. Its +1 mechanic adds no flaming
   edge, glowing runes or other special property. The simple hilt, grip and
   fuller are design interpretations, not identified lore.
+- The great emerald is a historical holding: Thom sold it to Barthen for
+  **350 gp** in Session 9 without identifying its properties. Session 7
+  establishes its diamond cut, size of two fists and roughly eight-pound
+  weight. The existing cover supplies its broad green faceting; the isolated
+  arrangement adds no owner, transaction scene, glow or newly identified
+  property. Keep the complete gem inside both the master and square detail.
 
 ## Assets and provenance
 
@@ -36,11 +43,15 @@ the repository. Exact prompts, source PNG filenames, inspection notes and crop
 coordinates are in [artifact-art.json](artifact-art.json).
 
 Final masters are `public/images/artifacts/<id>.webp` for `sending-stones`,
-`temple-ledger` and `temple-longsword`. Each also has an 800px square
-`<id>-detail.webp`. A detail crop is deliberately partial: the sword detail
+`temple-ledger`, `temple-longsword` and `great-emerald`. Each also has an 800px
+square `<id>-detail.webp`. A detail crop is deliberately partial: the sword detail
 shows its grip, guard and lower blade; the full landscape retains the point.
 The ledger's square study is retained for future use; its page uses the full
 spread. Crops and WebP optimization introduce no changes to the depicted objects.
+
+The emerald extends the first three studies in December 2026. Its caption
+records the completed sale, so the gallery does not imply that the party still
+carries it. The object study does not locate it after Barthen bought it.
 
 ## Website use
 

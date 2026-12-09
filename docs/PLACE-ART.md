@@ -1,8 +1,9 @@
 # Illustrated places
 
-Two exterior studies extend the painterly campaign series on existing place
-lore pages: [Umbrage Hill](../src/content/lore/umbrage-hill.md) and
-[the Temple of Abbathor](../src/content/lore/temple-of-abbathor.md). Both places
+Three exterior studies extend the painterly campaign series on existing place
+lore pages: [Phandalin](../src/content/lore/phandalin.md),
+[Umbrage Hill](../src/content/lore/umbrage-hill.md) and
+[the Temple of Abbathor](../src/content/lore/temple-of-abbathor.md). All three places
 have already been visited. These paintings interpret witnessed exteriors;
 they do not establish new campaign events, measured layouts or unseen rooms.
 
@@ -10,6 +11,7 @@ they do not establish new campaign events, measured layouts or unseen rooms.
 
 | Study | Caption | Published source |
 | --- | --- | --- |
+| The inn at Phandalin | The party visited Phandalin’s inn before setting out for Gnomengarde. | Session 1, `scene-sbb71839c09` — The road, the contract, and the boar |
 | Adabra’s windmill | Adabra’s windmill at Umbrage Hill, before she left for Phandalin. | Session 7, `scene-s0829ab43a5` — Adabra packs |
 | The broken black-stone gate | The ruined settlement lay behind a broken black-stone gate in the canyon. | Session 5, `scene-s3b523e72cc` — Adabra and the first temple rooms |
 
@@ -17,6 +19,14 @@ The captions describe historical views. They do not imply that the party has
 returned to either site or that its present condition has been inspected.
 
 ## Reference and knowledge limits
+
+**Phandalin:** the public local map's asymmetric, joined inn footprint supplies
+the broad building form: `src/components/map/submaps/Phandalin.astro`. A tight
+eye-level daylight view leaves the other landmarks outside the frame rather
+than inventing their relationship. Facade materials, windows and lighting are
+illustrative details. The caption cites the first inn visit; a frontage without
+figures does not establish that the inn was empty then. Add no named watcher,
+unseen interior, underground route, dragon attack or readable invented sign.
 
 **Umbrage Hill:** the public local map's square windmill footprint is the
 geometry reference: `src/components/map/submaps/UmbrageHill.astro`. It
@@ -36,7 +46,8 @@ local map remains the layout reference.
 
 ## Assets and website placement
 
-The masters are `public/images/places/umbrage-hill.webp` and
+The masters are `public/images/places/phandalin-inn.webp`,
+`public/images/places/umbrage-hill.webp` and
 `public/images/places/dwarven-excavation.webp`. Each page has one `illustrations`
 entry, rendered as a full-composition landscape before its prose. Existing
 `SceneIllustrations.astro` markup supplies descriptive alt text, the caption,

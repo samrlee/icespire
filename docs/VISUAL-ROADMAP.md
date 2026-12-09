@@ -8,8 +8,10 @@ three-panel comic merged in PRs #112, #113 and #114; the party panorama merged
 in PR #121. The character series is complete across all seven profiles after
 PRs #123 and #124. The second Session 8 comic strip, showing the third window
 boost, merged in PR #125. Two historical exterior studies on existing place
-lore pages merged in PR #126. The timeline now reuses the published recap
-paintings as illustrated chapter headers. This plan
+lore pages merged in PR #126. The timeline reuses the published recap
+paintings as illustrated chapter headers after PR #127. A daylight study of
+Phandalin’s inn and an isolated great-emerald study extend the existing place
+and artifact series. This plan
 builds on the painterly recap covers in
 [SESSION-ART.md](SESSION-ART.md). The silent trailer proposed in PR #122 was
 rejected and closed without shipping. Animation and video are deferred;
@@ -53,7 +55,7 @@ visual review.
 
 ## 2. Illustrated artifacts
 
-The first three studies are implemented on the existing item and ledger pages.
+Four studies are implemented on the existing item and ledger pages.
 [ARTIFACT-ART.md](ARTIFACT-ART.md) records the inspected assets, source boundaries
 and detail crops. The first character moments are merged as Phase 3.
 
@@ -72,9 +74,11 @@ the recap series. Keep lettering in real page text, not generated inscriptions.
    glowing runes or new properties. Source: Sessions 6 and 9; Barnaby's sword
    is +1 with no additional special properties.
 
-An emerald detail can reuse the cover as a visual reference, but its caption
-must preserve the Session 9 sale to Barthen. Do not present it as currently
-carried by Thom.
+The emerald detail reuses the Session 7 cover as a visual reference. Its
+caption records Thom’s Session 9 sale to Barthen for 350 gp, with the sale
+scene as its citation. The isolated arrangement is interpretive and adds no
+glow, identified property or claim that Thom still carries it. Both the
+landscape and square detail retain the complete stone.
 
 **Website placement:** add illustrations to the existing item/lore entries or
 source recap at useful reading points. This is not a new treasury or ownership
@@ -83,9 +87,10 @@ link to the establishing recap scene, with art credit separate from narrative.
 
 ### Place studies using the same pipeline
 
-Two paintings now accompany existing lore pages for already-visited places:
-Adabra's windmill before her Session 7 evacuation, and the broken black-stone
-gate at the excavation during the Session 5 arrival after dark.
+Three paintings now accompany existing lore pages for already-visited places:
+Phandalin’s inn cited to the first visit, Adabra's windmill before her Session 7
+evacuation, and the broken black-stone gate at the excavation during the
+Session 5 arrival after dark.
 [PLACE-ART.md](PLACE-ART.md) records the exact scene citations, historical
 captions, reference limits and existing responsive asset pipeline;
 [place-art.json](place-art.json) retains production provenance.
@@ -97,6 +102,11 @@ The canyon gate shows no abandoned camp, underground view or new map geometry.
 Location flags, map gates, map links and original prose are unchanged. One
 illustration per lore page retains the full landscape composition and native
 full-image and source links, without a new schema or runtime.
+
+The inn uses a tight daylight frontage based on the public map’s broad joined
+building form. It leaves other landmarks outside the frame and adds no named
+watcher, readable sign, interior view or new town layout. Facade materials and
+lighting remain illustrative.
 
 ## 3. Character moments
 

@@ -2,6 +2,14 @@
 title: 'Phandalin'
 category: 'places'
 summary: 'Home base. Quest board, nervous townmaster, an inn with watchful strangers, and a Miner''s Exchange with Zhentarim management.'
+illustrations:
+  - title: The inn at Phandalin
+    image: /images/places/phandalin-inn.webp
+    alt: A weathered timber-and-stone inn with joined gabled roofs and a closed wooden door beside a dirt lane.
+    caption: The party visited Phandalin’s inn before setting out for Gnomengarde.
+    credit: AI-generated place illustration
+    sourceSession: session-1
+    sourceScene: scene-sbb71839c09
 ---
 
 The frontier town at the center of the campaign, living in the shadow of the
