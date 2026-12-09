@@ -1,0 +1,93 @@
+{
+  "created": "2026-12-08",
+  "generator": "OpenAI image generation",
+  "format": "Landscape WebP masters; original PNGs remain outside the repository",
+  "referenceInspection": "Root opened the approved Session4 windmill cover and the player map reference before generation; the player scan includes unseen upstairs floor-plan insets, so it was never supplied to the generator or copied into public art. Public map components and exact published recaps supplied the exterior constraints. Gate was generated from the written source brief without a map-image input.",
+  "independentReview": "Art-direction reviewer independently checked the source scenes and public exterior constraints before generation, approved the gate, requested/confirmed the windmill sail-clearance reframe and approved both finals. Geography/architecture in these eye-level paintings is illustrative framing, not a new measured map.",
+  "publicationBoundary": "Both are existing public place-lore pages associated with alreadyvisited locations. Lore publication does not derive from map flags. This addition changes no discovery status, map data, interior gate, location link or campaign prose.",
+  "illustrations": [
+    {
+      "id": "umbrage-hill",
+      "profile": "umbrage-hill",
+      "title": "Adabra’s windmill",
+      "image": "/images/places/umbrage-hill.webp",
+      "caption": "Adabra’s windmill at Umbrage Hill, before she left for Phandalin.",
+      "alt": "A weathered stone windmill with four wooden lattice sails stands beside a grassy yard under an overcast sky.",
+      "sourceSession": "session-7",
+      "sourceScene": "scene-s0829ab43a5",
+      "references": [
+        "public/images/sessions/session-4.webp"
+      ],
+      "prompt": "Create a NEW wide LANDSCAPE 16:9 environmental painting for an established fantasy campaign website. A fully composed traditional oil illustration with expressive visible brushwork and tactile natural materials, cold slate/charcoal shadows, muted olive/earth colors and restrained antique-gold highlights. Beautiful mature narrative landscape, not photography, CGI, anime, a game screenshot or a map. Comfortable middle distance with all important architecture contained inside the composition for a website that shows the FULL landscape on phones. No frame, parchment texture, map symbols, labels, compass, scale, readable writing, text, logo, watermark or magical effects. No people, animals, creatures or silhouettes. This depicts an already-witnessed exterior at a specific earlier moment; background exact camera, light and unmeasured surface detail are illustrative, not new campaign events. Scene: Adabra Gwynn's stone windmill at Umbrage Hill, seen FROM THE YARD during the party's Session7 return visit, BEFORE Adabra leaves for Phandalin and BEFORE the later reported dragon attack. The attached older cover is an IDENTITY/MATERIAL reference only: keep its rough grey fieldstone, dark worn wooden shingles, heavy wooden ground-floor door, small upper window and FOUR large wooden lattice windmill sails with modest wear from an earlier manticore attack. The reference's creatures are NOT in this new painting. Do NOT copy its battle/action framing or cylindrical tower outline. The established public exterior map has a SQUARE footprint: render a squat square-ish rough-stone tower in a near-frontal courtyard-facing view, with modest corners, a simple weathered hipped/pyramidal shingle cap, partly obscured by the four familiar crossed lattice sails. Make the near facade and tactile materials the focus, rather than making a measured plan or emphasizing a new footprint. The windmill is STANDING and usable, weathered and scuffed but not newly restored or perfectly pristine. Keep all four sail arms structurally connected at one hub and anatomically/mechanically plausible, with a few worn slats but no floating blades or explosive damage. The full roof and most sails fit comfortably inside the landscape frame. One small dark upper window and a closed wooden entrance door: NO interior through windows, room furnishings, cutaway, transparent wall, floor plan or brewing-room layout, since the party has not seen inside. The building sits beside a modest grassy/earth yard, with a few natural tiny field flowers and worn ground in the foreground. Crop tightly enough to omit the ruined outbuilding and distant boulder field rather than invent their relationship. Low rolling grassland and cloudy sky can recede softly, without a new named building or settlement. Soft diffuse overcast daylight with restrained warm edges on rough stone, not a dramatic new storm, sunburst or fantasy glow. This painting is the quiet exterior while Adabra packs INSIDE offcrop; no packed brewing equipment staged outside, cart, person at window, coffin, body, flowers laid on a body, party member, manticore (alive or dead), dragon, fire, aftermath ruin, new workshop or rebuilding. Do not depict the un-witnessed destruction. Still observational place study with recognizable windmill materials and sails.",
+      "sourcePNG": "exec-50272d55-63cb-4894-bbe7-dfce019ff8cd.png",
+      "sourceFiles": [
+        "src/content/sessions/session-7.md",
+        "src/content/lore/umbrage-hill.md",
+        "src/content/locations/umbrage-hill.md",
+        "src/components/map/submaps/UmbrageHill.astro"
+      ],
+      "framingRepair": {
+        "previousPNG": "exec-809dfaa8-7b56-4ce8-9f97-f5b01a31250f.png",
+        "prompt": "Edit this one supplied windmill painting ONLY to improve the framing. Preserve exactly the SAME single square-ish rough-stone windmill, its near-frontal facade, heavy wooden closed door, small dark upper window, hipped/pyramidal dark-shingle roof, masonry, wear, sail design, four-arm hub, natural overcast lighting, painterly oil brushwork, muted colors and grassy yard. The TWO UPPER sail tips currently extend OUT OF the frame. Pull the virtual camera back about 25 percent and compose the same building slightly lower in the 16:9 landscape so ALL FOUR COMPLETE lattice sail arms, from hub to each intact/damaged tip, have comfortable visible sky/ground clearance INSIDE the frame. Keep the entire roof and base/door visible too. Do NOT truncate any sail, add extra blades, shorten the sail lengths, rotate the cross differently, change scale relationships within the windmill or redesign its architecture. This is a framing edit, not a rebuilt windmill or repaired pristine sails. Extend only the same soft overcast sky, low distant hills and natural grassy/earth yard around the existing composition; NO new buildings, fence geometry, ruined outbuilding, boulder field, path network or map-like panorama. Do not add any people, animal, manticore, dragon, body, packed equipment, cart, visible room furnishings, cutaway, floor plan, fire, destruction, new workshop, text, labels, symbols, border, logo or watermark. The scene remains the standing exterior before Adabra left in Session7, all interiors dark and unseen. Output the full standalone 16:9 painting with the four full sail tips comfortably inside its edges.",
+        "references": [
+          "original-png:exec-809dfaa8-7b56-4ce8-9f97-f5b01a31250f.png"
+        ],
+        "reason": "Both upper sail tips were clipped. A wider view preserves the architecture/materials while keeping all four complete sail tips inside the landscape."
+      },
+      "canonChecks": [
+        "Historical exterior while Adabra packs inside, before evacuation and the later reported destruction; no return visit or present-survival claim.",
+        "Square-ish near-frontal stone facade and modest hipped cap follow the public exterior map footprint; the rounded Session4 cover is used only for stone/sail materials and painterly identity.",
+        "Four plausible weathered lattice sails share one hub; all tips fit comfortably after the framing repair.",
+        "Door is closed and upper window dark. No room furniture, cutaway, floor plan or new interior knowledge; interiorSeen remains false.",
+        "No manticore, dragon, corpse, party, Adabra, outside brewing equipment, rebuilt workshop or destructive event.",
+        "Added sky, low hills, field flowers and grass are illustrative framing. The outbuilding and boulder field stay outside the crop rather than acquiring an invented layout."
+      ],
+      "inspection": "Root and independent art-direction reviewer compared the source scene, cover materials and public exterior-map constraints. Initial composition clipped two sail tips; final reframe passed complete silhouette, material continuity, historical timing and exterior-only review without further repair.",
+      "credit": "AI-generated place illustration",
+      "transparent_background": false,
+      "asset": {
+        "path": "/images/places/umbrage-hill.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 396764,
+        "sha256": "c83a1f08e0914f1c9263cdb1d807d4dcd8bea97bb650db3b563cec5b88a4d4e6"
+      }
+    },
+    {
+      "id": "dwarven-excavation",
+      "profile": "temple-of-abbathor",
+      "title": "The broken black-stone gate",
+      "image": "/images/places/dwarven-excavation.webp",
+      "caption": "The ruined settlement lay behind a broken black-stone gate in the canyon.",
+      "alt": "Shattered black-stone gateposts and fallen blocks frame a narrow, dark canyon approach to ruined stone walls.",
+      "sourceSession": "session-5",
+      "sourceScene": "scene-s3b523e72cc",
+      "references": [],
+      "prompt": "Create a NEW wide LANDSCAPE 16:9 environmental painting for an established fantasy campaign website. A fully composed traditional oil illustration with expressive visible brushwork and tactile natural materials, cold slate/charcoal shadows, muted olive/earth colors and restrained antique-gold highlights. Beautiful mature narrative landscape, not photography, CGI, anime, a game screenshot or a map. Comfortable middle distance with all important architecture contained inside the composition for a website that shows the FULL landscape on phones. No frame, parchment texture, map symbols, labels, compass, scale, readable writing, text, logo, watermark or magical effects. No people, animals, creatures or silhouettes. This depicts an already-witnessed exterior at a specific earlier moment; background exact camera, light and unmeasured surface detail are illustrative, not new campaign events. Scene: the party's FIRST approach to the dwarven excavation in Session5, AFTER DARK. A ruined dwarven settlement in a narrow rocky canyon, behind a BROKEN BLACK-STONE GATE. Tight low eye-level approach composition: two modest shattered spans/posts of dark worked stone frame the near path, with heavy fallen black blocks at their feet and clear open space through the damaged gate. This is old practical ruined stonework at human/dwarf scale, not a gigantic intact castle gate, grand triumphal arch, spiked fortress, giant carved colossi or newly exploding entrance. Steep rough canyon walls rise to either side, making a sheltered approach; a few low old roofless settlement wall stubs can be glimpsed within the dark canyon beyond. The foreground gate's black stone must be visually distinct from the dull grey/brown natural cliffs. Keep the path and a few ruined surfaces readable in very subdued cool ambient NIGHT light, with restrained neutral warm-brown reflected highlights but NO visible moon disc, stars required, new sun/daylight/dawn, invented fire/torch fixture, magical illumination, glowing runes or doorway beacon. The party made the rest of the trek in darkness; do not brighten it into a daylight landscape. Make shadows legible as a richly painted night study, not a flat black rectangle. Keep exact settlement geometry hidden by tight framing, shadow and gate rubble: this is NOT a plan, aerial map, full temple facade, open-room reveal, interior hallway or detailed new route. The two dwarf prospectors' camp is still occupied at this time but remains entirely OUTSIDE the crop; do not show an abandoned camp or suggest the settlement itself is inhabited. No tents, dwarves, party, animals, ochre jellies, orcs, corpses, battle aftermath, avalanche in progress, treasure, emerald statue, hoard, secret passage, hidden round chamber, altar inscriptions, glyphs or trap. The image conveys the known canyon, modest broken black-stone gateway and old ruined settlement only. Careful believable masonry weight, strong atmospheric depth and natural rugged geology, full landscape composition.",
+      "sourcePNG": "exec-3a5bdc2f-29cc-4bf7-9e40-d607f475ce02.png",
+      "sourceFiles": [
+        "src/content/sessions/session-5.md",
+        "src/content/lore/temple-of-abbathor.md",
+        "src/content/locations/dwarven-excavation.md",
+        "src/components/map/submaps/DwarvenExcavation.astro"
+      ],
+      "canonChecks": [
+        "The first arrival followed a trek in the dark; restrained ambient night light keeps the gate legible without sunlight, dawn or a new magical light source.",
+        "Two modest broken black-stone spans, fallen dark blocks, steep canyon and low ruined wall glimpses illustrate the published exterior, not a measured layout.",
+        "The prospectors still occupied their camp then; camp is outside the crop, not portrayed abandoned.",
+        "No character, creature, active avalanche, orc aftermath, exposed temple room, hidden chamber, altar, emerald or hoard.",
+        "Worn geometric stone relief is illustrative surface texture, not a readable inscription or new lore symbol."
+      ],
+      "inspection": "Root and independent art-direction reviewer approved the paired broken black-stone spans, clear night silhouettes, canyon and old ruin glimpses. No interior/camp or unearned discovery appears; no repair needed.",
+      "credit": "AI-generated place illustration",
+      "transparent_background": false,
+      "asset": {
+        "path": "/images/places/dwarven-excavation.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 262416,
+        "sha256": "759a2d7469c95b5c0f7626a953147880d9b4b9cc73acab271d637c2325c36381"
+      }
+    }
+  ]
+}

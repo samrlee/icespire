@@ -2,6 +2,14 @@
 title: 'The Temple of Abbathor'
 category: 'places'
 summary: 'A ruined dwarven temple to the god of greed. The prospectors said its ochre jellies used to be priests. A sealed chamber has been opened; the wealth the ledger accounted for has still never been found.'
+illustrations:
+  - title: The broken black-stone gate
+    image: /images/places/dwarven-excavation.webp
+    alt: Shattered black-stone gateposts and fallen blocks frame a narrow, dark canyon approach to ruined stone walls.
+    caption: The ruined settlement lay behind a broken black-stone gate in the canyon.
+    credit: AI-generated place illustration
+    sourceSession: session-5
+    sourceScene: scene-s3b523e72cc
 ---
 
 A ruined dwarven settlement and temple southwest of Phandalin, behind a broken

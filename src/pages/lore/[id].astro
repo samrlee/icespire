@@ -19,6 +19,9 @@ const location = (await getCollection('locations')).find(
   (loc) => loc.data.lore === entry.id && isMapLocationPublished(loc)
 );
 const hasLocalMap = location != null && hasSubmapPage(location);
+const illustrationLabel = entry.data.category === 'places'
+  ? (entry.data.illustrations.length === 1 ? 'Illustrated place' : 'Illustrated places')
+  : undefined;
 ---
 
 <Base title={entry.data.title} description={entry.data.summary}>
@@ -37,9 +40,9 @@ const hasLocalMap = location != null && hasSubmapPage(location);
       </p>
     )
   }
-  {entry.data.illustrations.length === 1 && <SceneIllustrations illustrations={entry.data.illustrations} />}
+  {entry.data.illustrations.length === 1 && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
   <div class="prose">
     <Content />
   </div>
-  {entry.data.illustrations.length > 1 && <SceneIllustrations illustrations={entry.data.illustrations} />}
+  {entry.data.illustrations.length > 1 && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
 </Base>

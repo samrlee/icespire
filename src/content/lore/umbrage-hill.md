@@ -2,6 +2,14 @@
 title: 'Umbrage Hill'
 category: 'places'
 summary: 'Adabra Gwynn''s stone windmill — Phandalin''s potion workshop and manticore battleground, reported destroyed in Session 7 after her evacuation.'
+illustrations:
+  - title: Adabra’s windmill
+    image: /images/places/umbrage-hill.webp
+    alt: A weathered stone windmill with four wooden lattice sails stands beside a grassy yard under an overcast sky.
+    caption: Adabra’s windmill at Umbrage Hill, before she left for Phandalin.
+    credit: AI-generated place illustration
+    sourceSession: session-7
+    sourceScene: scene-s0829ab43a5
 ---
 
 A stone windmill outside Phandalin, home and workshop of midwife-apothecary

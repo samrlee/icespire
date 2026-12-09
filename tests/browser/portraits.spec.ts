@@ -298,10 +298,14 @@ test('recap comics keep ordered responsive panels and native source links at 320
 
 test('illustrated lore has responsive static artwork, full images and cited recap scenes', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  for (const [route, count] of [['/lore/magic-item-haul/', 2], ['/lore/abbathor-ledger/', 1]] as const) {
+  for (const [route, count, sourceSession] of [
+    ['/lore/magic-item-haul/', 2, undefined], ['/lore/abbathor-ledger/', 1, undefined],
+    ['/lore/umbrage-hill/', 1, 7], ['/lore/temple-of-abbathor/', 1, 5],
+  ] as const) {
     await page.goto(route);
     const gallery = page.locator('.lore-illustration-gallery');
     await expect(gallery.locator('.lore-illustration')).toHaveCount(count);
+    if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
     await expect(gallery.locator('video, canvas, .living-session-cover, button')).toHaveCount(0);
     for (const figure of await gallery.locator('.lore-illustration').all()) {
       const image = figure.locator('.lore-illustration-image');
@@ -319,6 +323,7 @@ test('illustrated lore has responsive static artwork, full images and cited reca
       expect(original.ok()).toBe(true);
       expect(original.headers()['content-type']).toContain('image/webp');
       await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', /\/sessions\/session-\d+\/#scene-/);
+      if (sourceSession !== undefined) await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', new RegExp(`^/sessions/session-${sourceSession}/#scene-`));
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const source = gallery.locator('.lore-illustration-source').first();
@@ -334,18 +339,25 @@ test('illustrated lore remains usable without JavaScript', async ({ browser }) =
   try {
     const page = await context.newPage();
     await page.route('https://**', route => route.abort());
-    await page.goto('http://127.0.0.1:4322/lore/magic-item-haul/');
-    const gallery = page.locator('.lore-illustration-gallery');
-    await expect(gallery).toBeVisible();
-    await expect(gallery.locator('.lore-illustration')).toHaveCount(2);
-    for (const image of await gallery.locator('.lore-illustration-image').all()) {
-      await image.scrollIntoViewIfNeeded();
-      await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+    for (const [route, count, sourceSession] of [
+      ['/lore/magic-item-haul/', 2, undefined], ['/lore/umbrage-hill/', 1, 7], ['/lore/temple-of-abbathor/', 1, 5],
+    ] as const) {
+      await page.goto(`http://127.0.0.1:4322${route}`);
+      const gallery = page.locator('.lore-illustration-gallery');
+      await expect(gallery).toBeVisible();
+      await expect(gallery.locator('.lore-illustration')).toHaveCount(count);
+      if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
+      for (const image of await gallery.locator('.lore-illustration-image').all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+      }
+      const source = gallery.locator('.lore-illustration-source').first();
+      const href = (await source.getAttribute('href'))!;
+      if (sourceSession !== undefined) expect(href).toMatch(new RegExp(`^/sessions/session-${sourceSession}/#scene-`));
+      await source.click();
+      await expect(page).toHaveURL(new RegExp(`${href}$`));
+      await expect(page.locator(`[id="${new URL(href, page.url()).hash.slice(1)}"]`)).toHaveCount(1);
     }
-    const source = gallery.locator('.lore-illustration-source').first();
-    const href = (await source.getAttribute('href'))!;
-    await source.click();
-    await expect(page).toHaveURL(new RegExp(`${href}$`));
   } finally { await context.close(); }
 });
 
