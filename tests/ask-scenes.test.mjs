@@ -209,12 +209,44 @@ test('accent folding admits recorded names and removes named recap titles at ori
     assert.deepEqual(detail.hits.map(hit => hit.doc.href), ['/sessions/workshop/#scene-token']);
     for (const question of [`In ${spelling}, where did we leave off?`, `In ${spelling}, what was the current party location?`]) {
       const historical = retrieveAsk(corpus, question);
-      assert.deepEqual(historical.hits.map(hit => hit.doc.href), ['/sessions/workshop/'], question);
-      assert.equal(historical.hits[0].doc.text, corpus[0].summary);
+      assert.deepEqual(historical.hits.map(hit => hit.doc.href), ['/sessions/workshop/#scene-token'], question);
+      assert.equal(historical.hits[0].doc.text, corpus[1].text);
     }
   }
   const name = retrieveAsk(corpus, 'What about Facktore?');
   assert.ok(name.hits.some(hit => hit.doc.href === '/sessions/workshop/#scene-token'));
   assert.deepEqual(retrieveAsk(corpus, 'What about Facktoreville?').hits, []);
   assert.deepEqual(retrieveAsk(corpus, 'Where are we?').hits.map(hit => hit.doc.href), ['/campaign/#where-we-left-off']);
+});
+
+test('DM and Dungeon Master both retrieve the table reference', () => {
+  const corpus = index([...docs, { title: 'Table reference', href: '/table/', kind: 'Page', text: 'Dungeon Master Owen.' },
+    { title: 'The guildmaster', href: '/guild/', kind: 'NPC', text: 'The master went into a dungeon.' }]);
+  for (const question of ['Who is our DM?', 'Who is our Dungeon Master?']) {
+    const { hits, terms } = retrieveAsk(corpus, question);
+    assert.deepEqual(terms, ['dungeon master']);
+    assert.deepEqual(hits.map(hit => hit.doc.href), ['/table/']);
+  }
+});
+
+test('last session uses the highest published number and a snapshot only for its own ending', () => {
+  const corpus = index(docs.map(doc => doc.currentState ? { ...doc, sessionNumber: 9 } : doc));
+  for (const question of ['What happened last session?', 'Recap the latest session', 'What happened in the most recent session?']) {
+    const { hits } = retrieveAsk(corpus, question);
+    assert.deepEqual(hits.map(hit => hit.doc.href), ['/sessions/session-9/']);
+    assert.equal(hits[0].doc.text, hits[0].doc.summary);
+  }
+  for (const question of ['Where did we leave off after Session 9?', 'Where did we leave off last session?']) {
+    const { hits } = retrieveAsk(corpus, question);
+    assert.deepEqual(hits.map(hit => hit.doc.href), ['/campaign/#where-we-left-off']);
+    assert.match(hits[0].doc.text, /inside the mine entrance/);
+  }
+  assert.deepEqual(retrieveAsk(corpus, 'Where did we leave off after Session 7?').hits.map(hit => hit.doc.href),
+    ['/sessions/session-7/#scene-part-12']);
+  assert.deepEqual(retrieveAsk(corpus, 'Where did we leave off after Session 100?').hits, []);
+  assert.deepEqual(retrieveAsk(corpus, 'What did Thom buy last session?').hits.map(hit => hit.doc.href),
+    ['/sessions/session-9/#scene-shop']);
+  const stale = index([...docs, { title: 'Ten', kind: 'Recap', sessionNumber: 10, href: '/ten/', text: 'A later journey.' },
+    { title: 'Ten — End', kind: 'Recap part', sessionNumber: 10, href: '/ten/#end', text: 'The party camped.' }]);
+  assert.deepEqual(retrieveAsk(stale, 'Where did we leave off last session?').hits.map(hit => hit.doc.href), ['/ten/#end']);
 });

@@ -78,3 +78,20 @@ test('unaccented ranking and word-start preference remain unchanged', () => {
   assert.deepEqual(pickAny(docs, tokenize('dax mine'), 5).map(hit => [hit.doc.href, hit.score]),
     [['/characters/dax/', 72], ['/map/#mine', 16], ['/sessions/tale/', 13.5]]);
 });
+
+test('a numbered lookup puts the recap first, then its scenes in reading order, then explicit mentions', () => {
+  const docs = index([
+    { title: 'Session 10', sub: 'Session 10', sessionNumber: 10, kind: 'Recap', href: '/ten/', text: '2014 rules' },
+    { title: 'After Session 1', kind: 'Page', href: '/note/', text: 'Session 1 ended here.' },
+    { title: 'Z', kind: 'Recap part', sessionNumber: 1, href: '/one/#z', text: 'First' },
+    { title: 'A', kind: 'Recap part', sessionNumber: 1, href: '/one/#a', text: 'Second' },
+    { title: 'A new day', kind: 'Recap', sessionNumber: 1, href: '/one/', text: 'They set out.' },
+    { title: 'Session Zero', kind: 'Recap', sessionNumber: 0, href: '/zero/', text: '2014 rules' },
+  ]);
+  const lookup = (q, max = 8) => pickAll(docs, tokenize(q), max).map(hit => hit.doc.href);
+  assert.deepEqual(lookup('SESSION #1'), ['/one/', '/one/#z', '/one/#a', '/note/']);
+  assert.deepEqual(lookup('Session 1', 1), ['/one/']);
+  assert.deepEqual(lookup('Session 0'), ['/zero/']);
+  assert.deepEqual(lookup('Session 10'), ['/ten/']);
+  assert.deepEqual(lookup('Session 2'), []);
+});

@@ -33,9 +33,9 @@ not a reason to keep adding small implementation PRs to this completion batch.
 - Optional newly authored catch-up prose remains deferred; the player tool uses
   existing published summaries through a chosen session. Descriptive scene labels
   are included in the October review fixes, with existing IDs preserved.
-- Review existing profiles before authoring their review checkpoints. The temple
-  and Exchange provenance pilot is implemented; review further claims before
-  extending it. Mention matching is not proof of character knowledge.
+- Review existing profiles before authoring their review checkpoints. The temple,
+  Exchange and shrine have curated evidence. Check the establishing scenes and
+  later tellings before adding further claims.
 - Physical iPhone and assistive-technology checks require those devices. Browser
   emulation covers automated interaction regressions only.
 - Review Cloudflare account-level rate/budget controls with account access. Current
@@ -48,6 +48,17 @@ The rejected quest board, treasury index and RSS feed remain rejected. The umbre
 issue stays open through final review; its older recommendations are historical.
 
 ## Done
+
+- **Finding a session during play** — numbered recaps and menu shortcuts in
+  search, a phone shortcut while reading, and matching sources for Ask’s
+  latest-session, DM and continuation questions. Recap map links preserve the
+  journey and new place notes start at the top. _(Dec 2026)_
+
+- **Player reference updates** — direct briefing links, shareable catch-up
+  ranges and clean text for illustrated scenes. Evidence separates witnesses
+  from recipients at the shrine and can restore filters after revealing a
+  linked claim. Roster details and relationship badges fit smaller screens.
+  Light-mode source and map links use the darker gold. _(Dec 2026)_
 
 - **Illustrated timeline** — existing recap paintings now mark each chapter
   on the chronological spine. One native link groups the complete landscape

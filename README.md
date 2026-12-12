@@ -125,7 +125,10 @@ The viewer also follows the visual viewport after browser pinch zoom; at very
 large zoom, its keyboard-focusable zoom toolbar scrolls horizontally.
 Markers and the visited-place picker's **View place** button open
 a detail panel with links to recaps and codex entries, and
-`/map/#location-slug` deep-links to a location. Terrain colors live in the
+`/map/#location-slug` deep-links to a location. A recap links to
+`/map/?session=N` to replay its published journey step. Opening a later
+place advances the route to its first appearance. The place notes always
+show current information. Terrain colors live in the
 Campaign Map section of `src/styles/global.css` and follow both themes.
 
 **Local sub-maps** live in `src/components/map/submaps/` (one SVG component
@@ -294,6 +297,11 @@ Nothing about this changes the CSP — the palette's script bundles to an
 external file under `/_astro/` (already covered by `script-src 'self'`), and
 the index fetch is same-origin, which `connect-src 'self'` already allows.
 
+An exact **Session N** lookup puts the published recap first, then its parts
+in reading order and explicit references to that session. Exact menu labels
+and **Open threads** can also go straight to a page. These shortcuts live in
+the palette only. On phones, scroll up within a long recap to reach Search.
+
 Search initially shows eight ranked matches, with **Show more results** adding
 eight at a time until all matches are accessible. Type buttons use the kinds in
 the published index and filter before the display limit. Query edits and type
@@ -420,16 +428,23 @@ fallbacks. Interactive filtering requires JavaScript.
 - `/table/` reads standing rules from `docs/TABLE-FACTS.md` and player mappings
   from the roster. Sourced reminders use published recap scenes; recording and
   transcription instructions are excluded.
-- `/briefing/` reuses the shared continuation point and curated source-linked
+- The homepage and latest recap link to `/briefing/`. It reuses the shared continuation point and curated source-linked
   reminders in `src/data/player-reference.ts`. `/evidence/` uses the same data
-  for the temple/Exchange pilot. `src/lib/provenance.ts` validates published
+  for the temple, Exchange and Shrine of Savras. A link to a hidden claim
+  relaxes conflicting filters and offers **Restore filters**. The **How they
+  learned it** filter distinguishes witnesses and readers from recipients.
+  `src/lib/provenance.ts` validates published
   scenes, explicit witnesses, tellings and review chronology. Character filters
   select recorded witnessing/telling; they do not establish complete knowledge.
   Advance `referenceReview` and review the curated claims as play progresses;
   newer recaps produce a stale-reference notice rather than inferred updates.
 - `/catch-up/` starts at the earliest published recap. Each
   `/catch-up/<session-id>/` route includes only summaries and passages through
-  that cutoff. Current entity previews are disabled on these pages; the rest
+  that cutoff. **Start at** optionally hides earlier sessions. For example,
+  `/catch-up/session-10/?from=9` shows Sessions 9 and 10. Without JavaScript,
+  all entries through the selected cutoff remain readable. Catch-up and
+  search omit the illustrated strips that repeat the adjacent prose.
+  Current entity previews are disabled on these pages. The rest
   of the site and global search remain current. Drafts have no cutoff route.
 - Ask sources can include optional `excerpt` text: exactly the passage admitted
   by `buildAskContext`, including omission markers. The client renders it as
@@ -870,8 +885,11 @@ in”; neither matching a part nor attending a session proves character knowledg
 
 Search keeps whole recap results and adds Recap part results. The index includes
 authored summaries, session numbers, dated scene labels and the current snapshot.
-Ask uses summaries for session overviews, the snapshot for current whereabouts,
-and scene prose with adjacent context for detailed questions. Source links come
+Ask resolves “last session” to the highest published session number and treats
+“DM” and “Dungeon Master” as one phrase. It uses summaries for overviews,
+the snapshot for current whereabouts and scene prose for detailed questions.
+For an ending, Ask uses the matching snapshot or the recap’s closing scene
+when the snapshot covers a different session. Source links come
 from those supplied records, never model-authored URLs. Sources are labelled
 “Sources consulted,” not a claim that every answer sentence has been verified.
 

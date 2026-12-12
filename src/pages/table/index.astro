@@ -74,14 +74,17 @@ const statusLabels = { active: 'Active', retired: 'Retired', dead: 'Dead', missi
       <h2 id="table-roster-heading">Player lookup</h2>
       <p class="table-reference-note">Current roster. Player names are table information; the chronicle uses character names.</p>
       {roster.length > 0 ? (
-        <div class="table-roster-scroll" tabindex="0" role="region" aria-label="Current player and character roster">
+        <div class="table-roster-scroll">
           <table class="table-roster">
             <caption class="visually-hidden">Current player-to-character lookup</caption>
             <thead><tr><th scope="col">Player</th><th scope="col">Character</th><th scope="col">Ancestry and class</th><th scope="col">Status</th></tr></thead>
             <tbody>{roster.map((entry) => (
               <tr>
                 <th scope="row">{entry.data.player}</th>
-                <td><a href={url(`/characters/${entry.id}/`)}>{entry.data.name}</a></td>
+                <td>
+                  <a href={url(`/characters/${entry.id}/`)}>{entry.data.name}</a>
+                  <span class="roster-details">{entry.data.ancestry} {entry.data.class} · {statusLabels[entry.data.status]}</span>
+                </td>
                 <td>{entry.data.ancestry} {entry.data.class}</td>
                 <td>{statusLabels[entry.data.status]}</td>
               </tr>

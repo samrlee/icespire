@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { catchUpThrough, type CatchUpSession } from '../lib/catch-up';
-import { toPlainText } from '../lib/search-index';
+import { toPlainText, withoutRecapComics } from '../lib/search-index';
 import { url } from '../utils/url';
 interface Props { sessions: readonly CatchUpSession[]; throughId?: string }
 const { sessions, throughId } = Astro.props;
@@ -9,18 +9,23 @@ const { through, choices, entries } = catchUpThrough(sessions, throughId);
 const date = (value: Date) => value.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 // Search snippets flatten whitespace; a whole scene needs its paragraph breaks
 // to stay readable. Remove non-prose blocks before separating the paragraphs.
-const paragraphs = (body: string) => body.replace(/<!--[\s\S]*?-->|```[\s\S]*?```/g, '')
+const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S]*?-->|```[\s\S]*?```/g, '')
   .split(/\r?\n\s*\r?\n/).map(block => toPlainText(block).replaceAll('&amp;', '&')).filter(Boolean);
 ---
 <Base title={through ? `Catch up through Session ${through.number}` : 'Catch up'} description="Choose where to stop: published recap summaries and passages through your selected session." printable linkEntities={false}>
   <div class="kicker">Read at your own pace</div>
   <h1 class="page-title">Catch up{through && <> through Session {through.number}</>}</h1>
   <div class="reference-intro reference-copy">
-    <p>This view contains recap summaries and passages only through the session you choose. Start at the beginning or select where to stop.</p>
+    <p>Choose how far to read. Each recap includes a summary and the option to read individual scenes.</p>
     <p>Other pages and site-wide search show the latest story. Follow a full recap link when you are ready to leave this limited view.</p>
   </div>
   {choices.length > 0 ? <>
     <form class="reference-controls" data-catchup-controls hidden>
+      <div><label for="catchup-start">Start at</label>
+        <select id="catchup-start" name="from">
+          {choices.map(choice => <option value={choice.number}>Session {choice.number} · {date(choice.date)}</option>)}
+        </select>
+      </div>
       <div><label for="catchup-through">Stop after</label>
         <select id="catchup-through" name="through">
           {choices.map(choice => <option value={url(`/catch-up/${choice.id}/`)} selected={choice.id === through?.id}>Session {choice.number} · {date(choice.date)}</option>)}
@@ -31,9 +36,12 @@ const paragraphs = (body: string) => body.replace(/<!--[\s\S]*?-->|```[\s\S]*?``
     <nav class="reference-cutoffs" data-catchup-fallback aria-label="Choose where to stop">
       {choices.map(choice => <a href={url(`/catch-up/${choice.id}/`)} aria-current={choice.id === through?.id ? 'page' : undefined}>Through Session {choice.number}</a>)}
     </nav>
-    <p class="reference-count" role="status">{entries.length} published {entries.length === 1 ? 'recap' : 'recaps'} through Session {through?.number}.</p>
+    <p class="reference-count">
+      <span data-catchup-count role="status">{entries.length} published {entries.length === 1 ? 'recap' : 'recaps'} through Session {through?.number}.</span>
+      {entries.length > 1 && <a class="catchup-jump" href={'#session-' + through?.number}>Jump to Session {through?.number} ↓</a>}
+    </p>
     <ol class="catchup-list">
-      {entries.map(entry => <li class="reference-card reference-copy catchup-entry" data-catchup-entry data-session-number={entry.number}>
+      {entries.map(entry => <li class="reference-card reference-copy catchup-entry" id={'session-' + entry.number} tabindex="-1" data-catchup-entry data-session-number={entry.number}>
         <p class="reference-review">Session {entry.number} · {date(entry.date)}</p>
         <h2>{entry.title}</h2>
         {entry.summary && <p>{entry.summary}</p>}
@@ -51,14 +59,39 @@ const paragraphs = (body: string) => body.replace(/<!--[\s\S]*?-->|```[\s\S]*?``
   </> : <p class="reference-copy">No published recaps are available yet.</p>}
   <script>
     const controls = document.querySelector<HTMLFormElement>('[data-catchup-controls]');
+    const start = document.querySelector<HTMLSelectElement>('#catchup-start');
     const choice = document.querySelector<HTMLSelectElement>('#catchup-through');
     const fallback = document.querySelector<HTMLElement>('[data-catchup-fallback]');
-    if (controls && choice && fallback) {
+    const count = document.querySelector<HTMLElement>('[data-catchup-count]');
+    if (controls && start && choice && fallback && count) {
+      // The path enforces the spoiler cutoff at build time. The optional
+      // query may only narrow the entries already published on this page.
+      const entries = [...document.querySelectorAll<HTMLElement>('[data-catchup-entry]')];
+      const from = new URLSearchParams(location.search).get('from');
+      const first = entries.findIndex(entry => entry.dataset.sessionNumber === from);
+      start.selectedIndex = Math.max(first, 0);
+      if (first > 0) {
+        for (const entry of entries.slice(0, first)) entry.hidden = true;
+        const total = entries.length - first;
+        const through = entries.at(-1)!.dataset.sessionNumber;
+        const jump = document.querySelector<HTMLElement>('.catchup-jump');
+        if (jump && total === 1) jump.hidden = true;
+        count.textContent = total === 1 ? '1 published recap · Session ' + through
+          : total + ' published recaps · Sessions ' + from + '–' + through;
+      }
       controls.hidden = false;
       fallback.hidden = true;
+      // Both selectors follow the same published order, even with gaps.
+      start.addEventListener('change', () => {
+        if (start.selectedIndex > choice.selectedIndex) choice.selectedIndex = start.selectedIndex;
+      });
+      choice.addEventListener('change', () => {
+        if (choice.selectedIndex < start.selectedIndex) start.selectedIndex = choice.selectedIndex;
+      });
       controls.addEventListener('submit', event => {
         event.preventDefault();
         const destination = new URL(choice.value, window.location.href);
+        if (start.selectedIndex > 0) destination.searchParams.set('from', start.value);
         if (destination.origin === window.location.origin) window.location.assign(destination.href);
       });
     }
