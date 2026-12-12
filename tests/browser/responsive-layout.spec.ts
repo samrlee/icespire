@@ -206,3 +206,47 @@ test('timeline chapters keep ordered, accessible recap links and full paintings 
     } finally { await context.close(); }
   }
 });
+
+test('roster details and relationship labels fit inside narrow components', async ({ page }) => {
+  for (const width of [320, 390, 528, 816, 844]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/table/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('.table-roster-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const row = page.getByRole('row', { name: /Nolan/ });
+    expect(await row.innerText()).toMatch(/Forest Gnome Druid.*Active/);
+    await page.goto('/graph/');
+    await page.evaluate(() => document.fonts.ready);
+    const badges = page.locator('.rollcall-list .status-pill');
+    expect(await badges.count()).toBeGreaterThan(0);
+    expect(await badges.evaluateAll(nodes => nodes.every(el => {
+      const badge = el.getBoundingClientRect();
+      const row = el.parentElement!.getBoundingClientRect();
+      return badge.left >= row.left - 1 && badge.right <= row.right + 1;
+    }))).toBe(true);
+  }
+});
+
+test('mobile recap search returns to the same passage and stays out of print', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch shortcut for narrow screens.');
+  await page.goto('/sessions/session-8/');
+  await page.evaluate(() => document.fonts.ready);
+  const quick = page.locator('.recap-search');
+  await page.evaluate(() => window.scrollTo(0, 3800));
+  await expect(quick).toBeHidden();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => window.scrollBy(0, -150));
+  await expect(quick).toBeVisible();
+  const y = await page.evaluate(() => window.scrollY);
+  await quick.tap();
+  await expect(page.locator('#search-input')).toBeFocused();
+  await page.locator('[data-search-close]').tap();
+  await expect(quick).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  await page.evaluate(() => window.scrollBy(0, 150));
+  await expect(quick).toBeHidden();
+  await page.evaluate(() => window.scrollBy(0, -150));
+  await expect(quick).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(quick).toBeHidden();
+});

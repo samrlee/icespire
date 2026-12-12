@@ -47,6 +47,7 @@ const mapLocations = new Set(locations.filter(isMapLocationPublished).map((l) =>
 const hasEncounters = session.data.encounters.length > 0;
 const hasJourney = journey && (journey.data.route.length > 0 || journey.data.events.length > 0);
 const hasAside = hasEncounters || hasJourney;
+const journeyMap = url('/map/?session=' + session.data.sessionNumber);
 ---
 
 <Base
@@ -116,7 +117,7 @@ const hasAside = hasEncounters || hasJourney;
                   {journey.data.route.map((slug) => (
                     <li>
                       {mapLocations.has(slug)
-                        ? <a href={url(`/map/#${slug}`)}>{locationName(slug)}</a>
+                        ? <a href={journeyMap + '#' + slug}>{locationName(slug)}</a>
                         : <span>{locationName(slug)}</span>}
                     </li>
                   ))}
@@ -132,7 +133,7 @@ const hasAside = hasEncounters || hasJourney;
                   ))}
                 </ul>
               )}
-              <a class="journey-map-link" href={url('/map/')}>Trace it on the map →</a>
+              <a class="journey-map-link" href={journeyMap}>Trace it on the map →</a>
             </section>
           )}
         </aside>
@@ -158,8 +159,12 @@ const hasAside = hasEncounters || hasJourney;
           <span class="pager-title">{next.data.title}</span>
         </a>
       ) : (
-        <span />
+        <a class="pager-link pager-briefing" href={url('/briefing/')}>
+          <span class="pager-dir">Next session →</span>
+          <span class="pager-title">Briefing</span>
+        </a>
       )
     }
   </nav>
+  <button class="recap-search search-trigger" type="button" data-search-open aria-haspopup="dialog" hidden>Search</button>
 </Base>

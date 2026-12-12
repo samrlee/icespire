@@ -9,6 +9,7 @@
 import { contentTokens, index, pickAll, searchMatchSpans, tokenize } from '../lib/search-rank';
 import type { Hit, Indexed, SearchDoc } from '../lib/search-rank';
 import { createAsk } from './ask';
+import { url } from '../utils/url';
 
 const MAX_HITS = 8;
 const SNIPPET_RADIUS = 90;
@@ -33,6 +34,15 @@ function wire(
   statusLine: HTMLElement
 ) {
   const indexUrl = dialog.dataset.index ?? '/search-index.json';
+  // Use the published menu itself. These shortcuts never enter Ask's corpus.
+  const shortcuts = index([
+    ...Array.from(document.querySelectorAll<HTMLAnchorElement>('.footer-nav a[href]'), link => ({
+      title: link.textContent!.trim(), kind: 'Page', href: link.getAttribute('href')!, text: '',
+    })),
+    { title: 'Open threads', kind: 'Page', href: url('/campaign/#open-threads'), text: '' },
+    { title: 'Briefing', kind: 'Page', href: url('/briefing/'), text: '' },
+    { title: 'Next session briefing', kind: 'Page', href: url('/briefing/'), text: '' },
+  ]);
   // The Ask panel is optional: without the endpoint configured the palette is
   // exactly the search it was before.
   const ask =
@@ -137,6 +147,19 @@ function wire(
     button.addEventListener('click', () => open(button));
   }
 
+  // On a long recap a short upward scroll brings search back within reach.
+  // Keep its position stable while the dialog owns focus (including on iOS).
+  const quickSearch = document.querySelector<HTMLButtonElement>('.recap-search');
+  if (quickSearch) {
+    let last = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (dialog.open || Math.abs(last - y) < 24) return;
+      quickSearch.classList.toggle('is-visible', y > window.innerHeight && y < last);
+      last = y;
+    }, { passive: true });
+  }
+
   // ⌘K / Ctrl-K anywhere, and a bare "/" when the reader isn't already typing.
   document.addEventListener('keydown', (e) => {
     const typing =
@@ -160,7 +183,7 @@ function wire(
     const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
     if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
     const destination = new URL(link.href, window.location.href);
-    if (destination.origin !== window.location.origin || destination.pathname !== window.location.pathname || destination.search !== window.location.search) return;
+    if (destination.origin !== window.location.origin || destination.pathname !== window.location.pathname) return;
     let target: HTMLElement | null = null;
     let mapMarker: HTMLElement | null = null;
     try {
@@ -168,9 +191,15 @@ function wire(
       target = document.getElementById(fragment);
       mapMarker = document.querySelector<HTMLElement>(`.map-marker[data-slug="${CSS.escape(fragment)}"]`);
     } catch { /* Invalid fragments cannot identify a focus target. */ }
+    // Place links in the index point to the generic region map. On a replay,
+    // follow the fragment in place so the map can keep the selected session.
+    if (mapMarker && !destination.search && location.search) {
+      link.search = location.search;
+    } else if (destination.search !== location.search) return;
     // Map navigation selects the marker and focuses its detail heading itself.
     if (mapMarker) returnFocus = null;
     else if (target) {
+      target.dispatchEvent(new Event('search-reveal'));
       if (!target.hasAttribute('tabindex')) {
         target.setAttribute('tabindex', '-1');
         target.addEventListener('blur', () => target?.removeAttribute('tabindex'), { once: true });
@@ -306,12 +335,18 @@ function wire(
       return;
     }
     const eligible = (docs ?? []).filter(doc => !kind || doc.kind === kind);
-    const matches = pickAll(eligible, tokens, eligible.length);
+    let matches = pickAll(eligible, tokens, eligible.length);
+    const shortcut = shortcuts.find(doc => (!kind || kind === doc.kind) && doc.titleLc === tokens.join(' '));
+    if (shortcut) {
+      matches = matches.filter(hit => hit.doc.href !== shortcut.href);
+      matches.unshift({ doc: shortcut, score: 1, at: -1 });
+    }
     hits = matches.slice(0, limit);
     // Match on everything the reader typed, but only mark the words that
     // carry meaning — highlighting every "the" in a typed-out question is
     // noise, and the Ask box invites exactly those questions.
-    const marks = contentTokens(input.value);
+    const marks = tokens.length === 2 && tokens[0] === 'session' && /^\d+$/.test(tokens[1])
+      ? [tokens.join(' ')] : contentTokens(input.value);
     // Offered either way — a question the keyword list can't answer is exactly
     // where asking earns its keep.
     ask?.offer(query);

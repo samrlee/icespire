@@ -43,7 +43,10 @@ const { source, groups, newerRecap } = await getCurrentState();
       {groups.map(group => <p>{group.label}</p>)}
       {newerRecap && <p>A <a href={url(`/sessions/${newerRecap.id}/`)}>newer recap is available</a>.</p>}
     </div>
-    <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
+    <div class="journal-note-links">
+      <a href={url('/briefing/')}>Next-session briefing →</a>
+      <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
+    </div>
   </section>
 
   {earlierSessions.length > 0 && (

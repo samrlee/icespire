@@ -10,6 +10,8 @@ const declaration: SceneCitation = { sessionId: 'session-8', sceneId: 'scene-sb8
 const deskSearch: SceneCitation = { sessionId: 'session-8', sceneId: 'scene-s4fb47213c9' };
 const account: SceneCitation = { sessionId: 'session-9', sceneId: 'scene-s326fe50dfd' };
 const sharedAccount = { citation: account, recipients: party, note: 'The whole party heard the returned companions’ account at the inn.' };
+const shrineScouts: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-seven-squeaks' };
+const shrineTower: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-the-northeast-tower' };
 
 export const evidenceClaims: readonly EvidenceClaim[] = [
   {
@@ -92,11 +94,41 @@ export const evidenceClaims: readonly EvidenceClaim[] = [
     citations: [account], tellings: [sharedAccount],
     limits: 'The theories do not confirm a smuggling operation, the purpose of the tunnels or an alliance with the orcs.',
   },
+  {
+    id: 'shrine-counts', topic: 'shrine', title: 'Three counts of seven at the shrine', basis: 'reported',
+    statement: 'Bean, Rut and Sage each reported seven orcs to Thom.',
+    witnesses: ['bean-hootwhistle', 'rut', 'sage'],
+    witnessNote: 'Bean scouted the west side, Rut went inside the wall and Sage followed the eastern wall. Each made a separate count.',
+    citations: [shrineScouts],
+    tellings: [
+      { citation: shrineScouts, recipients: ['thom'], note: 'Thom heard from Bean first. Rut answered him with seven squeaks. Sage brought the third count.' },
+      { citation: shrineScouts, recipients: ['dax'], note: 'Thom passed on the first count by sending stone while he waited for the other scouts.' },
+      { citation: shrineScouts, recipients: ['bean-hootwhistle'], note: 'Thom went back to Bean with the combined reports.' },
+      { citation: shrineTower, recipients: ['sage'], note: 'Thom told Sage of another fourteen orcs on the far side.' },
+    ],
+    limits: 'It is unclear whether the counts included the sentry. The final positions of the other orcs and any further recipients of the reports are unknown.',
+  },
+  {
+    id: 'shrine-ogres', topic: 'shrine', title: 'Two ogres in the courtyard', basis: 'observed',
+    statement: 'Sage saw two ogres in a second courtyard at the shrine.',
+    witnesses: ['sage'], witnessNote: 'Sage saw them while scouting the eastern wall.',
+    citations: [shrineScouts],
+    tellings: [
+      { citation: shrineScouts, recipients: ['thom'], note: 'Sage included the ogres in her report to Thom.' },
+      { citation: shrineScouts, recipients: ['bean-hootwhistle'], note: 'Thom told Bean about the orcs and the ogres.' },
+    ],
+    limits: 'Thom had already spoken to Dax by sending stone before he heard about the ogres. No further telling is recorded.',
+  },
+  {
+    id: 'shrine-western-door', topic: 'shrine', title: 'Beyond the western door', basis: 'observed',
+    statement: 'Rut saw bodies on the floor of a vaulted chamber at the shrine. Some resembled the wererats at the mine.',
+    witnesses: ['rut'], witnessNote: 'Only Rut is recorded looking through the hole in the closed door.',
+    citations: [shrineScouts], tellings: [],
+    limits: 'Rut could not enter the chamber. The identities of the dead remain unknown.',
+  },
 ];
 
 const mineTerms: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-the-price-of-leaving' };
-const shrineScouts: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-seven-squeaks' };
-const shrineTower: SceneCitation = { sessionId: 'session-10', sceneId: 'scene-the-northeast-tower' };
 
 export const briefingItems: readonly BriefingItem[] = [
   {
@@ -105,7 +137,7 @@ export const briefingItems: readonly BriefingItem[] = [
     citations: [shrineTower],
   },
   {
-    id: 'shrine-counts', title: 'Who heard the scouts’ reports',
+    id: 'shrine-counts', title: 'Who heard the scouts’ reports', evidenceId: 'shrine-counts',
     text: 'Bean, Rut and Sage each reported seven to Thom. Sage also saw two ogres. Thom told Dax of at least seven by sending stone, took the combined reports to Bean and told Sage of another fourteen. Whether the sentry figured in those counts and where the other orcs went are open.',
     citations: [shrineScouts, shrineTower],
   },
@@ -115,7 +147,7 @@ export const briefingItems: readonly BriefingItem[] = [
     citations: [mineTerms],
   },
   {
-    id: 'western-room', title: 'What Rut saw through the door',
+    id: 'western-room', title: 'What Rut saw through the door', evidenceId: 'shrine-western-door',
     text: 'Only Rut is recorded looking through the hole at the bodies. Some resembled the wererats. He could not enter the vaulted chamber.',
     citations: [shrineScouts],
   },

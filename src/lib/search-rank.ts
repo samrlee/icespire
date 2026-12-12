@@ -130,7 +130,11 @@ export function index(docs: SearchDoc[]): Indexed[] {
 
 /** Query text to the distinct lowercase terms worth matching on. */
 export function tokenize(query: string): string[] {
-  return [...new Set(foldSearchText(query).split(/[^\p{L}\p{N}']+/u).filter(Boolean))];
+  // Keep this role as one term so "master" alone cannot retrieve the
+  // townmaster or guildmaster. Expand DM before Ask drops short words.
+  const folded = foldSearchText(query).replace(/\bdungeon\s+master\b/g, 'dm');
+  const tokens = folded.split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+  return [...new Set(tokens.map(token => token === 'dm' ? 'dungeon master' : token))];
 }
 
 // Question scaffolding. These carry no signal about *which* entry is wanted,
@@ -199,6 +203,24 @@ const byScore = (a: Hit, b: Hit) =>
 /** Entries matching EVERY term. The palette's behaviour. */
 export function pickAll(docs: Indexed[], tokens: string[], max: number): Hit[] {
   tokens = [...new Set(tokens.map(foldSearchText).filter(Boolean))];
+  if (tokens.length === 2 && tokens[0] === 'session' && /^\d+$/.test(tokens[1])) {
+    // Keep parts in reading order. Other entries need an actual reference
+    // to this session, not just a matching digit in a date or "Session 10".
+    const number = Number(tokens[1]);
+    const mention = new RegExp('\\bsession\\s+' + number + '\\b');
+    const hits: Hit[] = [];
+    for (const doc of docs) {
+      if (doc.sessionNumber === number && (doc.kind === 'Recap' || doc.kind === 'Recap part')) {
+        hits.push({ doc, score: doc.kind === 'Recap' ? 3 : 2, at: -1 });
+      } else {
+        const at = doc.textLc.search(mention);
+        if (at >= 0 || mention.test(doc.titleLc) || mention.test(doc.subLc)) {
+          hits.push({ doc, score: 1, at: doc.textOffsets[at] ?? -1 });
+        }
+      }
+    }
+    return hits.sort((a, b) => b.score - a.score).slice(0, max);
+  }
   const hits: Hit[] = [];
 
   for (const doc of docs) {

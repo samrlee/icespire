@@ -9,7 +9,12 @@ export type ReferenceSession = {
 export type ReferenceCharacter = { id: string; data: { name: string } };
 export type SceneCitation = { sessionId: string; sceneId: string };
 export type EvidenceBasis = 'observed' | 'reported' | 'inferred';
-export type EvidenceTopic = 'temple' | 'exchange';
+export const evidenceTopics = [
+  { id: 'temple', title: 'The temple' },
+  { id: 'exchange', title: 'The Exchange' },
+  { id: 'shrine', title: 'Shrine of Savras' },
+] as const;
+export type EvidenceTopic = typeof evidenceTopics[number]['id'];
 
 export type EvidenceClaim = {
   id: string;
@@ -32,6 +37,7 @@ export type EvidenceClaim = {
 
 export type BriefingItem = {
   id: string;
+  evidenceId?: string;
   title: string;
   text: string;
   citations: readonly SceneCitation[];
@@ -117,7 +123,7 @@ export function resolveEvidenceClaims(
     const context = `Evidence claim ${claim.id}`;
     if (!/^[a-z][a-z0-9-]*$/.test(claim.id) || seen.has(claim.id)) throw new Error(`${context}: invalid or duplicate ID`);
     seen.add(claim.id);
-    if (!['temple', 'exchange'].includes(claim.topic)) throw new Error(`${context}: unknown topic`);
+    if (!evidenceTopics.some(topic => topic.id === claim.topic)) throw new Error(`${context}: unknown topic`);
     if (!['observed', 'reported', 'inferred'].includes(claim.basis)) throw new Error(`${context}: unknown basis`);
     for (const [field, value] of Object.entries({ title: claim.title, statement: claim.statement, witnessNote: claim.witnessNote, limits: claim.limits })) {
       filled(value, `${context}.${field}`);
