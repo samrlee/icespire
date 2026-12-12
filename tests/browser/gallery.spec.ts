@@ -94,9 +94,9 @@ test.describe('without JavaScript', () => {
     for (const [index, [slug, scene]] of studies.entries()) {
       const painting = places.nth(index);
       await expect(painting.locator('.gallery-full')).toHaveAttribute('href', new RegExp(`${slug}.*\\.webp$`));
-      await expect(painting.locator('figcaption a')).toHaveAttribute('href', scene);
+      await expect(painting.locator('figcaption a[href^="/sessions/"]')).toHaveAttribute('href', scene);
     }
-    await places.first().locator('figcaption a').click();
+    await places.first().locator('figcaption a[href^="/sessions/"]').click();
     await expect(page).toHaveURL(studies[0][1]);
     await expect(page.locator(new URL(page.url()).hash)).toHaveCount(1);
     await page.goBack();
