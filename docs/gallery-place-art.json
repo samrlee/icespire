@@ -32,6 +32,26 @@
       "sourceScene": "scene-sebbc09e689",
       "image": "src/assets/places/mountains-toe.webp",
       "sha256": "ecb813e9549bc1f24ebc39de0fbf76709796272aec997cc98063d50cc8d6ef1c"
+    },
+    {
+      "id": "wayside-camp",
+      "sourcePNG": "exec-73818b78-d9a9-4b4b-ae28-f497ab55de6c.png",
+      "prompt": "Create one original, beautifully composed, very wide 16:9 LANDSCAPE oil painting for a mature fantasy campaign journal. A tactile hand-painted landscape, expressive broken brushwork, carefully observed natural materials, deep cool slate shadows, fine dry-brush highlights and restrained warm amber accents. Aim for the quality of a traditional narrative fantasy book plate, richly colored and highly legible on a small screen. Atmospheric depth, a bold focal point, enchanting but grounded. Wayside Camp at midnight on a narrow wooded road. An intimate, partial glimpse of the campsite from a seated traveler's low viewpoint. In the lower right third, the luminous heart of a small low campfire among rough fieldstones. Two short pieces of blackened split wood settle on a deep bed of ruddy glowing embers. A few small curling amber flames, just a handful of sparks, a fine wisp of smoke dissolving in the blue air. Pools of firelight pick out the texture of forest duff, little russet leaves, knotted roots, moss and a few fine grasses, with one tightly rolled weathered wool bedroll bound in brown leather just peeking into the extreme bottom-left edge. Beyond the fire a humble, narrow earthen road bends delicately left into a deep, layered wood of tall shadowy trees. Moonlight from outside the frame silvers the path and fern edges between near-black indigo trunks, the forest receding into luminous silvery blue haze. Make a quiet, legible nocturne, the strong warm-cool contrast and the low, close campfire the only drama. Painterly edges and visible oil bristle marks. No visible moon disc or sky, no people, faces, silhouettes of figures, animals, creatures, weapons, violence, blood, buildings, tents, cart, signs, magical effects, landmarks or events. No text, letters, signature, logos, watermark, map, borders or frames.",
+      "location": "wayside-camp",
+      "sourceSession": "session-1",
+      "sourceScene": "scene-sbb71839c09",
+      "image": "src/assets/places/wayside-camp.webp",
+      "sha256": "f31e1ae9611d1b73fdce4dac5f237bca4ab6f06163c92f85c19dd30f28a33a70"
+    },
+    {
+      "id": "shrine-of-savras",
+      "sourcePNG": "exec-c8b8abb3-b2ca-45e0-84aa-477061172cc2.png",
+      "prompt": "Create one original, beautifully composed, very wide 16:9 LANDSCAPE oil painting for a mature fantasy campaign journal. A tactile hand-painted landscape, expressive broken brushwork, carefully observed natural materials, deep cool slate shadows, fine dry-brush highlights and restrained warm amber accents. Aim for the quality of a traditional narrative fantasy book plate, richly colored and highly legible on a small screen. Atmospheric depth, a bold focal point, enchanting but grounded. No map, border, watermark, readable text, people, creatures, silhouettes of figures, magical glow, digital effects or invented landmarks. The Shrine of Savras, first glimpse from the north on a misty dawn after a night of rain. Intimate telephoto exterior view from the eye level of a standing traveler. A single small weatherworn open-sided belfry rises above the ridge of a steeply peaked temple roof, just right of center. A modest low cap and worn stone supports, the opening one deep unreadable shadow, completely concealing its contents. Do not show a bell or any hanging object. Show ONLY the belfry and part of the one roof, the slopes dissolving into luminous layers of floating pearl-gray and pale golden fog. Keep it simple and grounded, a little rooftop belfry, no tall steeple. Sunrise rakes from the left edge of the frame, a sliver of honey light touching the wet roof ridge and one side of the belfry, with a hint of distant treetops melting into the mist. Low across a foreground corner, just a fragment of the broken outer wall, rain-darkened rough masonry in richly painted cool blue-gray and moss tones. Let the empty light-filled mist breathe. No view inside, no other buildings, towers, gates or windows, no ornament, symbols, crosses, statues, flags, lettering, figures, birds, smoke or active rainfall.",
+      "location": "shrine-of-savras",
+      "sourceSession": "session-10",
+      "sourceScene": "scene-seven-squeaks",
+      "image": "src/assets/places/shrine-of-savras.webp",
+      "sha256": "b4f8c06452dd4aa445b9116e28c600ced62e8bdb3d1930d2ae2cc9e3307e3949"
     }
   ]
 }

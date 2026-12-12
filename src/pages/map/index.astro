@@ -1,13 +1,16 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ArtViewer from '../../components/ArtViewer.astro';
 import MapTerrain from '../../components/map/MapTerrain.astro';
+import MapPlaceStudy from '../../components/map/MapPlaceStudy.astro';
 import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
 import { hasSubmapPage } from '../../components/map/submaps/registry';
 import { url } from '../../utils/url';
 
 import { publishedMapData } from '../../lib/map-publication';
+import { getPlaceStudies } from '../../lib/place-studies';
 import { isSessionPublished } from '../../lib/session-publication';
 
 const sessions = await getCollection('sessions', isSessionPublished);
@@ -18,6 +21,7 @@ const { locations, journey } = publishedMapData(
 );
 const loreEntries = await getCollection('lore');
 const factionEntries = await getCollection('factions');
+const studies = getPlaceStudies(locations, sessions, loreEntries);
 
 const locBySlug = new Map(locations.map((loc) => [loc.id, loc]));
 const sessionIdByNumber = new Map(sessions.map((s) => [s.data.sessionNumber, s.id]));
@@ -185,7 +189,8 @@ const entries = await Promise.all(
       };
     });
     const { Content } = await render(loc);
-    return { loc, Content, events, pins, faction, hasLocalMap };
+    const study = studies.find(study => study.location === loc.id);
+    return { loc, Content, events, pins, faction, hasLocalMap, study };
   })
 );
 
@@ -507,7 +512,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       <div id="map-panel-detail" role="region" aria-labelledby="map-detail-title" hidden></div>
 
       {
-        entries.map(({ loc, Content, events, faction, hasLocalMap }) => (
+        entries.map(({ loc, Content, events, faction, hasLocalMap, study }) => (
           <template data-loc={loc.id}>
             <button class="map-panel-close" type="button" aria-label="Back to legend">
               ×
@@ -528,6 +533,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
                 )}
               </p>
             )}
+            {study && <MapPlaceStudy study={study} />}
             <div class="prose map-panel-prose">
               <Content />
             </div>
@@ -614,6 +620,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       </ol>
     </section>
   </div>
+  <ArtViewer />
 </Base>
 
 <script>

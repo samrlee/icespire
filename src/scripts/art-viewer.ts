@@ -4,8 +4,18 @@ if (viewer && typeof viewer.showModal === 'function') setup(viewer);
 
 function setup(dialog: HTMLDialogElement) {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(
-    '.gallery-full, .session-cover-full, .lore-illustration-full, .party-panorama-full, .recap-comic-full',
+    '.gallery-full:not(.map-study-full), .session-cover-full, .lore-illustration-full, .party-panorama-full, .recap-comic-full',
   ));
+  // Map panels are cloned on selection. Use the inert templates for slide
+  // order and metadata, then delegate activation to the actual panel link.
+  const mapPanel = document.getElementById('map-panel-detail');
+  if (mapPanel) {
+    for (const template of document.querySelectorAll<HTMLTemplateElement>('template[data-loc]')) {
+      const artwork = template.content.querySelector<HTMLAnchorElement>('.map-study-full');
+      if (artwork) links.push(artwork);
+    }
+  }
+  const place = dialog.querySelector<HTMLAnchorElement>('.art-place')!;
   const track = dialog.querySelector<HTMLElement>('.art-track')!;
   const counter = dialog.querySelector<HTMLElement>('.art-counter')!;
   const original = dialog.querySelector<HTMLAnchorElement>('.art-original')!;
@@ -32,6 +42,12 @@ function setup(dialog: HTMLDialogElement) {
     }
     slides[index].removeAttribute('aria-hidden');
     original.href = links[index].href;
+    const slug = links[index].dataset.place;
+    place.hidden = !slug;
+    if (slug) {
+      place.href = mapPanel ? `${dialog.dataset.gallery}#place-${slug}` : `${dialog.dataset.map}#${slug}`;
+      place.textContent = mapPanel ? 'View in gallery' : 'View on map';
+    }
     const description = links[index].closest('figure')?.querySelector(
       '.gallery-title, .lore-illustration-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
     );
@@ -49,24 +65,31 @@ function setup(dialog: HTMLDialogElement) {
     track.scrollTo({ left: (current + direction) * track.clientWidth, behavior });
   }
 
+  function open(event: MouseEvent, trigger: HTMLAnchorElement, index: number) {
+    if (index < 0 || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    event.preventDefault();
+    opener = trigger;
+    track.replaceChildren(...slides);
+    dialog.showModal();
+    select(index);
+    track.scrollLeft = index * track.clientWidth;
+  }
+
   function bind(trigger: HTMLAnchorElement, index: number) {
     trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.addEventListener('click', event => {
-      if (event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
-      event.preventDefault();
-      opener = trigger;
-      track.replaceChildren(...slides);
-      dialog.showModal();
-      select(index);
-      track.scrollLeft = index * track.clientWidth;
-    });
+    trigger.addEventListener('click', event => open(event, trigger, index));
   }
 
   links.forEach((link, index) => {
     slides[index].setAttribute('aria-hidden', 'true');
+    if (link.matches('.map-study-full')) return;
     bind(link, index);
     const alternate = link.closest('figure')?.querySelector<HTMLAnchorElement>('.party-panorama-view');
     if (alternate) bind(alternate, index);
+  });
+  mapPanel?.addEventListener('click', event => {
+    const trigger = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('.map-study-full');
+    if (trigger) open(event, trigger, links.findIndex(link => link.dataset.place === trigger.dataset.place));
   });
 
   track.addEventListener('scroll', () => {

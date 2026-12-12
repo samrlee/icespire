@@ -68,17 +68,22 @@ review. Animation and video remain deferred.
 
 ## Campaign gallery landscapes
 
-The gallery adds three exterior paintings from visited locations without
-creating new lore entries. Each image links to a scene the players have read.
+Five additional landscapes join the original three lore paintings in the
+gallery and the regional map. Each image links to a published scene.
 
 | Painting | Source scene | Reference details |
 | --- | --- | --- |
 | The falls at Gnomengarde | Session 2, `scene-s079c229890` | The mushrooms in the pond and the waterfall gorge from the published location notes |
 | Mountain’s Toe Gold Mine | Session 9, `scene-sebbc09e689` | The tunnel among bushes at the foot of the snowy mountain |
 | A roof in Conyberry | Session 10, `scene-the-cowbell` | The ruined farmhouse door that Sage and Phantom found hanging from one hinge in the rain |
+| First watch at Wayside Camp | Session 1, `scene-sbb71839c09` | The party’s first night on the road to Gnomengarde, before the boar appeared. Moonlight and the fire follow the published cover. |
+| The belfry in the mist | Session 10, `scene-seven-squeaks` | The first glimpse of the belfry and peaked roof above the mist at sunrise. The view leaves the opening in shadow. |
 
 The paintings interpret the materials, perspective and light. They leave
-interiors out of view. The gallery checks each visited location and published
-session before displaying its work, and checks that the source scene exists.
+interiors out of view. The map and the gallery both use `getPlaceStudies`
+to match the artwork to visited locations and published sessions, and
+to verify the source scene. Selecting a map location loads its thumbnail.
+Opening the viewer loads the original and its neighbors. Browsing the artwork
+leaves the selected map location unchanged.
 Astro generates responsive thumbnails from the WebP originals in
 `src/assets/places/`. [Generation and export record](gallery-place-art.json)

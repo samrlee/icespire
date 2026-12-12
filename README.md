@@ -560,7 +560,11 @@ The first two scenes and portrait reference sheet are recorded in
 The World → Gallery (`/gallery/`) collects landscapes, character scenes,
 artifact illustrations and recap covers. Each entry links to the published
 recap or scene it illustrates. Landscapes also require a visited location.
-See [Illustrated places](docs/PLACE-ART.md) for sources and export details.
+Choose Map beneath a landscape or View on map in the viewer to open the
+corresponding location. Open a painting in the map notes to browse the visited
+places in alphabetical order. Closing the viewer preserves the selected place.
+View in gallery links to that painting’s permanent `/gallery/#place-<slug>`
+anchor. See [Illustrated places](docs/PLACE-ART.md) for sources and export details.
 
 Open a painting to browse the artwork on that page. Swipe horizontally, use
 the buttons or press the arrow keys. Pinch to zoom with the browser. Close
