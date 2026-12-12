@@ -49,6 +49,11 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Swipeable recaps and journal artwork** — readers can swipe through every
+  published recap on the homepage or use the Newer and Older buttons. The
+  mountain skyline, illustrated shortcuts and timeline trail respect reduced
+  motion. The recap paintings stay still. _(Dec 2026)_
+
 - **Finding a session during play** — numbered recaps and menu shortcuts in
   search, a phone shortcut while reading, and matching sources for Ask’s
   latest-session, DM and continuation questions. Recap map links preserve the
@@ -82,7 +87,7 @@ issue stays open through final review; its older recommendations are historical.
   for native zoom, and the seven original roster cards remain. Reference and
   canon limits are in [PARTY-PANORAMA.md](PARTY-PANORAMA.md). _(Dec 2026)_
 
-- **Illustrated journal homepage.** The latest recap shows its complete landscape painting. Below the party’s positions, two earlier recaps each show a full-width painting above the title. The campaign introduction and book cover appear on Story so far. _(Dec 2026)_
+- **Illustrated journal homepage.** The latest recap shows its complete landscape painting. Below the party’s positions, earlier recaps show a full-width painting above each title. The campaign introduction and book cover appear on Story so far. _(Dec 2026)_
 
 - **Recap and atlas layouts.** Encounter figures and cover previews fit their frames, the recap itinerary lists each stop in order, and full session titles wrap. Atlas zoom controls sit below the drawing and tooltips stay inside its edges. _(Dec 2026)_
 

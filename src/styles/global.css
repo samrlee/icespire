@@ -1083,22 +1083,123 @@ body {
 .current-state-details li { padding-left: var(--space-1); margin-bottom: var(--space-2); line-height: var(--leading-normal); }
 .current-state-map { display: inline-block; margin-bottom: var(--space-3); }
 
+.peak-skyline {
+  display: block;
+  width: 100%;
+  height: clamp(84px, 12vw, 128px);
+  margin-top: -24px;
+  color: var(--gold-300);
+}
+.peak-foreground { fill: var(--bg-surface); }
+[data-theme='light'] .peak-foreground { fill: var(--slate-900); }
+[data-theme='light'] .peak-stars { color: var(--accent-gold); }
+.peak-meteor { opacity: 0; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .peak-moon { animation: moonrise 2.4s ease-out; }
+  .peak-meteor { animation: shooting-star 900ms 1.5s ease-out; }
+  .journal-read span { transition: transform var(--duration-normal) ease; }
+  .journal-lead:is(:hover, :focus-within) .journal-read span { transform: translateX(5px); }
+}
+
+@keyframes moonrise {
+  from { transform: translateY(54px); }
+}
+@keyframes shooting-star {
+  0% { transform: translate(112px, -30px); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translate(-70px, 20px); opacity: 0; }
+}
+
+/* Both recap rows scroll natively, even before the controls load. */
+.recap-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: var(--space-5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+}
+.recap-track > * { scroll-snap-align: start; }
+.recap-rail:has(.recap-controls:not([hidden])) .recap-track { scrollbar-width: none; }
+#featured-recaps { background: var(--bg-surface); }
+#featured-recaps > * { scroll-snap-stop: always; }
+#recap-gallery { grid-auto-columns: calc((100% - var(--space-5)) / 2); }
+.recap-track a:focus-visible::after,
+.journal-entry:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: -2px;
+}
+.recap-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-1) var(--space-3);
+}
+#featured-recaps + .recap-controls { background: var(--bg-surface); }
+.recap-controls button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: var(--weight-semibold) var(--text-sm) var(--font-body);
+  cursor: pointer;
+}
+.recap-controls svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.recap-controls button:hover { color: var(--link-hover); }
+.recap-controls button[aria-disabled='true'] {
+  color: var(--text-muted);
+  cursor: default;
+}
+.recap-progress {
+  width: min(35%, 240px);
+  height: 1px;
+  background: var(--border-strong);
+}
+.recap-progress::after {
+  content: '';
+  display: block;
+  position: relative;
+  left: calc(var(--position, 0) * 100%);
+  width: 7px;
+  height: 7px;
+  background: var(--accent-gold);
+  transform: translate(-50%, -45%) rotate(45deg);
+  box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 4px var(--accent-gold-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .recap-track { scroll-behavior: smooth; }
+  .recap-progress::after { transition: left var(--duration-normal) var(--ease-standard); }
+}
+
 .journal-lead {
+  display: grid;
   position: relative;
   background: var(--bg-surface);
 }
 .journal-lead.with-cover {
-  display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 .journal-lead-copy {
   align-self: center;
   max-width: var(--measure-reading);
-  padding: clamp(var(--space-5), 3vw, var(--space-7));
+  padding: clamp(var(--space-5), 2.5vw, var(--space-6));
 }
-.journal-lead h1 {
+.journal-lead :is(h1, h2) {
   margin: 0;
-  font: var(--weight-semibold) clamp(2rem, 3.5vw, 3rem)/1.04 var(--font-body);
+  font: var(--weight-semibold) clamp(1.875rem, 3.2vw, 2.5rem)/1.04 var(--font-body);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -1137,7 +1238,7 @@ body {
   border-bottom: 1px solid var(--border-default);
   line-height: var(--leading-snug);
 }
-.journal-note h2, .journal-explore h2 {
+.journal-note h2 {
   margin: 0;
   font: var(--weight-semibold) var(--text-base)/var(--leading-snug) var(--font-body);
 }
@@ -1145,11 +1246,6 @@ body {
 .journal-note a { font-size: var(--text-sm); }
 .journal-note-links { display: grid; justify-items: end; gap: var(--space-1); }
 .journal-earlier { margin-top: var(--space-5); }
-.journal-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-}
 .journal-entry {
   display: flex;
   flex-direction: column;
@@ -1167,15 +1263,16 @@ body {
 .journal-explore {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-5);
-  margin-top: var(--space-5);
-  padding-block: var(--space-2);
+  justify-content: space-evenly;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-4);
+  padding-block: var(--space-4);
   border-block: 1px solid var(--border-default);
 }
 .journal-explore a, .journal-explore button {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: 44px;
   color: var(--text-secondary);
   font: inherit;
@@ -1183,7 +1280,24 @@ body {
 }
 .journal-explore button { padding: 0; border: 0; background: none; cursor: pointer; }
 .journal-explore button[hidden] { display: none; }
-.journal-explore :is(a, button):hover { color: var(--link-hover); text-decoration: underline; }
+.journal-explore svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--accent-gold);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.journal-explore :is(a, button):is(:hover, :focus-visible) { color: var(--link-hover); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .journal-explore svg { transition: transform var(--duration-normal) ease; }
+  .journal-explore :is(a, button):is(:hover, :focus-visible) svg { transform: translateY(-3px); }
+  .compass-needle { transform-origin: center; transition: transform 650ms cubic-bezier(.2,1.7,.4,1); }
+  .journal-explore a:is(:hover, :focus-visible) .compass-needle { transform: rotate(-45deg); }
+}
 
 .campaign-intro {
   display: flex;
@@ -1197,16 +1311,30 @@ body {
 .campaign-intro img { width: clamp(64px, 12vw, 110px); height: auto; flex: none; }
 
 @media (max-width: 840px) {
-  .journal-lead.with-cover { grid-template-columns: minmax(0, 1fr); }
+  .journal-lead.with-cover { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
 }
 @media (max-width: 640px) {
-  .journal-lead-copy { padding: var(--space-4) var(--space-5); }
+  .journal-lead-copy { padding: var(--space-3) var(--space-4); }
+  .journal-lead :is(h1, h2) { font-size: clamp(1.625rem, 7.5vw, 1.875rem); }
+  .journal-deck { font-size: var(--text-base); margin-top: var(--space-3); }
+  .journal-read { margin-top: var(--space-1); }
   .journal-note { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); padding-bottom: 0; }
   .journal-note-links { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
   .journal-note-links a { display: inline-flex; align-items: center; min-height: 44px; }
-  .journal-pair { grid-template-columns: minmax(0, 1fr); }
+  #recap-gallery {
+    grid-auto-columns: calc(100% - 40px);
+    gap: var(--space-3);
+  }
+  .journal-earlier .section-title { font-size: var(--text-lg); }
   .journal-entry h3 { font-size: var(--text-md); }
-  .journal-explore { column-gap: var(--space-4); }
+  .journal-explore {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .journal-explore svg { width: 23px; height: 23px; }
+  .journal-explore button { grid-column: 1 / -1; justify-self: center; }
   .campaign-intro { align-items: flex-start; gap: var(--space-3); }
 }
 
@@ -1306,7 +1434,7 @@ body {
 /* Roster strip: one small portrait per party member */
 .party-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
   gap: var(--space-4);
 }
 
@@ -1340,8 +1468,14 @@ body {
   font-size: var(--text-lg);
 }
 
-.party-member:hover .party-portrait {
+.party-member:is(:hover, :focus-visible) .party-portrait {
   border-color: var(--accent-gold);
+  box-shadow: var(--shadow-gold-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .party-portrait { transition: transform var(--duration-normal) ease, box-shadow var(--duration-normal) ease; }
+  .party-member:is(:hover, :focus-visible) .party-portrait { transform: translateY(-4px); }
 }
 
 .party-name {
@@ -1350,7 +1484,7 @@ body {
   color: var(--text-primary);
 }
 
-.party-member:hover .party-name {
+.party-member:is(:hover, :focus-visible) .party-name {
   color: var(--link-hover);
 }
 
@@ -1359,6 +1493,17 @@ body {
   font-size: var(--text-xs);
   color: var(--text-muted);
   margin-top: -4px;
+}
+
+@media (max-width: 640px) {
+  .party-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4) var(--space-3);
+  }
+  .party-member { width: min(110px, calc((100% - 24px) / 3)); }
+  .party-portrait { height: auto; }
 }
 
 /* ---------- SessionRecapCard ---------- */
@@ -1507,6 +1652,7 @@ body {
 }
 
 .timeline {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1515,35 +1661,85 @@ body {
   gap: var(--space-7);
 }
 
-/* One node per session, hung off a gold spine running down the left edge. */
+/* Connect the chapters across the gaps, even when recap parts expand. */
+.timeline::before,
+.timeline::after {
+  position: absolute;
+  inset: 10px auto 0 0;
+  width: 2px;
+  pointer-events: none;
+}
+
+.timeline::before {
+  content: '';
+  background: var(--border-default);
+}
+
+/* The gold trail follows the reading position, filling each diamond as
+   it passes. In other browsers the full set of waypoints stays visible. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(block 70% 30%)) {
+    /* Separate longhands keep the CSS minifier from folding view() into
+       the animation shorthand, which browsers cannot yet parse. */
+    .timeline::after,
+    .tl-node::before {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+
+    .timeline::after {
+      content: '';
+      background: linear-gradient(var(--accent-gold-muted) 99%, var(--accent-gold-strong));
+      transform-origin: top;
+      animation-name: timeline-trace;
+      animation-timeline: view(block 70% 30%);
+    }
+
+    .tl-node::before {
+      animation-name: timeline-waypoint;
+      animation-timeline: view(block 65% 25%);
+    }
+  }
+}
+
+@keyframes timeline-trace {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes timeline-waypoint {
+  from { background-color: var(--bg-page); }
+  50% { transform: rotate(45deg) scale(1.2); }
+  to { background-color: var(--accent-gold); }
+}
+
 .tl-node {
   position: relative;
-  padding-left: var(--space-6);
-  border-left: 2px solid var(--border-default);
+  padding-left: calc(var(--space-6) + 2px);
 }
 
 .tl-node::before {
   content: '';
+  box-sizing: border-box;
   position: absolute;
-  left: -6px;
-  top: 4px;
+  z-index: 1;
+  left: -4px;
+  top: 5px;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  transform: rotate(45deg);
+  border: 2px solid var(--bg-page);
+  outline: 1px solid var(--accent-gold);
   background: var(--accent-gold);
   box-shadow: 0 0 0 4px var(--bg-page);
 }
 
-/* The newest session is where the party now stands — the spine fades into it
-   and its node glows, mirroring the map's "you are here" marker. */
-.tl-node.latest {
-  border-left-color: var(--accent-gold-muted);
-}
-
+/* The newest waypoint echoes the map's "you are here" glow. */
 .tl-node.latest::before {
   box-shadow:
-    0 0 0 4px var(--bg-page),
-    0 0 9px var(--accent-gold);
+    0 0 0 3px var(--bg-page),
+    0 0 0 4px var(--accent-gold-muted),
+    0 0 12px var(--accent-gold);
 }
 
 .tl-chapter {
@@ -1765,7 +1961,7 @@ body {
 
 @media (max-width: 640px) {
   .tl-node {
-    padding-left: var(--space-5);
+    padding-left: calc(var(--space-5) + 2px);
   }
 }
 

@@ -465,7 +465,7 @@ in the required integrity/Ask suites.
 ## Recap artwork
 
 Sessions 0–10 have individual painterly covers. They appear on the recap page,
-archive cards, the homepage's latest recap, and session social previews.
+archive cards, the homepage recap rows, and session social previews.
 `docs/SESSION-ART.md` records the subjects and art direction;
 `docs/session-cover-art.json` retains generation prompts/briefs and review notes.
 These are illustrative interpretations of published play, not additional canon.
@@ -608,9 +608,18 @@ they do not replace physical iPhone or screen-reader testing.
 Each recap opens with its cast: the party who were at the table, then the NPCs
 and factions the session involves, as chips linking to their pages.
 On phones, a Show cast button expands the complete list. Desktop, printing and
-the no-JavaScript fallback retain the full cast. The homepage features the latest
-published recap, a short continuation point linked to the full campaign update,
-and the two preceding recaps.
+the no-JavaScript fallback retain the full cast. The homepage opens with the latest
+published recap. Swipe left on the feature to browse older summaries or right
+to return to newer ones. The gallery below the continuation point links to all
+earlier recaps. Both rows use native horizontal scrolling and snap to cards.
+JavaScript adds Newer and Older buttons, arrow keys and a position indicator.
+The briefing and campaign update always follow the current state, regardless
+of which recap is showing.
+
+The homepage skyline animates once on arrival. On browsers with CSS view
+timelines, a gold line tracks the reader through the timeline chapters.
+Reduced motion keeps both decorations still and skips smooth scrolling.
+The paintings themselves stay static.
 
 Party membership uses optional `charactersPresent` character IDs when supplied.
 An explicit empty array selects no party characters. Otherwise `playersPresent`
