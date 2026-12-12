@@ -1,0 +1,158 @@
+---
+import ArtViewer from '../../components/ArtViewer.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LoreIllustrationImage from '../../components/LoreIllustrationImage.astro';
+import SessionCover from '../../components/SessionCover.astro';
+import { isMapLocationPublished } from '../../lib/map-publication';
+import { isSessionPublished } from '../../lib/session-publication';
+import { recapScenes } from '../../lib/recap-scenes';
+import { url } from '../../utils/url';
+import gnomengarde from '../../assets/places/gnomengarde.webp';
+import mine from '../../assets/places/mountains-toe.webp';
+import conyberry from '../../assets/places/conyberry.webp';
+
+const [sessions, locations, characters, lore] = await Promise.all([
+  getCollection('sessions', isSessionPublished),
+  getCollection('locations', isMapLocationPublished),
+  getCollection('characters'),
+  getCollection('lore'),
+]);
+const published = new Map(sessions.map(session => [session.id, session]));
+const landscapes = [
+  {
+    location: 'gnomengarde', title: 'The falls at Gnomengarde', image: gnomengarde,
+    alt: 'Amber and violet mushrooms crowd a mossy bank beside a waterfall in a narrow gorge.',
+    sourceSession: 'session-2', sourceScene: 'scene-s079c229890',
+  },
+  {
+    location: 'mountains-toe-gold-mine', title: 'Mountain’s Toe Gold Mine', image: mine,
+    alt: 'A trail winds past low shrubs to a timber-framed mine entrance below snowy peaks.',
+    sourceSession: 'session-9', sourceScene: 'scene-sebbc09e689',
+  },
+  {
+    location: 'conyberry', title: 'A roof in Conyberry', image: conyberry,
+    alt: 'Rain lashes the ruined farmhouse. A wooden door hangs askew in the stone doorway.',
+    sourceSession: 'session-10', sourceScene: 'scene-the-cowbell',
+  },
+].filter(study => locations.some(place => place.id === study.location))
+  .map(study => ({ ...study, credit: 'AI-generated place illustration' }));
+
+interface Study {
+  title: string;
+  image: ImageMetadata | string;
+  alt: string;
+  credit?: string;
+  sourceSession: string;
+  sourceScene?: string;
+}
+
+function collection(id: string, label: string, studies: Study[]) {
+  const works = studies.flatMap(study => {
+    const session = published.get(study.sourceSession);
+    if (!session) return [];
+    const scene = study.sourceScene;
+    if (scene && !recapScenes(session.body ?? '').some(item => item.id === scene)) {
+      throw new Error(`Missing source for gallery artwork “${study.title}” in ${session.id}`);
+    }
+    return [{
+      ...study,
+      source: url(`/sessions/${session.id}/${scene ? '#' + scene : ''}`),
+      number: session.data.sessionNumber,
+    }];
+  });
+  return { id, label, works };
+}
+
+const groups = [
+  collection('places', 'Places', [
+    ...landscapes,
+    ...lore.filter(entry => entry.data.category === 'places' && locations.some(place => place.data.lore === entry.id))
+      .flatMap(entry => entry.data.illustrations),
+  ]),
+  collection('party', 'The party', characters.sort((a, b) => a.data.name.localeCompare(b.data.name))
+    .flatMap(entry => entry.data.illustrations)),
+  collection('artifacts', 'Artifacts', lore.filter(entry => entry.data.category !== 'places')
+    .flatMap(entry => entry.data.illustrations)),
+  collection('covers', 'Recap covers', sessions.sort((a, b) => b.data.sessionNumber - a.data.sessionNumber)
+    .flatMap(({ data, id }) => data.cover ? [{ ...data.cover, title: data.title, sourceSession: id }] : [])),
+].filter(group => group.works.length);
+const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((100vw - 88px) / 2), 516px';
+---
+
+<Base title="Campaign gallery" description="Explore the campaign in paintings, from the places the party visited to the treasures they carried home." linkEntities={false}>
+  <h1 class="page-title">Campaign gallery</h1>
+  <nav class="gallery-index" aria-label="Gallery sections">
+    {groups.map(group => <a href={'#' + group.id}>{group.label}</a>)}
+  </nav>
+  {groups.map((group, section) => (
+    <section class="gallery-section" aria-labelledby={group.id}>
+      <h2 class="section-title" id={group.id}>{group.label}</h2>
+      <div class="gallery-grid">
+        {group.works.map((work, index) => {
+          const loading = section === 0 && index < 2 ? 'eager' : 'lazy';
+          const Thumbnail = group.id === 'covers' ? SessionCover : LoreIllustrationImage;
+          return (
+            <figure>
+              <a class="gallery-full" aria-label={`View full illustration: ${work.title}`}
+                href={typeof work.image === 'string' ? url(work.image) : work.image.src}>
+                {typeof work.image === 'string'
+                  ? <Thumbnail src={work.image} alt={work.alt} sizes={sizes} loading={loading} maximum={1200} />
+                  : <Image src={work.image} alt={work.alt} sizes={sizes} loading={loading}
+                      widths={[400, 800, 1200]} width={1200} quality={82} format="webp" />}
+              </a>
+              <figcaption>
+                <h3 class="gallery-title">{work.title}</h3>
+                <span>{work.credit}</span>
+                <a href={work.source} aria-label={`Session ${work.number} · ${work.title}`}>Session {work.number} →</a>
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+  <ArtViewer />
+</Base>
+
+<style>
+  .gallery-index {
+    display: flex;
+    gap: 0 var(--space-5);
+    flex-wrap: wrap;
+    border-block: 1px solid var(--border-default);
+  }
+  .gallery-index a, figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+  .gallery-section { margin-block: var(--space-7); }
+  .section-title { scroll-margin-top: var(--space-4); margin-bottom: var(--space-4); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  figure { margin: 0; }
+  .gallery-full :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-default);
+  }
+  figcaption {
+    margin-top: var(--space-3);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  h3 { font: var(--weight-semibold) var(--text-lg)/var(--leading-tight) var(--font-body); margin: 0; }
+  figcaption span { font-size: var(--text-xs); color: var(--text-muted); }
+  figcaption a { grid-column: 2; grid-row: 1 / 3; font-size: var(--text-sm); }
+  @media (max-width: 640px) {
+    .page-title { font-size: clamp(1.5rem, 7.6vw, 2.125rem); margin-bottom: var(--space-4); }
+    .gallery-section { margin-block: var(--space-5); }
+    .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+    .gallery-index { gap: 0 var(--space-3); font-size: var(--text-sm); }
+  }
+</style>

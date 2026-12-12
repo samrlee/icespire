@@ -1,0 +1,37 @@
+{
+  "created": "2026-12-12",
+  "generator": "OpenAI image generation",
+  "format": "1672 × 941 WebP encoded with Sharp at quality 89. Original PNGs remain outside the repository.",
+  "illustrations": [
+    {
+      "id": "gnomengarde",
+      "sourcePNG": "exec-cbf890e4-2dd0-4eb6-80da-b04cc1d7d2be.png",
+      "prompt": "Create one original, beautifully composed, very wide 16:9 LANDSCAPE oil painting for a mature fantasy campaign journal. A tactile hand-painted landscape, expressive broken brushwork, carefully observed natural materials, deep cool slate shadows, fine dry-brush highlights and restrained warm amber accents. Aim for the quality of a traditional narrative fantasy book plate, richly colored and highly legible on a small screen. Atmospheric depth, a bold focal point, enchanting but grounded. No map, border, watermark, readable text, people, creatures, silhouettes of figures, magical glow, digital effects or invented landmarks. Gnomengarde's mountain gorge, from just above the surface of a small pond. A close and beautiful study of the mushrooms the gnomes cultivate here. On a tiny wet rocky islet to the left foreground grow clusters of plump mushrooms, caps of ochre, muted russet and dark plum in soft patches of light, some showing delicate pale gills, water beading on caps. Mossy rocks, rippling reflections across the center, luminous spray from a softly suggested white waterfall on the right in the middle distance, framed by tall dark gorge walls. Filtered daylight. Keep the waterfall and mushrooms the only focal points. No visible sky, bridges, entrances, paths, machinery, buildings or caves. Natural scale.",
+      "location": "gnomengarde",
+      "sourceSession": "session-2",
+      "sourceScene": "scene-s079c229890",
+      "image": "src/assets/places/gnomengarde.webp",
+      "sha256": "f42925ad98e2b3fb0660ab429befe93fed997db51f82d3ee7ea34eddf856c40a"
+    },
+    {
+      "id": "conyberry",
+      "sourcePNG": "exec-2aa8a10d-cecc-4fbc-bf90-83fd882fb814.png",
+      "prompt": "Create one original, beautifully composed, very wide 16:9 LANDSCAPE oil painting for a mature fantasy campaign journal. A tactile hand-painted landscape, expressive broken brushwork, carefully observed natural materials, deep cool slate shadows, fine dry-brush highlights and restrained warm amber accents. Aim for the quality of a traditional narrative fantasy book plate, richly colored and highly legible on a small screen. Atmospheric depth, a bold focal point, enchanting but grounded. No map, border, watermark, readable text, people, creatures, silhouettes of figures, magical glow, digital effects or invented landmarks. A single intimate street-level view at the edge of a ruined burnt-out medieval farm village in pouring rain, late at night. The focal point is a small farmhouse whose weathered dark plank door hangs crooked by just ONE hinge in the remains of its frame. The door obscures any view inside. Rough charred timber beams and rain-silvered black stone walls, fallen stone rubble in foreground, darker broken gables receding softly through the rain. A low glistening puddle catches the luminous steel blue gray of the rainy sky. Strong lively diagonal fine rain strokes in reflected light; a legible night scene with richly painted copper-brown wood and silvery blue ambient light. Old fire damage, no active flames, smoke, lamp, stars, moon disc, snow, windows with lights, bones or blood. Not an aerial view. No indication of who destroyed the town.",
+      "location": "conyberry",
+      "sourceSession": "session-10",
+      "sourceScene": "scene-the-cowbell",
+      "image": "src/assets/places/conyberry.webp",
+      "sha256": "512f3e21d9020654ebfe69e6ee13407271f99497cf28a5523fb590a74bfe3df9"
+    },
+    {
+      "id": "mountains-toe",
+      "sourcePNG": "exec-8a40fc1e-1759-4f30-9151-09832e4868c9.png",
+      "prompt": "Create one original, beautifully composed, very wide 16:9 LANDSCAPE oil painting for a mature fantasy campaign journal. A tactile hand-painted landscape, expressive broken brushwork, carefully observed natural materials, deep cool slate shadows, fine dry-brush highlights and restrained warm amber accents. Aim for the quality of a traditional narrative fantasy book plate, richly colored and highly legible on a small screen. Atmospheric depth, a bold focal point, enchanting but grounded. No map, border, watermark, readable text, people, creatures, silhouettes of figures, magical glow, digital effects or invented landmarks. A remote gold mine tunnel tucked into low wild bushes at the rocky foot of a high snow-capped mountain under cloud, overcast midday. The dark mine entrance and the weather-beaten timbers supporting it are the principal subject at middle distance, off center to the right, framed by angular gray stone and dense low olive shrubs with restrained golden tips. A single weathered horizontal wooden board sits above the opening, its worn carving too small and shadowed to read, no visible lettering. A little gravel track emerges towards the foreground. Above and behind the rock outcrop to the left, the immense distant snowy crags are streaked with cloud. Hushed, overcast daylight. No visible interior, mine equipment, gold, people, huts, camp, fires, skulls, abandoned cart, fences or settlement.",
+      "location": "mountains-toe-gold-mine",
+      "sourceSession": "session-9",
+      "sourceScene": "scene-sebbc09e689",
+      "image": "src/assets/places/mountains-toe.webp",
+      "sha256": "ecb813e9549bc1f24ebc39de0fbf76709796272aec997cc98063d50cc8d6ef1c"
+    }
+  ]
+}

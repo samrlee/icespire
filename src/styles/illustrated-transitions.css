@@ -1,0 +1,26 @@
+/* Only browsers with native cross-document transitions opt in. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: var(--duration-normal);
+  }
+
+  ::view-transition-group(chronicle-art) {
+    animation-duration: var(--duration-slow);
+    animation-timing-function: cubic-bezier(.22, .75, .2, 1);
+  }
+
+  ::view-transition-image-pair(chronicle-art) {
+    overflow: clip;
+    border-radius: var(--radius-md);
+  }
+
+  ::view-transition-old(chronicle-art),
+  ::view-transition-new(chronicle-art) {
+    height: 100%;
+    object-fit: contain;
+  }
+}

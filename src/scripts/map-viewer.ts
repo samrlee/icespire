@@ -26,8 +26,8 @@ export interface MapViewerConfig {
 export interface MapViewer {
   /** True while the pointer interaction that just ended was a pan, not a click. */
   wasDrag(): boolean;
-  /** Bring a map coordinate into view without changing the reader's zoom. */
-  centerOn(x: number, y: number): void;
+  /** Bring a coordinate into view, preserving zoom unless explicitly set. */
+  centerOn(x: number, y: number, zoom?: number): void;
   reset(): void;
   finishExploring(returnFocus?: boolean): void;
 }
@@ -36,8 +36,8 @@ export function initMapViewer(config: MapViewerConfig): MapViewer {
   const { svg, frame, tooltip } = config;
   const toolbar = frame.querySelector<HTMLElement>('.viewer-toolbar');
   if (toolbar) toolbar.hidden = false;
-  const interaction = frame.previousElementSibling;
-  if (interaction instanceof HTMLElement && interaction.matches('[data-map-interaction]')) interaction.hidden = false;
+  const interaction = frame.parentElement?.querySelector<HTMLElement>('[data-map-interaction]');
+  if (interaction) interaction.hidden = false;
   const BASE = { x: 0, y: 0, w: config.width, h: config.height };
   const MIN_W = BASE.w / (config.maxZoom ?? 5);
   let vb = { ...BASE };
@@ -321,7 +321,11 @@ export function initMapViewer(config: MapViewerConfig): MapViewer {
   return {
     wasDrag: () => dragDistance > 5,
     finishExploring,
-    centerOn: (x, y) => {
+    centerOn: (x, y, zoom) => {
+      if (zoom != null) {
+        vb.w = Math.min(BASE.w, Math.max(MIN_W, BASE.w / zoom));
+        vb.h = vb.w * BASE.h / BASE.w;
+      }
       // Keep the full-sheet overview intact at resting zoom. Once zoomed in,
       // centre the selection; applyViewBox keeps the camera within its bounds.
       const fullView = vb.w === BASE.w;

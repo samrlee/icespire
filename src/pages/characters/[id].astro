@@ -24,6 +24,7 @@ const statusNote =
 <Base title={character.data.name} description={character.data.tagline}>
   <a class="backlink" href={url('/characters/')}>← Party roster</a>
   <CharacterCard
+    characterId={character.id}
     name={`${character.data.name}${statusNote}`}
     player={character.data.player}
     classRace={`${character.data.ancestry} ${character.data.class}${character.data.level ? ` · Level ${character.data.level}` : ''}`}

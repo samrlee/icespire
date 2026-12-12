@@ -165,6 +165,25 @@ body {
   color: var(--text-primary);
 }
 
+.theme-toggle:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.theme-toggle svg { color: var(--accent-gold); }
+.theme-sun, .theme-moon { transform-origin: center; }
+:root:not([data-theme='light']) .theme-moon,
+[data-theme='light'] .theme-sun {
+  transform: rotate(-65deg) scale(.25);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-sun, .theme-moon {
+    transition: transform var(--duration-slow) var(--ease-standard), opacity var(--duration-normal);
+  }
+}
+
 /* Grouped nav dropdowns ("The Story" / "The World"). The trigger matches the
  * plain nav links; its menu drops beneath on click. */
 .nav-group {
@@ -671,6 +690,42 @@ body {
   display: none;
 }
 
+/* The status text remains the sole announcement. Stop after a few strokes
+   even when an index or answer takes longer to arrive. */
+.search-loading::before,
+.ask-writing::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  margin-right: var(--space-2);
+  background-color: var(--accent-gold);
+}
+.search-loading::before {
+  mask: url('../assets/ornaments/d20.svg') center / contain no-repeat;
+}
+.ask-writing::before {
+  mask: url('../assets/ornaments/quill.svg') center / contain no-repeat;
+  transform-origin: 8% 90%;
+}
+.ask-writing { margin-bottom: var(--space-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .search-loading::before { animation: die-roll 1s ease-in-out 3; }
+  .ask-writing::before { animation: quill-write 1.2s ease-in-out 4; }
+}
+@keyframes die-roll {
+  to { transform: rotate(1turn); }
+}
+@keyframes quill-write {
+  0%, 100% { transform: translate(-4px, 0) rotate(-8deg); }
+  18% { transform: translate(-2px, -3px) rotate(4deg); }
+  36% { transform: translate(-1px, 0) rotate(-6deg); }
+  53% { transform: translate(2px, -3px) rotate(6deg); }
+  70% { transform: translate(4px, 0) rotate(-5deg); }
+  86% { transform: translate(1px, -5px) rotate(-12deg); }
+}
+
 .search-hint {
   border-top: 1px solid var(--border-subtle);
   display: flex;
@@ -1094,10 +1149,22 @@ body {
 [data-theme='light'] .peak-foreground { fill: var(--slate-900); }
 [data-theme='light'] .peak-stars { color: var(--accent-gold); }
 .peak-meteor { opacity: 0; }
+.peak-dragon {
+  --dragon-fill: var(--frost-300);
+  display: none;
+  fill: var(--slate-950);
+  stroke: var(--gold-300);
+  stroke-opacity: .6;
+  stroke-width: .8;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+[data-theme='light'] .peak-dragon { --dragon-fill: var(--slate-950); stroke: none; }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   .peak-moon { animation: moonrise 2.4s ease-out; }
   .peak-meteor { animation: shooting-star 900ms 1.5s ease-out; }
+  .peak-dragon { display: block; animation: dragon-flight 4.9s linear both; }
   .journal-read span { transition: transform var(--duration-normal) ease; }
   .journal-lead:is(:hover, :focus-within) .journal-read span { transform: translateX(5px); }
 }
@@ -1109,6 +1176,17 @@ body {
   0% { transform: translate(112px, -30px); opacity: 0; }
   40% { opacity: 1; }
   100% { transform: translate(-70px, 20px); opacity: 0; }
+}
+@keyframes dragon-flight {
+  0% { transform: translate(182px, 117px) rotate(-24deg) scale(.72); fill: var(--dragon-fill); }
+  24% { transform: translate(285px, 55px) rotate(-13deg) scale(.84); }
+  38% { transform: translate(353px, 40px) rotate(-5deg) scale(.92); }
+  49% { transform: translate(405px, 38px) rotate(-2deg) scale(.92); fill: var(--dragon-fill); }
+  61% { transform: translate(455px, 39px) rotate(1deg) scale(.92); }
+  67% { fill: var(--slate-950); }
+  78% { transform: translate(514px, 43px) rotate(8deg) scale(.88); }
+  88% { transform: translate(548px, 54px) rotate(17deg) scale(.77); }
+  100% { transform: translate(592px, 106px) rotate(23deg) scale(.7); }
 }
 
 /* Both recap rows scroll natively, even before the controls load. */
@@ -1334,7 +1412,6 @@ body {
     font-size: var(--text-sm);
   }
   .journal-explore svg { width: 23px; height: 23px; }
-  .journal-explore button { grid-column: 1 / -1; justify-self: center; }
   .campaign-intro { align-items: flex-start; gap: var(--space-3); }
 }
 
@@ -2133,7 +2210,23 @@ body {
   margin: var(--space-5) 0 var(--space-6);
 }
 
-.session-cover > img {
+.session-cover-full, .gallery-full {
+  display: block;
+  position: relative;
+  cursor: zoom-in;
+}
+.session-cover-full::after, .gallery-full::after {
+  content: "";
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--slate-950) url('../assets/ornaments/expand.svg') center / 20px no-repeat;
+}
+
+.session-cover img {
   display: block;
   width: 100%;
   height: auto;
@@ -2654,12 +2747,11 @@ body {
 }
 
 @media (max-width: 640px) {
-  /* Stacked, the cross axis is the width — which is set explicitly here, so
-     it stretches to the card and stays there. */
+  /* Center the stacked portrait above its crest. */
   .character-card.page .portrait {
     width: 100%;
     max-width: 280px;
-    align-self: stretch;
+    align-self: center;
   }
 }
 
@@ -2668,7 +2760,40 @@ body {
   min-width: 0;
 }
 
+.char-crest {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--gold-400);
+  margin-bottom: var(--space-2);
+}
+
+.char-crest::before,
+.char-crest::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--accent-gold-muted));
+}
+
+.char-crest::after { transform: scaleX(-1); }
+.char-crest svg { display: block; width: 60px; height: auto; }
+.character-card.page .char-crest svg { width: 76px; }
+
+/* Leave room for the longest names beside the portrait and crest. */
+@media (min-width: 768px) {
+  .character-card.page .char-crest {
+    float: right;
+    margin: 0 0 var(--space-2) var(--space-4);
+  }
+  .character-card.page .char-crest::before,
+  .character-card.page .char-crest::after { content: none; }
+  .character-card.page .char-crest svg { width: 96px; }
+}
+
 .char-name {
+  overflow-wrap: anywhere;
+  line-height: var(--leading-tight);
   margin: 0;
   font-weight: var(--weight-regular);
   font-family: var(--font-display);
@@ -3174,13 +3299,13 @@ body {
   box-shadow: var(--shadow-card);
 }
 
-.scrub-play {
+.scrub-play, .scrub-restart {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--accent-gold-muted);
   background: var(--accent-gold-wash);
@@ -3193,7 +3318,22 @@ body {
     border-color var(--duration-fast) var(--ease-standard);
 }
 
-.scrub-play:hover {
+.scrub-restart {
+  margin-left: calc(-1 * var(--space-2));
+  background: none;
+  border-color: transparent;
+}
+.scrub-restart svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scrub-play:hover, .scrub-restart:hover {
   background: var(--accent-gold);
   color: var(--text-on-gold);
   border-color: var(--accent-gold);
@@ -3201,8 +3341,8 @@ body {
 
 .scrub-play-icon {
   display: block;
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   fill: currentColor;
 }
 
@@ -3216,6 +3356,7 @@ body {
 
 .scrub-range {
   width: 100%;
+  min-height: 28px;
   margin: 0;
   accent-color: var(--accent-gold);
   cursor: pointer;
@@ -3259,9 +3400,41 @@ body {
   transition: opacity var(--duration-normal) var(--ease-standard);
 }
 
-/* The beacon glides along the trail as the party's position winds back. */
-#map-here-anchor {
-  transition: transform var(--duration-slow) var(--ease-standard);
+/* Trace only the segment being travelled. Its dashes use the same SVG
+   coordinate space as the beacon, including while the camera frames it. */
+.map-route-leg.in-transit {
+  opacity: 1 !important;
+}
+.map-route-leg.in-transit .leg {
+  vector-effect: none;
+  stroke: var(--accent-gold-strong);
+}
+.map-route-leg.in-transit .map-route-chevron,
+.map-here .here-traveller { visibility: hidden; }
+.map-svg[data-replay] .here-traveller {
+  visibility: visible;
+  fill: var(--accent-gold-strong);
+  stroke: var(--bg-page);
+  stroke-width: 2;
+}
+.map-svg[data-replay] .map-here .here-ring {
+  stroke-width: 2.5;
+  stroke: var(--accent-gold-strong);
+}
+.map-svg[data-replay] .map-route-leg.scrub-off { transition: none; }
+.map-svg[data-replay='paused'] .here-pulse { animation-play-state: paused; }
+.map-svg .map-marker.arrived .ring { opacity: 1; }
+.map-svg .map-marker.arrived .map-label { fill: var(--accent-gold-strong); }
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .map-main .map-svg[data-replay] { max-height: 62svh; }
+}
+
+@media (max-width: 640px) {
+  .map-scrubber { flex-wrap: wrap; gap: var(--space-2); }
+  .scrub-body { display: contents; }
+  .scrub-range { flex: 1; min-width: 60px; }
+  .scrub-readout { flex-basis: 100%; line-height: var(--leading-snug); gap: 0 var(--space-2); }
+  .scrub-sub { flex: 1; min-height: 2lh; }
 }
 
 .map-frame {
@@ -5065,6 +5238,21 @@ body {
   border: 0;
   border-top: 1px solid var(--border-subtle);
   margin: var(--space-6) 0;
+}
+
+/* Keep the original thematic break, scene anchors and print rule. */
+@media screen and (forced-colors: none) {
+  .session-layout .prose hr {
+    width: min(100%, 168px);
+    height: 32px;
+    border: none;
+    margin: var(--space-5) auto;
+    background-color: var(--accent-gold);
+    mask: url('../assets/ornaments/peaks.svg') center / contain no-repeat;
+  }
+  .session-layout .prose hr:nth-of-type(even) {
+    mask-image: url('../assets/ornaments/pines.svg');
+  }
 }
 
 .prose img {

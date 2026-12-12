@@ -49,6 +49,11 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated journeys** — swipe through the campaign gallery, follow each
+  published route on the map, and open recaps and profiles with shared artwork.
+  Three new landscapes, seven party crests, a passing dragon, scene dividers
+  and small animations for theme, search and Ask complete this pass. _(Dec 2026)_
+
 - **Swipeable recaps and journal artwork** — readers can swipe through every
   published recap on the homepage or use the Newer and Older buttons. The
   mountain skyline, illustrated shortcuts and timeline trail respect reduced
