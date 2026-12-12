@@ -65,3 +65,20 @@ These are already-public lore pages; their publication does not derive from
 location flags. Adding art changes no discovery status, map marker, map link,
 interior gate or existing prose. Future artwork still needs its own source
 review. Animation and video remain deferred.
+
+## Campaign gallery landscapes
+
+The gallery adds three exterior paintings from visited locations without
+creating new lore entries. Each image links to a scene the players have read.
+
+| Painting | Source scene | Reference details |
+| --- | --- | --- |
+| The falls at Gnomengarde | Session 2, `scene-s079c229890` | The mushrooms in the pond and the waterfall gorge from the published location notes |
+| Mountain’s Toe Gold Mine | Session 9, `scene-sebbc09e689` | The tunnel among bushes at the foot of the snowy mountain |
+| A roof in Conyberry | Session 10, `scene-the-cowbell` | The ruined farmhouse door that Sage and Phantom found hanging from one hinge in the rain |
+
+The paintings interpret the materials, perspective and light. They leave
+interiors out of view. The gallery checks each visited location and published
+session before displaying its work, and checks that the source scene exists.
+Astro generates responsive thumbnails from the WebP originals in
+`src/assets/places/`. [Generation and export record](gallery-place-art.json)

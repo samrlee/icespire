@@ -20,6 +20,7 @@ const characters = (await getCollection('characters')).sort((a, b) =>
       <div class="roster-grid">
         {characters.map((character) => (
           <CharacterCard
+            characterId={character.id}
             name={character.data.name}
             player={character.data.player}
             classRace={`${character.data.ancestry} ${character.data.class}`}

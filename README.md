@@ -127,7 +127,10 @@ Markers and the visited-place picker's **View place** button open
 a detail panel with links to recaps and codex entries, and
 `/map/#location-slug` deep-links to a location. A recap links to
 `/map/?session=N` to replay its published journey step. Opening a later
-place advances the route to its first appearance. The place notes always
+place advances the route to its first appearance. Play follows each session’s
+published curves, pausing at discoveries. The controls let readers pause,
+resume or restart. Reduced motion advances the same steps with a fixed overview.
+The place notes always
 show current information. Terrain colors live in the
 Campaign Map section of `src/styles/global.css` and follow both themes.
 
@@ -541,8 +544,8 @@ or multiple square detail cards after it. Captions link directly to the source
 scene and offer an ordinary full-illustration link. The responsive
 `/lore-illustrations/<hash>-<width>.webp` endpoint emits only registered images
 at 320, 640, 960, 1440 and 1920px, capped at source width. These variants have
-immutable caching and stay out of the sitemap. There is no JavaScript gallery
-or new inventory page. Art direction, sources and generation provenance are in
+immutable caching and stay out of the sitemap. Art direction, sources and
+generation provenance are in
 [`docs/ARTIFACT-ART.md`](docs/ARTIFACT-ART.md).
 
 Character profiles accept the same `illustrations` metadata. Their scenes render
@@ -552,10 +555,24 @@ characters; `/lore-illustrations/` keeps its existing URL for compatibility.
 The first two scenes and portrait reference sheet are recorded in
 [`docs/CHARACTER-MOMENTS.md`](docs/CHARACTER-MOMENTS.md).
 
+## Campaign gallery
+
+The World → Gallery (`/gallery/`) collects landscapes, character scenes,
+artifact illustrations and recap covers. Each entry links to the published
+recap or scene it illustrates. Landscapes also require a visited location.
+See [Illustrated places](docs/PLACE-ART.md) for sources and export details.
+
+Open a painting to browse the artwork on that page. Swipe horizontally, use
+the buttons or press the arrow keys. Pinch to zoom with the browser. Close
+the viewer with Escape, the close button or a downward swipe at normal scale.
+The same viewer works on individual recaps (including their comics), profiles,
+the roster and illustrated lore pages. Full-image links work without JavaScript.
+
 ## Party artwork
 
 The Party Roster (`/characters/`) includes a static camp panorama above its
-seven unchanged character cards. Its caption identifies an imagined campaign
+seven character cards. The small gold crests on cards and profiles illustrate
+details from each character’s story. Its caption identifies an imagined campaign
 ensemble. The complete composition stays visible on phones, and native
 full-illustration links provide a closer view.
 
@@ -616,9 +633,11 @@ JavaScript adds Newer and Older buttons, arrow keys and a position indicator.
 The briefing and campaign update always follow the current state, regardless
 of which recap is showing.
 
-The homepage skyline animates once on arrival. On browsers with CSS view
+The dragon crosses the homepage skyline once on arrival. Browsers with native
+cross-document transitions can carry a recap painting or portrait into its
+detail page and back. Links to scenes skip this animation. On browsers with CSS view
 timelines, a gold line tracks the reader through the timeline chapters.
-Reduced motion keeps both decorations still and skips smooth scrolling.
+Reduced motion skips page transitions, decorative animations and smooth scrolling.
 The paintings themselves stay static.
 
 Party membership uses optional `charactersPresent` character IDs when supplied.

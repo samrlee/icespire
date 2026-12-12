@@ -1,4 +1,5 @@
 ---
+import ArtViewer from './ArtViewer.astro';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection } from 'astro:content';
 import LoreIllustrationImage from './LoreIllustrationImage.astro';
@@ -49,7 +50,7 @@ const studies = illustrations.map(illustration => {
             loading={loading ?? (single ? 'eager' : 'lazy')}
             fetchpriority={(loading ?? (single ? 'eager' : 'lazy')) === 'eager' ? 'high' : 'auto'}
           />
-          <span class="lore-illustration-view" aria-hidden="true">View full illustration ↗</span>
+          <span class="lore-illustration-view" aria-hidden="true">View full illustration</span>
         </a>
         <figcaption>
           {single ? <p class="lore-illustration-title">{study.title}</p> : <h3 class="lore-illustration-title">{study.title}</h3>}
@@ -63,3 +64,5 @@ const studies = illustrations.map(illustration => {
     ))}
   </div>
 </section>
+
+<ArtViewer />

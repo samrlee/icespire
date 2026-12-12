@@ -1,4 +1,5 @@
 ---
+import ArtViewer from './ArtViewer.astro';
 import { Image } from 'astro:assets';
 import campPanorama from '../assets/party/camp-panorama.webp';
 
@@ -30,3 +31,5 @@ const widths = [...new Set([640, 960, 1440, 1920].map(width => Math.min(width, c
     <span class="party-panorama-credit">AI-generated campaign ensemble · Based on existing portraits</span>
   </figcaption>
 </figure>
+
+<ArtViewer />

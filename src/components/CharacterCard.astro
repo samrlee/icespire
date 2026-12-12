@@ -1,6 +1,8 @@
 ---
 import Portrait from './Portrait.astro';
+import CharacterCrest from './CharacterCrest.astro';
 interface Props {
+  characterId: string;
   name: string;
   player: string;
   classRace: string;
@@ -11,7 +13,7 @@ interface Props {
   variant?: 'roster' | 'page';
 }
 
-const { name, player, classRace, portrait, bio, traits = [], href, variant = 'roster' } =
+const { characterId, name, player, classRace, portrait, bio, traits = [], href, variant = 'roster' } =
   Astro.props;
 const NameHeading = variant === 'page' ? 'h1' : 'h2';
 
@@ -32,6 +34,7 @@ const portraitCss = portrait && variant === 'page'
     ) : !portrait && 'Portrait'}
   </div>
   <div class="char-body">
+    <CharacterCrest characterId={characterId} />
     <NameHeading class="char-name">
       {href ? <a href={href}>{name}</a> : name}
     </NameHeading>

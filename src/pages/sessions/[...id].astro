@@ -1,4 +1,5 @@
 ---
+import ArtViewer from '../../components/ArtViewer.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CreatureCard from '../../components/CreatureCard.astro';
@@ -65,13 +66,15 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
   <h1 class="session-title">{session.data.title}</h1>
   {session.data.cover && (
     <figure class="session-cover">
-      <SessionCover
-        src={session.data.cover.image}
-        alt={session.data.cover.alt}
-        sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
-        loading="eager"
-        fetchpriority="high"
-      />
+      <a class="session-cover-full" href={url(session.data.cover.image)} aria-label={`View full illustration: ${session.data.title}`}>
+        <SessionCover
+          src={session.data.cover.image}
+          alt={session.data.cover.alt}
+          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </a>
       {(session.data.cover.caption || session.data.cover.credit) && (
         <figcaption>
           {session.data.cover.caption && <span>{session.data.cover.caption}</span>}
@@ -167,4 +170,5 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
     }
   </nav>
   <button class="recap-search search-trigger" type="button" data-search-open aria-haspopup="dialog" hidden>Search</button>
+  <ArtViewer />
 </Base>

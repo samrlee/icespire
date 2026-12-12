@@ -319,6 +319,7 @@ function wire(
     if (filterNote) filterNote.hidden = state !== 'ready' || tokens.length === 0 || !kind;
     if (intro) intro.hidden = tokens.length > 0;
     if (retry) retry.hidden = state !== 'error';
+    statusLine.classList.toggle('search-loading', state === 'loading');
 
     if (state !== 'ready') {
       ask?.clear();

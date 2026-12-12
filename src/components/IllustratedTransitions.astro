@@ -1,0 +1,68 @@
+---
+import { url } from '../utils/url';
+// Chromium checks @view-transition as it finishes the head. Load the opt-in
+// before the script so first visits can participate with an empty cache.
+import transitionStyles from '../styles/illustrated-transitions.css?url&no-inline';
+---
+
+<link rel="stylesheet" href={transitionStyles} />
+<script is:inline data-base={url('/')}>
+  (() => {
+    if (!('onpageswap' in window)) return;
+    const base = document.currentScript.dataset.base;
+    // A painting can appear in both homepage rails. Remember the exact link
+    // through a back-forward cache visit without intercepting navigation.
+    let selected;
+    document.addEventListener('click', event => {
+      selected = event.target.closest?.('a');
+    }, true);
+
+    // Back may start several screens below a recap's painting. Keep it out
+    // of the transition instead of moving it through the entire viewport.
+    function inView(art) {
+      if (!art) return false;
+      const rect = art.getBoundingClientRect();
+      return rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight;
+    }
+
+    function picture(other) {
+      const path = other.pathname.slice(base.length);
+      if (path === '' || path === 'sessions/' || path === 'timeline/') {
+        const cover = document.querySelector('.session-cover img');
+        if (inView(cover)) return cover;
+      }
+      if (path === '' || path === 'characters/') {
+        const portrait = document.querySelector('.character-card.page .portrait[style]');
+        if (inView(portrait)) return portrait;
+      }
+
+      // On a fresh history load pick one visible card for the previous URL.
+      if (!path.startsWith('sessions/') && !path.startsWith('characters/')) return;
+      const links = selected?.href === other.href ? [selected] : document.links;
+      for (const link of links) {
+        if (link.href !== other.href) continue;
+        const art = link.closest('.journal-lead')?.querySelector('.journal-art')
+          ?? link.closest('.recap-card')?.querySelector('.recap-card-cover img')
+          ?? link.closest('.roster-grid .character-card')?.querySelector('.portrait:has(img)')
+          ?? link.querySelector('.tl-chapter-cover, .journal-entry img, img.party-portrait');
+        if (inView(art)) return art;
+      }
+    }
+
+    function share(transition, href) {
+      if (!transition || !href) return;
+      const other = new URL(href);
+      if (location.hash || other.hash) {
+        transition.skipTransition();
+        return;
+      }
+      const art = picture(other);
+      if (!art) return;
+      art.style.viewTransitionName = 'chronicle-art';
+      transition.finished.then(() => art.style.removeProperty('view-transition-name'));
+    }
+
+    window.addEventListener('pageswap', event => share(event.viewTransition, event.activation?.entry?.url));
+    window.addEventListener('pagereveal', event => share(event.viewTransition, window.navigation?.activation?.from?.url));
+  })();
+</script>
