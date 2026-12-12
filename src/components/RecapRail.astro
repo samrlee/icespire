@@ -1,0 +1,93 @@
+---
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="recap-rail">
+  <div class="recap-track" id={id}>
+    <slot />
+  </div>
+  <div class="recap-controls" hidden>
+    <button type="button" aria-controls={id}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
+      Newer
+    </button>
+    <div class="recap-progress" aria-hidden="true"></div>
+    <span class="visually-hidden" role="status"></span>
+    <button type="button" aria-controls={id}>
+      Older
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  // The browser owns touch, momentum, snapping and vertical page scroll.
+  // Buttons follow the scroll position, including after history restoration.
+  for (const rail of document.querySelectorAll<HTMLElement>('.recap-rail')) {
+    const track = rail.querySelector<HTMLElement>('.recap-track')!;
+    const cards = Array.from(track.children) as HTMLElement[];
+    if (cards.length < 2) continue;
+    const controls = rail.querySelector<HTMLElement>('.recap-controls')!;
+    const [newer, older] = controls.querySelectorAll('button');
+    const status = controls.querySelector<HTMLElement>('[role="status"]')!;
+    const progress = controls.querySelector<HTMLElement>('.recap-progress')!;
+    const links = cards.map(card => card.matches('a') ? card : card.querySelector('a')!);
+    let step = 0;
+    let visible = 1;
+    let first = -1;
+
+    function update() {
+      const last = cards.length - visible;
+      const index = Math.max(0, Math.min(last, Math.round(track.scrollLeft / step)));
+      if (first === index) return;
+      first = index;
+      // Keep the end buttons focusable so reaching either end doesn't drop focus.
+      newer.setAttribute('aria-disabled', String(first === 0));
+      older.setAttribute('aria-disabled', String(first === last));
+      progress.style.setProperty('--position', String(last ? first / last : 0));
+      links.forEach((link, i) => {
+        link.tabIndex = i >= first && i < first + visible ? 0 : -1;
+      });
+      status.textContent = cards.slice(first, first + visible).map(card => card.dataset.session).join(', ');
+    }
+
+    function measure() {
+      step = cards[1].offsetLeft - cards[0].offsetLeft;
+      visible = Math.round(track.clientWidth / step);
+      controls.hidden = visible >= cards.length;
+      first = -1;
+      update();
+    }
+    function move(direction: number) {
+      const next = first + direction;
+      if (next >= 0 && next <= cards.length - visible) track.scrollTo({ left: next * step });
+    }
+    newer.addEventListener('click', () => move(-1));
+    older.addEventListener('click', () => move(1));
+    rail.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+      if (!direction) return;
+      event.preventDefault();
+      const current = links.findIndex(link => link === document.activeElement);
+      if (current < 0) {
+        move(direction);
+      } else {
+        const next = current + direction;
+        if (!links[next]) return;
+        // A held arrow key can outrun smooth scrolling. Keep the focused
+        // link on screen even when a previous move is still in progress.
+        const start = Math.min(next, Math.max(first, next - visible + 1));
+        track.scrollTo({ left: start * step, behavior: 'instant' });
+        update();
+        links[next].focus({ preventScroll: true });
+      }
+    });
+    measure();
+    new ResizeObserver(measure).observe(track);
+    track.addEventListener('scroll', update);
+  }
+</script>

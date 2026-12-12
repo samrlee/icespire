@@ -1,0 +1,65 @@
+---
+/* A wider interpretation of the mountain and gold moon in the favicon.
+   Reuse one stand of firs at different depths along the foreground ridge. */
+const trees = [[0, 41], [9, 34], [16, 52], [26, 38], [33, 27], [41, 32],
+  [50, 46], [57, 35], [67, 57], [77, 32], [85, 38], [92, 24], [99, 34]];
+---
+<svg class="peak-skyline" viewBox="0 0 1080 130" preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="dawn">
+      <stop stop-color="var(--gold-400)" stop-opacity=".24" />
+      <stop offset="1" stop-color="var(--gold-500)" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="moonlight" x2="0" y2="1">
+      <stop stop-color="var(--gold-200)" />
+      <stop offset="1" stop-color="var(--gold-500)" />
+    </linearGradient>
+    <path id="fir" d="M0 0 3 12 1 11 5 20 2 18 7 28 3 26 9 37 4 35 11 47 1 44 1 50H-1V44L-10 47 -5 35 -9 37 -3 25 -6 27 -2 18 -5 20 -1 11 -3 12Z" />
+    <g id="grove">
+      {trees.map(([x, h]) => <use href="#fir" transform={`translate(${x} ${-h}) scale(${h / 50})`} />)}
+    </g>
+    <path id="north-star" d="M0-7 1-1 5 0 1 1 0 7 -1 1 -5 0 -1-1Z" />
+  </defs>
+
+  <g class="peak-stars" fill="currentColor">
+    <path d="M94 29h2m94 18h2m44-22h2m57 18h2m46-24h2m30 32h2m45-34h2m20 22h2m99-22h2m59 12h2m37 14h2m69-26h2m57 22h2m38-21h2m55 31h2m52-18h2m62 22h2"
+      stroke="currentColor" stroke-width="1.5" />
+    <use href="#north-star" x="154" y="34" />
+    <use href="#north-star" x="396" y="35" />
+    <use href="#north-star" x="677" y="31" />
+    <use href="#north-star" x="912" y="46" />
+    <path class="peak-meteor" d="M565 34l55-16-54 18Z" />
+  </g>
+  <g class="peak-moon">
+    <ellipse cx="500" cy="54" rx="120" ry="54" fill="url(#dawn)" />
+    <circle cx="500" cy="54" r="38" fill="none" stroke="var(--accent-gold)" opacity=".55" />
+    <circle cx="500" cy="54" r="30" fill="url(#moonlight)" />
+    <path d="M452 55h36m-42 4h29m43-13h26m-34 4h55" stroke="var(--bg-page)" opacity=".55" />
+  </g>
+
+  <path fill="var(--frost-500)" opacity=".42" d="M0 90 104 67 120 69 180 51 217 68 239 63 298 88 349 55 376 64 401 58 426 70 471 50 504 68 625 55 657 66 720 40 737 52 747 51 792 72 815 68 892 87 957 53 1080 87V130H0Z" />
+  <path fill="var(--slate-600)" d="M0 80 115 94 212 76 255 50 266 62 273 60 315 83 332 80 364 93 404 76 435 55 447 63 461 60 478 71 509 48 519 50 548 20 558 38 564 36 584 58 593 54 620 74 649 65 685 88 704 78 717 80 754 58 772 64 788 56 821 76 840 73 891 89 994 69 1080 96V130H0Z" />
+  <path fill="var(--frost-400)" d="M348 110 404 76 435 55 426 73 439 68 405 102ZM434 99 509 48 519 50 548 20 531 56 540 53 507 89 518 66 485 88 498 69ZM552 85 584 58 570 79 579 74 559 94ZM586 93 649 65 628 84 638 82 614 99ZM704 88 754 58 743 72 757 67 724 92Z" />
+  <path fill="var(--snow-100)" d="M474 74 509 48 519 50 548 20 558 38 564 36 584 58 561 44 558 51 548 35 533 51 538 40 516 61 518 55 506 64 510 55ZM411 72 435 55 447 63 461 60 475 71 458 64 443 70 435 61ZM722 77 754 58 772 64 788 56 807 68 788 61 776 70 754 62Z" opacity=".88" />
+  <path fill="var(--slate-700)" d="M0 130V75L132 93 177 82 236 88 279 77 336 89 393 87 473 110 547 88 577 90 614 80 685 97 714 90 768 87 841 71 946 93 1080 65V130Z" />
+  <g fill="var(--slate-800)">
+    <use href="#grove" transform="translate(268 101) scale(.72 .45)" />
+    <use href="#grove" transform="translate(340 107) scale(.74 .57)" />
+    <use href="#grove" transform="translate(412 114) scale(.86 .39)" />
+    <use href="#grove" transform="translate(611 112) scale(.8 .37)" />
+    <use href="#grove" transform="translate(690 108) scale(.7 .56)" />
+    <use href="#grove" transform="translate(755 104) scale(.9 .72)" />
+    <path d="M0 92 215 88 366 97 500 113 542 112 636 100 701 102 890 84 1080 97V130H0Z" />
+  </g>
+  <g class="peak-foreground">
+    <use href="#grove" transform="translate(0 99) scale(1.45 1.2)" />
+    <use href="#grove" transform="translate(147 111) scale(1.25 .98)" />
+    <use href="#grove" transform="translate(268 109) scale(1.1 1.4)" />
+    <use href="#grove" transform="translate(369 121) scale(.95 .7)" />
+    <use href="#grove" transform="translate(706 114) scale(.92 1.06)" />
+    <use href="#grove" transform="translate(792 110) scale(1.28 .86)" />
+    <use href="#grove" transform="translate(910 109) scale(1.7 1.37)" />
+    <path d="M0 81Q210 108 289 98T459 113Q559 130 695 106T893 96L1080 74V130H0Z" />
+  </g>
+</svg>
