@@ -54,6 +54,10 @@ issue stays open through final review; its older recommendations are historical.
   full screen or return to the passage. Two new paintings show King
   Korboz’s sealed reply and Harbin at the door. _(Dec 2026)_
 
+- **The Final Offering Note** — tap the folded note among the coins in
+  Session 7 or the Codex to unfold it. The original words stay legible
+  in print and without JavaScript. _(Dec 2026)_
+
 - **Illustrated continuation point** — Phantom waits below the tower in
   a new painting. Open it on the homepage, briefing or campaign summary
   to swipe through the party by group. A compass settles as the heading

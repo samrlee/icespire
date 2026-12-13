@@ -5,6 +5,7 @@ import { hasSubmapPage } from '../../components/map/submaps/registry';
 import { isMapLocationPublished } from '../../lib/map-publication';
 import { url } from '../../utils/url';
 import SceneIllustrations from '../../components/SceneIllustrations.astro';
+import FinalOffering from '../../components/FinalOffering.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('lore');
@@ -42,7 +43,7 @@ const illustrationLabel = entry.data.category === 'places'
   }
   {entry.data.illustrations.length === 1 && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
   <div class="prose">
-    <Content />
+    {entry.id === 'final-offering-note' ? <FinalOffering><Content /></FinalOffering> : <Content />}
   </div>
   {entry.data.illustrations.length > 1 && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
 </Base>
