@@ -29,6 +29,8 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
 </div>
 
 <script>
+  import { slidePicker } from '../scripts/slide-picker';
+
   // The browser owns touch, momentum, snapping and vertical page scroll.
   // Buttons follow the scroll position, including after history restoration.
   for (const rail of document.querySelectorAll<HTMLElement>('[data-rail]')) {
@@ -49,6 +51,7 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
     const progress = controls.querySelector<HTMLElement>('.recap-progress');
     const targets = cards.map(card => card.matches('a') ? [card] : [...card.querySelectorAll<HTMLElement>('a, button')]);
     let step = 0;
+    const picker = slidePicker(track, () => step);
     let visible = 1;
     let first = -1;
 
@@ -95,13 +98,11 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
     }
     function move(direction: number) {
       const next = first + direction;
-      if (next >= 0 && next <= cards.length - visible) track.scrollTo({ left: next * step });
+      if (next >= 0 && next <= cards.length - visible) picker.pick(next, 'auto');
     }
     backButton.addEventListener('click', () => move(-1));
     forwardButton.addEventListener('click', () => move(1));
-    shortcuts.forEach((button, i) => button.addEventListener('click', () => {
-      track.scrollTo({ left: i * step, behavior: 'instant' });
-    }));
+    shortcuts.forEach((button, i) => button.addEventListener('click', () => picker.pick(i)));
     rail.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
@@ -119,11 +120,17 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
         move(direction);
       } else {
         const next = current + direction;
-        const target = targets[next]?.find(el => el.tagName === document.activeElement?.tagName);
+        // A painting has two links. Keep a reader on the citation when
+        // moving from one scene to the next, even though both are anchors.
+        const position = targets[current].findIndex(target => target === document.activeElement);
+        const peer = targets[next]?.[position];
+        const target = peer?.tagName === document.activeElement?.tagName
+          ? peer : targets[next]?.find(el => el.tagName === document.activeElement?.tagName);
         if (!target) return;
         // A held arrow key can outrun smooth scrolling. Keep the focused
         // link on screen even when a previous move is still in progress.
         const start = Math.min(next, Math.max(first, next - visible + 1));
+        picker.cancel();
         track.scrollTo({ left: start * step, behavior: 'instant' });
         update();
         target.focus({ preventScroll: true });

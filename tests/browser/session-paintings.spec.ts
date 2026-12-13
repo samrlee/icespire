@@ -51,6 +51,11 @@ test('the thumbnail row follows keyboard selection on a narrow screen and stays 
   await expect(picks.nth(4)).toBeFocused();
   await expect(picks.nth(4)).toHaveAttribute('aria-current', 'step');
   await expect(paintings.nth(4)).toHaveAttribute('tabindex', '0');
+  const citations = section.locator('.painting-source');
+  await citations.nth(4).press('ArrowRight');
+  await expect(citations.last()).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL((await citations.last().getAttribute('href'))!);
   // Artifact captions may mention discoveries from a later session.
   await page.goto('/sessions/session-6/');
   await expect(section).not.toContainText('+1');
@@ -58,7 +63,7 @@ test('the thumbnail row follows keyboard selection on a narrow screen and stays 
   await expect(section).toBeHidden();
 });
 
-test('a native swipe reveals the second painting before a tap opens it', async ({ page, isMobile, browserName }) => {
+test('a tap immediately after a native swipe selects and opens the requested painting', async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile || browserName !== 'chromium', 'Native touch injection requires mobile Chromium.');
   await page.goto('/sessions/session-7/');
   const links = page.locator(cards).locator('.painting-full');
@@ -69,12 +74,16 @@ test('a native swipe reveals the second painting before a tap opens it', async (
   const session = await page.context().newCDPSession(page);
   await touchGesture(page, session, [{ from: { x: box.x + box.width - 24, y }, to: { x: box.x + 24, y } }]);
   await expect(links.nth(1)).toBeInViewport({ ratio: .95 });
+  const last = page.locator('.painting-picks button').last();
+  await last.tap();
+  await expect(last).toHaveAttribute('aria-current', 'step');
+  await expect(links.last()).toBeInViewport({ ratio: .99 });
   await expect(page.locator('#art-viewer')).toBeHidden();
   expect(Math.abs(await settledScroll(page) - before)).toBeLessThan(2);
-  await links.nth(1).tap();
-  await expect(page.locator('#art-viewer .art-counter')).toHaveText('2 / 6');
+  await links.last().tap();
+  await expect(page.locator('#art-viewer .art-counter')).toHaveText('6 / 6');
   await page.keyboard.press('Escape');
-  await expect(links.nth(1)).toBeFocused();
+  await expect(links.last()).toBeFocused();
 });
 
 test.describe('without JavaScript', () => {
