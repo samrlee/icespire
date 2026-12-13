@@ -60,6 +60,22 @@ test('a native swipe from the tower to the gatehouse changes the portrait and po
   await expect(sage).toBeFocused();
 });
 
+test('rotating back to a narrow screen reveals the selected shortcut', async ({ page }) => {
+  const portrait = { width: 320, height: 680 };
+  await page.setViewportSize(portrait);
+  await page.goto('/');
+  await page.locator('.position-portrait').last().click();
+  const viewer = page.locator('#art-viewer');
+  const selected = viewer.locator('.art-positions [aria-current]');
+  await expect(selected).toBeInViewport({ ratio: .97 });
+  await page.setViewportSize({ width: portrait.height, height: portrait.width });
+  await expect(viewer.locator('.art-positions')).toBeHidden();
+  await expect(viewer.locator('.art-caption')).toHaveText('Thom');
+  await page.setViewportSize(portrait);
+  await expect(selected).toHaveAccessibleName('View portrait of Thom');
+  await expect(selected).toBeInViewport({ ratio: .97 });
+});
+
 test('the compass settles once and the snapshot painting stays still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');

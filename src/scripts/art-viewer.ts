@@ -56,6 +56,14 @@ function setup(dialog: HTMLDialogElement) {
     return link.closest('.character-card')?.querySelector('.char-crest svg');
   }
 
+  function revealShortcut() {
+    if (panels.scrollWidth > panels.clientWidth) {
+      panels.querySelector('[aria-current]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+  }
+  // Rotating to landscape hides the row and can reset its scroll position.
+  if ('ResizeObserver' in window) new ResizeObserver(revealShortcut).observe(panels);
+
   // On tall phones give the current strip or party a row of direct links.
   function updatePanels(link: HTMLAnchorElement) {
     const group = link.closest<HTMLElement>('.comic-strip, [data-recap-comic], .party-positions');
@@ -90,11 +98,10 @@ function setup(dialog: HTMLDialogElement) {
       });
     }
     for (const button of panels.querySelectorAll('button')) {
-      if (Number(button.value) === current) {
-        button.setAttribute('aria-current', 'step');
-        if (panels.scrollWidth > panels.clientWidth) button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-      } else button.removeAttribute('aria-current');
+      if (Number(button.value) === current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
     }
+    revealShortcut();
   }
 
   function select(index: number) {
