@@ -1,0 +1,140 @@
+---
+import ComicFlourish from './ComicFlourish.astro';
+import RecapRail from './RecapRail.astro';
+import type { ComicStrip } from '../lib/recap-comics';
+import { url } from '../utils/url';
+
+interface Props {
+  strip: ComicStrip;
+  featured?: boolean;
+}
+const { strip, featured = false } = Astro.props;
+const { kind, title, number, intro, panels } = strip;
+const id = `comic-${number}-${kind}`;
+const Heading = featured ? 'h2' : 'h3';
+---
+
+<section class="comic-strip" aria-labelledby={id} data-title={title}>
+  <header>
+    <ComicFlourish kind={kind} />
+    <div>
+      <div class="kicker">{featured && 'Latest comic · '}Session {number}</div>
+      <Heading id={id} class="section-title">{title}</Heading>
+    </div>
+    <span class="rule" aria-hidden="true"></span>
+  </header>
+  <p class="intro">{intro}</p>
+  <RecapRail id={`${id}-panels`} variant="comic">
+    {panels.map((panel, index) => (
+      <figure data-session={`Panel ${index + 1} of ${panels.length}`}>
+        <a class="recap-comic-full" href={panel.image} data-scene={panel.source}
+          aria-label={`Open ${title}, panel ${index + 1} of ${panels.length}`}>
+          <img src={panel.src} srcset={panel.srcset} width="960" height="720" loading="lazy"
+            sizes="(max-width: 700px) calc(100vw - 56px), (max-width: 1120px) calc((100vw - 96px) / 3), 342px"
+            alt={panel.alt} decoding="async" />
+        </a>
+        <figcaption>
+          <span class="number" aria-hidden="true">{index + 1}</span>
+          <span class="recap-comic-caption">{panel.caption}</span>
+        </figcaption>
+      </figure>
+    ))}
+  </RecapRail>
+  <div class="credits">
+    <small>AI-generated scene illustrations</small>
+    <a href={panels[0].source} aria-label={`Read the scene for ${title}`}>Read the scene →</a>
+    {featured && <a href={url('/gallery/#comics')}>All comics →</a>}
+  </div>
+</section>
+
+<script>
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('in-view');
+        observer.unobserve(target);
+      }
+    }, { threshold: .2 });
+    document.querySelectorAll('.comic-strip').forEach(strip => observer.observe(strip));
+  }
+</script>
+
+<style>
+  .comic-strip { margin-top: var(--space-6); }
+  header, .credits {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  header :global(.comic-flourish) { flex: none; }
+  .kicker { margin-bottom: var(--space-1); }
+  .rule { flex: 1; height: 1px; background: linear-gradient(to right, var(--accent-gold-muted), var(--border-default)); }
+  .credits a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .intro { margin: var(--space-3) 0 var(--space-4); color: var(--text-secondary); }
+  .comic-strip :global(.comic-track) {
+    gap: var(--space-4);
+    grid-auto-columns: calc((100% - 2 * var(--space-4)) / 3);
+  }
+  figure {
+    margin: 0;
+    scroll-snap-stop: always;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .recap-comic-full { cursor: zoom-in; }
+  .recap-comic-full:is(:focus-visible, :hover) { border-color: var(--accent-gold); outline-offset: -3px; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    padding: var(--space-3);
+    gap: var(--space-3);
+    line-height: var(--leading-normal);
+    text-wrap: pretty;
+  }
+  .number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.65em;
+    aspect-ratio: 1;
+    border: 1px solid var(--accent-gold-muted);
+    border-radius: 50%;
+    color: var(--accent-gold-strong);
+    font: var(--text-sm) var(--font-display);
+  }
+  .credits { gap: var(--space-5); }
+  small { margin-right: auto; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); }
+  .comic-strip :global(.comic-controls:not([hidden])) {
+    padding: 0;
+    justify-content: space-between;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .comic-strip :global(.comic-controls button) { min-width: 44px; justify-content: center; }
+  @media screen and (max-width: 700px) {
+    header { gap: var(--space-3); }
+    header :global(.comic-flourish) { width: 68px; height: auto; }
+    header > div { flex: 1; }
+    header .section-title { font-size: var(--text-lg); }
+    .rule { display: none; }
+    .comic-strip :global(.comic-track) {
+      gap: var(--space-3);
+      grid-auto-columns: calc(100% - 28px);
+    }
+    .comic-strip :global(.comic-track > :last-child) { scroll-snap-align: end; }
+    .intro { line-height: var(--leading-normal); }
+  }
+  @media (max-width: 500px) {
+    .credits { flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-2); }
+    .credits:has(a + a) small { order: 1; flex-basis: 100%; }
+  }
+</style>

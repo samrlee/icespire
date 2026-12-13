@@ -1228,8 +1228,8 @@ body {
   100% { transform: translate(592px, 106px) rotate(23deg) scale(.7); }
 }
 
-/* Both recap rows scroll natively, even before the controls load. */
-.recap-track {
+/* Native touch scrolling works before the rail controls load. */
+.recap-track, .comic-track {
   position: relative;
   display: grid;
   grid-auto-flow: column;
@@ -1239,8 +1239,8 @@ body {
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
 }
-.recap-track > * { scroll-snap-align: start; }
-.recap-rail:has(.recap-controls:not([hidden])) .recap-track { scrollbar-width: none; }
+.recap-track > *, .comic-track > * { scroll-snap-align: start; }
+[data-rail]:has(.recap-controls:not([hidden])) > :first-child { scrollbar-width: none; }
 #featured-recaps { background: var(--bg-surface); }
 #featured-recaps > * { scroll-snap-stop: always; }
 #recap-gallery { grid-auto-columns: calc((100% - var(--space-5)) / 2); }
@@ -1297,7 +1297,7 @@ body {
   box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 4px var(--accent-gold-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .recap-track { scroll-behavior: smooth; }
+  .recap-track, .comic-track { scroll-behavior: smooth; }
   .recap-progress::after { transition: left var(--duration-normal) var(--ease-standard); }
 }
 

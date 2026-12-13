@@ -4,6 +4,9 @@ import { isSessionPublished } from '../lib/session-publication';
 import { getCurrentState } from '../lib/current-state';
 import Base from '../layouts/Base.astro';
 import Storybook from '../components/Storybook.astro';
+import ComicStrip from '../components/ComicStrip.astro';
+import ArtViewer from '../components/ArtViewer.astro';
+import { getRecapComics } from '../lib/recap-comics';
 import RecapRail from '../components/RecapRail.astro';
 import PeakSkyline from '../components/PeakSkyline.astro';
 import SessionCover from '../components/SessionCover.astro';
@@ -17,6 +20,7 @@ const characters = (await getCollection('characters')).sort((a, b) =>
   a.data.name.localeCompare(b.data.name)
 );
 const earlierSessions = sessions.slice(1);
+const [latestComic] = getRecapComics(sessions);
 const { source, groups, newerRecap } = await getCurrentState();
 ---
 
@@ -166,4 +170,10 @@ const { source, groups, newerRecap } = await getCurrentState();
     )
   }
 
+  {latestComic && (
+    <div class="home-section" id="latest-comic">
+      <ComicStrip strip={latestComic} featured />
+      <ArtViewer />
+    </div>
+  )}
 </Base>

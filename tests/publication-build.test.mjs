@@ -38,6 +38,9 @@ async function put(site, relative, contents) {
 }
 
 async function fixtures(site) {
+  const source = await readFile(path.join(site, 'src/content/sessions/session-10.md'), 'utf8');
+  const strip = source.match(/<figure id="recap-comic-goodberries"[\s\S]*?\n<\/figure>/)[0]
+    .replaceAll('#scene-goodberries', '#scene-fixture-start');
   for (const session of [...drafts, ...published]) {
     const body = session.body ?? `PUBLICATION_DRAFT_${session.number}`;
     // Unique source bytes let the assembled-build test distinguish generated
@@ -77,6 +80,8 @@ ${body}
 The report mentioned ${known.name} and ${rumored.name}.
 ${session.number === 1006 ? 'Only the queen was mentioned.' : 'Dax heard about Thornton. Dax discussed Thornton again.'}
 ${session.number === published[1].number ? 'Moment Fixture Hero watched.' : ''}
+
+${session.flag || session === published[1] ? strip.replace('Two goodberries', `COMIC_FIXTURE_${session.number}`) : ''}
 `);
     const route = session.number === 1002
       ? [a.id, known.id, b.id, rumored.id, unknown.id]
@@ -275,8 +280,18 @@ test('production publication across assembled routes, indexes, maps and navigati
         assert.ok(!allText.includes(`PUBLICATION_DRAFT_EVENT_${draft.number}`));
         assert.ok(!allText.includes(`PUBLICATION_COVER_ALT_${draft.number}`));
         assert.ok(!allText.includes(`PUBLICATION_COVER_CAPTION_${draft.number}`));
+        assert.ok(!allText.includes(`COMIC_FIXTURE_${draft.number}`));
         assert.ok(!map.includes(`data-session="${draft.number}"`));
       }
+    });
+
+    await t.test('comics follow published nested recaps and stay out of the search and Ask prose', async () => {
+      for (const file of ['index.html', 'gallery/index.html']) {
+        const page = await html(file);
+        assert.ok(page.includes(`COMIC_FIXTURE_${published[1].number}`));
+        assert.ok(page.includes(`data-scene="/sessions/${published[1].id}/#scene-fixture-start"`));
+      }
+      assert.ok(!JSON.stringify(search).includes('COMIC_FIXTURE_'));
     });
 
     await t.test('storybook templates respect cutoffs, draft gaps and coverless chapters', async () => {

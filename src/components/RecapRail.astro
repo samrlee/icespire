@@ -1,24 +1,27 @@
 ---
 interface Props {
   id: string;
-  journey?: boolean;
+  variant?: 'recaps' | 'journey' | 'comic';
 }
-const { id, journey = false } = Astro.props;
+const { id, variant = 'recaps' } = Astro.props;
+const comic = variant === 'comic';
+const recaps = variant === 'recaps';
+const item = comic ? 'panel' : 'stop';
 ---
 
-<div class="recap-rail">
-  <div class:list={['recap-track', { 'journey-track': journey }]} id={id}>
+<div class={comic ? 'comic-rail' : 'recap-rail'} data-rail>
+  <div class:list={[comic ? 'comic-track' : 'recap-track', { 'journey-track': variant === 'journey' }]} id={id}>
     <slot />
   </div>
-  <div class="recap-controls" hidden>
-    <button type="button" aria-controls={id} aria-label={journey ? 'Previous stop' : undefined}>
+  <div class:list={['recap-controls', { 'comic-controls': comic }]} hidden>
+    <button type="button" aria-controls={id} aria-label={recaps ? undefined : `Previous ${item}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
-      {!journey && 'Newer'}
+      {recaps && 'Newer'}
     </button>
-    {!journey && <div class="recap-progress" aria-hidden="true"></div>}
-    <span class:list={{ 'visually-hidden': !journey }} role="status"></span>
-    <button type="button" aria-controls={id} aria-label={journey ? 'Next stop' : undefined}>
-      {!journey && 'Older'}
+    {recaps && <div class="recap-progress" aria-hidden="true"></div>}
+    <span class:list={{ 'visually-hidden': recaps }} role="status"></span>
+    <button type="button" aria-controls={id} aria-label={recaps ? undefined : `Next ${item}`}>
+      {recaps && 'Older'}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
     </button>
   </div>
@@ -27,8 +30,8 @@ const { id, journey = false } = Astro.props;
 <script>
   // The browser owns touch, momentum, snapping and vertical page scroll.
   // Buttons follow the scroll position, including after history restoration.
-  for (const rail of document.querySelectorAll<HTMLElement>('.recap-rail')) {
-    const track = rail.querySelector<HTMLElement>('.recap-track')!;
+  for (const rail of document.querySelectorAll<HTMLElement>('[data-rail]')) {
+    const track = rail.querySelector<HTMLElement>('.recap-track, .comic-track')!;
     const cards = Array.from(track.children) as HTMLElement[];
     const journey = rail.closest<HTMLElement>('[data-recap-journey]');
     const stops = journey?.querySelectorAll('.journey-route li');
