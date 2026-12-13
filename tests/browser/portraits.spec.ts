@@ -460,7 +460,9 @@ test('the party panorama preserves its full composition and every individual por
   await expect(caption).toContainText(/Phantom|panther/i);
   await expect(figure.locator('.party-panorama-credit')).toBeVisible();
   await expect(figure.locator('.party-panorama-credit')).toContainText(/AI-generated/i);
-  await expect(figure.locator('button, canvas, video, svg')).toHaveCount(0);
+  await expect(figure.locator('button, canvas, video')).toHaveCount(0);
+  await expect(full.locator('svg')).toHaveCount(0);
+  await expect(figure.locator('svg:not(.camp-portrait-link svg)')).toHaveCount(0);
   expect(await figure.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.roster-grid')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   for (const id of partyProfiles) {
     const card = page.locator('.roster-grid .character-card').filter({ has: page.locator(`h2 a[href="/characters/${id}/"]`) });

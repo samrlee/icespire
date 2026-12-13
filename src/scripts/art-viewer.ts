@@ -4,7 +4,8 @@ if (viewer && typeof viewer.showModal === 'function') setup(viewer);
 
 function setup(dialog: HTMLDialogElement) {
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(
-    '.gallery-full:not(.map-study-full), .session-cover-full, .lore-illustration-full, .party-panorama-full, .recap-comic-full',
+    '.gallery-full:not(.map-study-full), .session-cover-full, .lore-illustration-full, .recap-comic-full, ' +
+    '.party-panorama-full, .camp-portrait-link, .profile-portrait-full',
   ));
   // Map panels are cloned on selection. Use the inert templates for slide
   // order and metadata, then delegate activation to the actual panel link.
@@ -16,14 +17,18 @@ function setup(dialog: HTMLDialogElement) {
     }
   }
   const place = dialog.querySelector<HTMLAnchorElement>('.art-place')!;
+  const profile = dialog.querySelector<HTMLAnchorElement>('.art-profile')!;
   const track = dialog.querySelector<HTMLElement>('.art-track')!;
   const counter = dialog.querySelector<HTMLElement>('.art-counter')!;
+  const crest = dialog.querySelector<HTMLElement>('.art-crest')!;
   const original = dialog.querySelector<HTMLAnchorElement>('.art-original')!;
   const caption = dialog.querySelector<HTMLElement>('.art-caption')!;
+  const role = dialog.querySelector<HTMLElement>('.art-role')!;
   const [close, previous, next] = dialog.querySelectorAll('button');
   const slides = links.map(link => {
     const image = new Image();
-    image.alt = link.querySelector('img')!.alt;
+    // Portraits open from the profile's background image or a camp crest.
+    image.alt = link.dataset.name ? `Portrait of ${link.dataset.name}` : link.querySelector('img')!.alt;
     image.decoding = 'async';
     return image;
   });
@@ -42,7 +47,14 @@ function setup(dialog: HTMLDialogElement) {
     }
     slides[index].removeAttribute('aria-hidden');
     original.href = links[index].href;
-    const slug = links[index].dataset.place;
+    const { place: slug, profile: profileUrl, name, role: roleLabel } = links[index].dataset;
+    const emblem = profileUrl ? links[index].querySelector('svg')
+      : links[index].closest('.character-card')?.querySelector('.char-crest svg');
+    crest.replaceChildren();
+    if (emblem) crest.append(emblem.cloneNode(true));
+    profile.hidden = !profileUrl;
+    if (profileUrl) profile.href = profileUrl;
+    else profile.removeAttribute('href');
     place.hidden = !slug;
     if (slug) {
       place.href = mapPanel ? `${dialog.dataset.gallery}#place-${slug}` : `${dialog.dataset.map}#${slug}`;
@@ -51,7 +63,9 @@ function setup(dialog: HTMLDialogElement) {
     const description = links[index].closest('figure')?.querySelector(
       '.gallery-title, .lore-illustration-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
     );
-    caption.textContent = description?.textContent?.trim() || slides[index].alt;
+    caption.textContent = name || description?.textContent?.trim() || slides[index].alt;
+    role.hidden = !roleLabel;
+    role.textContent = roleLabel ?? '';
     counter.textContent = `${index + 1} / ${links.length}`;
     // Keep the focused button in the dialog at either end, so the next
     // arrow key still reaches the viewer.
@@ -84,6 +98,7 @@ function setup(dialog: HTMLDialogElement) {
     slides[index].setAttribute('aria-hidden', 'true');
     if (link.matches('.map-study-full')) return;
     bind(link, index);
+    if (!link.matches('.party-panorama-full')) return;
     const alternate = link.closest('figure')?.querySelector<HTMLAnchorElement>('.party-panorama-view');
     if (alternate) bind(alternate, index);
   });
