@@ -272,6 +272,10 @@ issue stays open through final review; its older recommendations are historical.
   merged: changed campaign files, gate transitions, reference findings and
   snapshot freshness in local output and the CI job summary. _(Sep 2026)_
 
+- **Illustrated search** — matching results show portraits, paintings of
+  visited places and recap covers. The palette waits for a matching query
+  before requesting the small images. _(Dec 2026)_
+
 - **Search filters and more results** — [PR #88](https://github.com/samrlee/icespire/pull/88)
   merged: type filters, complete counts and batches beyond eight results;
   deliberate Enter selection and explicit Ask requests preserved. _(Sep 2026)_

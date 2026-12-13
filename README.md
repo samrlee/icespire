@@ -300,6 +300,13 @@ into one static JSON file at `/search-index.json` during the build, and
 does the ranking, snippets, and highlighting in the browser. Nothing to run,
 nothing to pay for, nothing to rate-limit.
 
+The first matching profile, place or recap result loads a separate
+`/search-art.json` lookup. Portraits use 64 and 128 pixel versions.
+Visited places and published recap covers use images up to 160 pixels wide.
+Recap parts reuse their chapter cover. A missing image leaves a small
+initial or session number beside the result. This visual lookup stays
+outside the text index, Ask citations and saved answer versions.
+
 **The index publishes only what the site publishes**, and that is the rule to
 keep when editing it. Each collection is filtered exactly as its page filters:
 a `draft` recap and an unvisited location are absent from the index. A place becomes a

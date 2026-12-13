@@ -311,6 +311,29 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
     });
 
+    await t.test('search thumbnails match published destinations and stay outside Ask documents', async () => {
+      const art = JSON.parse(await html('search-art.json'));
+      assert.ok(!sitemap.includes('/search-art.json'));
+      assert.ok(search.every(doc => !('srcset' in doc) && !('thumbnail' in doc)));
+      for (const draft of drafts) assert.ok(!art[`/sessions/${draft.id}/`]);
+      for (const place of [known, rumored, unknown]) assert.ok(!art[`/map/#${place.id}`]);
+      for (const session of published.slice(0, 2)) {
+        assert.match(art[`/sessions/${session.id}/`], /^\/session-covers\//);
+      }
+      assert.ok(!art[`/sessions/${published[2].id}/`], 'coverless fixture stays text-only');
+      assert.match(art[`/characters/${prefix}-hero/`], /^\/portraits\//);
+      for (const [href, srcset] of Object.entries(art)) {
+        assert.ok(search.some(doc => doc.href === href), `thumbnail has a published search result at ${href}`);
+        for (const candidate of srcset.split(',')) {
+          const [file, descriptor] = candidate.trim().split(/\s+/);
+          const image = await sharp(await readFile(path.join(dist, file))).metadata();
+          assert.equal(image.format, 'webp');
+          assert.equal(descriptor, `${image.width}w`);
+          assert.ok(image.width <= 160);
+        }
+      }
+    });
+
     await t.test('covers generate responsive published images, retain dimensions and preserve optional-art fallbacks', async () => {
       assert.ok(!sitemap.includes('/session-covers/'));
       const sources = new Map();
