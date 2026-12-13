@@ -32,6 +32,7 @@ const [latestComic] = getRecapComics(sessions);
           return (
             <article class:list={['journal-lead', { 'with-cover': data.cover }]}
               data-session={`Session ${data.sessionNumber}: ${data.title}`}>
+              <span class="journal-spine" aria-hidden="true">Session {data.sessionNumber}</span>
               <div class="journal-lead-copy">
                 <p class="kicker">{i === 0 && 'Latest recap · '}Session {data.sessionNumber}</p>
                 <Heading>{data.title}</Heading>
@@ -43,7 +44,7 @@ const [latestComic] = getRecapComics(sessions);
               </div>
               {data.cover && (
                 <SessionCover class="journal-art" src={data.cover.image} alt={data.cover.alt}
-                  sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 840px) calc(100vw - 64px), (max-width: 1120px) calc(60vw - 38.4px), 634px"
+                  sizes="(max-width: 640px) calc(100vw - 72px), (max-width: 840px) calc(100vw - 64px), (max-width: 1120px) calc(60vw - 38.4px), 634px"
                   loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
               )}
             </article>

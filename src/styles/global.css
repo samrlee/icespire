@@ -1412,10 +1412,29 @@ body {
   color: var(--text-muted);
   cursor: default;
 }
-.recap-progress {
+.recap-position {
+  display: grid;
+  gap: var(--space-3);
   width: min(35%, 240px);
-  height: 1px;
+  padding-bottom: var(--space-2);
+  text-align: center;
+}
+.recap-count {
+  font: var(--text-xs)/1.2 var(--font-mono);
+  color: var(--text-secondary);
+}
+.recap-progress {
+  height: 2px;
   background: var(--border-strong);
+  position: relative;
+}
+.recap-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent-gold);
+  transform: scaleX(var(--position, 0));
+  transform-origin: left;
 }
 .recap-progress::after {
   content: '';
@@ -1425,12 +1444,11 @@ body {
   width: 7px;
   height: 7px;
   background: var(--accent-gold);
-  transform: translate(-50%, -45%) rotate(45deg);
+  transform: translate(-50%, -35%) rotate(45deg);
   box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 4px var(--accent-gold-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
   .recap-track, .comic-track { scroll-behavior: smooth; }
-  .recap-progress::after { transition: left var(--duration-normal) var(--ease-standard); }
 }
 
 .journal-lead {
@@ -1441,6 +1459,7 @@ body {
 .journal-lead.with-cover {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
+.journal-spine { display: none; }
 .journal-lead-copy {
   align-self: center;
   max-width: var(--measure-reading);
@@ -1551,10 +1570,38 @@ body {
   .journal-lead :is(h1, h2) { font-size: clamp(1.625rem, 7.5vw, 1.875rem); }
   .journal-deck { font-size: var(--text-base); margin-top: var(--space-3); }
   .journal-read { margin-top: var(--space-1); }
-  #recap-gallery {
+  :is(#featured-recaps, #recap-gallery):has(> :nth-child(2)) {
     grid-auto-columns: calc(100% - 40px);
-    gap: var(--space-3);
+    gap: var(--space-2);
+    background: transparent;
   }
+  #recap-gallery > * { scroll-snap-stop: always; }
+  /* Leave the next painting visible, with a book spine instead of cut-off words. */
+  .journal-lead-copy { grid-area: 1 / 1; }
+  .journal-lead[data-peek] .journal-spine {
+    display: block;
+    grid-area: 1 / 1;
+    align-self: center;
+    justify-self: start;
+    writing-mode: vertical-rl;
+    text-align: center;
+    width: var(--space-6);
+    color: var(--accent-gold);
+    font: var(--weight-semibold) var(--text-xs)/var(--space-6) var(--font-display);
+    letter-spacing: var(--tracking-wider);
+  }
+  .journal-lead[data-peek="newer"] .journal-spine { justify-self: end; transform: rotate(180deg); }
+  .journal-lead[data-peek] .journal-lead-copy, .journal-entry[data-peek] div { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .journal-lead-copy, .journal-entry div { transition: opacity var(--duration-fast) ease; }
+  }
+  /* Without the script that marks the current card, let only the art peek through. */
+  @media (scripting: none) {
+    :is(#featured-recaps, #recap-gallery):has(> :nth-child(2)) { gap: var(--space-5); }
+    .journal-entry div { padding-inline: var(--space-4); }
+  }
+  .recap-position { width: min(36%, 160px); }
+  :is(#featured-recaps, #recap-gallery) + .recap-controls { gap: var(--space-4); padding-inline: var(--space-2); }
   .journal-earlier .section-title { font-size: var(--text-lg); }
   .journal-entry h3 { font-size: var(--text-md); }
   .journal-explore {

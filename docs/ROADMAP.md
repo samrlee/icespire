@@ -93,6 +93,10 @@ issue stays open through final review; its older recommendations are historical.
   Three new landscapes, seven party crests, a passing dragon, scene dividers
   and small animations for theme, search and Ask complete this pass. _(Dec 2026)_
 
+- **Recap swipe cues** — the next painting peeks into both homepage rows on
+  phones. A gold marker follows each swipe and a counter shows which recaps
+  are in view, including pairs on wider screens. _(Dec 2026)_
+
 - **Swipeable recaps and journal artwork** — readers can swipe through every
   published recap on the homepage or use the Newer and Older buttons. The
   mountain skyline, illustrated shortcuts and timeline trail respect reduced
