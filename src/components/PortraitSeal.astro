@@ -1,0 +1,143 @@
+<div class="wax-seal">
+  <div class="die">
+    <svg viewBox="0 0 136 136" aria-hidden="true">
+      <defs>
+        <linearGradient id="molten-wax" x1="0" x2=".56" y1="0" y2="1">
+          <stop stop-color="#885322" />
+          <stop offset=".21" stop-color="#f8d89a" />
+          <stop offset=".42" stop-color="#bc8034" />
+          <stop offset=".68" stop-color="#78431d" />
+          <stop offset=".92" stop-color="#cd913f" />
+          <stop offset="1" stop-color="#6e3d16" />
+        </linearGradient>
+        <radialGradient id="impression" cx=".4" cy=".67" r=".67">
+          <stop stop-color="#e4b359" />
+          <stop offset=".78" stop-color="#bd843b" />
+          <stop offset=".96" stop-color="#794615" />
+          <stop offset="1" stop-color="#5b3518" />
+        </radialGradient>
+        <path id="wax" d="M67 6C82 4 83 10 94 11S106 20 114 24C123 30 119 40 127 48
+          C132 54 128 62 131 72S124 83 124 94C123 103 114 104 108 114
+          C103 125 89 121 83 127S67 127 56 130C43 133 41 123 32 121
+          S24 108 15 104C6 100 13 87 8 81S7 66 6 59C4 47 13 42 15 33
+          S26 28 30 20C35 11 44 17 50 11S58 7 67 6Z" />
+      </defs>
+      <use href="#wax" y="3" fill="#563216" />
+      <use href="#wax" fill="url(#molten-wax)" stroke="#895624" />
+      <g fill="none" stroke-linecap="round">
+        <path stroke="#f9d895" stroke-width="2"
+          d="M14 48Q18 43 19 34M34 22Q36 18 45 18M57 11Q73 7 80 12M113 29L118 42M125 69Q128 76 124 78M69 125Q78 127 86 120" />
+        <circle cx="68" cy="68" r="54" stroke="url(#impression)" stroke-width="6" />
+        <circle cx="68" cy="69" r="51" stroke="#f5ce83" stroke-width="3" />
+        <circle cx="68" cy="68" r="51" fill="url(#impression)" stroke="#794311" />
+        <circle cx="68" cy="68" r="46" stroke="#6b3811" stroke-width="2" stroke-dasharray="1 5" />
+        <circle cx="68" cy="69" r="46" stroke="#f9d895" stroke-width="1.5" stroke-dasharray="1 5" />
+      </g>
+    </svg>
+    <div class="imprint"><slot /></div>
+  </div>
+  <button type="button" aria-controls="portrait-illumination" aria-describedby="portrait-illumination" aria-expanded="false" hidden>
+    Press seal
+  </button>
+</div>
+
+<script>
+  const seal = document.querySelector<HTMLButtonElement>('.wax-seal button');
+  const illumination = document.getElementById('portrait-illumination');
+  const card = seal?.closest('.character-card');
+  if (card && seal && illumination) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const stop = () => card.removeAttribute('data-impress');
+    reduced.addEventListener('change', stop);
+    window.addEventListener('icespire:motion', stop);
+    seal.hidden = false;
+    seal.addEventListener('click', () => {
+      const show = illumination.hasAttribute('hidden');
+      const level = document.documentElement.dataset.motion;
+      card.toggleAttribute('data-impress', show && !reduced.matches && level !== 'off' && level !== 'subtle');
+      card.toggleAttribute('data-sealed', show);
+      illumination.hidden = !show;
+      seal.textContent = show ? 'Lift seal' : 'Press seal';
+      seal.setAttribute('aria-expanded', String(show));
+    });
+  }
+</script>
+
+<style>
+  .wax-seal {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: 116px;
+    margin: 0 auto var(--space-2);
+    color: var(--link);
+  }
+  .die { width: 100%; position: relative; filter: drop-shadow(0 3px 2px #170c054d); }
+  .die > svg { width: 100%; display: block; }
+  .imprint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    filter: drop-shadow(0 2px 1px #412600b3);
+  }
+  .imprint :global(.char-crest) { display: block; float: none; margin: 0; width: 54%; }
+  .imprint :global(.char-crest::before), .imprint :global(.char-crest::after) { content: none; }
+  :global(.character-card.page) .imprint :global(.char-crest svg) { width: 100%; }
+  button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: var(--weight-semibold) var(--text-base)/1 var(--font-body);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--accent-gold-muted);
+    text-underline-offset: .22em;
+    touch-action: manipulation;
+  }
+  /* The crest stays available to the full-size viewer. The button's
+     touch target extends over the entire seal, including its edges. */
+  button::before { content: ''; position: absolute; inset: 0; border-radius: var(--radius-md); }
+  button:hover { color: var(--link-hover); text-decoration-color: currentColor; }
+  button:focus-visible { outline: none; }
+  button:focus-visible::before { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+  :global([data-sealed]) .imprint {
+    filter: drop-shadow(0 1.25px .3px #fbd896) drop-shadow(0 -1px .5px #643708);
+    --slate-900: #b6792e;
+    --slate-950: #88501c;
+    --slate-700: #c98d39;
+    --gold-400: #512d0b;
+    --gold-500: #6c3812;
+    --gold-600: #774317;
+    --gold-700: #ddaa55;
+  }
+  @media (min-width: 768px) {
+    .wax-seal { float: right; margin: 0 0 var(--space-2) var(--space-4); }
+  }
+  @media (max-width: 767px) {
+    .wax-seal { width: 96px; }
+    .wax-seal::before, .wax-seal::after {
+      content: '';
+      position: absolute;
+      top: 48px;
+      width: min(14vw, 88px);
+      height: 1px;
+      right: calc(100% + var(--space-3));
+      background: linear-gradient(to right, transparent, var(--accent-gold-muted));
+    }
+    .wax-seal::after { right: auto; left: calc(100% + var(--space-3)); transform: scaleX(-1); }
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html:is([data-motion="off"], [data-motion="subtle"])) .die :global(.crest-detail) { animation: none; }
+    :global([data-impress]) .die { animation: impress 460ms ease-out; }
+    @keyframes impress {
+      0% { transform: scale(1.05) rotate(-5deg); }
+      38% { transform: scale(.9); filter: drop-shadow(0 1px 1px #170c0599); }
+      73% { transform: scale(1.02); }
+    }
+  }
+  @media print { button { display: none; } }
+</style>

@@ -96,6 +96,10 @@ issue stays open through final review; its older recommendations are historical.
   cover and chapter emblem with each recap’s date and scene links. A gold
   thread lights up once as readers reach each chapter. _(Dec 2026)_
 
+- **Portrait seals** — press each hero’s crest into gold wax to reveal
+  their own illustration around the portrait. Lift the seal to clear
+  it. Reduced motion shows the finished design at once. _(Dec 2026)_
+
 - **Portraits around the campfire** — select a crest or Phantom’s paw on
   the party painting, swipe through portraits in seating order and open
   a profile. Each crest has its own brief animation. _(Dec 2026)_

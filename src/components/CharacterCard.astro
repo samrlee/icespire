@@ -1,6 +1,8 @@
 ---
 import Portrait from './Portrait.astro';
 import CharacterCrest from './CharacterCrest.astro';
+import PortraitSeal from './PortraitSeal.astro';
+import PortraitIllumination from './PortraitIllumination.astro';
 interface Props {
   characterId: string;
   name: string;
@@ -16,6 +18,15 @@ interface Props {
 const { characterId, name, player, classRace, portrait, bio, traits = [], href, variant = 'roster' } =
   Astro.props;
 const NameHeading = variant === 'page' ? 'h1' : 'h2';
+const illustration = variant === 'page' && portrait && new Map([
+  ['barnaby', 'Lightning forks above a pair of dragon wings.'],
+  ['bean-hootwhistle', 'A little golden lock springs open in a shower of sparks.'],
+  ['dax', 'A spinning coin settles between laurel branches.'],
+  ['hamish', 'Woodland mushrooms sprout and release golden spores.'],
+  ['rut', 'A trail of little paw prints leads to a pair of bells.'],
+  ['sage', 'Leaves part around the silhouette of Phantom, Sage’s panther.'],
+  ['thom', 'A ring of runes turns around an hourglass.'],
+]).get(characterId);
 
 // The portrait path lands inside a style attribute, where Astro's HTML escaping
 // doesn't help: a ")" in the value would close url() early and let the rest of
@@ -28,6 +39,7 @@ const portraitCss = portrait && variant === 'page'
 
 <article class:list={['card', 'character-card', { page: variant === 'page' }]}>
   <div class="portrait" style={portraitCss}>
+    {illustration && <PortraitIllumination character={characterId} description={illustration} />}
     {portrait && variant === 'page' && (
       <a class="profile-portrait-full" href={portrait} data-name={name} aria-label={`View full portrait of ${name}`}>
         <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
@@ -42,7 +54,9 @@ const portraitCss = portrait && variant === 'page'
     ) : !portrait && 'Portrait'}
   </div>
   <div class="char-body">
-    <CharacterCrest characterId={characterId} />
+    {illustration
+      ? <PortraitSeal><CharacterCrest characterId={characterId} /></PortraitSeal>
+      : <CharacterCrest characterId={characterId} />}
     <NameHeading class="char-name">
       {href ? <a href={href}>{name}</a> : name}
     </NameHeading>
@@ -62,7 +76,9 @@ const portraitCss = portrait && variant === 'page'
 </article>
 
 <style is:global>
+  .character-card.page .portrait { position: relative; }
   .profile-portrait-full {
+    position: relative;
     display: flex;
     flex: 1;
     align-self: stretch;
