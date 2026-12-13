@@ -641,6 +641,21 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
     });
 
+    await t.test('the bestiary includes only published notes, scenes and map destinations', async () => {
+      const journal = await html('codex/bestiary/index.html');
+      // All three fixture encounters share artwork but remain distinct records.
+      for (const subject of ['reported', 'unseen', 'visited']) {
+        assert.ok(journal.includes(`id="plate-publication-${subject}-encounter"`));
+      }
+      for (const session of published) {
+        assert.equal(journal.split(`href="/sessions/${session.id}/#scene-fixture-start"`).length - 1, 3);
+      }
+      for (const session of drafts) assert.ok(!journal.includes(`/sessions/${session.id}/`));
+      assert.ok(journal.includes(`href="/map/#${a.id}"`));
+      assert.ok(!journal.includes(`/map/#${known.id}`));
+      assert.ok(!journal.includes(`/map/${shut.id}/`));
+    });
+
     await t.test('hidden stops never create shortcut arcs, journey arrows or replay routes', () => {
       const routeTags = [...map.matchAll(/<g\b[^>]*class="map-route-leg[^>]*>/g)].map(m => m[0]);
       assert.ok(!routeTags.some(tag => tag.includes('data-session="1002"')));

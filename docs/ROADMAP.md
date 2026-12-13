@@ -80,6 +80,10 @@ issue stays open through final review; its older recommendations are historical.
   Barnaby’s two goodberries in Session 10. Readers can swipe through all
   nine panels, open a scene and jump between panels on phones. _(Dec 2026)_
 
+- **Illustrated bestiary** — open the field journal from the Codex or a
+  recap encounter. Swipe through the plates and follow each dated note
+  back to the scene, including secondhand reports. _(Dec 2026)_
+
 - **Illustrated NPC directory and Codex** — swipe through filtered portraits,
   open a profile or follow an animated emblem to a faction. Added Zeleen’s
   portrait and previews of existing lore illustrations. _(Dec 2026)_
