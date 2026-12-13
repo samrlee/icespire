@@ -799,7 +799,18 @@ groups:
           const page = await html(route);
           for (const sentinel of ['CURRENT_GROUP_A', 'CURRENT_GROUP_B', 'newer recap is available']) assert.ok(page.includes(sentinel));
           assert.ok(!page.includes(`/map/#${known.id}`));
-          assert.ok(!page.includes('phantom-at-the-tower.webp'), 'an earlier illustration cannot stand in for the new session');
+          // The homepage still tells Session 10 in the storybook. Only that
+          // chapter can keep its painting when the current party moves on.
+          const chapter = route === 'index.html'
+            ? page.match(/<template\b[^>]*data-story-paintings="10"[^>]*>[\s\S]*?<\/template>/)?.[0]
+            : undefined;
+          if (route === 'index.html') {
+            assert.ok(chapter?.includes('phantom-at-the-tower.webp'));
+            assert.ok(chapter.includes('data-scene="/sessions/session-10/#scene-the-northeast-tower"'));
+          }
+          const outsideChapter = chapter ? page.replace(chapter, '') : page;
+          assert.ok(!outsideChapter.includes('phantom-at-the-tower.webp'), 'the painting belongs only to Session 10');
+          assert.ok(!page.includes('class="position-scene"'), 'an earlier illustration cannot stand in for the new session');
           assert.equal((page.match(/class="position-portrait"/g) ?? []).length, 3);
         }
         const campaignPage = await html('campaign/index.html');
