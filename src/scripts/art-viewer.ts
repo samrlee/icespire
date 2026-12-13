@@ -8,7 +8,7 @@ function setup(dialog: HTMLDialogElement) {
   const sources = Array.from(document.querySelectorAll<HTMLAnchorElement>(
     '.gallery-full:not(.map-study-full), .session-cover-full, .lore-illustration-full, .recap-comic-full, ' +
     '.party-panorama-full, .camp-portrait-link, .profile-portrait-full, .npc-portrait-full, ' +
-    '.position-scene, .position-portrait',
+    '.position-scene, .position-portrait, .painting-full',
   ));
   // Map panels are cloned on selection. Use the inert templates for slide
   // order and metadata, then delegate activation to the actual panel link.
@@ -136,7 +136,7 @@ function setup(dialog: HTMLDialogElement) {
     if (source) scene.href = source;
     else scene.removeAttribute('href');
     const description = panel?.querySelector(
-      '.gallery-title, .lore-illustration-caption, .position-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
+      '.gallery-title, .painting-title, .lore-illustration-caption, .position-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
     );
     const text = description?.textContent?.trim();
     caption.textContent = name || (description?.querySelector('.recap-comic-number') ? text?.replace(/^\d+\s+/, '') : text) || slides[index].alt;
@@ -159,10 +159,10 @@ function setup(dialog: HTMLDialogElement) {
 
   function open(event: MouseEvent, trigger: HTMLAnchorElement, source: HTMLAnchorElement | undefined) {
     if (!source || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
-    // Keep comic strips separate from paintings and party positions. Within
-    // a recap, the cover and the embedded panels still share a reading order.
+    // A recap's closing paintings form their own set. Its cover and
+    // embedded comic panels still share a reading order.
     const section = (link: HTMLAnchorElement) =>
-      link.closest('.party-positions') ?? (link.closest('.comic-strip') ? 'comics' : 'artwork');
+      link.closest('.party-positions, .session-paintings') ?? (link.closest('.comic-strip') ? 'comics' : 'artwork');
     const reading = section(source);
     links = sources.filter(link => !link.closest('.npc-entry[hidden]') &&
       section(link) === reading);

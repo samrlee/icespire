@@ -27,6 +27,29 @@ changes when reusing these references in earlier scenes.
 
 ## Sources and captions
 
+**The king’s reply** — Session 3, [The mimics and the king's reply](../src/content/sessions/session-3.md#scene-s34bdd7cc51)
+
+> King Korboz gave Dax a sealed envelope as proof of the trade.
+
+The [painting](../public/images/moments/king-korboz-reply.webp) follows
+[King Korboz’s portrait](../public/images/npcs/king-korboz.webp) for his
+jagged crown, braided beard and patchwork cloak. Dax stands outside the
+frame. The red wax, lighting and surrounding stonework are artistic choices.
+No lettering or official device is visible.
+
+**Harbin checks the sky** — Session 4, [Payment, crossbows, and manticores](../src/content/sessions/session-4.md#scene-s24c3e47fe8)
+
+> After a long series of unlocking sounds, Harbin cracked the door, checked the sky and hurried the party inside.
+
+The [painting](../public/images/moments/harbin-at-the-door.webp) keeps
+[Harbin Wester’s](../public/images/npcs/harbin-wester.webp) round face, hairline,
+burgundy doublet and cream collar. The door hardware, leaves and sunlight
+are illustrative. The sky and the party are outside the frame.
+
+Both scenes were generated with AI from the campaign portraits, reviewed
+at full size and exported at 1672 × 941 as WebP. The profiles hold the
+credits and citations shared by the gallery and recaps.
+
 **Phantom at the tower** — Session 10, [The tower sentry](../src/content/sessions/session-10.md#scene-the-northeast-tower)
 
 > Phantom waited at the foot of the northeastern tower while Sage climbed.

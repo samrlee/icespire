@@ -7,6 +7,14 @@ note: 'Paid for the tunnel intelligence. Still townmaster, with three more jobs 
 firstAppearance: 4
 portrait: '/images/npcs/harbin-wester.webp'
 portraitCredit: 'AI-generated campaign portrait'
+illustrations:
+  - title: Harbin checks the sky
+    image: /images/moments/harbin-at-the-door.webp
+    alt: Harbin Wester cranes his neck to look up through a narrow gap between his heavy wooden door and the stone jamb.
+    caption: After a long series of unlocking sounds, Harbin cracked the door, checked the sky and hurried the party inside.
+    credit: AI-generated scene based on Harbin Wester’s portrait
+    sourceSession: session-4
+    sourceScene: scene-s24c3e47fe8
 ---
 
 Phandalin's townmaster and the party's main quest-giver. Unlocks his door

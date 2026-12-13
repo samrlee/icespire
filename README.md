@@ -609,6 +609,20 @@ the viewer with Escape, the close button or a downward swipe at normal scale.
 The same viewer works on individual recaps (including their comics), profiles,
 the roster and illustrated lore pages. Full-image links work without JavaScript.
 
+### Session paintings
+
+After the recap and before the next-session links, **Session paintings**
+shows the gallery works that cite that recap. Swipe, choose a thumbnail or
+use the arrow keys to move between them. Open any painting to browse the
+same set full screen. **Read scene** returns to the cited passage.
+
+`src/lib/campaign-paintings.ts` groups published studies by their source URL
+and follows the recap’s authored scene order. Paintings tied to the same
+scene keep their gallery order. Item captions stay on the lore pages because
+they can include later discoveries. The cover and inline comics keep their
+own viewing order. Recaps without eligible paintings omit the section.
+Print, search, Ask and reading times keep using the original recap text.
+
 ### Comics
 
 The homepage features the latest published strip after the party portraits.

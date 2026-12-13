@@ -3,35 +3,13 @@ import ArtViewer from '../../components/ArtViewer.astro';
 import ComicStrip from '../../components/ComicStrip.astro';
 import { getRecapComics } from '../../lib/recap-comics';
 import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SessionCover from '../../components/SessionCover.astro';
-import { isMapLocationPublished } from '../../lib/map-publication';
-import { isSessionPublished } from '../../lib/session-publication';
-import { getPlaceStudies, publishedStudies, type Study } from '../../lib/place-studies';
+import { getCampaignPaintings } from '../../lib/campaign-paintings';
 import { url } from '../../utils/url';
 
-const [sessions, locations, characters, npcs, lore] = await Promise.all([
-  getCollection('sessions', isSessionPublished),
-  getCollection('locations', isMapLocationPublished),
-  getCollection('characters'),
-  getCollection('npcs'),
-  getCollection('lore'),
-]);
-function collection(id: string, label: string, studies: Study[]) {
-  return { id, label, works: publishedStudies(studies, sessions) };
-}
-
+const { groups, sessions } = await getCampaignPaintings();
 const comics = getRecapComics(sessions);
-const groups = [
-  { id: 'places', label: 'Places', works: getPlaceStudies(locations, sessions, lore) },
-  collection('party', 'Character moments', [...characters, ...npcs].sort((a, b) => a.data.name.localeCompare(b.data.name))
-    .flatMap(entry => entry.data.illustrations)),
-  collection('artifacts', 'Artifacts', lore.filter(entry => entry.data.category !== 'places')
-    .flatMap(entry => entry.data.illustrations)),
-  collection('covers', 'Recap covers', sessions.sort((a, b) => b.data.sessionNumber - a.data.sessionNumber)
-    .flatMap(({ data, id }) => data.cover ? [{ ...data.cover, title: data.title, sourceSession: id }] : [])),
-].filter(group => group.works.length);
 const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((100vw - 88px) / 2), 516px';
 ---
 

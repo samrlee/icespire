@@ -49,6 +49,11 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Session paintings** — each illustrated recap ends with the paintings
+  drawn from its scenes, in reading order. Swipe through them, open one
+  full screen or return to the passage. Two new paintings show King
+  Korboz’s sealed reply and Harbin at the door. _(Dec 2026)_
+
 - **Illustrated continuation point** — Phantom waits below the tower in
   a new painting. Open it on the homepage, briefing or campaign summary
   to swipe through the party by group. A compass settles as the heading

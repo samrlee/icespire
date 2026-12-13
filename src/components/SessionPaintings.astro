@@ -1,0 +1,155 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getSessionPaintings } from '../lib/campaign-paintings';
+import { url } from '../utils/url';
+import PaintersMark from './PaintersMark.astro';
+import PlaceThumbnail from './PlaceThumbnail.astro';
+import RecapRail from './RecapRail.astro';
+
+interface Props { session: CollectionEntry<'sessions'> }
+const { session } = Astro.props;
+const works = await getSessionPaintings(session);
+const track = 'session-paintings-track';
+const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 760px) calc(100vw - 64px), (max-width: 1120px) 56vw, 612px';
+---
+
+{works.length > 0 && (
+  <section class="session-paintings" aria-labelledby="session-paintings">
+    <div class="paintings-heading">
+      <PaintersMark />
+      <h2 class="section-title" id="session-paintings">Session paintings</h2>
+      <a class="section-link" href={url('/gallery/')}>Gallery →</a>
+    </div>
+    <RecapRail id={track} variant="painting">
+      {works.map((work, index) => (
+        <figure data-session={`${index + 1} of ${works.length} · ${work.title}`}>
+          <a class="painting-full" href={typeof work.image === 'string' ? url(work.image) : work.image.src}
+            aria-label={`View full illustration: ${work.title}`} data-credit={work.credit} data-scene={work.source}>
+            <PlaceThumbnail study={work} sizes={sizes} />
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+            </svg>
+          </a>
+          <figcaption>
+            {works.length > 1 && <span class="painting-index">{index + 1} / {works.length}</span>}
+            <h3 class="painting-title">{work.title}</h3>
+            {work.caption ? <p>{work.caption}</p> : work.sceneLabel !== work.title && <p>From “{work.sceneLabel}”</p>}
+            <a class="painting-source" href={work.source} aria-label={`Read scene: ${work.sceneLabel}`}>Read scene →</a>
+            <small>{work.credit}</small>
+          </figcaption>
+        </figure>
+      ))}
+      <div slot="shortcuts" class="painting-picks">
+        {works.length > 1 && works.map(work => (
+          <button type="button" aria-controls={track} aria-label={`Show ${work.title}`} data-shortcut>
+            <PlaceThumbnail study={{ image: work.image, alt: '' }} sizes="88px" />
+          </button>
+        ))}
+      </div>
+    </RecapRail>
+  </section>
+)}
+
+<script>
+  const section = document.querySelector('.session-paintings');
+  if (section && 'IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      section.classList.add('paintings-visible');
+      observer.disconnect();
+    });
+    observer.observe(section);
+  }
+</script>
+
+<style>
+  .session-paintings {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .paintings-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+  .section-link { margin-left: auto; padding-block: var(--space-3); }
+  figure {
+    display: grid;
+    grid-template-columns: 58% minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    margin: 0;
+    scroll-snap-stop: always;
+  }
+  .painting-full { display: block; position: relative; }
+  .painting-full:focus-visible { outline-offset: -3px; }
+  .painting-full :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+  }
+  .painting-full svg {
+    position: absolute;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    padding: 6px;
+    color: var(--gold-200);
+    background: var(--slate-950);
+    border-radius: 50%;
+  }
+  .painting-index { color: var(--accent-gold-strong); font: var(--text-xs) var(--font-mono); }
+  .painting-title {
+    font: var(--weight-semibold) var(--text-xl)/var(--leading-tight) var(--font-display);
+    color: var(--text-primary);
+    margin: var(--space-1) 0;
+    text-wrap: balance;
+  }
+  p { margin: var(--space-3) 0 0; line-height: var(--leading-normal); }
+  .painting-source { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); }
+  .painting-source:focus-visible { outline-offset: -2px; }
+  small { display: block; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); }
+  .session-paintings :global(.recap-controls) {
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-inline: 0;
+  }
+  .session-paintings :global(.recap-controls > button) { min-width: 44px; justify-content: center; }
+  .painting-picks { position: relative; display: flex; overflow: auto; overscroll-behavior-x: contain; }
+  .painting-picks button {
+    flex: none;
+    width: clamp(44px, 12vw, 92px);
+    height: clamp(44px, 8vw, 60px);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: transparent;
+    padding: 3px;
+    cursor: pointer;
+    opacity: .65;
+  }
+  .painting-picks button:is([aria-current], :hover, :focus-visible) {
+    border-color: var(--accent-gold-strong);
+    opacity: 1;
+    outline-offset: -2px;
+  }
+  .painting-picks :global(img) {
+    display: block;
+    border-radius: var(--radius-sm);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (max-width: 760px) {
+    figure { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: var(--space-3); align-items: start; }
+    .paintings-heading { gap: var(--space-2); }
+    .paintings-heading :global(.painters-mark) { width: 42px; height: auto; }
+    .section-title, .painting-title { font-size: var(--text-lg); }
+    .painting-index { float: right; margin: var(--space-1) 0 0 var(--space-3); }
+    p { margin-top: var(--space-2); font-size: var(--text-sm); }
+    .session-paintings :global(.recap-controls) { gap: 0; }
+    .painting-picks button { width: clamp(44px, (100vw - 120px) / 6, 80px); }
+  }
+  @media print { .session-paintings { display: none; } }
+</style>

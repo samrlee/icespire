@@ -11,6 +11,7 @@ import { isMapLinkPublished } from '../../lib/map-publication';
 import { submaps } from '../../components/map/submaps/registry';
 import { readingMinutes } from '../../lib/reading-time';
 import SessionCover from '../../components/SessionCover.astro';
+import SessionPaintings from '../../components/SessionPaintings.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -136,6 +137,7 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
       )
     }
   </div>
+  <SessionPaintings session={session} />
   <nav class="session-pager" aria-label="Session navigation">
     {
       prev ? (
