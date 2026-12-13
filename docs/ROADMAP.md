@@ -72,6 +72,11 @@ issue stays open through final review; its older recommendations are historical.
   and portraits mark the graph. Select a figure to trace its connections
   or swipe through the faction cards on a phone. _(Dec 2026)_
 
+- **Tracks in the margins** — count Rut’s seven squeaks or swing his
+  cowbell in Session 10. A goodberry rolls by the campfire passage,
+  Phantom leaves prints on Sage’s profile and a dragon’s shadow crosses
+  the regional map. All five details are silent. _(Dec 2026)_
+
 - **Too many questions** — three panels from Gnomengarde’s mushroom kitchen
   in Session 2. The gallery reader now links twelve panels to their scenes.
   _(Dec 2026)_

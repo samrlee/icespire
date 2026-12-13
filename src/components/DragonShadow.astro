@@ -1,0 +1,53 @@
+<!-- Beneath every route, marker and label. This shadow is not a map location. -->
+<g class="dragon-shadow" transform="translate(672 430)" aria-hidden="true" pointer-events="none">
+  <g class="flight">
+    <g class="wings">
+      {[1, -1].map(side => (
+        <path transform={`scale(1 ${side})`} d="M10 3 Q39 18 45 52 L51 64 44 60
+          Q33 83 -13 117 Q-9 97 -34 94 Q-28 74 -60 71 Q-46 44 -73 41
+          Q-41 28 -24 4 Q-5 1 10 3Z" />
+      ))}
+    </g>
+    <path d="M-34 -8 Q-18 -16 -7 -13 Q8 -13 22 -6 Q31 -2 52 -5 L43 -13 62 -8
+      57 -13 68 -7 78 -6 85 -4 85 3 77 5 68 6 56 12 61 7 44 11 52 4
+      Q30 1 21 7 Q6 14 -8 12 Q-22 16 -34 8Z
+      M-15 -8 -34 -24 -52 -20 -61 -25 -57 -19 -63 -17 -51 -15 -36 -17 -27 -5Z
+      M-16 7 -35 22 -48 20 -59 24 -53 18 -61 17 -49 14 -38 15 -26 5Z" />
+    <path class="tail" d="M-30 -9 C-70 -7 -79 21 -114 8 L-121 2 -119 9 -129 7
+      -116 15 -114 12 C-77 27 -60 3 -30 8Z" />
+  </g>
+</g>
+
+<style>
+  .dragon-shadow { --shade: .64; fill: #020409; }
+  :global(html[data-theme="light"]) .dragon-shadow { --shade: .22; }
+  .flight { opacity: 0; filter: blur(2.4px); }
+  :global(#map-svg:is([data-exploring="true"], [data-replay], [data-zoom="in"])) .dragon-shadow {
+    visibility: hidden;
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion="off"], [data-motion="subtle"])) .in-sight .flight {
+      animation: glide 4s 650ms ease-in-out;
+    }
+    :global(html:not([data-motion="off"], [data-motion="subtle"])) .in-sight .wings {
+      animation: beat 1.2s 900ms ease-in-out 3;
+    }
+    :global(html:not([data-motion="off"], [data-motion="subtle"])) .in-sight .tail {
+      transform-origin: -30px 0;
+      animation: steer 1.8s 900ms ease-in-out 2;
+    }
+    @keyframes glide {
+      0% { transform: translate(-800px, 155px) rotate(-18deg); }
+      20%, 75% { opacity: var(--shade); }
+      100% { transform: translate(790px, -110px) rotate(-4deg) scale(.78); }
+    }
+    @keyframes beat {
+      40% { transform: scaleY(.51) skewY(-3deg); }
+      72% { transform: scaleY(.96); }
+    }
+    @keyframes steer {
+      35% { transform: rotate(9deg); }
+      70% { transform: rotate(-7deg); }
+    }
+  }
+</style>

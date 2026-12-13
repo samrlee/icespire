@@ -1,5 +1,6 @@
 ---
 import RecapJourney from '../../components/RecapJourney.astro';
+import RecapSurprises from '../../components/RecapSurprises.astro';
 import ArtViewer from '../../components/ArtViewer.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -91,6 +92,7 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
       <p class="session-meta">At the table: {session.data.playersPresent.join(', ')}</p>
     )
   }
+  {session.id === 'session-10' && <RecapSurprises />}
   <DramatisPersonae session={session} />
   <div class={`session-layout${hasAside ? '' : ' no-aside'}`}>
     <div class="prose">
