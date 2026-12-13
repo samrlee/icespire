@@ -1,12 +1,12 @@
 ---
 interface Props {
   id: string;
-  variant?: 'recaps' | 'journey' | 'comic' | 'faction';
+  variant?: 'recaps' | 'journey' | 'comic' | 'faction' | 'painting';
 }
 const { id, variant = 'recaps' } = Astro.props;
 const comic = variant === 'comic';
 const recaps = variant === 'recaps';
-const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
+const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'painting', recaps: 'recap' }[variant];
 ---
 
 <div class={comic ? 'comic-rail' : 'recap-rail'} data-rail>
@@ -19,7 +19,8 @@ const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
       {recaps && 'Newer'}
     </button>
     {recaps && <div class="recap-progress" aria-hidden="true"></div>}
-    <span class:list={{ 'visually-hidden': recaps }} role="status"></span>
+    <slot name="shortcuts" />
+    <span class:list={{ 'visually-hidden': recaps || variant === 'painting' }} role="status"></span>
     <button type="button" aria-controls={id} aria-label={recaps ? undefined : `Next ${item}`}>
       {recaps && 'Older'}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
@@ -28,6 +29,8 @@ const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
 </div>
 
 <script>
+  import { slidePicker } from '../scripts/slide-picker';
+
   // The browser owns touch, momentum, snapping and vertical page scroll.
   // Buttons follow the scroll position, including after history restoration.
   for (const rail of document.querySelectorAll<HTMLElement>('[data-rail]')) {
@@ -42,11 +45,13 @@ const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
       continue;
     }
     const controls = rail.querySelector<HTMLElement>('.recap-controls')!;
-    const [backButton, forwardButton] = controls.querySelectorAll('button');
+    const [backButton, forwardButton] = controls.querySelectorAll(':scope > button');
+    const shortcuts = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-shortcut]'));
     const status = controls.querySelector<HTMLElement>('[role="status"]')!;
     const progress = controls.querySelector<HTMLElement>('.recap-progress');
     const targets = cards.map(card => card.matches('a') ? [card] : [...card.querySelectorAll<HTMLElement>('a, button')]);
     let step = 0;
+    const picker = slidePicker(track, () => step);
     let visible = 1;
     let first = -1;
 
@@ -59,6 +64,17 @@ const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
       backButton.setAttribute('aria-disabled', String(first === 0));
       forwardButton.setAttribute('aria-disabled', String(first === last));
       progress?.style.setProperty('--position', String(last ? first / last : 0));
+      shortcuts.forEach((button, i) => {
+        if (i === first) {
+          button.setAttribute('aria-current', 'step');
+          // Move only the thumbnail row. A vertical scroll here would skip
+          // the recap on first load or move the reader during a swipe.
+          const row = button.parentElement!;
+          if (row.scrollWidth > row.clientWidth) {
+            row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
+          }
+        } else button.removeAttribute('aria-current');
+      });
       targets.forEach((group, i) => {
         for (const target of group) target.tabIndex = i >= first && i < first + visible ? 0 : -1;
       });
@@ -82,25 +98,39 @@ const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
     }
     function move(direction: number) {
       const next = first + direction;
-      if (next >= 0 && next <= cards.length - visible) track.scrollTo({ left: next * step });
+      if (next >= 0 && next <= cards.length - visible) picker.pick(next, 'auto');
     }
     backButton.addEventListener('click', () => move(-1));
     forwardButton.addEventListener('click', () => move(1));
+    shortcuts.forEach((button, i) => button.addEventListener('click', () => picker.pick(i)));
     rail.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
       if (!direction) return;
       event.preventDefault();
+      const active = shortcuts.findIndex(button => button === document.activeElement);
+      if (active >= 0) {
+        const button = shortcuts[active + direction];
+        button?.focus({ preventScroll: true });
+        button?.click();
+        return;
+      }
       const current = targets.findIndex(group => group.some(target => target === document.activeElement));
       if (current < 0) {
         move(direction);
       } else {
         const next = current + direction;
-        const target = targets[next]?.find(el => el.tagName === document.activeElement?.tagName);
+        // A painting has two links. Keep a reader on the citation when
+        // moving from one scene to the next, even though both are anchors.
+        const position = targets[current].findIndex(target => target === document.activeElement);
+        const peer = targets[next]?.[position];
+        const target = peer?.tagName === document.activeElement?.tagName
+          ? peer : targets[next]?.find(el => el.tagName === document.activeElement?.tagName);
         if (!target) return;
         // A held arrow key can outrun smooth scrolling. Keep the focused
         // link on screen even when a previous move is still in progress.
         const start = Math.min(next, Math.max(first, next - visible + 1));
+        picker.cancel();
         track.scrollTo({ left: start * step, behavior: 'instant' });
         update();
         target.focus({ preventScroll: true });
