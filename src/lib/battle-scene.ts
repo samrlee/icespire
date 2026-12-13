@@ -48,13 +48,41 @@ const darkness = '#080b0e';
 
 // Copy only whole, revealed pixels to an opaque canvas *before* applying
 // camera zoom. Image filtering at room edges can then only sample safe pixels.
-export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap, fog: Fog[]) {
+export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefined, fog: Fog[], scale?: Scale) {
   const ctx = layer.getContext('2d', { alpha: false })!;
   ctx.fillStyle = darkness;
   ctx.fillRect(0, 0, layer.width, layer.height);
   for (const { x, y, width, height, reveal } of fog) {
     ctx.fillRect(x, y, width, height);
-    if (reveal) ctx.drawImage(image, x, y, width, height, x, y, width, height);
+    if (!reveal) continue;
+    if (image) {
+      ctx.drawImage(image, x, y, width, height, x, y, width, height);
+      continue;
+    }
+    // With no player edition, the party can still play on a blank board.
+    // Never sample a reference image, even for the grid or the scale bar.
+    ctx.save();
+    ctx.fillStyle = '#364653';
+    ctx.fillRect(x, y, width, height);
+    if (scale?.kind === 'grid' && scale.pixels >= 2) {
+      ctx.beginPath();
+      ctx.rect(x, y, width, height);
+      ctx.clip();
+      const { pixels, origin } = scale;
+      ctx.strokeStyle = '#8093a2';
+      ctx.lineWidth = Math.max(1, pixels / 35);
+      ctx.beginPath();
+      for (let i = origin.x + Math.ceil((x - origin.x) / pixels) * pixels; i < x + width; i += pixels) {
+        ctx.moveTo(i, y);
+        ctx.lineTo(i, y + height);
+      }
+      for (let i = origin.y + Math.ceil((y - origin.y) / pixels) * pixels; i < y + height; i += pixels) {
+        ctx.moveTo(x, i);
+        ctx.lineTo(x + width, i);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 

@@ -6,6 +6,16 @@ export type LibraryEntry = {
   height: number;
 };
 
+// Some WebKit storage contexts reject File and Blob values in IndexedDB.
+// Store binary buffers and reconstruct the file at read time. Keep accepting
+// the original File/Blob records so existing libraries need no migration.
+type StoredEntry = Omit<LibraryEntry, 'thumbnail'> & { thumbnail: Blob | ArrayBuffer };
+type StoredImage = { bytes: ArrayBuffer; type: string; name: string };
+
+async function pack(file: File): Promise<StoredImage> {
+  return { bytes: await file.arrayBuffer(), type: file.type, name: file.name };
+}
+
 // Match the existing scene keys. Reusing a filename must never carry visible
 // rooms over to a different image.
 export async function mapKey(file: File): Promise<string> {
@@ -85,14 +95,31 @@ function transaction<T>(
 }
 
 export async function listMaps(): Promise<LibraryEntry[]> {
-  const maps: LibraryEntry[] = await transaction('readonly', entries => entries.getAll());
-  return maps.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const maps: StoredEntry[] = await transaction('readonly', entries => entries.getAll());
+  return maps.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    .map(({ thumbnail, ...entry }) => ({
+      ...entry, thumbnail: thumbnail instanceof Blob ? thumbnail : new Blob([thumbnail], { type: 'image/jpeg' }),
+    }));
 }
 
 export async function readMap(key: string): Promise<File> {
-  const file = await transaction('readonly', (_, originals) => originals.get(key));
-  if (!(file instanceof Blob)) throw new Error('This map is no longer saved. Import the original file again.');
-  return file instanceof File ? file : new File([file], 'map', { type: file.type });
+  const file: StoredImage | Blob | undefined = await transaction('readonly', (_, originals) => originals.get(key));
+  if (!file) throw new Error('This map is no longer saved. Import the original file again.');
+  if (file instanceof File) return file;
+  if (file instanceof Blob) return new File([file], 'map', { type: file.type });
+  return new File([file.bytes], file.name, { type: file.type });
+}
+
+// Local player editions are attached to the exact DM image. They don't need
+// a second map card, thumbnail, or independent fog and token save.
+export async function savePlayerMap(key: string, file: File) {
+  const stored = await pack(file);
+  await transaction('readwrite', (_, originals) => originals.put(stored, 'player:' + key));
+}
+
+export async function pairedMapKeys() {
+  const keys = await transaction('readonly', (_, originals) => originals.getAllKeys());
+  return new Set(keys.filter(k => String(k).startsWith('player:')).map(k => String(k).slice(7)));
 }
 
 export async function forgetMap(key: string): Promise<void> {
@@ -113,9 +140,11 @@ export async function importMap(file: File): Promise<LibraryEntry> {
   }
   const key = await mapKey(file);
   const entry = { key, name: displayName(file.name), thumbnail: preview, width, height };
+  const stored = await pack(file);
+  const bytes = await preview.arrayBuffer();
   await transaction('readwrite', (entries, originals) => {
-    entries.put(entry);
-    return originals.put(file, key);
+    entries.put({ ...entry, thumbnail: bytes });
+    return originals.put(stored, key);
   });
   return entry;
 }

@@ -1,4 +1,4 @@
-import { decodeMap, displayName, mapKey } from './battle-library';
+import { decodeMap, displayName, mapKey, readMap, savePlayerMap } from './battle-library';
 import { setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
@@ -9,8 +9,11 @@ import { distance, drawBoard, paintRooms, rectangle, snap, visible,
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById('battle-' + id) as T;
 const board = element<HTMLCanvasElement>('board');
-const rooms = document.createElement('canvas');
+const playerRooms = document.createElement('canvas');
+const dmRooms = document.createElement('canvas');
 const file = element<HTMLInputElement>('file');
+const playerFile = element<HTMLInputElement>('player-file');
+const dmKeys = new Set(file.dataset.dmHashes!.split(' ').map(hash => 'battle-map:v1:' + hash));
 const size = element<HTMLInputElement>('size');
 const ambush = element<HTMLInputElement>('ambush');
 const reference = element<HTMLSelectElement>('reference');
@@ -25,6 +28,8 @@ const camera = { x: 0, y: 0, zoom: 1 };
 const undo: Scene[] = [];
 
 let image: ImageBitmap;
+let playerImage: ImageBitmap | undefined;
+let pairing: 'shared' | 'bundled' | 'local' | 'missing' = 'shared';
 let scene: Scene;
 let saveKey: string | undefined;
 let mode = 'move';
@@ -43,9 +48,14 @@ let mapTitle = '';
 let practice = false;
 let guide: BattleGuide | undefined;
 
+function repaint() {
+  paintRooms(playerRooms, playerImage, scene.fog, scene.scale);
+  if (playerImage !== image) paintRooms(dmRooms, image, scene.fog);
+}
+
 function playerFrame(target: HTMLCanvasElement) {
   if (!blackout) {
-    drawBoard(target, rooms, scene, camera, portraits);
+    drawBoard(target, playerRooms, scene, camera, portraits);
     return;
   }
   const ctx = target.getContext('2d', { alpha: false })!;
@@ -55,9 +65,9 @@ function playerFrame(target: HTMLCanvasElement) {
 
 function render() {
   // A private preview can be inspected before lifting the TV blackout.
-  if (preview) drawBoard(board, rooms, scene, camera, portraits);
+  if (preview) drawBoard(board, playerRooms, scene, camera, portraits);
   else {
-    drawBoard(board, rooms, scene, camera, portraits, { image, selected, box, line });
+    drawBoard(board, playerImage === image ? playerRooms : dmRooms, scene, camera, portraits, { image, selected, box, line });
     guide?.draw(board, camera);
   }
   element('distance').textContent = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
@@ -137,6 +147,14 @@ function updatePresentation(gridNote: string) {
   element('library').textContent = guide ? 'Exit tutorial' : 'Map library';
   element('save').hidden = inLibrary || preview || !!guide;
   element('project').textContent = element('tv-open').textContent = screen ? 'Focus player tab' : 'Open player view';
+  element('pair').hidden = inLibrary || preview || pairing === 'shared';
+  element('pair-add').hidden = pairing === 'bundled';
+  element('pair-add').title = 'Choose a player-safe copy of this location with the same crop (' +
+    board.width + ' × ' + board.height + ' pixels). It stays in this browser.';
+  element('pair-add').textContent = pairing === 'local' ? 'Change player map' : 'Add player map';
+  element('pair-status').textContent = pairing === 'missing'
+    ? 'No player map · Players see a blank ' + (scene.scale?.kind === 'grid' ? 'grid' : 'board') + ' and tokens.'
+    : pairing === 'bundled' ? 'DM + player editions' : 'Local player map';
   element('feedback').hidden = inLibrary && !screen;
   element('feedback').toggleAttribute('data-live', !!screen && !blackout);
   element('feedback').toggleAttribute('data-paused', blackout);
@@ -246,35 +264,80 @@ function showLibrary(show: boolean) {
 }
 
 let loading = 0;
-async function openMap(source: File | HTMLCanvasElement, title?: string, guided = false) {
+type MapOptions = { guided?: boolean; official?: boolean; player?: File };
+
+async function matchPlayer(source: File, dm: ImageBitmap, dmKey?: string) {
+  const key = await mapKey(source);
+  if (key === dmKey || dmKeys.has(key)) throw Error('That is a DM map. Choose the matching player edition.');
+  const player = await decodeMap(source);
+  if (player.width !== dm.width || player.height !== dm.height) {
+    player.close();
+    throw Error('Choose a player image with the same crop and dimensions as the DM map (' +
+      dm.width + ' × ' + dm.height + ' pixels).');
+  }
+  return { player, key };
+}
+
+async function openMap(source: File | 'practice', title?: string, options: MapOptions = {}) {
   const request = ++loading;
   element('alert').textContent = '';
   let next: ImageBitmap;
+  let companion: ImageBitmap | undefined;
   try {
-    next = source instanceof File ? await decodeMap(source) : await createImageBitmap(source);
+    if (source === 'practice') {
+      const example = await practiceBoard();
+      next = example.dm;
+      companion = example.player;
+    } else next = await decodeMap(source);
   } catch {
     if (request === loading) element('alert').textContent =
       'Choose a readable JPEG, PNG or WebP up to 32 MB, 16 megapixels and 8,192 pixels per side.';
     return;
   }
-  let key, restored: Scene | undefined;
+  let key: string | undefined;
+  let restored: Scene | undefined;
+  let playerKey: string | undefined;
   if (source instanceof File) {
-    try {
-      key = await mapKey(source);
-      const data = localStorage.getItem(key);
-      if (data) restored = JSON.parse(data);
-    } catch { key = undefined; }
+    try { key = await mapKey(source); } catch { /* Storage may be unavailable. */ }
   }
-  if (request !== loading) { next.close(); return; }
+  // Official selections and exact local copies of the DM references never
+  // get the shared-art path. Missing or unreadable player art stays blank.
+  const referenceOnly = options.official || (source instanceof File && (!key || dmKeys.has(key)));
+  let nextPairing: typeof pairing = referenceOnly ? 'missing' : 'shared';
+  if (referenceOnly) {
+    try {
+      const candidate = options.player ?? (key && await readMap('player:' + key));
+      if (candidate) {
+        const match = await matchPlayer(candidate, next, key);
+        companion = match.player;
+        playerKey = match.key;
+        nextPairing = options.player ? 'bundled' : 'local';
+      }
+    } catch { /* A missing attachment uses the blank board. */ }
+  }
+  if (request !== loading) { next.close(); companion?.close(); return; }
+  if (key) {
+    try {
+      // Prior releases listed the two editions separately. Prefer an existing
+      // DM save, then resume the matching official player save if available.
+      const saved = localStorage.getItem(key) ?? (options.player && playerKey && localStorage.getItem(playerKey));
+      if (saved) restored = JSON.parse(saved);
+    } catch { /* Opening a map also works with storage disabled. */ }
+  }
   drag = undefined;
   preview = false;
-  practice = !(source instanceof File);
-  guide = guided ? new BattleGuide() : undefined;
+  practice = source === 'practice';
+  guide = options.guided ? new BattleGuide() : undefined;
   mapTitle = title || (source instanceof File ? displayName(source.name) : 'Practice board');
+  if (playerImage !== image) playerImage?.close();
   image?.close();
   image = next;
-  board.width = rooms.width = image.width;
-  board.height = rooms.height = image.height;
+  pairing = nextPairing;
+  playerImage = referenceOnly || practice ? companion : image;
+  board.width = playerRooms.width = image.width;
+  board.height = playerRooms.height = image.height;
+  dmRooms.width = playerImage !== image ? image.width : 1;
+  dmRooms.height = playerImage !== image ? image.height : 1;
   const ratio = Math.min(360 / board.width, 220 / board.height);
   monitor.width = Math.max(1, Math.round(board.width * ratio));
   monitor.height = Math.max(1, Math.round(board.height * ratio));
@@ -300,11 +363,47 @@ async function openMap(source: File | HTMLCanvasElement, title?: string, guided 
   size.max = String(Math.max(24, Math.round(image.width / 10)));
   undo.length = 0;
   Object.assign(camera, { x: 0, y: 0, zoom: 1 });
-  paintRooms(rooms, image, scene.fog);
+  repaint();
   showLibrary(false);
   choose('move');
   window.scrollTo(0, 0);
 }
+
+element('pair-add').onclick = () => playerFile.click();
+playerFile.onchange = async () => {
+  const source = playerFile.files?.[0];
+  playerFile.value = '';
+  if (!source || pairing === 'shared' || pairing === 'bundled') return;
+  const current = image;
+  const key = saveKey;
+  const button = element<HTMLButtonElement>('pair-add');
+  button.disabled = true;
+  element('alert').textContent = '';
+  try {
+    const match = await matchPlayer(source, current, key);
+    if (current !== image) { match.player.close(); return; }
+    // Make the change privately. Only a deliberate End blackout can put
+    // newly attached artwork on an already connected TV.
+    blackout = !!player && !player.closed;
+    playerImage?.close();
+    playerImage = match.player;
+    pairing = 'local';
+    repaint();
+    refresh();
+    if (key) {
+      try { await savePlayerMap(key, source); }
+      catch {
+        if (current === image) element('alert').textContent =
+          'Player map active for this session only. This browser could not save the image.';
+      }
+    }
+  } catch (error) {
+    if (current === image) element('alert').textContent = error instanceof Error ?
+      error.message : 'Could not open the player image.';
+  } finally {
+    button.disabled = false;
+  }
+};
 
 const reloadLibrary = setupPicker(openMap);
 function exitTutorial() {
@@ -321,10 +420,10 @@ function exitTutorial() {
 }
 element('library').onclick = () => guide ? exitTutorial() : showLibrary(true);
 element('return').onclick = () => showLibrary(false);
-element('demo').onclick = () => void openMap(practiceBoard());
+element('demo').onclick = () => void openMap('practice');
 function startTutorial() {
   ambush.checked = false;
-  void openMap(practiceBoard(), 'Practice board', true);
+  void openMap('practice', 'Practice board', { guided: true });
 }
 element('restart').onclick = startTutorial;
 element('guide-action').onclick = () => {
@@ -345,7 +444,7 @@ element('guide-action').onclick = () => {
   } else {
     remember();
     guide.demonstrate(scene, [...party.keys()][0]);
-    paintRooms(rooms, image, scene.fog);
+    repaint();
   }
   choose('move');
 };
@@ -405,6 +504,7 @@ function calibrate({ start, end }: Line, preset = false) {
     scene.scale = { kind: 'bar', pixels, length: value, units: units.value };
   }
   mode = 'move';
+  if (!playerImage) repaint();
   save();
 }
 element('preset').onclick = () => calibrate({ start: { x: 0, y: 0 }, end: { x: board.width, y: 0 } }, true);
@@ -445,14 +545,14 @@ element('undo').onclick = () => {
   selected = undefined;
   line = undefined;
   if (mode === 'measure' && !scene.scale) mode = 'move';
-  paintRooms(rooms, image, scene.fog);
+  repaint();
   save();
 };
 element('reset').onclick = () => {
   if (!confirm('Cover the whole map and remove all tokens from this image?')) return;
   remember();
   scene = freshScene();
-  paintRooms(rooms, image, scene.fog);
+  repaint();
   choose('move');
   save();
 };
@@ -565,7 +665,7 @@ board.onpointerup = event => {
     if (box.width && box.height) {
       remember();
       scene.fog.push(box);
-      paintRooms(rooms, image, scene.fog);
+      repaint();
     }
     box = undefined;
   } else if (selected && origin && (origin.x !== selected.x || origin.y !== selected.y)) {

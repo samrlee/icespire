@@ -152,10 +152,12 @@ applies to prose, to lore entries, to map rooms, and to anything the Ask bot
 could retrieve.
 
 **The DM battle map is the only exception for official scans.** The 17
-sheets explicitly listed in `src/pages/battle-map/official/[asset].ts` are
+sheets explicitly listed in `src/lib/battle-sheets.ts` are
 served under `/battle-map/official/`. Keep them out of the atlas, player
 display source, search, Ask, sitemap and offline library. The DM opens
-the catalog deliberately. Its URLs are public.
+the catalog deliberately. Its URLs are public. Keep each location on one
+card. Verify alignment before pairing a player sheet with its DM reference.
+Player reveals must use the player copy or the blank board for unpaired maps.
 
 **The atlas maps are traced, not invented.** Every atlas map is a measured
 tracing of its official scan in `offical-assets/Maps/`, redrawn in the design

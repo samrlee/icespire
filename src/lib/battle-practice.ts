@@ -1,6 +1,6 @@
 // Original practice dungeon. Each flagstone is a 60 px square on the same
 // 20 × 12 grid used for snapping, measurement and the tutorial.
-export function practiceBoard(): HTMLCanvasElement {
+export async function practiceBoard() {
   const board = document.createElement('canvas');
   board.width = 1200;
   board.height = 720;
@@ -134,5 +134,13 @@ export function practiceBoard(): HTMLCanvasElement {
     glow(0, 0, 14, '#fffde0');
     ctx.restore();
   }
-  return board;
+  // Capture the clean player floor before adding the DM's secret door.
+  const player = await createImageBitmap(board);
+  ctx.translate(450, 206);
+  draw(new Path2D('M0 -23 L23 0 L0 23 L-23 0 Z'), '#141a20', '#ffda89', 3);
+  ctx.fillStyle = '#ffda89';
+  ctx.font = 'bold 25px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('S', 0, 8);
+  return { dm: await createImageBitmap(board), player };
 }

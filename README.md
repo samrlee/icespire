@@ -457,14 +457,25 @@ select **Show me** for a demonstration. **Restart** resets the exercise.
 **Exit tutorial** returns to the library. Choosing an official map at the
 end opens the full catalog, including undiscovered locations.
 
-The tutorial works on one screen. Its prompts stay on the DM laptop, and
-practice leaves saved encounters untouched. **TV setup** explains how to
-present during practice or play.
+The tutorial works on one screen. Look for the gold S in the first room.
+That secret door only appears on the DM sheet. Practice leaves saved
+encounters untouched. **TV setup** explains how to present during practice
+or play.
 
 On the DM laptop, go to **Tools → Battle map → Choose official map**.
-Search by name or choose one of the 17 thumbnails. The full image loads
-when selected, with its original grid and scale. Choose the player edition
-when available. **Map library** returns to the picker.
+Search the 16 locations and choose one thumbnail. The DM always sees the
+full reference sheet, with its original grid and scale. **Map library**
+returns to the picker.
+
+- **DM + player** loads both original editions. Umbrage Hill is the first
+  matched pair. The two sheets share coordinates, fog, zoom, scale and
+  tokens. Reveals on the player screen use only the clean edition.
+- **DM only** shows players a blank board with fog, tokens and a grid if
+  calibrated. **Add player map** attaches a matching player-safe image to
+  this DM map in this browser. Check that it has the same crop and dimensions.
+  The tool rejects known DM originals and size mismatches. It cannot verify
+  the content or alignment of arbitrary local art. Check **Player preview**
+  before ending blackout. **Change player map** replaces a local pairing.
 
 The picker includes unexplored locations. Anyone with access to the site
 can open it. Its spoiler warning and indexing exclusions do not restrict
@@ -474,8 +485,9 @@ access. Share only the player tab.
 - **Import maps** optionally saves custom images or a ZIP to this browser.
   Other people using the same browser profile can see those local maps.
 - **Open one image** or paste to play without keeping a local copy of the art.
-  Prefer the official player edition. Printed DM labels inside a reveal will
-  show too. Files are limited to 32 MiB, 16 million pixels and 8,192 pixels
+  Use player-safe custom art. Exact copies of official DM sheets are
+  recognized by their file hashes. Other custom images are shared, including
+  any printed labels. Files are limited to 32 MiB, 16 million pixels and 8,192 pixels
   per side. A ZIP can include up to 100 images and 96 MiB total.
 - **Player preview** checks the party’s view on the laptop. **Back to DM**
   returns to editing. The small player preview also updates while you play.
@@ -511,13 +523,17 @@ access. Share only the player tab.
 
 Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, fog rectangles, token positions, size and
 visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
-image changes its key. Imported originals and thumbnails live in IndexedDB.
+image changes its key. Paired maps prefer the DM save and can resume an
+older official player save when there is no DM save. Imported originals,
+local player copies and thumbnails live in IndexedDB.
 Removing an image retains progress for reimport. Clearing site data loses
 the local library and progress. Keep your own files. Nothing is uploaded.
 
 The atlas and discovery rules stay separate. The explicit list in
-`src/pages/battle-map/official/[asset].ts` is the sole exception for shipping
-scans. The build generates originals, WebP previews and a catalog under
+`src/lib/battle-sheets.ts` is the sole exception for shipping scans. To
+bundle a player edition, compare its crop, landmarks and grid against the DM
+sheet, then add its filename to the same row and update the catalog tests.
+The build verifies dimensions and generates originals, WebP previews and a catalog under
 `/battle-map/official/`. The picker requests the catalog on demand. The
 player window receives a canvas painted
 from revealed pixels and visible tokens. It is for screen sharing from a

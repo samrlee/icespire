@@ -84,10 +84,10 @@ export class BattleGuide {
       'Pick any party portrait, then tap a lit square in the first room. Try the gold ring.',
       'With Move, drag the hero toward the gold ring. Each square costs 5 feet, even diagonally.',
       'Choose Add enemy and tap the dark room on the right. Fog keeps the enemy out of sight.',
-      'Select Player preview to check the fog and tokens on this laptop. No TV needed.',
+      'Select Player preview. Look for the hero, then check that the secret door and hidden enemy are gone.',
     ][this.step];
     const result = [
-      'Players see the lit area. Use Zoom to room for a closer look, Cover to hide it or Undo to reverse a mistake.',
+      'Players see the lit floor. The gold S marks a secret door on your copy alone. Use Zoom to room for a closer look.',
       'The check mark means that hero is on the map. Pick the same portrait again to reposition them.',
       move && scene.scale ? distance(move, scene.scale) + '. Use Measure to plan the next move privately.' :
         'Use Measure to plan a move without moving a token.',

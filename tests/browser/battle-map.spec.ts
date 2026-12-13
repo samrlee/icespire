@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 // Synthetic artwork only.
@@ -74,7 +75,7 @@ test('the shared tutorial rehearses a session without opening the catalog or cha
   await action.click();
   await expect(page).toHaveURL('/battle-map/');
   await expect(page.locator('#battle-guide')).toBeHidden();
-  await expect(page.locator('#battle-official-shelf article')).toHaveCount(17);
+  await expect(page.locator('#battle-official-shelf article')).toHaveCount(16);
 });
 
 test('the tutorial link starts a fresh lesson and allows an early exit', async ({ page }) => {
@@ -100,6 +101,9 @@ test('the guide recognizes real moves and keeps prompts off the TV', async ({ pa
   await button('Reveal').click();
   await drag(page, 0.15, 0.45, 0.25, 0.75);
   await expect.poll(() => pixel(0.3)).not.toEqual(fog);
+  const dm = readPixels(page.locator('#battle-board'));
+  const secretDoor = await dm(0.375, 206 / 720);
+  expect(await pixel(0.375, 206 / 720)).not.toEqual(secretDoor);
   expect(await pixel(0.5)).toEqual(fog);
   await button('Zoom to room').click();
   await expect.poll(() => pixel(0.5)).not.toEqual(fog);
@@ -133,9 +137,9 @@ test('the DM opens the official catalog on demand and only the selected map load
   expect(requests).toEqual([]);
   await page.locator('#battle-official').click();
   const shelf = page.locator('#battle-official-shelf');
-  await expect(shelf.locator('article')).toHaveCount(17);
-  await expect(shelf.locator('article button')).toHaveCount(17);
-  await expect(shelf.locator('article img[src$=".webp"]')).toHaveCount(17);
+  await expect(shelf.locator('article')).toHaveCount(16);
+  await expect(shelf.locator('article button')).toHaveCount(16);
+  await expect(shelf.locator('article img[src$=".webp"]')).toHaveCount(16);
   expect(requests).toContain('/battle-map/official/catalog.json');
   await expect.poll(() => requests.some(path => path.endsWith('.webp'))).toBe(true);
   expect(originals()).toHaveLength(0);
@@ -154,7 +158,100 @@ test('the DM opens the official catalog on demand and only the selected map load
   expect(await pixel(0.8)).toEqual(fog);
   await page.locator('#battle-library').click();
   await expect(choice).toBeVisible();
-  expect(originals()).toHaveLength(1);
+  expect(originals()).toHaveLength(2);
+});
+
+// Keep the real catalog and replace only its full images. The colors make
+// accidentally sharing the DM's artwork visible at any point on the canvas.
+const dmArt = [255, 85, 51, 255];
+const playerArt = [51, 170, 255, 255];
+
+async function openColorCodedMap(page: Page, name: 'Umbrage Hill' | 'Axeholm') {
+  const path = new URL('../../dist/battle-map/official/catalog.json', import.meta.url);
+  const catalog: { name: string; edition: string; image: string }[] = JSON.parse(await readFile(path, 'utf8'));
+  const sheet = (edition: string) => catalog.find(m => m.name === name && m.edition === edition)?.image;
+  const dmImage = sheet(name === 'Umbrage Hill' ? 'DM edition' : 'Encounter');
+  const playerImage = sheet('Player edition');
+  const dm = await mapFile('dm.png', '#ff5533');
+  const player = await mapFile('player.png', '#33aaff');
+  await page.route('**/battle-map/official/*.jpg', route => {
+    const image = route.request().url().split('/').pop();
+    const file = image === dmImage ? dm : image === playerImage ? player : undefined;
+    if (!file) return route.abort();
+    return route.fulfill({ body: file.buffer, contentType: file.mimeType });
+  });
+  await page.goto('/battle-map/');
+  await page.locator('#battle-official').click();
+  await page.locator('#battle-official-shelf').getByRole('button', { name: new RegExp(name) }).click();
+  await expect(page.locator('#battle-board')).toBeVisible();
+  return player;
+}
+
+test('paired editions keep the DM artwork off the TV and preview through fog edits', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await openColorCodedMap(page, 'Umbrage Hill');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const board = readPixels(page.locator('#battle-board'));
+  const tv = await openPlayerView(page);
+  const fog = await tv(0.3);
+  async function checkViews() {
+    expect(await board(0.3)).toEqual(dmArt);
+    expect(await tv(0.3)).toEqual(playerArt);
+    expect(await tv(0.8)).toEqual(fog);
+    await button('Player preview').click();
+    expect(await board(0.3)).toEqual(playerArt);
+    expect(await board(0.8)).toEqual(fog);
+    await button('Back to DM').click();
+  }
+  await button('Reveal').click();
+  await drag(page, 0.1, 0.6, 0.25, 0.75);
+  await checkViews();
+  await button('Cover').click();
+  await drag(page, 0.2, 0.5, 0.3, 0.7);
+  expect(await tv(0.3)).toEqual(fog);
+  await button('Undo').click();
+  await checkViews();
+});
+
+test('an unpaired official map never falls back to the DM image', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const player = await openColorCodedMap(page, 'Axeholm');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const board = readPixels(page.locator('#battle-board'));
+  const status = page.locator('#battle-pair-status');
+  const input = page.locator('#battle-player-file');
+  await expect(status).toContainText('No player map');
+  const tv = await openPlayerView(page);
+  const fog = await tv(0.3);
+  await button('Reveal').click();
+  await drag(page, 0.1, 0.6, 0.25, 0.75);
+  expect(await board(0.3)).toEqual(dmArt);
+  expect(await tv(0.3)).not.toEqual(dmArt);
+  await button('Player preview').click();
+  expect(await board(0.3)).not.toEqual(dmArt);
+  await button('Back to DM').click();
+
+  await input.setInputFiles(await mapFile('wrong-size.png', '#33aaff', 300, 200));
+  await expect(page.locator('#battle-alert')).toHaveText(/\S/);
+  await expect(status).toContainText('No player map');
+  expect(await tv(0.3)).not.toEqual(dmArt);
+  await input.setInputFiles(player);
+  await expect(button('End blackout')).toBeVisible();
+  await expect(status).not.toContainText('No player map');
+  await button('Player preview').click();
+  expect(await board(0.3)).toEqual(playerArt);
+  expect(await tv(0.3)).toEqual(fog);
+  await button('Back to DM').click();
+  await button('End blackout').click();
+  expect(await tv(0.3)).toEqual(playerArt);
+  expect(await board(0.3)).toEqual(dmArt);
+  await expect(page.locator('#battle-pair-add')).toBeEnabled();
+  await page.reload();
+  await page.locator('#battle-official').click();
+  await page.locator('#battle-official-shelf button').filter({ hasText: 'Axeholm' }).click();
+  await expect(status).toContainText('Local player map');
+  await button('Player preview').click();
+  expect(await board(0.3)).toEqual(playerArt);
 });
 
 test('the library persists imported maps and player preview conceals unrevealed rooms', async ({ page, isMobile }) => {

@@ -724,6 +724,14 @@ test('production publication across assembled routes, indexes, maps and navigati
       const catalog = JSON.parse(await html(folder + 'catalog.json'));
       assert.equal(catalog.length, 17);
       assert.equal(new Set(catalog.map(item => item.image)).size, 17);
+      const references = catalog.filter(sheet => sheet.edition !== 'Player edition');
+      assert.equal(new Set(references.map(sheet => sheet.name)).size, 16);
+      const players = catalog.filter(sheet => sheet.edition === 'Player edition');
+      assert.equal(players.length, 1);
+      assert.equal(players[0].name, 'Umbrage Hill');
+      for (const dm of references) {
+        assert.equal(dm.player, players.find(player => player.name === dm.name)?.image);
+      }
       const originals = new Set();
       for (const name of await readdir(path.join(site, 'offical-assets/Maps'))) {
         const bytes = await readFile(path.join(site, 'offical-assets/Maps', name));

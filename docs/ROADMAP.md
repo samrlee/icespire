@@ -49,7 +49,7 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
-- **Battle map** — the DM picks one of 17 official maps or a custom image, previews the scene and reveals rooms on a live TV tab. A shareable five-step tutorial uses a separate practice dungeon. The DM can frame the latest reveal on both screens and privately check the next scene during blackout. The ruler, grid, fog and tokens use the original image coordinates. Scale and progress resume per file in the same browser. _(Dec 2026)_
+- **Battle map** — the DM picks one of 16 locations or a custom image, previews the scene and reveals rooms on a live TV tab. Umbrage Hill pairs its DM and player editions. Other official maps accept a local player copy and show a blank board until paired. A shareable five-step tutorial uses a practice dungeon with a secret door. The DM can frame the latest reveal on both screens and privately check the next scene during blackout. Scale and progress resume per file in the same browser. _(Dec 2026)_
 
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s

@@ -1,5 +1,5 @@
 import { url } from '../utils/url';
-import { forgetMap, importMap, listMaps, readMap, type LibraryEntry } from './battle-library';
+import { forgetMap, importMap, listMaps, pairedMapKeys, readMap, type LibraryEntry } from './battle-library';
 
 // The website never requests the archive. Extract only bounded image entries
 // from a file the DM supplies, and never write the archive paths to disk.
@@ -23,8 +23,15 @@ async function unpack(zip: File) {
 }
 
 const officialRoot = url('/battle-map/official/');
-type Sheet = { name: string; edition: string; image: string; thumbnail: string };
-type Open = (file: File, title?: string) => Promise<void>;
+type Sheet = { name: string; edition: string; image: string; thumbnail: string; player?: string };
+type Open = (file: File, title?: string, options?: { official: boolean; player?: File }) => Promise<void>;
+
+async function loadSheet(image: string) {
+  const response = await fetch(officialRoot + image);
+  if (!response.ok) throw Error();
+  const blob = await response.blob();
+  return new File([blob], image, { type: blob.type });
+}
 
 export function setupPicker(open: Open) {
   const shelf = document.querySelector<HTMLElement>('#battle-shelf')!;
@@ -41,6 +48,7 @@ export function setupPicker(open: Open) {
   const error = document.querySelector<HTMLElement>('#battle-alert')!;
   let maps: LibraryEntry[] = [];
   let catalog: Sheet[] | undefined;
+  let paired = new Set<string>();
   let official = false;
   let version = 0;
 
@@ -52,12 +60,8 @@ export function setupPicker(open: Open) {
     error.textContent = '';
     try {
       if ('image' in map) {
-        const response = await fetch(officialRoot + map.image);
-        if (!response.ok) throw Error();
-        const blob = await response.blob();
-        // Pass identical original bytes through the same decoder and SHA-256
-        // save path as local imports, without copying them into IndexedDB.
-        await open(new File([blob], map.image, { type: blob.type }), map.name);
+        const [dm, player] = await Promise.all([loadSheet(map.image), map.player ? loadSheet(map.player) : undefined]);
+        await open(dm, map.name, { official: true, player });
       } else {
         await open(await readMap(map.key), map.name);
       }
@@ -83,7 +87,10 @@ export function setupPicker(open: Open) {
     const choices = official ? catalog ?? [] : maps;
     const fold = (value: string) => value.toLowerCase().replace(/[’']/g, '');
     const query = fold(search.value.trim());
-    const matches = choices.filter(m => fold(m.name + ('edition' in m ? ' ' + m.edition : '')).includes(query));
+    const matches = choices.filter(m => {
+      const hasPlayer = 'image' in m && (m.player || paired.has('battle-map:v1:' + m.image.split('.')[0]));
+      return fold(m.name + ('edition' in m ? ' ' + m.edition + (hasPlayer ? ' player' : '') : '')).includes(query);
+    });
     target.replaceChildren();
     if (!matches.length && query) target.textContent = 'No maps match this search.';
     for (const map of matches) {
@@ -98,7 +105,8 @@ export function setupPicker(open: Open) {
       if ('image' in map) {
         img.src = officialRoot + map.thumbnail;
         key = 'battle-map:v1:' + map.image.split('.')[0];
-        detail = map.edition === 'Encounter' ? '5 ft grid' : map.edition;
+        detail = ['Region', 'Town'].includes(map.edition) ? map.edition : '5 ft grid';
+        detail += map.player ? ' · DM + player' : paired.has(key) ? ' · Local player map' : ' · DM only';
       } else {
         const reader = new FileReader();
         reader.onload = () => img.src = String(reader.result);
@@ -107,7 +115,10 @@ export function setupPicker(open: Open) {
         detail = map.width === 2888 && map.height === 1838 ? '5 ft grid' : 'Custom map';
       }
       let saved = false;
-      try { saved = !!localStorage.getItem(key); } catch { /* Storage is optional. */ }
+      try {
+        saved = !!localStorage.getItem(key) || ('player' in map && !!map.player &&
+          !!localStorage.getItem('battle-map:v1:' + map.player.split('.')[0]));
+      } catch { /* Storage is optional. */ }
       caption.textContent = [saved ? 'Resume' : 'Open', detail].join(' · ');
       button.append(img, title, caption);
       button.onclick = () => void select(map, button, caption);
@@ -139,8 +150,10 @@ export function setupPicker(open: Open) {
       if (!catalog) {
         const response = await fetch(officialRoot + 'catalog.json');
         if (!response.ok) throw Error();
-        catalog = await response.json();
+        const sheets: Sheet[] = await response.json();
+        catalog = sheets.filter(m => m.edition !== 'Player edition');
       }
+      paired = await pairedMapKeys().catch(() => new Set<string>());
       official = true;
       search.value = '';
       display();
@@ -161,6 +174,7 @@ export function setupPicker(open: Open) {
 
   async function reload() {
     if (official) {
+      paired = await pairedMapKeys().catch(() => new Set<string>());
       search.value = '';
       display();
       return;

@@ -2,8 +2,11 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { portraitThumbnail } from '../../lib/portraits';
+import { officialSheets } from '../../lib/battle-sheets';
 import { url } from '../../utils/url';
 
+// Recognize the same DM originals even when opened locally from the old ZIP.
+const dmHashes = (await officialSheets).filter(s => s.edition !== 'Player edition').map(s => s.hash);
 const party = await Promise.all((await getCollection('characters', c => c.data.status === 'active'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name))
   .map(async ({ id, data }) => ({
@@ -41,7 +44,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       <div class="kicker">Presenter guide</div>
       <h2 id="battle-tv-title">Show the party their map</h2>
       <ol>
-        <li><strong>Check the view.</strong> Use Player preview on your laptop. The party sees only revealed areas, including any labels printed there.</li>
+        <li><strong>Check the view.</strong> Use Player preview on your laptop. Paired maps show the player edition. If there’s no player copy, the party sees a blank board and tokens.</li>
         <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
         <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
         <li><strong>Return to the DM tab.</strong> Moves and reveals update live. Use Blackout to prepare a surprise, check Player preview, then select End blackout.</li>
@@ -52,7 +55,8 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <button value="open" class="battle-primary" id="battle-tv-open">Open player view</button>
       </form>
     </dialog>
-    <input hidden type="file" id="battle-file" accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
+    <input hidden type="file" id="battle-file" data-dm-hashes={dmHashes.join(' ')} accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
+    <input hidden type="file" id="battle-player-file" accept="image/jpeg,image/png,image/webp" aria-label="Matching player map" />
     <p id="battle-alert" role="alert"></p>
     <noscript>Enable JavaScript to choose a map and move tokens.</noscript>
 
@@ -73,6 +77,10 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
     </div>
     <div class="battle-bar" id="battle-feedback" hidden>
       <span id="battle-live" role="status"></span>
+      <div id="battle-pair" hidden>
+        <span id="battle-pair-status" role="status"></span>
+        <button id="battle-pair-add">Add player map</button>
+      </div>
       <span id="battle-save" role="status"></span>
     </div>
     <div id="battle-start">
@@ -97,14 +105,14 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <input type="search" id="battle-search" placeholder="Find a map…" aria-label="Find a map" />
       </div>
       <p id="battle-import-status" role="status"></p>
-      <p id="battle-official-note" hidden>Use a player edition when available. Printed labels and secrets will show inside a revealed area.</p>
+      <p id="battle-official-note" hidden>Pick a location once. Paired maps show each screen its own edition. DM-only maps use a plain player board until you add the matching player image.</p>
       <div class="battle-shelf" id="battle-official-shelf" hidden></div>
       <div class="battle-shelf" id="battle-shelf"></div>
       <div class="battle-row battle-shortcuts">
         <button id="battle-demo">Try a practice board</button>
         <button data-import>Import maps</button>
         <button data-open-map>Open one image</button>
-        <span>or paste an image</span>
+        <span>or paste an image · Use player-safe artwork for custom maps.</span>
       </div>
     </div>
 

@@ -6442,6 +6442,8 @@ html.map-explorer-open { overflow: hidden; }
 .battle-hostiles { display: grid; gap: 6px; margin-block: 4px; border-block: 1px solid var(--border-default); padding-block: 10px; }
 .battle-map .page-title { font-size: clamp(24px,2.2vw,34px); overflow-wrap: anywhere; }
 #battle-feedback { color: var(--text-secondary); padding-inline: 0; font-size: var(--text-sm); }
+#battle-pair { color: var(--accent-gold-strong); }
+#battle-pair-add { min-height: 32px; padding: 4px 9px; font-size: var(--text-sm); }
 #battle-live { display: flex; gap: var(--space-2); align-items: center; }
 #battle-live::before { content: ''; display: block; flex: 0 0 7px; height: 7px; border-radius: 50%; background: currentColor; }
 #battle-feedback[data-paused] #battle-live { color: var(--accent-gold-strong); }
