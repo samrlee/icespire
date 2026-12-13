@@ -195,11 +195,16 @@ the existing `npcs`, `factions`, and `characters` collections at build time.
   the same four buckets.
 - **Dashed lines are membership** — an NPC's `faction` slug draws a quiet grey
   tie to that faction's hub.
-- Choosing any node lights up its ties and opens a focused detail panel (with
-  links to the full NPC/faction/roster pages); closing returns focus to the
-  opening control. The graph uses the maps' explicit Explore mode and zoom
-  buttons (`src/scripts/map-viewer.ts`). On phones the readable "By allegiance"
-  roll-call comes first, with an explicit button to show the graph.
+- The party has a seven-star campfire seal. Factions use their Codex emblems.
+  NPCs use 128px portrait thumbnails where available and a question mark
+  otherwise. Selecting a node traces the connections once and opens its
+  detail panel. Reduced motion keeps the highlight static.
+- On phones the party seal opens the roster. Swipe the faction cards or use
+  the arrows to browse allegiances. **Show connections** opens a faction's
+  details without expanding the drawing. Closing returns focus to the opening
+  control. Ordinary profile links work without JavaScript.
+- The drawing uses the maps' explicit Explore mode and zoom buttons
+  (`src/scripts/map-viewer.ts`). On phones **Show relationship graph** expands it.
 
 To grow the web, just add NPCs and factions as normal — set an NPC's `faction`
 to cluster it, and its `status` to colour its line.

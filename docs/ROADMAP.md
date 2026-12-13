@@ -49,6 +49,10 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated Political Web** — a seven-star party seal, faction emblems
+  and portraits mark the graph. Select a figure to trace its connections
+  or swipe through the faction cards on a phone. _(Dec 2026)_
+
 - **Comics on the homepage and in the gallery** — illustrated Rut and
   Barnaby’s two goodberries in Session 10. Readers can swipe through all
   nine panels, open a scene and jump between panels on phones. _(Dec 2026)_

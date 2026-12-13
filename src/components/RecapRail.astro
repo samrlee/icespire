@@ -1,12 +1,12 @@
 ---
 interface Props {
   id: string;
-  variant?: 'recaps' | 'journey' | 'comic';
+  variant?: 'recaps' | 'journey' | 'comic' | 'faction';
 }
 const { id, variant = 'recaps' } = Astro.props;
 const comic = variant === 'comic';
 const recaps = variant === 'recaps';
-const item = comic ? 'panel' : 'stop';
+const item = comic ? 'panel' : variant === 'faction' ? 'faction' : 'stop';
 ---
 
 <div class={comic ? 'comic-rail' : 'recap-rail'} data-rail>
@@ -45,7 +45,7 @@ const item = comic ? 'panel' : 'stop';
     const [backButton, forwardButton] = controls.querySelectorAll('button');
     const status = controls.querySelector<HTMLElement>('[role="status"]')!;
     const progress = controls.querySelector<HTMLElement>('.recap-progress');
-    const links = cards.map(card => card.matches('a') ? card : card.querySelector('a')!);
+    const targets = cards.map(card => card.matches('a') ? [card] : [...card.querySelectorAll<HTMLElement>('a, button')]);
     let step = 0;
     let visible = 1;
     let first = -1;
@@ -59,8 +59,8 @@ const item = comic ? 'panel' : 'stop';
       backButton.setAttribute('aria-disabled', String(first === 0));
       forwardButton.setAttribute('aria-disabled', String(first === last));
       progress?.style.setProperty('--position', String(last ? first / last : 0));
-      links.forEach((link, i) => {
-        link.tabIndex = i >= first && i < first + visible ? 0 : -1;
+      targets.forEach((group, i) => {
+        for (const target of group) target.tabIndex = i >= first && i < first + visible ? 0 : -1;
       });
       stops?.forEach((stop, i) => {
         if (i === first) stop.setAttribute('aria-current', 'step');
@@ -91,18 +91,19 @@ const item = comic ? 'panel' : 'stop';
       const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
       if (!direction) return;
       event.preventDefault();
-      const current = links.findIndex(link => link === document.activeElement);
+      const current = targets.findIndex(group => group.some(target => target === document.activeElement));
       if (current < 0) {
         move(direction);
       } else {
         const next = current + direction;
-        if (!links[next]) return;
+        const target = targets[next]?.find(el => el.tagName === document.activeElement?.tagName);
+        if (!target) return;
         // A held arrow key can outrun smooth scrolling. Keep the focused
         // link on screen even when a previous move is still in progress.
         const start = Math.min(next, Math.max(first, next - visible + 1));
         track.scrollTo({ left: start * step, behavior: 'instant' });
         update();
-        links[next].focus({ preventScroll: true });
+        target.focus({ preventScroll: true });
       }
     });
     measure();
