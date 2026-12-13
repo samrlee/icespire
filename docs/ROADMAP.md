@@ -63,6 +63,10 @@ issue stays open through final review; its older recommendations are historical.
   and portraits mark the graph. Select a figure to trace its connections
   or swipe through the faction cards on a phone. _(Dec 2026)_
 
+- **Too many questions** — three panels from Gnomengarde’s mushroom kitchen
+  in Session 2. The gallery reader now links twelve panels to their scenes.
+  _(Dec 2026)_
+
 - **Comics on the homepage and in the gallery** — illustrated Rut and
   Barnaby’s two goodberries in Session 10. Readers can swipe through all
   nine panels, open a scene and jump between panels on phones. _(Dec 2026)_

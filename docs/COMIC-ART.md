@@ -1,8 +1,25 @@
 # Campaign comic strips
 
-Two three-panel strips accompany their source scenes in Session 8 and
-one in Session 10. All retain the original recap prose and scene anchors, with selectable HTML
+Four three-panel strips accompany their source scenes in Sessions 2, 8 and 10.
+All retain the original recap prose and scene anchors, with selectable HTML
 captions, source citations and a short text equivalent.
+
+## Too many questions
+
+The [Gnomengarde kitchen](../src/content/sessions/session-2.md#scene-s079c229890)
+comes just before the encounter with Facktoré. In the first panel, the baker
+kneads dough among the mushrooms, oil and wine. In the second, Rut steals
+a slice. In the third, the baker kicks Thom in the shins for asking too many
+questions. His uniform is still intact. The strip keeps Hamish’s lesson and
+the directions to the king in the original paragraph.
+
+The baker’s appearance, the kitchen and the food are illustrative. The first
+painting supplied the reference for the other two. The portraits of Rut and
+Thom supplied their likenesses, allowing for Thom’s later change in age.
+The [art record](kitchen-comic-art.json) lists the prompts, references,
+captions and file hashes. The 4:3 paintings retain the full frame at 1448,
+960 and 480 pixels wide. A small drawing of a steaming loaf and mushrooms
+marks the strip in the gallery.
 
 ## Three moments at the hatch
 
@@ -131,8 +148,8 @@ validation checks image, master and source links, including image/source
 social-card publication gates.
 
 The homepage and gallery read these figures from published recaps. Their
-strips use the same native scrolling as the homepage recap rows. The berry,
-window and hatch drawings move once on entering view, unless the reader
+strips use the same native scrolling as the homepage recap rows. The loaf,
+berry, window and hatch drawings move once on entering view, unless the reader
 prefers reduced motion. All panel paintings stay still. The full-screen
 reader links to the exact scene for each panel and offers thumbnail buttons
 on tall phones. The original image and recap links work without scripts.
