@@ -8,7 +8,10 @@ test('the light follows the requested passage without moving any text', async ({
   const marked = page.locator(passage);
   await expect(marked).toHaveCount(0);
   const position = () => page.locator('.prose p').evaluateAll(paragraphs =>
-    paragraphs.map(p => [p.offsetLeft, p.offsetTop, p.offsetHeight]));
+    paragraphs.map(p => {
+      const { left, top, height } = p.getBoundingClientRect();
+      return [left + scrollX, top + scrollY, height];
+    }));
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   const before = await position();
   for (const scene of ['scene-the-cowbell', 'scene-the-northeast-tower']) {
