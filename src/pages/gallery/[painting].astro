@@ -1,10 +1,12 @@
 ---
 import ArtViewer from '../../components/ArtViewer.astro';
+import LivingLandscape from '../../components/landscapes/LivingLandscape.astro';
 import PaintingShare from '../../components/PaintingShare.astro';
 import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
 import SessionCover from '../../components/SessionCover.astro';
 import Base from '../../layouts/Base.astro';
 import { getCampaignPaintings } from '../../lib/campaign-paintings';
+import { landscapeFor } from '../../lib/living-landscapes';
 import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
@@ -13,6 +15,7 @@ export async function getStaticPaths() {
 }
 
 const { work, group, original } = Astro.props;
+const landscape = group === 'places' && landscapeFor(Astro.params.painting, work);
 const cover = group === 'covers';
 const back = work.location ? `place-${work.location}` : group;
 const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 900px) calc(100vw - 64px), (max-width: 1120px) 57vw, 644px';
@@ -41,6 +44,7 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 900px) calc(10
       {work.credit && <small>{work.credit}</small>}
     </figcaption>
   </figure>
+  {landscape && <LivingLandscape view={landscape} session={work.number} />}
   <ArtViewer />
 </Base>
 

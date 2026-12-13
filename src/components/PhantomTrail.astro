@@ -1,0 +1,53 @@
+<div class="phantom-trail" aria-hidden="true">
+  {Array.from({ length: 7 }, () => (
+    <svg viewBox="0 0 36 34" width="30" height="28" focusable="false">
+      <path d="M8 26C8 22 11 21 13 18S15 14 18 15C22 13 23 18 25 20
+        C33 27 27 33 24 31Q21 29 19 31T14 31C10 33 6 31 8 26Z" />
+      <ellipse cx="6" cy="15" rx="3.4" ry="5" transform="rotate(-23 6 15)" />
+      <ellipse cx="13" cy="8" rx="3.6" ry="5.3" transform="rotate(-11 13 8)" />
+      <ellipse cx="22" cy="7" rx="3.5" ry="5.5" transform="rotate(9 22 7)" />
+      <ellipse cx="30" cy="14" rx="3.4" ry="5.1" transform="rotate(24 30 14)" />
+    </svg>
+  ))}
+</div>
+
+<script>
+  import { firstSight } from '../scripts/first-sight';
+  const trail = document.querySelector('.phantom-trail');
+  if (trail) firstSight(trail);
+</script>
+
+<style>
+  .phantom-trail {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: min(100%, 22rem);
+    margin-inline-start: auto;
+    height: 48px;
+    pointer-events: none;
+    color: var(--text-muted);
+  }
+  svg { fill: currentColor; transform: translateY(-7px) rotate(64deg); opacity: .26; }
+  svg:nth-child(even) { transform: translateY(8px) rotate(92deg); }
+  svg:nth-child(3n) { rotate: 11deg; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion="off"], [data-motion="subtle"])) .in-sight svg {
+      animation: footprint 2.1s ease-out both;
+      animation-delay: var(--step, 0s);
+    }
+    svg:nth-child(2) { --step: .36s; }
+    svg:nth-child(3) { --step: .61s; }
+    svg:nth-child(4) { --step: 1s; }
+    svg:nth-child(5) { --step: 1.25s; }
+    svg:nth-child(6) { --step: 1.61s; }
+    svg:nth-child(7) { --step: 1.92s; }
+    @keyframes footprint {
+      from { opacity: 0; scale: 1.16; }
+      9% { opacity: .77; scale: .94; }
+      17%, 38% { opacity: .65; scale: 1; }
+      to { opacity: .22; }
+    }
+  }
+  @media print { .phantom-trail { display: none; } }
+</style>

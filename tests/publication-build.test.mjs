@@ -311,6 +311,29 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
     });
 
+    await t.test('search thumbnails match published destinations and stay outside Ask documents', async () => {
+      const art = JSON.parse(await html('search-art.json'));
+      assert.ok(!sitemap.includes('/search-art.json'));
+      assert.ok(search.every(doc => !('srcset' in doc) && !('thumbnail' in doc)));
+      for (const draft of drafts) assert.ok(!art[`/sessions/${draft.id}/`]);
+      for (const place of [known, rumored, unknown]) assert.ok(!art[`/map/#${place.id}`]);
+      for (const session of published.slice(0, 2)) {
+        assert.match(art[`/sessions/${session.id}/`], /^\/session-covers\//);
+      }
+      assert.ok(!art[`/sessions/${published[2].id}/`], 'coverless fixture stays text-only');
+      assert.match(art[`/characters/${prefix}-hero/`], /^\/portraits\//);
+      for (const [href, srcset] of Object.entries(art)) {
+        assert.ok(search.some(doc => doc.href === href), `thumbnail has a published search result at ${href}`);
+        for (const candidate of srcset.split(',')) {
+          const [file, descriptor] = candidate.trim().split(/\s+/);
+          const image = await sharp(await readFile(path.join(dist, file))).metadata();
+          assert.equal(image.format, 'webp');
+          assert.equal(descriptor, `${image.width}w`);
+          assert.ok(image.width <= 160);
+        }
+      }
+    });
+
     await t.test('covers generate responsive published images, retain dimensions and preserve optional-art fallbacks', async () => {
       assert.ok(!sitemap.includes('/session-covers/'));
       const sources = new Map();
@@ -639,6 +662,21 @@ test('production publication across assembled routes, indexes, maps and navigati
       for (const place of [known, rumored, unknown]) {
         assert.ok(!recap.includes(`/map/?session=1002#${place.id}`));
       }
+    });
+
+    await t.test('the bestiary includes only published notes, scenes and map destinations', async () => {
+      const journal = await html('codex/bestiary/index.html');
+      // All three fixture encounters share artwork but remain distinct records.
+      for (const subject of ['reported', 'unseen', 'visited']) {
+        assert.ok(journal.includes(`id="plate-publication-${subject}-encounter"`));
+      }
+      for (const session of published) {
+        assert.equal(journal.split(`href="/sessions/${session.id}/#scene-fixture-start"`).length - 1, 3);
+      }
+      for (const session of drafts) assert.ok(!journal.includes(`/sessions/${session.id}/`));
+      assert.ok(journal.includes(`href="/map/#${a.id}"`));
+      assert.ok(!journal.includes(`/map/#${known.id}`));
+      assert.ok(!journal.includes(`/map/${shut.id}/`));
     });
 
     await t.test('hidden stops never create shortcut arcs, journey arrows or replay routes', () => {

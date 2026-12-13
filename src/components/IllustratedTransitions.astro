@@ -75,6 +75,10 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
     }
 
     function share(transition, activation, leaving) {
+      if (transition && document.documentElement.dataset.motion !== 'full') {
+        transition.skipTransition();
+        return;
+      }
       const href = leaving ? activation?.entry?.url : activation?.from?.url;
       if (!transition || !href) return;
       const other = new URL(href);

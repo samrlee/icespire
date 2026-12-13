@@ -1,4 +1,4 @@
-// The ⌘K palette. Everything the site publishes is in one JSON file
+// The ⌘K palette. All searchable text is in one JSON file
 // (/search-index.json, built by lib/search-index.ts); this fetches it on the
 // first open and ranks it in the browser. No server, no runtime dependency —
 // which is the whole point: search costs nothing to run and can't be abused.
@@ -382,6 +382,7 @@ function row(hit: Hit, tokens: string[], i: number): HTMLAnchorElement {
   a.href = hit.doc.href;
   a.setAttribute('role', 'option');
   a.setAttribute('aria-selected', 'false');
+  illustrate(a, hit.doc);
 
   const head = document.createElement('span');
   head.className = 'search-hit-head';
@@ -410,6 +411,39 @@ function row(hit: Hit, tokens: string[], i: number): HTMLAnchorElement {
   }
 
   return a;
+}
+
+// Fetch the small visual index only when the first illustrated hit renders.
+// Keep the text and keyboard target stable while art loads or is unavailable.
+let artwork: Promise<Record<string, string>> | undefined;
+function illustrate(row: HTMLAnchorElement, doc: SearchDoc) {
+  const portrait = doc.kind === 'Party' || doc.kind === 'NPC';
+  if (!portrait && !['Place', 'Recap', 'Recap part'].includes(doc.kind)) return;
+  const href = doc.kind === 'Recap part' ? doc.href.split('#')[0] : doc.href;
+  const frame = document.createElement('span');
+  frame.className = portrait ? 'search-art portrait' : 'search-art landscape';
+  frame.setAttribute('aria-hidden', 'true');
+  frame.dataset.initial = doc.sessionNumber?.toString() ?? doc.title.replace(/^The /i, '').slice(0, 1);
+  row.classList.add('illustrated');
+  row.append(frame);
+
+  artwork ??= fetch(url('/search-art.json')).then(response => response.ok ? response.json() : {}).catch(() => ({}));
+  artwork.then(sources => {
+    const srcset = sources?.[href];
+    if (!frame.isConnected || typeof srcset !== 'string' || !srcset) return;
+    const image = new Image();
+    image.alt = '';
+    image.width = portrait ? 52 : 80;
+    image.height = portrait ? 52 : 45;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.fetchPriority = 'low';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.sizes = portrait ? '52px' : '(max-width: 480px) 64px, 80px';
+    image.srcset = srcset;
+    image.src = srcset.split(' ')[0];
+    frame.append(image);
+  });
 }
 
 /** A window of body text around the match, trimmed to whole words. */

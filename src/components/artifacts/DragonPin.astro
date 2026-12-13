@@ -1,0 +1,123 @@
+---
+import ArtifactStudy from './ArtifactStudy.astro';
+import { sourceScene } from './source';
+const source = await sourceScene('session-4', 'scene-s24c3e47fe8');
+---
+{source && (
+  <ArtifactStudy id="dragon-pin" title="Thornton’s cloak" source={source}>
+    <svg slot="picture" viewBox="0 0 840 480" role="img" aria-label="A dark cloak with embroidered edging. Beneath it, a pin in the shape of a coiled dragon.">
+      <defs>
+        <linearGradient id="wool" x1="0" y1=".3" x2="1" y2=".1">
+          {['#584438','#211d1c','#463a34','#292525','#100f12','#413837','#19171b','#372f2d'].map((color,i) =>
+            <stop offset={i / 7} stop-color={color} />)}
+        </linearGradient>
+        <linearGradient id="velvet" x1="0" y1=".25" x2="1" y2=".57">
+          {['#1d161a','#55433e','#292528','#4f443f','#201d20','#141419','#3c3636','#1c1a1f','#494140','#141317','#383130'].map((color,i) =>
+            <stop offset={i/10} stop-color={color} />)}
+        </linearGradient>
+        <linearGradient id="bronze" x1=".2" y1="0" x2=".85" y2="1">
+          {['#664223','#f5d098','#fff2cd','#af8155','#6d4626','#e4bd8e','#fff2cc','#865e36','#eac498'].map((color,i) =>
+            <stop offset={i/8} stop-color={color} />)}
+        </linearGradient>
+        <radialGradient id="shade">
+          <stop offset=".34" stop-color="#110f10" stop-opacity="0"/>
+          <stop offset="1" stop-color="#040305" stop-opacity=".8"/>
+        </radialGradient>
+        <pattern id="embroidery" width="56" height="42" patternUnits="userSpaceOnUse">
+          <path d="M-28 21Q0-13 28 21T84 21M-28 21Q0 55 28 21T84 21M0 21L14 14 28 21 14 28ZM28 21L42 14 56 21 42 28Z" fill="none" stroke="#ae8253" stroke-width="2" />
+          <path d="M0 0H56M0 42H56" stroke="#d2ac71" stroke-width="5"/>
+          <circle cx="28" cy="21" r="4" fill="#edc894" />
+        </pattern>
+        <pattern id="twill" width="6" height="5" patternUnits="userSpaceOnUse">
+          <path d="M0 5L6 0" stroke="#efd1ac" stroke-width="1.3" opacity=".12" />
+        </pattern>
+        <g id="trim">
+          <path d="M-120-7H886V50H-120Z" fill="#231812" stroke="#805b3a" stroke-width="3"/>
+          <path d="M-120 0H886V42H-120Z" fill="url(#embroidery)"/>
+          <path d="M-120 59H886" stroke="#d59965" stroke-width="2" stroke-dasharray="8 5"/>
+        </g>
+      </defs>
+      <path d="M0 0H840V480H0Z" fill="url(#wool)"/>
+      <use href="#trim" transform="translate(150 -60) rotate(68)"/>
+      <path d="M0 0H840V480H0Z" fill="url(#twill)"/>
+      <g class="pin" fill="url(#bronze)" stroke="#55361f" stroke-linejoin="round" stroke-width="3">
+        <!-- Coiled tail, ridged back and swept horns echo the painted portrait. -->
+        <path d="M368 133Q413 115 461 146C552 205 542 328 464 320Q433 312 450 288Q427 288 426 308C429 344 484 354 523 310C596 229 508 91 375 100Z"/>
+        <path d="M391 114Q533 110 528 256Q501 192 431 217C322 258 371 397 471 374L450 407Q556 380 482 351C451 360 403 315 436 281C475 243 512 275 500 302C545 282 540 187 435 143Z"/>
+        <path d="M392 144Q445 125 490 204Q463 160 398 163L380 195L359 209Q370 174 374 163L351 172L326 198L304 185L310 170L340 153L353 131L377 119L416 65L410 98Q463 57 511 72Q448 81 414 121L437 124Z"/>
+        <path d="M340 194L367 177L352 198L326 205L313 196L325 196Z"/>
+        <path d="M432 103L480 83L469 111L522 107L505 132L553 145L535 170L574 195L548 207L577 244L549 242L566 276L539 267L539 305L523 298Q565 169 432 103Z"/>
+        <g fill="none" stroke-width="3">
+          <path d="M376 135Q471 103 515 209M392 235Q520 177 522 278M390 263Q374 348 458 365M349 146L395 123L384 147L360 160M445 110L471 95M329 176L337 175" />
+          {Array.from({length: 11},(_,i) => <path transform={`rotate(${i*16} 462 296)`} d="M386 333Q391 320 411 320" />)}
+        </g>
+        <path d="M355 139L379 134L363 148Z" fill="#191616"/>
+        <circle cx="365" cy="140" r="3" fill="#fff4d2" stroke="none"/>
+        <path d="M409 210Q445 186 433 158L417 160Q424 187 409 210ZM451 210Q475 193 459 170L448 168Q456 192 451 210Z"/>
+        <path stroke="#ffefc1" stroke-width="2.5" fill="none" d="M319 167L342 154L351 137M380 117L412 76M416 108Q457 72 497 72M405 241Q469 196 524 251M408 356Q429 375 454 373"/>
+        <path class="gleam" d="M412 63Q414 99 454 102Q415 104 412 143Q409 104 372 102Q409 99 412 63" fill="#fffae5" stroke="none"/>
+      </g>
+      <g class="cloak">
+        <path d="M86-20Q380 229 328 535H1000V-20Z" fill="url(#velvet)"/>
+        <path d="M256-70Q531 204 370 504Q602 210 256-70M401-35Q633 152 552 526Q713 214 401-35M322-30Q626 251 448 500Q674 217 322-30" fill="#07070c" opacity=".55"/>
+        <path d="M86-20Q380 229 328 535H1000V-20Z" fill="url(#twill)"/>
+        <path d="M130-22Q397 222 361 514" stroke="#1c1210" stroke-width="76" fill="none" />
+        <path d="M130-22Q397 222 361 514" stroke="#7f5633" stroke-width="56" fill="none" />
+        <path d="M130-22Q397 222 361 514" stroke="#221a18" stroke-width="48" fill="none" />
+        {Array.from({length: 14},(_,i) => {
+          const t = (i+.5)/14;
+          const x = 130 + 534*t - 303*t*t;
+          const y = -22 + 488*t + 48*t*t;
+          const angle = Math.atan2(488 + 96*t,534 - 606*t)*180/Math.PI;
+          return <g transform={`translate(${x} ${y}) rotate(${angle})`}>
+            <path d="M-24 0L0-15L24 0L0 15ZM-12 0L0-8L12 0L0 8Z" fill="none" stroke="url(#bronze)" stroke-width="2.4"/>
+            <circle r="3.6" fill="url(#bronze)" />
+          </g>;
+        })}
+      </g>
+      <path d="M0 0H840V480H0Z" fill="url(#shade)"/>
+    </svg>
+    <div role="status" aria-atomic="true">
+      <p id="pin-question" hidden>The King’s letter mentioned the dragon. Thornton had questions about the threat.</p>
+      <p id="pin-detail">Thornton drew back her cloak. Hamish recognized the dragon on her pin as the mark of the Zhentarim.</p>
+    </div>
+    <button type="button" slot="controls" aria-expanded="false" aria-controls="pin-detail">Draw back the cloak</button>
+    <Fragment slot="caption">The embroidery and the shape of the pin are an interpretation of Thornton’s portrait.</Fragment>
+  </ArtifactStudy>
+)}
+<script>
+  const pin = document.querySelector<HTMLElement>('#dragon-pin');
+  if (pin) {
+    const button = pin.querySelector('button')!;
+    const show = (open: boolean) => {
+      pin.toggleAttribute('data-open', open);
+      pin.querySelector<HTMLElement>('#pin-question')!.hidden = open;
+      pin.querySelector<HTMLElement>('#pin-detail')!.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Close the cloak' : 'Draw back the cloak';
+    };
+    const reveal = () => {
+      pin.dataset.touched = '';
+      show(!pin.hasAttribute('data-open'));
+    };
+    show(false);
+    button.addEventListener('click', reveal);
+    pin.querySelector('.picture')!.addEventListener('click', reveal);
+    pin.dataset.ready = '';
+  }
+</script>
+<style>
+  .pin { filter: drop-shadow(4px 9px 4px #020104); }
+  .gleam { opacity: 0; transform-origin: 412px 102px; }
+  .cloak { transform: translateX(424px) scaleX(.84); filter: drop-shadow(-20px 10px 18px #070406da); }
+  :global([data-ready]:not([data-open])) .cloak { transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion="off"],[data-motion="subtle"]) [data-touched]) .cloak { transition: transform .92s cubic-bezier(.6,.02,.19,1); }
+    :global(html:not([data-motion="off"],[data-motion="subtle"]) [data-open]) .gleam { animation: pin-glint .84s .56s both; }
+    :global(html[data-motion="subtle"] [data-touched]) .cloak { transition: transform .14s; }
+  }
+  @keyframes pin-glint {
+    0%, 100% { opacity: 0; transform: scale(.1); }
+    45% { opacity: .9; transform: scale(1); }
+  }
+</style>

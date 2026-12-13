@@ -7,6 +7,14 @@ note: 'Phandalin''s apothecary, evacuated from her windmill before its reported 
 firstAppearance: 4
 portrait: '/images/npcs/adabra-gwynn.webp'
 portraitCredit: 'AI-generated campaign portrait'
+illustrations:
+  - title: A note for Harbin
+    image: /images/moments/adabras-note.webp
+    alt: Adabra passes a folded note to Sage in a shaft of light among the jars and hanging herbs of the windmill.
+    caption: Adabra sent Sage back with a note for Harbin. She meant to stay at the windmill.
+    credit: AI-generated scene based on the campaign portraits
+    sourceSession: session-5
+    sourceScene: scene-s3b523e72cc
 ---
 
 A Colletite of Chauntea who lived and worked in the stone windmill at Umbrage
