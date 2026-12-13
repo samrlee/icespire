@@ -59,6 +59,10 @@ issue stays open through final review; its older recommendations are historical.
   full screen or return to the passage. Two new paintings show King
   Korboz’s sealed reply and Harbin at the door. _(Dec 2026)_
 
+- **Interactive artifacts** — replay Thom’s twenty-five words, turn the
+  pages of Abbathor’s ledger, rotate the emerald in candlelight and draw
+  back Thornton’s cloak to see the dragon pin. _(Dec 2026)_
+
 - **The Final Offering Note** — tap the folded note among the coins in
   Session 7 or the Codex to unfold it. The original words stay legible
   in print and without JavaScript. _(Dec 2026)_

@@ -87,3 +87,23 @@ from its own Markdown, with the recap’s attribution below the painting. Keep
 the two blockquotes in sync. Print and readers without JavaScript get the
 full quote, and reduced motion skips the unfolding. See `finalOffering` in
 [artifact-art.json](artifact-art.json) for the prompt and file details.
+
+## Interactive studies
+
+The studies in `src/components/artifacts/` link to published recap scenes.
+The illustrated gallery and its captions remain available independently.
+
+- On the item haul, `#sending-stones` uses the complete landscape painting.
+  The SVG follows its six carved marks. It traces Thom’s message for the
+  reader. Session 7 (`scene-s177f7214f4`) supplies the twenty-five words and
+  the spoken ending. Replay uses local timers and sends nothing.
+- On the ledger page, `#abbathor-ledger` illustrates the decline Sage read
+  about in Session 6 (`scene-s340036aba3`). Shorter pen strokes suggest
+  smaller entries. They encode no dates, sums or translations.
+- On the item haul, drag `#great-emerald` or use the turn button to see
+  light reflected on the facets. The cut is modeled after the painting.
+  The candle is illustrative. The sale and price come from Session 9
+  (`scene-s9ba2a11016`).
+- On Holia Thornton’s profile, `#dragon-pin` illustrates the moment in
+  Session 4 (`scene-s24c3e47fe8`) when Hamish recognized the dragon symbol.
+  The design follows the curled dragon in her campaign portrait.

@@ -8,6 +8,7 @@ import ArtViewer from '../../components/ArtViewer.astro';
 import FactionEmblem from '../../components/FactionEmblem.astro';
 import RecapMentions from '../../components/RecapMentions.astro';
 import ProfileReview from '../../components/ProfileReview.astro';
+import DragonPin from '../../components/artifacts/DragonPin.astro';
 import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
@@ -48,6 +49,7 @@ const faction = npc.data.faction
       </p>
     )
   }
+  {npc.id === 'holia-thornton' && <DragonPin />}
   <div class={`npc-layout${npc.data.portrait ? '' : ' no-aside'}`}>
     <div class="prose">
       <Content />
