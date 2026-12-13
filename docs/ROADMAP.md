@@ -118,6 +118,9 @@ issue stays open through final review; its older recommendations are historical.
   phones. A gold marker follows each swipe and a counter shows which recaps
   are in view, including pairs on wider screens. _(Dec 2026)_
 
+- **Pull down to close** — a full-screen painting follows one finger down,
+  revealing the page underneath. A short pull settles back. Horizontal
+  swipes and pinch zoom stay native, and reduced motion skips the effect.
 - **Swipeable recaps and journal artwork** — readers can swipe through every
   published recap on the homepage or use the Newer and Older buttons. The
   mountain skyline, illustrated shortcuts and timeline trail respect reduced
