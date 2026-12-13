@@ -2,6 +2,8 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import NpcEntry from '../../components/NpcEntry.astro';
+import ArtViewer from '../../components/ArtViewer.astro';
+import FactionEmblem from '../../components/FactionEmblem.astro';
 import { url } from '../../utils/url';
 
 const npcs = (await getCollection('npcs')).sort((a, b) => a.data.name.localeCompare(b.data.name));
@@ -51,11 +53,16 @@ const dispositions = {
             href={url(`/npcs/${npc.id}/`)}
             faction={npc.data.faction}
             portrait={npc.data.portrait}
+            portraitCredit={npc.data.portraitCredit}
           />
         ))}
       </ul>
     )
   }
+  {factions.map(faction => (
+    <template id={`faction-art-${faction.id}`}><FactionEmblem factionId={faction.id} /></template>
+  ))}
+  {npcs.some(npc => npc.data.portrait) && <ArtViewer />}
 </Base>
 
 <script>

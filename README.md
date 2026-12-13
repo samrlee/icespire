@@ -92,13 +92,21 @@ process for adding a session.
 
 ### NPC directory
 
-The alphabetical directory uses the existing responsive portrait generator for
-64px thumbnails. Disposition and faction filters combine, show a live result
-count, and reset to the complete list. Faction options use explicit `faction`
-references, not free-text `affiliation` or inferred allegiance; **No faction
-recorded** means only that the reference is absent. All entries and profile
-links remain available without JavaScript; inactive filter controls stay hidden.
-No extra authoring fields are required.
+Select a portrait to swipe through the visible NPCs in alphabetical order.
+The viewer shows the role and artwork credit and links to the current profile.
+Profiles also open the original at full size. The directory requests responsive
+thumbnails up to 256 pixels wide. Disposition and faction filters combine,
+show a live result count, and reset to the complete list. Faction options
+use explicit `faction` references. **No faction recorded** means only that the
+reference is absent. Without JavaScript, the filters stay hidden, all profiles
+remain available and portrait links open the original artwork directly.
+
+The Codex uses the first illustration on each illustrated lore entry. Factions
+have decorative emblems in `FactionEmblem.astro` keyed by faction ID. Their
+details move briefly on hover, keyboard focus or arrival at the faction page.
+They also appear with affiliated NPCs in the portrait viewer on tall screens.
+The animations respect reduced motion. Faction pages link back to NPCs with
+that explicit `faction` reference.
 
 ### The maps
 

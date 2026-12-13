@@ -49,6 +49,10 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated NPC directory and Codex** — swipe through filtered portraits,
+  open a profile or follow an animated emblem to a faction. Added Zeleen’s
+  portrait and previews of existing lore illustrations. _(Dec 2026)_
+
 - **Campaign storybook** — swipe through illustrated chapters on the homepage,
   Timeline and Catch Up. Eleven original emblems mark the chapters. Optional
   playback follows the chosen reading range and stops at its end. _(Dec 2026)_

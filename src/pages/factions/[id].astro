@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import FactionEmblem from '../../components/FactionEmblem.astro';
+import Portrait from '../../components/Portrait.astro';
 import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
@@ -10,6 +12,9 @@ export async function getStaticPaths() {
 
 const { faction } = Astro.props;
 const { Content } = await render(faction);
+const people = (await getCollection('npcs'))
+  .filter(npc => npc.data.faction === faction.id)
+  .sort((a, b) => a.data.name.localeCompare(b.data.name));
 const metaLine = [faction.data.type, faction.data.alignment, faction.data.status]
   .filter(Boolean)
   .join(' · ');
@@ -17,9 +22,26 @@ const metaLine = [faction.data.type, faction.data.alignment, faction.data.status
 
 <Base title={faction.data.name} description={faction.data.summary}>
   <a class="backlink" href={url('/codex/')}>← Codex</a>
-  <div class="kicker">Faction</div>
-  <h1 class="page-title" style="margin-bottom: var(--space-3);">{faction.data.name}</h1>
-  {metaLine && <p class="session-meta">{metaLine}</p>}
+  <div class="faction-heading">
+    <FactionEmblem factionId={faction.id} />
+    <div>
+      <div class="kicker">Faction</div>
+      <h1 class="page-title">{faction.data.name}</h1>
+      {metaLine && <p class="session-meta">{metaLine}</p>}
+    </div>
+  </div>
+  {people.length > 0 && (
+    <ul class="faction-people" aria-label="NPCs in the directory">
+      {people.map(({ id, data }) => (
+        <li>
+          <a href={url(`/npcs/${id}/`)}>
+            {data.portrait && <Portrait src={data.portrait} alt="" width={56} height={56} sizes="56px" maximum={128} />}
+            {data.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
   <div class="prose">
     <Content />
   </div>

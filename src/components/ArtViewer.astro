@@ -21,6 +21,7 @@ import { url } from '../utils/url';
       <span class="art-counter"></span>
       <div class="art-caption"></div>
       <div class="art-role" hidden></div>
+      <div class="art-credit" hidden></div>
     </div>
     <button type="button" aria-label="Next artwork">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
@@ -61,13 +62,14 @@ import { url } from '../utils/url';
   header a { font-size: var(--text-sm); padding: var(--space-3) var(--space-1); }
   .art-place, .art-profile { margin-left: auto; }
   footer { justify-content: center; text-align: center; line-height: var(--leading-snug); }
-  [role="status"] { width: min(100%, 65ch); }
+  [role="status"] { width: min(100%, 65ch); min-width: 0; overflow-wrap: anywhere; }
   .art-counter { font: var(--text-xs) var(--font-mono); color: var(--text-muted); }
   .art-caption { max-height: 16vh; overflow-y: auto; text-wrap: balance; }
   .art-role { color: var(--text-secondary); font-size: var(--text-sm); text-wrap: balance; }
+  .art-credit { color: var(--text-muted); font-size: var(--text-xs); text-wrap: balance; margin-top: var(--space-1); }
   .art-crest { display: none; }
   @media (min-height: 600px) {
-    .art-crest:not(:empty) ~ .art-caption {
+    .art-crest:not(:empty) ~ .art-caption, .art-caption:has(~ .art-role:not([hidden])) {
       font: var(--weight-semibold) var(--text-lg)/var(--leading-tight) var(--font-display);
       margin-block: var(--space-1);
     }

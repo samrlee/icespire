@@ -39,8 +39,17 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
         if (inView(portrait)) return portrait;
       }
 
+      if (path === 'npcs/' || path === 'characters/' || path.startsWith('factions/')) {
+        const portrait = document.querySelector('.npc-portrait-card img');
+        if (inView(portrait)) return portrait;
+      }
+      if (path === 'codex/') {
+        const emblem = document.querySelector('.faction-heading .faction-emblem');
+        if (inView(emblem)) return emblem;
+      }
+
       // On a fresh history load pick one visible card for the previous URL.
-      if (!path.startsWith('sessions/') && !path.startsWith('characters/')) return;
+      if (!/^(sessions|characters|npcs|factions)\//.test(path)) return;
       const chapter = document.querySelector('#storybook[open] [aria-current="step"]');
       if (chapter?.querySelector('a')?.href === other.href) {
         const cover = chapter.querySelector('img');
@@ -58,7 +67,9 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
         const art = link.closest('.journal-lead')?.querySelector('.journal-art')
           ?? link.closest('.recap-card')?.querySelector('.recap-card-cover img')
           ?? link.closest('.roster-grid .character-card')?.querySelector('.portrait:has(img)')
-          ?? link.querySelector('.pager-cover, .tl-chapter-cover, .journal-entry img, img.party-portrait');
+          ?? link.closest('.npc-entry')?.querySelector('.npc-directory-portrait')
+          ?? link.closest('.faction-panel')?.querySelector('.faction-emblem')
+          ?? link.querySelector('.pager-cover, .tl-chapter-cover, .journal-entry img, img.party-portrait, .faction-people img');
         if (inView(art)) return art;
       }
     }

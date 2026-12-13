@@ -1,16 +1,22 @@
 ---
+import FactionEmblem from './FactionEmblem.astro';
+import LoreIllustrationImage from './LoreIllustrationImage.astro';
+
 interface Props {
   title: string;
-  kicker?: string;
-  variant?: 'panel' | 'sidebar';
-  href?: string;
+  kicker: string;
+  href: string;
+  factionId?: string;
+  illustration?: string;
 }
 
-const { title, kicker = 'Codex', variant = 'panel', href } = Astro.props;
+const { title, kicker, href, factionId, illustration } = Astro.props;
 ---
 
-<article class:list={['faction-panel', { sidebar: variant === 'sidebar' }]}>
+<article class:list={['faction-panel', { sidebar: !factionId }]}>
+  {factionId && <FactionEmblem factionId={factionId} />}
+  {illustration && <LoreIllustrationImage src={illustration} alt="" sizes="112px" maximum={320} />}
   <div class="kicker">{kicker}</div>
-  <h2>{href ? <a href={href}>{title}</a> : title}</h2>
+  <h2><a href={href}>{title}</a></h2>
   <div class="panel-body"><slot /></div>
 </article>

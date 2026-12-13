@@ -23,6 +23,7 @@ const lore = (await getCollection('lore')).sort((a, b) =>
           {factions.map((faction) => (
             <FactionPanel
               title={faction.data.name}
+              factionId={faction.id}
               kicker="Faction"
               href={url(`/factions/${faction.id}/`)}
             >
@@ -38,7 +39,7 @@ const lore = (await getCollection('lore')).sort((a, b) =>
             <FactionPanel
               title={entry.data.title}
               kicker={entry.data.category}
-              variant="sidebar"
+              illustration={entry.data.illustrations[0]?.image}
               href={url(`/lore/${entry.id}/`)}
             >
               {entry.data.summary && <p>{entry.data.summary}</p>}
