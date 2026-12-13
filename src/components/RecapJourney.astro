@@ -31,7 +31,7 @@ const sizes = '(max-width: 640px) calc(100vw - 82px), (max-width: 900px) 365px, 
 <div data-recap-journey class:list={{ 'has-landscapes': illustrated }}>
   {illustrated && (
     <div class="journey-views">
-      <RecapRail id="journey-places" journey>
+      <RecapRail id="journey-places" variant="journey">
         {stops.map(({ slug, name, study }, index) => (
           <a href={journeyMap + '#' + slug} data-session={name}
              aria-label={`Stop ${index + 1} of ${stops.length} · ${name} on the map`}>

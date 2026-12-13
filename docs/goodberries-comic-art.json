@@ -1,0 +1,126 @@
+{
+  "title": "Two goodberries",
+  "created": "2026-12-12",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated scene illustrations based on the Session 10 recap and the campaign portraits of Rut and Barnaby.",
+  "sourceSession": "session-10",
+  "sourceScene": "scene-goodberries",
+  "sourceFiles": [
+    "src/content/sessions/session-10.md",
+    "src/content/characters/rut.md",
+    "src/content/characters/barnaby.md"
+  ],
+  "references": "The first panel uses 610px-tall PNG previews of the two existing portraits. The second uses the first painting. The third uses both preceding paintings.",
+  "canonNotes": [
+    "The fresh fruit is distinct from the old berry Dax spat out. The first bounces, the second bursts and Barnaby eats the pulp.",
+    "The fruit’s golden-orange color, setting details, costumes and camera framing interpret the recap. The other campers stay outside the frame."
+  ],
+  "review": "Checked the three paintings together for faces, relative scale, the position of the fruit, the unhurt closed eyelid and the gloved hand. The third panel pairs Barnaby tasting the pulp with Rut’s reaction.",
+  "export": "Full 1448 × 1086 WebP at quality 90, plus 960px and 480px variants at quality 85. Full aspect ratio, no cropping.",
+  "panels": [
+    {
+      "slug": "bounce",
+      "label": "the first goodberry",
+      "caption": "The first berry bounced off Barnaby’s chest and into his lap.",
+      "alt": "Rut peers out of a bush as a golden berry bounces off Barnaby’s tabard beside the campfire.",
+      "png": "exec-f0d24074-0c90-49e0-8e22-3bc4d1e0a78e.png",
+      "prompt": "Paint one single borderless LANDSCAPE 4:3 illustration (width four, height three). This is the opening shot in a wry visual story, a deadpan campfire comedy played totally straight. Recast the two supplied campaign portrait references together, exactly matching their distinctive faces, proportions, clothing and armor, in an original new side-on composition and pose. Reference 1 is Rut, a very small adult forest gnome: bald finely wrinkled scalp, enormous brown eyes, big pointed ears and a ragged leaf-textured brown hooded cloak with hood down. Reference 2 is Barnaby, a massive adult blue-gray dragonborn with his precise reptilian face, swept-back horns, ivory jaw spines, armored shoulders, dark navy cloak, brown diagonal strap, weathered pale tabard with vertical blue stripes and the gold starburst. Keep his hands low, in dark articulated gauntlets.\nNight beside a country road under the trees. Eye level medium two-shot. LEFT: half concealed among the dark leafy sprays of a bush, Rut peers toward Barnaby with intense concentration, his small face clearly visible with warm light catching one side and his hands hidden in the leaves. RIGHT: the much larger Barnaby sits at rest in 3/4 profile facing LEFT, fully visible from his horns down to his seated lap, head tilted down in mild, dignified surprise toward his chest. The visual punchline: exactly ONE small, perfectly round, glossy golden-orange fresh berry, about the size of a large cherry, with a little green calyx, caught in midair a few inches IN FRONT OF his pale lower chest just after bouncing off the cloth, dropping toward his lap. Give the little orange fruit a clear contrasting dark backdrop in the gap by his breast, sharply legible at thumbnail size. Unbroken, tangible fruit with a clean glint of firelight. No other fruit anywhere, no juice yet. No magical effects, trails or drawn motion lines.\nA sliver of low campfire at the bottom edge between them casts warm honey light, deep indigo woodland beyond. Reserve the most saturated orange for the fruit. Intimate, beautifully observed fantasy oil painting with richly textured brushwork, believable anatomy, tactile scales, glancing light on old armor, painterly leaves. Confident dark shapes, a cool blue rim, warm eyes and expressive faces with clear silhouettes. Serious traditional fantasy book art that lets the situation carry the humor. These two alone. No other figures, animals, hands in midair, weapons, sword, shield, wings, lettering, speech bubbles, sound effects, frame, borders, captions, logos, divided panels or collage.",
+      "references": [
+        "public/images/characters/rut.webp",
+        "public/images/characters/barnaby.webp"
+      ],
+      "assets": [
+        {
+          "file": "public/images/comics/session-10-goodberries/bounce.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 382156,
+          "sha256": "4340b5be7c145cc10bb21e9941640be094459bdd6baa5dfcc5eec49212c4fa7e"
+        },
+        {
+          "file": "public/images/comics/session-10-goodberries/bounce-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 158976,
+          "sha256": "1deffa25bc29030767f2cc91a9e71c7e5717dd73a07c4da2c572e7e7749d0231"
+        },
+        {
+          "file": "public/images/comics/session-10-goodberries/bounce-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 48234,
+          "sha256": "1758647a7351afd68222fb1c3fe82239676a1634a7717d75712780aa981b45e7"
+        }
+      ]
+    },
+    {
+      "slug": "splash",
+      "label": "the second goodberry",
+      "caption": "Rut threw the second one harder. It burst against Barnaby’s eye.",
+      "alt": "A close view of orange berry pulp splashing across Barnaby’s closed eye and blue scales.",
+      "png": "exec-9bae8eed-55b1-473b-99a4-5be48ea572be.png",
+      "prompt": "Create the NEXT single borderless LANDSCAPE 4:3 fantasy oil painting in this deadpan campfire comedy. Use the supplied opening painting as a precise continuity reference, particularly Barnaby’s face, scale pattern, color, horns, lighting and the color and size of the golden-orange berry. Cut hard to a dramatically different camera angle and MUCH tighter shot. One full-bleed image only.\nCOMEDIC EXTREME CLOSE-UP. Just Barnaby's handsome blue-gray dragonborn face, huge across the entire frame, turned to the LEFT as before. His head has lifted a little since the previous moment. Crop the top of the swept-back horns and bottom of his chin, focus on the one visible eye just right of the center. Exactly the same expressive reptilian brow, blunt long blue-scaled muzzle with nostril, ivory jaw spines and dignified closed mouth. A hint of navy cloak at bottom right. The gnome, his bush, hands, campfire, and first berry are all outside this very tight crop. Keep a narrow area of unfocused blue-black woods on the left.\nThe visual gag: a SECOND small ripe golden-orange berry has burst harmlessly against his squeezed-shut eyelid. Freeze this single glorious moment of slapstick with a splash of intense sunshine-orange FRUIT PULP across his closed eye. Just enough fruit to feel the mass of one small juicy berry. A cheerful little fan of gleaming translucent yellow-orange droplets flings back out toward the left against the deep indigo night. A small torn curl of golden berry skin with a little green calyx in the splash clearly indicates squashed fruit. Make the squinched eyelid and the slightly raised brow readable around the splat. Wonderfully matter-of-fact, slightly surprised, unhurt and entirely dignified. This is a sticky fruit mess. No red anywhere, no blood, injury, scars, wounds, expressions of pain, fire, sparks, magic, glowing eye or whole berries.\nMatch the reference's tactile oil brushwork in the exquisite textures of glistening fruit against hard blue scales, warm honey firelight from below left and a cool blue rim. Strong bold composition legible at tiny size. No other characters, creatures, props, weapons, text, sound effects, motion lines, logos, borders, panels, split screen or collage.",
+      "references": [
+        "exec-f0d24074-0c90-49e0-8e22-3bc4d1e0a78e.png"
+      ],
+      "assets": [
+        {
+          "file": "public/images/comics/session-10-goodberries/splash.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 389004,
+          "sha256": "dcf4d584bf126aa2a3b9e22ea75517ac1bc61c0d26ff928da6f6b50977a7cdb0"
+        },
+        {
+          "file": "public/images/comics/session-10-goodberries/splash-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 162224,
+          "sha256": "068a43a29ebf2c7adb40d810a76cf05d3f1582c010dc7bde1e320518baa706ef"
+        },
+        {
+          "file": "public/images/comics/session-10-goodberries/splash-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 47994,
+          "sha256": "39b54337b5cfb58e67ca7653d42380e5188a4115442185a45543d7af7c1339a2"
+        }
+      ]
+    },
+    {
+      "slug": "supper",
+      "label": "Barnaby having supper",
+      "caption": "Barnaby wiped it off his face and ate it. Rut scowled.",
+      "alt": "Barnaby licks berry pulp from a gloved finger. Rut glowers at him from the leaves.",
+      "png": "exec-7d06f368-b718-440b-a8d6-0f48ad44c329.png",
+      "prompt": "Paint the final beat in a deadpan visual comedy. ONE borderless 4:3 LANDSCAPE fantasy oil painting, width four, height three. The first reference image is our opening view and exact continuity reference for the two figures, costumes, proportions and firelit blue night. The second reference is the previous instant for color and face only: the fruit splash is now OVER, the fruit has been wiped away.\nCut to an intimate chest-up two-shot, considerably closer than the opening shot and a little lower. On the RIGHT in sharp focus, Barnaby, the same massive armored blue-gray dragonborn, is seated in left-facing three-quarter profile. Now he calmly tastes a dab of vivid golden-orange fruit pulp from his own raised armored index fingertip. That fingertip, level with the center of the picture, touches his slightly parted lips at the very front of his muzzle. Paint a convincing natural gesture. One and only one raised dark blue articulated gauntlet with a real wrist and a forearm coming up from the bottom of the frame in front of his chest. The other fingers curl loosely into his palm. Show the dab of sticky bright orange mashed berry very clearly against the dark fingertip, as juicy as marmalade. His eye is open again, half-lidded, looking down towards the fingertip with absolute unruffled composure. Just a little uneven orange smudge on the scales of the cheek under that eye remains. Preserve his swept horns, ivory jaw spines, navy cloak, weathered armored shoulders, star clasp, straps and pale tabard. Keep both his horns and muzzle comfortably in frame.\nLEFT and slightly behind, Rut is still peering from his leafy bush. Make his face clear and large enough to read: an unmistakable theatrical SCOWL of deep personal disappointment, knitted brow, narrowed brown eyes aimed at Barnaby, downturned mouth. Exact same small bald adult forest gnome, large ears, finely wrinkled features, ragged leaf-brown cloak. Keep him small, his hands and body hidden among leaves. The ridiculous contrast of their expressions is the whole joke. Serious, exquisitely textured painterly realism. The same warm campfire light from below left and cool rim on indigo scales, softly blurred dark forest and road behind, fire out of frame. The strong triangle of Rut's scowl, Barnaby's relaxed eye and that orange dab should read instantly at thumbnail size. No flying or whole fruit, no splash, no red, no injury. No additional figures, limbs, animals, weapons, magical effects, text, symbols in the air, lettering, borders, captions, comic marks, split screen or panels.",
+      "references": [
+        "exec-f0d24074-0c90-49e0-8e22-3bc4d1e0a78e.png",
+        "exec-9bae8eed-55b1-473b-99a4-5be48ea572be.png"
+      ],
+      "assets": [
+        {
+          "file": "public/images/comics/session-10-goodberries/supper.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 417884,
+          "sha256": "ea1dbeaf0f421940bba917a21fb21d08a05998ecc1d16c4750a306b7835d6956"
+        },
+        {
+          "file": "public/images/comics/session-10-goodberries/supper-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 175610,
+          "sha256": "42db59121416d8c380ba6dc52e5c25ced77a0beeeb842069b41c2a123fce4da0"
+        },
+        {
+          "file": "public/images/comics/session-10-goodberries/supper-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 53876,
+          "sha256": "a31aca3d296b0a3be0bba022ca239a51d111703c7bab5854957313487864d3f0"
+        }
+      ]
+    }
+  ]
+}

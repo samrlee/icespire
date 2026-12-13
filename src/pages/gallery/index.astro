@@ -1,5 +1,7 @@
 ---
 import ArtViewer from '../../components/ArtViewer.astro';
+import ComicStrip from '../../components/ComicStrip.astro';
+import { getRecapComics } from '../../lib/recap-comics';
 import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -19,6 +21,7 @@ function collection(id: string, label: string, studies: Study[]) {
   return { id, label, works: publishedStudies(studies, sessions) };
 }
 
+const comics = getRecapComics(sessions);
 const groups = [
   { id: 'places', label: 'Places', works: getPlaceStudies(locations, sessions, lore) },
   collection('party', 'The party', characters.sort((a, b) => a.data.name.localeCompare(b.data.name))
@@ -35,6 +38,7 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
   <h1 class="page-title">Campaign gallery</h1>
   <nav class="gallery-index" aria-label="Gallery sections">
     {groups.map(group => <a href={'#' + group.id}>{group.label}</a>)}
+    {comics.length > 0 && <a href="#comics">Comics</a>}
   </nav>
   {groups.map((group, section) => (
     <section class="gallery-section" aria-labelledby={group.id}>
@@ -72,6 +76,12 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
       </div>
     </section>
   ))}
+  {comics.length > 0 && (
+    <section class="gallery-section" aria-labelledby="comics">
+      <h2 class="section-title" id="comics">Comics</h2>
+      {comics.map(strip => <ComicStrip strip={strip} />)}
+    </section>
+  )}
   <ArtViewer />
 </Base>
 

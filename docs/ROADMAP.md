@@ -49,6 +49,10 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Comics on the homepage and in the gallery** — illustrated Rut and
+  Barnaby’s two goodberries in Session 10. Readers can swipe through all
+  nine panels, open a scene and jump between panels on phones. _(Dec 2026)_
+
 - **Illustrated NPC directory and Codex** — swipe through filtered portraits,
   open a profile or follow an animated emblem to a faction. Added Zeleen’s
   portrait and previews of existing lore illustrations. _(Dec 2026)_
@@ -430,7 +434,8 @@ music or speech considered for video, reviewed at normal phone and desktop
 sizes. The artifact studies, first character moments and comic strip merged in
 PRs #112, #113 and #114; the party panorama merged in PR #121 and the remaining
 character scenes in PRs #123 and #124. The character series covers all seven
-party profiles. The second Session 8 comic strip merged in PR #125. The
+party profiles. The second Session 8 comic strip merged in PR #125. Session 10
+adds a third strip to the [comic collection](COMIC-ART.md). The
 map and gallery share the eight visited landscapes, with scene sources and
 knowledge limits recorded in [PLACE-ART.md](PLACE-ART.md).
 Keep the existing decision against a treasury index.

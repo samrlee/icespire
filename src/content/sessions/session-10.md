@@ -167,6 +167,47 @@ Phantom was about to put his feet. The panther jumped back, sniffed the jerky,
 looked around and walked away. By the time Thom rolled up his scroll for the night,
 he’d put another hour into it. Six more to go.
 
+<figure id="recap-comic-goodberries" class="recap-comic" data-recap-comic aria-labelledby="recap-comic-goodberries-title">
+  <h3 id="recap-comic-goodberries-title">Two goodberries</h3>
+  <p class="recap-comic-intro">Barnaby had just assured Rut, once again, that he wasn’t a dragon.</p>
+  <ol class="recap-comic-panels" role="list" aria-label="Comic panels in reading order">
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-10-goodberries/bounce.webp" aria-label="View full panel 1: the first goodberry">
+          <img class="recap-comic-image" src="/images/comics/session-10-goodberries/bounce-960.webp" srcset="/images/comics/session-10-goodberries/bounce-480.webp 480w, /images/comics/session-10-goodberries/bounce-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="Rut peers out of a bush as a golden berry bounces off Barnaby’s tabard beside the campfire.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">1</span> The first berry bounced off Barnaby’s chest and into his lap.</p>
+          <a class="recap-comic-source" href="#scene-goodberries">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-10-goodberries/splash.webp" aria-label="View full panel 2: the second goodberry">
+          <img class="recap-comic-image" src="/images/comics/session-10-goodberries/splash-960.webp" srcset="/images/comics/session-10-goodberries/splash-480.webp 480w, /images/comics/session-10-goodberries/splash-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="A close view of orange berry pulp splashing across Barnaby’s closed eye and blue scales.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">2</span> Rut threw the second one harder. It burst against Barnaby’s eye.</p>
+          <a class="recap-comic-source" href="#scene-goodberries">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="recap-comic-panel">
+        <a class="recap-comic-full" href="/images/comics/session-10-goodberries/supper.webp" aria-label="View full panel 3: Barnaby having supper">
+          <img class="recap-comic-image" src="/images/comics/session-10-goodberries/supper-960.webp" srcset="/images/comics/session-10-goodberries/supper-480.webp 480w, /images/comics/session-10-goodberries/supper-960.webp 960w" sizes="(max-width: 640px) calc(100vw - 86px), (max-width: 1120px) calc((100vw - 166px) / 3), 220px" width="960" height="720" loading="lazy" decoding="async" alt="Barnaby licks berry pulp from a gloved finger. Rut glowers at him from the leaves.">
+        </a>
+        <figcaption>
+          <p class="recap-comic-caption"><span class="recap-comic-number">3</span> Barnaby wiped it off his face and ate it. Rut scowled.</p>
+          <a class="recap-comic-source" href="#scene-goodberries">Read the scene</a>
+        </figcaption>
+      </figure>
+    </li>
+  </ol>
+  <figcaption class="recap-comic-note">From a bush by the campfire, Rut threw two fresh goodberries at Barnaby. The first landed in his lap. He ate what he wiped off his face after the second. AI-generated scene illustrations based on the Session 10 recap and the campaign portraits.</figcaption>
+</figure>
+
 ---
 
 <span id="scene-the-missing-spike" data-scene-label="Rut counts his trophies" class="recap-scene-anchor" tabindex="-1"></span>

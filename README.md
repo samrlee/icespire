@@ -585,7 +585,7 @@ the ordinary recaps, timeline and Catch Up text remain available.
 ## Campaign gallery
 
 The World → Gallery (`/gallery/`) collects landscapes, character scenes,
-artifact illustrations and recap covers. Each entry links to the published
+artifact illustrations, recap covers and comics. Each entry links to the published
 recap or scene it illustrates. Landscapes also require a visited location.
 Choose Map beneath a landscape or View on map in the viewer to open the
 corresponding location. Open a painting in the map notes to browse the visited
@@ -598,6 +598,21 @@ the buttons or press the arrow keys. Pinch to zoom with the browser. Close
 the viewer with Escape, the close button or a downward swipe at normal scale.
 The same viewer works on individual recaps (including their comics), profiles,
 the roster and illustrated lore pages. Full-image links work without JavaScript.
+
+### Comics
+
+The homepage features the latest published strip after the party portraits.
+The Comics section at `/gallery/#comics` groups strips by session, newest first,
+and keeps their reading order within each recap. On phones you can swipe
+through a strip, then tap any panel to enlarge it. In the gallery, the viewer
+moves between strips. On a recap it shows that session's cover and panels.
+**Read scene** follows the current panel’s citation, including when the
+panels in one strip draw from different scenes.
+
+Author a strip once in the recap, following [the comic pattern](docs/COMIC-ART.md).
+`src/lib/recap-comics.ts` reads the marked figures at build time and checks
+each panel's link against the recap's scene IDs. Search and Ask use the
+surrounding prose and omit the illustrated retelling.
 
 ## Party artwork
 

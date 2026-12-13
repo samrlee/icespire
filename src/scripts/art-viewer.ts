@@ -18,6 +18,9 @@ function setup(dialog: HTMLDialogElement) {
   }
   const place = dialog.querySelector<HTMLAnchorElement>('.art-place')!;
   const profile = dialog.querySelector<HTMLAnchorElement>('.art-profile')!;
+  const scene = dialog.querySelector<HTMLAnchorElement>('.art-scene')!;
+  const series = dialog.querySelector<HTMLElement>('.art-series')!;
+  const panels = dialog.querySelector<HTMLElement>('.art-panels')!;
   const track = dialog.querySelector<HTMLElement>('.art-track')!;
   const counter = dialog.querySelector<HTMLElement>('.art-counter')!;
   const crest = dialog.querySelector<HTMLElement>('.art-crest')!;
@@ -30,6 +33,7 @@ function setup(dialog: HTMLDialogElement) {
   let slides: HTMLImageElement[] = [];
   let current = -1;
   let opener: HTMLAnchorElement | undefined;
+  let strip: HTMLElement | null = null;
 
   function createSlide(link: HTMLAnchorElement) {
     const image = new Image();
@@ -49,6 +53,35 @@ function setup(dialog: HTMLDialogElement) {
       if (template instanceof HTMLTemplateElement) return template.content.querySelector('svg');
     }
     return link.closest('.character-card')?.querySelector('.char-crest svg');
+  }
+
+  // On tall phones use the space below the landscape artwork for direct
+  // panel selection. Only the current strip needs thumbnail controls.
+  function updatePanels(link: HTMLAnchorElement) {
+    const comic = link.closest<HTMLElement>('.comic-strip, [data-recap-comic]');
+    if (strip !== comic) {
+      strip = comic;
+      series.hidden = panels.hidden = !comic;
+      series.textContent = comic?.dataset.title ?? comic?.querySelector('h3')?.textContent ?? '';
+      panels.replaceChildren();
+      comic?.querySelectorAll<HTMLAnchorElement>('.recap-comic-full').forEach((target, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-label', `Show panel ${i + 1}`);
+        const thumbnail = target.querySelector('img')!.cloneNode(false) as HTMLImageElement;
+        thumbnail.alt = '';
+        thumbnail.sizes = '100px';
+        button.append(thumbnail);
+        const index = links.indexOf(target);
+        button.value = String(index);
+        button.addEventListener('click', () => track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' }));
+        panels.append(button);
+      });
+    }
+    for (const button of panels.querySelectorAll('button')) {
+      if (Number(button.value) === current) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    }
   }
 
   function select(index: number) {
@@ -73,10 +106,17 @@ function setup(dialog: HTMLDialogElement) {
       place.href = mapPanel ? `${dialog.dataset.gallery}#place-${slug}` : `${dialog.dataset.map}#${slug}`;
       place.textContent = mapPanel ? 'View in gallery' : 'View on map';
     }
-    const description = links[index].closest('figure')?.querySelector(
+    const panel = links[index].closest('figure');
+    updatePanels(links[index]);
+    const source = links[index].dataset.scene ?? panel?.querySelector<HTMLAnchorElement>('.recap-comic-source')?.href;
+    scene.hidden = !source;
+    if (source) scene.href = source;
+    else scene.removeAttribute('href');
+    const description = panel?.querySelector(
       '.gallery-title, .lore-illustration-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
     );
-    caption.textContent = name || description?.textContent?.trim() || slides[index].alt;
+    const text = description?.textContent?.trim();
+    caption.textContent = name || (description?.querySelector('.recap-comic-number') ? text?.replace(/^\d+\s+/, '') : text) || slides[index].alt;
     role.hidden = !roleLabel;
     role.textContent = roleLabel ?? '';
     credit.hidden = !creditLabel;
@@ -96,9 +136,11 @@ function setup(dialog: HTMLDialogElement) {
 
   function open(event: MouseEvent, trigger: HTMLAnchorElement, source: HTMLAnchorElement | undefined) {
     if (!source || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
-    // The directory's filters can change between visits to the viewer.
-    // Take a fresh snapshot of eligible portraits in their original order.
-    links = sources.filter(link => !link.closest('.npc-entry[hidden]'));
+    // Keep the gallery's comic reader separate from its paintings. Within
+    // a recap, the cover and the embedded panels still share a reading order.
+    const readingComics = !!source.closest('.comic-strip');
+    links = sources.filter(link => !link.closest('.npc-entry[hidden]') &&
+      !!link.closest('.comic-strip') === readingComics);
     const index = links.indexOf(source);
     if (index < 0) return;
     event.preventDefault();
@@ -135,6 +177,14 @@ function setup(dialog: HTMLDialogElement) {
   previous.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
   close.addEventListener('click', () => dialog.close());
+  scene.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (scene.pathname !== location.pathname) return;
+    // Let the native fragment link land on the prose without returning
+    // focus to the panel further down this same recap.
+    opener = undefined;
+    dialog.close();
+  });
   dialog.addEventListener('keydown', event => {
     event.stopPropagation();
     if (event.altKey || event.ctrlKey || event.metaKey) return;
