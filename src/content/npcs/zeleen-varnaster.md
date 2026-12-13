@@ -5,6 +5,8 @@ affiliation: The wererats at Mountain’s Toe
 faction: wererats
 status: unresolved
 firstAppearance: 10
+portrait: /images/npcs/zeleen-varnaster.webp
+portraitCredit: 'AI-generated campaign portrait · Artistic interpretation'
 reviewedThrough: session-10
 note: Promised to leave Don-Jon unharmed and take her people home if the orcs are driven from the shrine.
 ---

@@ -45,6 +45,33 @@ test('a single painting or portrait carries through native navigation and Back',
   }
 });
 
+test('the Codex emblem and the selected portraits carry into their own pages', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Native NavigationActivation required.');
+  await page.goto('/codex/');
+  const faction = '/factions/gnomengarde/';
+  await expectSharedArt(page.locator('.faction-panel .faction-emblem').first(), faction);
+  await page.locator(`.faction-panel a[href="${faction}"]`).click();
+  await expectSharedArt(page.locator('.faction-heading .faction-emblem'));
+  const profile = '/npcs/king-korboz/';
+  const portrait = page.locator(`.faction-people a[href="${profile}"] img`);
+  await expectSharedArt(portrait, profile);
+  await portrait.click();
+  await expectSharedArt(page.locator('.npc-portrait-card img'));
+
+  await page.goto('/npcs/');
+  await page.getByLabel('Faction', { exact: true }).selectOption('gnomengarde');
+  const row = page.locator('.npc-entry:visible').first();
+  await expectSharedArt(row.locator('img'), profile);
+  await row.locator('.npc-portrait-full').click();
+  const viewer = page.locator('#art-viewer');
+  await viewer.getByRole('button', { name: 'Next artwork' }).click();
+  const queen = '/npcs/queen-gnerkli/';
+  await expect(viewer.locator('.art-profile')).toHaveAttribute('href', queen);
+  await expectSharedArt(viewer.locator('.art-track img:not([aria-hidden])'), queen);
+  await viewer.locator('.art-profile').click();
+  await expectSharedArt(page.locator('.npc-portrait-card img'));
+});
+
 test('the pager previews each neighboring recap and returns to its thumbnail', async ({ page, browserName }) => {
   await page.goto('/sessions/session-9/');
   const pager = page.getByRole('navigation', { name: 'Session navigation' });

@@ -3,9 +3,9 @@ const viewer = document.querySelector<HTMLDialogElement>('#art-viewer');
 if (viewer && typeof viewer.showModal === 'function') setup(viewer);
 
 function setup(dialog: HTMLDialogElement) {
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(
+  const sources = Array.from(document.querySelectorAll<HTMLAnchorElement>(
     '.gallery-full:not(.map-study-full), .session-cover-full, .lore-illustration-full, .recap-comic-full, ' +
-    '.party-panorama-full, .camp-portrait-link, .profile-portrait-full',
+    '.party-panorama-full, .camp-portrait-link, .profile-portrait-full, .npc-portrait-full',
   ));
   // Map panels are cloned on selection. Use the inert templates for slide
   // order and metadata, then delegate activation to the actual panel link.
@@ -13,7 +13,7 @@ function setup(dialog: HTMLDialogElement) {
   if (mapPanel) {
     for (const template of document.querySelectorAll<HTMLTemplateElement>('template[data-loc]')) {
       const artwork = template.content.querySelector<HTMLAnchorElement>('.map-study-full');
-      if (artwork) links.push(artwork);
+      if (artwork) sources.push(artwork);
     }
   }
   const place = dialog.querySelector<HTMLAnchorElement>('.art-place')!;
@@ -24,18 +24,32 @@ function setup(dialog: HTMLDialogElement) {
   const original = dialog.querySelector<HTMLAnchorElement>('.art-original')!;
   const caption = dialog.querySelector<HTMLElement>('.art-caption')!;
   const role = dialog.querySelector<HTMLElement>('.art-role')!;
+  const credit = dialog.querySelector<HTMLElement>('.art-credit')!;
   const [close, previous, next] = dialog.querySelectorAll('button');
-  const slides = links.map(link => {
-    const image = new Image();
-    // Portraits open from the profile's background image or a camp crest.
-    image.alt = link.dataset.name ? `Portrait of ${link.dataset.name}` : link.querySelector('img')!.alt;
-    image.decoding = 'async';
-    return image;
-  });
+  let links: HTMLAnchorElement[] = [];
+  let slides: HTMLImageElement[] = [];
   let current = -1;
   let opener: HTMLAnchorElement | undefined;
-  const single = links.length === 1;
-  counter.hidden = previous.hidden = next.hidden = single;
+
+  function createSlide(link: HTMLAnchorElement) {
+    const image = new Image();
+    // Some portrait links have only a background, crest or decorative thumbnail.
+    image.alt = link.dataset.name ? `Portrait of ${link.dataset.name}` : link.querySelector('img')!.alt;
+    image.decoding = 'async';
+    image.setAttribute('aria-hidden', 'true');
+    return image;
+  }
+
+  function portraitEmblem(link: HTMLAnchorElement) {
+    if (link.matches('.camp-portrait-link')) return link.querySelector('svg');
+    if (link.matches('.npc-portrait-full')) {
+      const row = link.closest<HTMLElement>('.npc-entry');
+      if (!row) return document.querySelector('.npc-faction-link .faction-emblem');
+      const template = document.getElementById(`faction-art-${row.dataset.faction}`);
+      if (template instanceof HTMLTemplateElement) return template.content.querySelector('svg');
+    }
+    return link.closest('.character-card')?.querySelector('.char-crest svg');
+  }
 
   function select(index: number) {
     if (index === current || !links[index]) return;
@@ -47,9 +61,8 @@ function setup(dialog: HTMLDialogElement) {
     }
     slides[index].removeAttribute('aria-hidden');
     original.href = links[index].href;
-    const { place: slug, profile: profileUrl, name, role: roleLabel } = links[index].dataset;
-    const emblem = profileUrl ? links[index].querySelector('svg')
-      : links[index].closest('.character-card')?.querySelector('.char-crest svg');
+    const { place: slug, profile: profileUrl, name, role: roleLabel, credit: creditLabel } = links[index].dataset;
+    const emblem = portraitEmblem(links[index]);
     crest.replaceChildren();
     if (emblem) crest.append(emblem.cloneNode(true));
     profile.hidden = !profileUrl;
@@ -66,6 +79,8 @@ function setup(dialog: HTMLDialogElement) {
     caption.textContent = name || description?.textContent?.trim() || slides[index].alt;
     role.hidden = !roleLabel;
     role.textContent = roleLabel ?? '';
+    credit.hidden = !creditLabel;
+    credit.textContent = creditLabel ?? '';
     counter.textContent = `${index + 1} / ${links.length}`;
     // Keep the focused button in the dialog at either end, so the next
     // arrow key still reaches the viewer.
@@ -79,32 +94,39 @@ function setup(dialog: HTMLDialogElement) {
     track.scrollTo({ left: (current + direction) * track.clientWidth, behavior });
   }
 
-  function open(event: MouseEvent, trigger: HTMLAnchorElement, index: number) {
-    if (index < 0 || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+  function open(event: MouseEvent, trigger: HTMLAnchorElement, source: HTMLAnchorElement | undefined) {
+    if (!source || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    // The directory's filters can change between visits to the viewer.
+    // Take a fresh snapshot of eligible portraits in their original order.
+    links = sources.filter(link => !link.closest('.npc-entry[hidden]'));
+    const index = links.indexOf(source);
+    if (index < 0) return;
     event.preventDefault();
     opener = trigger;
+    current = -1;
+    slides = links.map(createSlide);
+    counter.hidden = previous.hidden = next.hidden = links.length === 1;
     track.replaceChildren(...slides);
     dialog.showModal();
     select(index);
     track.scrollLeft = index * track.clientWidth;
   }
 
-  function bind(trigger: HTMLAnchorElement, index: number) {
+  function bind(trigger: HTMLAnchorElement, source = trigger) {
     trigger.setAttribute('aria-haspopup', 'dialog');
-    trigger.addEventListener('click', event => open(event, trigger, index));
+    trigger.addEventListener('click', event => open(event, trigger, source));
   }
 
-  links.forEach((link, index) => {
-    slides[index].setAttribute('aria-hidden', 'true');
+  sources.forEach(link => {
     if (link.matches('.map-study-full')) return;
-    bind(link, index);
+    bind(link);
     if (!link.matches('.party-panorama-full')) return;
     const alternate = link.closest('figure')?.querySelector<HTMLAnchorElement>('.party-panorama-view');
-    if (alternate) bind(alternate, index);
+    if (alternate) bind(alternate, link);
   });
   mapPanel?.addEventListener('click', event => {
     const trigger = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('.map-study-full');
-    if (trigger) open(event, trigger, links.findIndex(link => link.dataset.place === trigger.dataset.place));
+    if (trigger) open(event, trigger, sources.find(link => link.dataset.place === trigger.dataset.place));
   });
 
   track.addEventListener('scroll', () => {

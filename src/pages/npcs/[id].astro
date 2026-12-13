@@ -2,6 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StatusPill from '../../components/StatusPill.astro';
+import NpcPortrait from '../../components/NpcPortrait.astro';
+import ArtViewer from '../../components/ArtViewer.astro';
+import FactionEmblem from '../../components/FactionEmblem.astro';
 import RecapMentions from '../../components/RecapMentions.astro';
 import ProfileReview from '../../components/ProfileReview.astro';
 import { url } from '../../utils/url';
@@ -37,7 +40,10 @@ const faction = npc.data.faction
   {
     faction && (
       <p class="session-meta">
-        Faction: <a href={url(`/factions/${faction.id}/`)}>{faction.data.name}</a>
+        <a class="npc-faction-link" href={url(`/factions/${faction.id}/`)}>
+          <FactionEmblem factionId={faction.id} />
+          Faction: {faction.data.name}
+        </a>
       </p>
     )
   }
@@ -49,7 +55,7 @@ const faction = npc.data.faction
       npc.data.portrait && (
         <figure class="creature-card npc-portrait-card">
           <div class="creature-art">
-            <img src={url(npc.data.portrait)} alt={`Portrait of ${npc.data.name}`} />
+            <NpcPortrait src={npc.data.portrait} name={npc.data.name} role={npc.data.role} credit={npc.data.portraitCredit} />
           </div>
           {npc.data.portraitCredit && (
             <figcaption class="creature-note">{npc.data.portraitCredit}</figcaption>
@@ -60,4 +66,5 @@ const faction = npc.data.faction
   </div>
   <RecapMentions href={url(`/npcs/${npc.id}/`)} />
   <ProfileReview sessionId={npc.data.reviewedThrough} />
+  {npc.data.portrait && <ArtViewer />}
 </Base>
