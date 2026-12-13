@@ -279,6 +279,23 @@ test('production publication across assembled routes, indexes, maps and navigati
       }
     });
 
+    await t.test('storybook templates respect cutoffs, draft gaps and coverless chapters', async () => {
+      const pages = html => html.match(/<template\b[^>]*id="story-pages"[^>]*>([\s\S]*?)<\/template>/)?.[1] ?? '';
+      const limited = pages(await html(`catch-up/${published[0].id}/index.html`));
+      assert.ok(limited.includes('PUBLICATION_COVER_ALT_1002'));
+      assert.ok(!limited.includes('PUBLICATION_COVER_ALT_1004'));
+      assert.ok(!limited.includes('data-chapter="1004"'));
+      for (const file of ['index.html', 'timeline/index.html', `catch-up/${published[2].id}/index.html`]) {
+        const chapters = pages(await html(file));
+        const numbers = [...chapters.matchAll(/data-chapter="(\d+)"/g)].map(m => Number(m[1]));
+        assert.deepEqual(numbers.filter(n => n > 1000), [1002, 1004, 1006]);
+        assert.ok(chapters.includes(`href="/sessions/${published[1].id}/"`));
+        const last = chapters.slice(chapters.indexOf('data-chapter="1006"'));
+        assert.ok(last.includes('Publication fixture 1006'));
+        assert.ok(!last.includes('<img'));
+      }
+    });
+
     await t.test('covers generate responsive published images, retain dimensions and preserve optional-art fallbacks', async () => {
       assert.ok(!sitemap.includes('/session-covers/'));
       const sources = new Map();

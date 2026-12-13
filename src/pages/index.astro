@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { isSessionPublished } from '../lib/session-publication';
 import { getCurrentState } from '../lib/current-state';
 import Base from '../layouts/Base.astro';
+import Storybook from '../components/Storybook.astro';
 import RecapRail from '../components/RecapRail.astro';
 import PeakSkyline from '../components/PeakSkyline.astro';
 import SessionCover from '../components/SessionCover.astro';
@@ -59,6 +60,7 @@ const { source, groups, newerRecap } = await getCurrentState();
     <div class="journal-note-links">
       <a href={url('/briefing/')}>Next-session briefing →</a>
       <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
+      <Storybook sessions={sessions} />
     </div>
   </section>
 

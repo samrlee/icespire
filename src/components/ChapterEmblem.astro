@@ -1,0 +1,118 @@
+---
+interface Props { number: number }
+const { number } = Astro.props;
+---
+<svg class="chapter-emblem" viewBox="0 0 64 64" width="56" height="56"
+  aria-hidden="true" focusable="false" color="var(--accent-gold)"
+  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  {number === 0 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M32 5 55 18V45L32 59 9 45V18Z" />
+      <path d="M32 5 16 23 32 50 48 23ZM16 23H48L55 18M16 23 9 18M9 45 16 23M48 23 55 45 32 50 9 45M32 50V59" />
+      <path fill="currentColor" stroke="none" d="M32 10 22 20H32ZM12 41 16 29 19 35ZM52 41 48 29 45 35Z" />
+      <path fill="var(--accent-gold-strong)" stroke="none" d="M32 26Q33 32 38 32 33 33 32 40 31 33 26 32 31 32 32 26Z" />
+    </g>
+  )}
+  {number === 1 && (
+    <g>
+      <path fill="currentColor" stroke="none" d="M36 5A11 11 0 1 0 47 20C36 25 28 13 36 5ZM46 7l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" />
+      <path d="M5 45Q15 42 23 44M41 43Q48 44 59 41M20 37Q31 31 44 35M21 50l-7 1M45 49h6" />
+      <path fill="var(--accent-gold-wash)" d="M14 57C18 46 40 48 31 44Q19 39 34 34Q26 38 36 41C56 48 32 47 30 58" />
+      <path fill="currentColor" stroke="none" d="M13 12l5 12-3-1 5 9-3-1 6 8-9-2v7h-2v-7l-9 2 6-8-3 1 5-9-3 1ZM51 19l5 10-3-1 6 10-7-2v6h-2v-6l-7 2 6-10-3 1Z" />
+    </g>
+  )}
+  {number === 2 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M6 29C9 5 38-3 46 22Q34 32 6 29Z" />
+      <path d="M7 28Q22 18 45 22M20 29Q26 42 17 53M29 28Q36 36 30 51M22 36l5 1 5-4" />
+      <path fill="currentColor" stroke="none" d="M13 25l7-2-1 6ZM31 22l3 5 4-5ZM19 18C13 21 13 14 19 13S24 16 19 18ZM33 16C26 16 26 9 32 11S38 16 33 16Z" />
+      <path fill="var(--accent-gold-wash)" d="M35 39C40 24 56 28 59 43Q45 46 35 39Z" />
+      <path d="M36 39Q48 36 58 43M43 42Q44 48 39 54M50 44Q51 50 47 54M10 54Q22 50 32 54T53 55M9 46l5 5m31-17h2" />
+    </g>
+  )}
+  {number === 3 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M22 20 18 9l9 6 5-10 5 10 9-6-4 11Z" />
+      <path d="M8 25H56V55H8ZM8 25 26 38M56 25 38 38M9 54 23 42M55 54 41 42" />
+      <path stroke-width="1.4" d="M16 29h14m4 0h6M12 38v8m40-10v6" />
+      <path fill="currentColor" stroke="none" fill-rule="evenodd"
+        d="M32 31a8 8 0 0 1 5 14l2 10-7-5-7 5 2-10a8 8 0 0 1 5-14ZM32 34l-3 5 3 5 3-5Z" />
+    </g>
+  )}
+  {number === 4 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M17 55 23 23 32 14 41 23 47 55Z" />
+      <path d="M21 23 32 13 43 23M9 56Q32 53 55 56M27 54V46a5 5 0 0 1 10 0v8M39 46h3M22 50h2" />
+      <g transform="translate(32 26) rotate(42)">
+        {[0, 90, 180, 270].map(turn => (
+          <path transform={`rotate(${turn})`} fill="var(--bg-surface)" stroke-width="1.8"
+            d="M0-3V-24H7L5-10H0M0-20H6M0-15H5" />
+        ))}
+      </g>
+      <circle cx="32" cy="26" r="3" fill="currentColor" />
+    </g>
+  )}
+  {number === 5 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M7 22 32 7 44 14 41 18 49 17 57 22V26H7Z" />
+      <path d="M11 26v20m10-20v22m22-22v23m10-23v16M9 32h14m18 0h14M24 49V33l8-6 8 6v16M20 49h24M17 54h29" />
+      <path stroke-width="1.4" d="M15 36v5m32-5v7m-32-22 9-5m5-7 2 3-3 4" />
+      <path fill="currentColor" stroke="none" d="M32 14l4 5-4 5-4-5ZM27 47V35l5-4 5 4v12ZM4 54l6-9 7 3-4 6ZM48 54l2-7 6-3 5 10Z" />
+    </g>
+  )}
+  {number === 6 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M32 17Q21 10 9 13V46Q21 43 32 50Q43 43 55 46V13Q43 10 32 17Z" />
+      <path d="M32 17V50M9 18H5V51Q19 48 32 55Q38 52 42 52M51 51h8V18H55" />
+      <path stroke-width="1.6" d="M15 20q5-1 11 2m-11 4q5-1 11 2m-11 4q5-1 8 1m-8 5h4m19-16q6-3 11-2m-11 8q6-3 11-2m-11 8 5-2" />
+      <path fill="currentColor" stroke="none" d="M43 38l7-1v21l-3.5-4-3.5 4Z" />
+    </g>
+  )}
+  {number === 7 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M6 28 18 15H46L58 28 32 57Z" />
+      <path d="M6 28H58M18 15 21 28 32 15 43 28 46 15M21 28 32 57 43 28" />
+      <path fill="currentColor" stroke="none" d="M9 27 17 18 19 27ZM34 51l10-22h9ZM32 5l-1 5h2ZM22 6l3 5h2ZM42 6l-3 5h-2Z" />
+      <path fill="var(--accent-gold-strong)" stroke="none" d="M53 4q0 7 6 7-6 0-6 7 0-7-6-7 6 0 6-7ZM12 39q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6Z" />
+    </g>
+  )}
+  {number === 8 && (
+    <g>
+      <path fill="var(--accent-gold-wash)" d="M22 30 17 6 50 12 55 36ZM22 30 55 36 37 56 4 49Z" />
+      <path d="M18 12 51 18M21 25 54 31M21 25 50 18M27 14l2 9m9-7 1 5m2 2 1 6M30 32l-6 21m19-19-5 20M28 38l13 2M27 44l12 2M25 50l13 2" />
+      <path fill="currentColor" stroke="none" d="M22 30v9L5 49ZM27 31l-3 17-2-9v-9ZM44 34l-2 12 12-10Z" />
+      <path stroke-width="1.4" d="M5 40l8-8M46 55l11-12M8 54l12 3" />
+    </g>
+  )}
+  {number === 9 && (
+    <g>
+      <path d="M5 27 15 17 19 21 30 6 40 16 45 12 59 27M24 15l4-1 3 3 2-4 5 1" />
+      <path fill="var(--accent-gold-wash)" d="M15 39 20 25Q21 21 27 23Q32 26 37 23Q43 21 44 25L49 39M4 32Q32 48 60 32Q56 52 32 54Q8 52 4 32Z" />
+      <path d="M18 33Q32 38 46 33M24 30l1-3M16 44q9 6 20 5" />
+      <path fill="currentColor" stroke="none" d="M17 34Q32 39 47 34L49 39Q32 44 15 39ZM30 8l-2 6-3-1ZM45 13l-4 7 8-3Z" />
+    </g>
+  )}
+  {number === 10 && (
+    <g>
+      <path d="M23 17Q24 8 32 11T41 19M7 23l-3-3m7-4-2-5m45 11 3-4m-1 10 5-1" />
+      <g transform="rotate(18 24 18)">
+        <path fill="var(--accent-gold-wash)" d="M16 18H32L37 48H11ZM20 18v-5h8v5" />
+        <path d="M13 42H35M19 24l-2 12M20 48a4 4 0 0 0 8 0" />
+        <path fill="currentColor" stroke="none" d="M28 21 33 40H28Z" />
+      </g>
+      <g transform="rotate(-19 40 23)">
+        <circle cx="40" cy="20" r="3" />
+        <path fill="var(--accent-gold-wash)" d="M28 46C35 40 26 23 40 23S45 40 52 46V49H28Z" />
+        <path d="M32 43H48M36 34q0-5 3-6" />
+        <path fill="currentColor" d="M37 49a3 3 0 0 0 6 0Z" />
+      </g>
+    </g>
+  )}
+  {(!Number.isInteger(number) || number < 0 || number > 10) && (
+    <g>
+      <circle cx="32" cy="32" r="18" stroke-dasharray="21 7.27" stroke-dashoffset="-3.64" />
+      <path d="M32 4 38 26 60 32 38 38 32 60 26 38 4 32 26 26Z" />
+      <path fill="currentColor" stroke="none" d="M32 4V32L26 26ZM60 32H32L38 26ZM32 60V32L38 38ZM4 32H32L26 38Z" />
+    </g>
+  )}
+</svg>
