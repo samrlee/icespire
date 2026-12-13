@@ -49,6 +49,11 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Share a painting** — each published painting and recap cover has a
+  permanent page with its own preview, credit and source. Open the phone’s
+  share sheet or copy the link from the viewer. Gallery titles lead to
+  the same pages with JavaScript disabled. _(Dec 2026)_
+
 - **Session paintings** — each illustrated recap ends with the paintings
   drawn from its scenes, in reading order. Swipe through them, open one
   full screen or return to the passage. Two new paintings show King

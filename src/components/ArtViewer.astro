@@ -1,5 +1,6 @@
 ---
 import { url } from '../utils/url';
+import PaintingShare from './PaintingShare.astro';
 ---
 
 <dialog id="art-viewer" data-map={url('/map/')} data-gallery={url('/gallery/')} aria-label="Artwork viewer">
@@ -8,6 +9,7 @@ import { url } from '../utils/url';
     <a class="art-place" hidden></a>
     <a class="art-profile" hidden>View profile</a>
     <a class="art-scene" hidden>Read scene</a>
+    <PaintingShare />
     <button type="button" aria-label="Close viewer" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
     </button>
@@ -182,6 +184,9 @@ import { url } from '../utils/url';
     header, footer { padding-block: 0; }
     .art-series { font-size: var(--text-sm); }
     .art-caption { font-size: var(--text-sm); max-height: 12vh; }
+  }
+  @media (max-width: 400px) {
+    header { padding-inline: var(--space-2); gap: var(--space-1); }
   }
   @media print { dialog[open] { display: none; } }
 </style>

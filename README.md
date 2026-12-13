@@ -609,6 +609,17 @@ the viewer with Escape, the close button or a downward swipe at normal scale.
 The same viewer works on individual recaps (including their comics), profiles,
 the roster and illustrated lore pages. Full-image links work without JavaScript.
 
+Choose a painting’s title for a permanent page with the original, credit
+and published source. **Share** in the viewer or on that page opens the
+device’s share sheet. **Copy link** works on other browsers and offers a
+selectable URL when clipboard access is unavailable.
+
+Each published painting and recap cover has a `/gallery/<id>/` page and
+a matching social preview. Keep the original filename stem stable for
+public images. Imported landscapes use `place-<location>` so a build’s
+image hash can change without breaking shared links. The same publication
+checks apply to the gallery, the painting pages and their previews.
+
 ### Session paintings
 
 After the recap and before the next-session links, **Session paintings**

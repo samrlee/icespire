@@ -1,0 +1,72 @@
+<div class="painting-share" hidden>
+  <button type="button">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path class="send" d="M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3" />
+      <path class="copy" d="M8 8h12v13H8zM15 5V3H3v13h2" />
+    </svg>
+    <span>Share</span>
+  </button>
+  <div class="share-feedback" hidden>
+    <span role="status" aria-live="polite"></span>
+    <input type="text" readonly aria-label="Painting link" hidden />
+  </div>
+</div>
+
+<style>
+  .painting-share { position: relative; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--link);
+    font: var(--weight-semibold) var(--text-sm) var(--font-body);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:is(:hover, :focus-visible) { background: var(--accent-gold-wash); }
+  button[data-copy] .send, button:not([data-copy]) .copy { display: none; }
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .share-feedback {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-1));
+    z-index: 1;
+    width: max-content;
+    max-width: min(18rem, 64vw);
+    padding: var(--space-3);
+    border: 1px solid var(--accent-gold-muted);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+  input {
+    width: 100%;
+    margin-top: var(--space-1);
+    padding: var(--space-2);
+    color: var(--text-primary);
+    background: var(--bg-page);
+    border: 1px solid var(--border-strong);
+    font-size: 1rem;
+  }
+  @media (max-width: 540px) {
+    :global(#art-viewer) button span { display: none; }
+  }
+  @media print { .painting-share { display: none; } }
+</style>

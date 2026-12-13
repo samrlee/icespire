@@ -1,4 +1,6 @@
 import { slidePicker } from './slide-picker';
+import { paintingLink } from '../lib/painting-link';
+import { paintingShare } from './painting-share';
 
 // Full-image links work without JS and still open normally in new tabs.
 const viewer = document.querySelector<HTMLDialogElement>('#art-viewer');
@@ -32,7 +34,8 @@ function setup(dialog: HTMLDialogElement) {
   const caption = dialog.querySelector<HTMLElement>('.art-caption')!;
   const role = dialog.querySelector<HTMLElement>('.art-role')!;
   const credit = dialog.querySelector<HTMLElement>('.art-credit')!;
-  const [close, previous, next] = dialog.querySelectorAll('button');
+  const share = paintingShare(dialog.querySelector<HTMLElement>('.painting-share')!);
+  const [close, previous, next] = dialog.querySelectorAll<HTMLButtonElement>('header > button, footer > button');
   let links: HTMLAnchorElement[] = [];
   let slides: HTMLImageElement[] = [];
   let current = -1;
@@ -140,6 +143,11 @@ function setup(dialog: HTMLDialogElement) {
     );
     const text = description?.textContent?.trim();
     caption.textContent = name || (description?.querySelector('.recap-comic-number') ? text?.replace(/^\d+\s+/, '') : text) || slides[index].alt;
+    const link = links[index];
+    const path = link.dataset.share ?? (link.matches('.gallery-full, .session-cover-full, .painting-full, .position-scene')
+      ? paintingLink(link.getAttribute('href')!, slug ?? link.dataset.location)
+      : undefined);
+    share(path, link.dataset.title || caption.textContent);
     role.hidden = !roleLabel;
     role.textContent = roleLabel ?? '';
     credit.hidden = !creditLabel;
@@ -212,6 +220,7 @@ function setup(dialog: HTMLDialogElement) {
   });
   dialog.addEventListener('keydown', event => {
     event.stopPropagation();
+    if (event.target instanceof HTMLInputElement) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -234,6 +243,7 @@ function setup(dialog: HTMLDialogElement) {
     start = undefined;
   });
   dialog.addEventListener('close', () => {
+    share();
     picker.cancel();
     track.replaceChildren();
     opener?.focus({ preventScroll: true });
