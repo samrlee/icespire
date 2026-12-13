@@ -4,6 +4,7 @@ import { getPlaceStudies, publishedStudies, type Study } from './place-studies';
 import { paintingId } from './painting-link';
 import { recapScenes } from './recap-scenes';
 import { isSessionPublished } from './session-publication';
+import { validateContent } from './validate-content';
 import { url } from '../utils/url';
 
 interface Painting extends Study {
@@ -19,6 +20,9 @@ export interface SessionPainting extends Painting {
 }
 
 async function collectPaintings() {
+  // The permanent pages and preview images enumerate their routes before
+  // Base renders. Report all broken references before resolving any artwork.
+  await validateContent();
   const [sessions, locations, characters, npcs, lore] = await Promise.all([
     getCollection('sessions', isSessionPublished),
     getCollection('locations', isMapLocationPublished),
