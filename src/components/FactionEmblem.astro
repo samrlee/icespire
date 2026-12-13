@@ -1,8 +1,8 @@
 ---
-interface Props { factionId: string }
-const { factionId } = Astro.props;
+interface Props { factionId: string; size?: number; x?: number; y?: number }
+const { factionId, size = 80, x, y } = Astro.props;
 ---
-<svg class="faction-emblem" viewBox="0 0 100 100" width="80" height="80"
+<svg class="faction-emblem" viewBox="0 0 100 100" width={size} height={size} x={x} y={y}
   aria-hidden="true" focusable="false" color="var(--accent-gold)"
   stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" fill="none">
   <circle cx="50" cy="50" r="48" fill="var(--bg-inset)" />
@@ -71,6 +71,9 @@ const { factionId } = Astro.props;
 <style>
   @media screen and (prefers-reduced-motion: no-preference) {
     :global(.faction-heading) .detail,
+    :global(.graph-detail-art) .detail,
+    :global(.g-node.faction:is(:hover, :focus-visible, [aria-pressed='true'])) .detail,
+    :global(.rollcall-group:is(:hover, :focus-within)) .detail,
     :global(.art-crest) .detail,
     :global(.faction-panel:hover) .detail,
     :global(.faction-panel:focus-within) .detail {
