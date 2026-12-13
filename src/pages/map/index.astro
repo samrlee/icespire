@@ -626,9 +626,9 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
 </Base>
 
 <script>
+  import { firstSight } from '../../scripts/first-sight';
   import { initMapViewer } from '../../scripts/map-viewer';
   import { initJourneyReplay } from '../../scripts/journey-replay';
-  import { firstSight } from '../../scripts/first-sight';
 
   const svg = document.getElementById('map-svg') as unknown as SVGSVGElement;
   firstSight(svg.querySelector('.dragon-shadow')!);
