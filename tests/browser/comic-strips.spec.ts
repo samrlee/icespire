@@ -3,6 +3,8 @@ import { settledScroll, touchGesture } from './touch';
 
 const berries = ['bounce', 'splash', 'supper'].map(name => `/images/comics/session-10-goodberries/${name}.webp`);
 const supper = '/sessions/session-10/#scene-goodberries';
+const kitchen = ['kitchen', 'bread', 'shin'].map(name => `/images/comics/session-2-kitchen/${name}.webp`);
+const kitchenScene = '/sessions/session-2/#scene-s079c229890';
 
 test('a native swipe on the home comic reveals the next panel before a tap opens it', async ({ page, isMobile, browserName }) => {
   test.skip(!isMobile || browserName !== 'chromium', 'Native touch injection requires mobile Chromium.');
@@ -61,11 +63,12 @@ test('phone controls, keyboard navigation and viewer focus work with reduced mot
   await expect(status).toHaveText('Panel 2 of 3');
 });
 
-test('gallery comics read as nine panels with the corresponding scene for each', async ({ page, isMobile }) => {
+test('gallery comics read as twelve panels with the corresponding scene for each', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/gallery/#comics');
   const strips = page.locator('.comic-strip');
-  await expect(strips.getByRole('heading')).toHaveText(['Two goodberries', 'The third window boost', 'Three moments at the hatch']);
+  await expect(strips.getByRole('heading')).toHaveText(['Two goodberries', 'The third window boost', 'Three moments at the hatch', 'Too many questions']);
+  await expect(strips.last().locator('.bread-steam')).toHaveCSS('animation-name', 'none');
   if (!isMobile) await expect(strips.first().locator('.comic-controls')).toBeHidden();
   const panels = strips.locator('.comic-track > figure .recap-comic-full');
   const expected = [
@@ -74,13 +77,14 @@ test('gallery comics read as nine panels with the corresponding scene for each',
     ['/images/comics/session-8-hatch/closed.webp', '/sessions/session-8/#scene-sb893d2e8ff'],
     ['/images/comics/session-8-hatch/catch.webp', '/sessions/session-8/#scene-s4fb47213c9'],
     ['/images/comics/session-8-hatch/open.webp', '/sessions/session-8/#scene-s4fb47213c9'],
+    ...kitchen.map(path => [path, kitchenScene]),
   ];
   expect(await panels.evaluateAll(links => links.map(a => a.getAttribute('href')))).toEqual(expected.map(([path]) => path));
   await panels.first().click();
   const viewer = page.locator('#art-viewer');
   for (const [i, [path, scene]] of expected.entries()) {
     if (i > 0) await page.keyboard.press('ArrowRight');
-    await expect(viewer.locator('.art-counter')).toHaveText(`${i + 1} / 9`);
+    await expect(viewer.locator('.art-counter')).toHaveText(`${i + 1} / ${expected.length}`);
     await expect(viewer.locator('.art-original')).toHaveJSProperty('href', new URL(path, page.url()).href);
     await expect(viewer.locator('.art-scene')).toHaveJSProperty('href', new URL(scene, page.url()).href);
   }
@@ -103,6 +107,22 @@ test('reading the scene from a recap panel closes the dialog and reaches the pro
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } });
+
+  test('the kitchen sequence keeps the three paintings and the original scene', async ({ page }) => {
+    await page.goto('/sessions/session-2/#recap-comic-kitchen');
+    const strip = page.locator('#recap-comic-kitchen');
+    await expect(strip.locator('h3')).toHaveText('Too many questions');
+    for (const [index, url] of kitchen.entries()) {
+      const figure = strip.locator('.recap-comic-panel').nth(index);
+      await expect(figure.locator('img')).toHaveAttribute('alt', /\S/);
+      await expect(figure.locator('img')).toHaveAttribute('srcset', /480w,.*960w/);
+      await expect(figure.locator('.recap-comic-full')).toHaveAttribute('href', url);
+      await expect(figure.locator('.recap-comic-source')).toHaveJSProperty('href', new URL(kitchenScene, page.url()).href);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await strip.locator('.recap-comic-source').last().click();
+    await expect(page).toHaveURL(kitchenScene);
+  });
 
   test('Session 10 keeps all three responsive panels, captions and native links', async ({ page }) => {
     await page.goto('/sessions/session-10/#recap-comic-goodberries');

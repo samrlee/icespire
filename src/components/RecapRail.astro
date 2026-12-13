@@ -18,7 +18,12 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
       {recaps && 'Newer'}
     </button>
-    {recaps && <div class="recap-progress" aria-hidden="true"></div>}
+    {recaps && (
+      <div class="recap-position" aria-hidden="true">
+        <span class="recap-count"></span>
+        <div class="recap-progress"></div>
+      </div>
+    )}
     <slot name="shortcuts" />
     <span class:list={{ 'visually-hidden': recaps || variant === 'painting' }} role="status"></span>
     <button type="button" aria-controls={id} aria-label={recaps ? undefined : `Next ${item}`}>
@@ -49,21 +54,37 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
     const shortcuts = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-shortcut]'));
     const status = controls.querySelector<HTMLElement>('[role="status"]')!;
     const progress = controls.querySelector<HTMLElement>('.recap-progress');
+    const count = controls.querySelector<HTMLElement>('.recap-count');
     const targets = cards.map(card => card.matches('a') ? [card] : [...card.querySelectorAll<HTMLElement>('a, button')]);
     let step = 0;
     const picker = slidePicker(track, () => step);
     let visible = 1;
     let first = -1;
+    let distance = 0;
 
     function update() {
       const last = cards.length - visible;
       const index = Math.max(0, Math.min(last, Math.round(track.scrollLeft / step)));
+      // Follow the finger, including the shorter last swipe where the
+      // browser aligns the final card with the far edge of the row.
+      if (progress && distance) {
+        const fraction = Math.max(0, Math.min(1, track.scrollLeft / distance));
+        progress.style.setProperty('--position', String(fraction));
+      }
       if (first === index) return;
       first = index;
       // Keep the end buttons focusable so reaching either end doesn't drop focus.
       backButton.setAttribute('aria-disabled', String(first === 0));
       forwardButton.setAttribute('aria-disabled', String(first === last));
-      progress?.style.setProperty('--position', String(last ? first / last : 0));
+      if (count) {
+        const range = visible > 1 ? `${first + 1}–${first + visible}` : String(first + 1);
+        count.textContent = `${range} / ${cards.length}`;
+        cards.forEach((card, i) => {
+          if (i < first) card.dataset.peek = 'newer';
+          else if (i >= first + visible) card.dataset.peek = 'older';
+          else delete card.dataset.peek;
+        });
+      }
       shortcuts.forEach((button, i) => {
         if (i === first) {
           button.setAttribute('aria-current', 'step');
@@ -91,6 +112,7 @@ const item = { comic: 'panel', journey: 'stop', faction: 'faction', painting: 'p
       if (!track.clientWidth) return;
       step = cards[1].offsetLeft - cards[0].offsetLeft;
       if (!step) return;
+      distance = track.scrollWidth - track.clientWidth;
       visible = Math.round(track.clientWidth / step);
       controls.hidden = visible >= cards.length;
       first = -1;

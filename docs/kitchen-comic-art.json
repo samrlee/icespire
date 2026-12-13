@@ -1,0 +1,123 @@
+{
+  "title": "Too many questions",
+  "created": "2026-12-12",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated scene illustrations based on the Session 2 recap and the campaign portraits of Rut and Thom.",
+  "sourceSession": "session-2",
+  "sourceScene": "scene-s079c229890",
+  "sourceFiles": [
+    "src/content/sessions/session-2.md",
+    "src/content/characters/rut.md",
+    "src/content/characters/thom.md"
+  ],
+  "canonNotes": [
+    "The baker was busy in the kitchen. She kicked Thom for asking too many questions. The text gives no indication that she caught Rut stealing the bread.",
+    "Thom is nineteen, before the later wild magic aging and the damage to his uniform at the temple. Rut’s name is used in narration as it is in Session 2.",
+    "The baker’s appearance, colors, clothing, food and kitchen details interpret the published account. The strip omits the conversation with Dax and Hamish’s lesson in mushroom harvesting. Both remain in the source paragraph."
+  ],
+  "review": "Reviewed the original panels together for consistent light, the baker’s face and dress, Rut’s eyes and leaf cloak, the visible slice, and the contact of the baker’s shoe with Thom’s shin. The story and credit are live text.",
+  "export": "Sharp WebP, full 4:3 frame at quality 90, plus 960px and 480px variants at quality 85.",
+  "panels": [
+    {
+      "name": "kitchen",
+      "caption": "The gnomes made oil, bread and wine from mushrooms.",
+      "alt": "A red-haired gnome kneads dough beside a loaf and a bowl of purple and golden mushrooms.",
+      "original": "exec-7d611923-cae1-4db9-9a86-0785bc14daab.png",
+      "references": [
+        "public/images/comics/session-10-goodberries/supper-480.webp"
+      ],
+      "prompt": "An original richly painted fantasy comic panel for a campaign website, a single horizontal 4:3 illustration, full bleed to all four edges. Match the reference's high quality painterly realism and expressive acting, with warmly illuminated skin and tactile materials, confident oil brush strokes, cooler soft shadows. Luminous amber firelight, accents of plum, blue teal and toasty orange. Beautiful, clever visual storytelling with a clear silhouette and focal point even when reduced to a small phone screen. No text, logos, watermarks, comic balloons, borders, multiple panels or graphical effects. No weapons. The uploaded picture is a STYLE reference ONLY; no characters from it. Establishing shot in the cozy, busy, underground stone kitchen of a community of gnome mushroom farmers. Our new protagonist is a sturdy middle-aged gnome woman baker. She has short pointed ears, round rosy face, small furrowed eyebrows, abundant russet hair tied up in a messy bun with a faded sky-blue headscarf, a rolled sleeve teal blouse under a plain off-white linen apron, a few flour smudges on one cheek. She's small in height with the stout proportions of an adult gnome. This baker is hard at work, focused, no smile, looking down as she kneads a single ball of dough on the floured worktop, two anatomically natural hands pressing down. Strong medium three-quarter view of her at right of center. In left foreground a round crusty brown domed loaf with three diagonal scores and a cut wedge of bread on the counter, nearby a moss-green bowl filled with whole chunky violet and golden mushrooms. Some small pitchers of golden oil and a plum glass wine jug, no labels. A second adult gnome working in soft focus further back. Warm stone baking oven and rack of copper pans, shelves of jars behind her, no windows. Expressive flour dust suspended in a ray of warm light. The baker, mushrooms and the beautiful baked loaf are key. No extra people in foreground, no dragons, no outdoor landscape, no magic, no literal mushroom-shaped bread. This is the first image of three, keep the composition clean and readable.",
+      "files": [
+        {
+          "path": "public/images/comics/session-2-kitchen/kitchen.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 461346,
+          "sha256": "a75d66c4e0e0a89ebdbaba1d0fa26906213c40be97e82bc6a73a745daafa59ec"
+        },
+        {
+          "path": "public/images/comics/session-2-kitchen/kitchen-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 194746,
+          "sha256": "c38e0f2a6f0766c4665c14c204e9d1a49e95a4dcd31f8b7539f918103d219b91"
+        },
+        {
+          "path": "public/images/comics/session-2-kitchen/kitchen-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 61660,
+          "sha256": "c8d35f83e903ebdbb52a9d0f60fce6607d38ff02a963faf1333201addd439e0f"
+        }
+      ]
+    },
+    {
+      "name": "bread",
+      "caption": "Rut stole a piece of bread.",
+      "alt": "Rut glances sideways as he lifts a slice from the counter.",
+      "original": "exec-88b40cb5-2ec8-4f38-8ab7-cd6fbab8d8d1.png",
+      "references": [
+        "exec-7d611923-cae1-4db9-9a86-0785bc14daab.png",
+        "public/images/characters/rut.webp"
+      ],
+      "prompt": "An original richly painted fantasy comic panel for a campaign website, a single horizontal 4:3 illustration, full bleed to all four edges. Match the reference's high quality painterly realism and expressive acting, with warmly illuminated skin and tactile materials, confident oil brush strokes, cooler soft shadows. Luminous amber firelight, accents of plum, blue teal and toasty orange. Beautiful, clever visual storytelling with a clear silhouette and focal point even when reduced to a small phone screen. No text, logos, watermarks, comic balloons, borders, multiple panels or graphical effects. No weapons. This is panel TWO. Same gnome kitchen and atmosphere as the first reference, but a NEW camera angle and subject. The second reference is the exact identity of the small adult male forest gnome Rut, sole central character of this frame. Preserve his large pointed ears, hairless wrinkled head with its tiny furrows, oversized dark hazel eyes, tiny nose, weathered brown skin, distinctive tattered green leaf cloak, small skull necklace. Intimate low counter-level close-up, a wonderfully dry moment of mischief. Rut is at far side of the worktop, head and shoulders peeking up just over the table, his head a large focus near center-right. He steals ONE fresh thick cut half-moon slice of rustic bread. He lifts it furtively off the table with one natural little weathered hand, crust and open crumb clearly visible. His gaze flicks sharply sideways toward the busy baker, mouth pressed shut, raised brow, an expression of great faux innocence. His other hand is hidden. The same big partly sliced loaf in foreground to left, a few crumbs in reflected amber light. Purple and golden mushrooms in moss-green ceramic bowl, the flame-lit stone oven, out-of-focus copper kettles and perhaps a distant patch of floury teal sleeve, carefully soften in the background; Rut alone in sharp focus. Keep his face and the stolen slice separated, totally visible. Adult gnome, natural correct anatomy, not a child, no big smile. No added utensils, extra figures or gadgets.",
+      "files": [
+        {
+          "path": "public/images/comics/session-2-kitchen/bread.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 392408,
+          "sha256": "98f0e1be9f2c16e1073314cbeaaf6e0638b3db6c4ebbf5a10e60c2e253a6ebc2"
+        },
+        {
+          "path": "public/images/comics/session-2-kitchen/bread-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 167914,
+          "sha256": "de00bf78d6f6d8f5f84051fc769d12fa559cad5328be7e4e3036904c6b2bbfdb"
+        },
+        {
+          "path": "public/images/comics/session-2-kitchen/bread-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 52386,
+          "sha256": "30de451d300754dc38916e235f48d9ec43e4d737f485e1d50d9736c1190cc243"
+        }
+      ]
+    },
+    {
+      "name": "shin",
+      "caption": "Thom asked too many questions. The baker kicked him in the shins.",
+      "alt": "The baker plants her hands on her hips and catches Thom on the shin with a clog. He winces.",
+      "original": "exec-bc931898-52c5-4a08-8831-c265ea4be4f2.png",
+      "references": [
+        "exec-7d611923-cae1-4db9-9a86-0785bc14daab.png",
+        "public/images/characters/thom.webp"
+      ],
+      "prompt": "An original richly painted fantasy comic panel for a campaign website, a single horizontal 4:3 illustration, full bleed to all four edges. Match the reference's high quality painterly realism and expressive acting, with warmly illuminated skin and tactile materials, confident oil brush strokes, cooler soft shadows. Luminous amber firelight, accents of plum, blue teal and toasty orange. Beautiful, clever visual storytelling with a clear silhouette and focal point even when reduced to a small phone screen. No text, logos, watermarks, comic balloons, borders, multiple panels or graphical effects. No weapons. Panel THREE: the punchline in the same warm stone kitchen. One comic exasperated moment, two adult figures. On LEFT the SAME very short adult gnome baker from the first image (messy bun of red hair tied in faded blue scarf, pointed ears, rosy fierce face, rolled sleeve teal blouse, flour smudged natural linen apron, skirt and brown clogs). She has lost her patience with an incessant questioner. On RIGHT the ADULT half-elf Thom, an earlier version of the man in second reference: age 19, clean-shaven and bright-eyed, dark tousled hair and pointy ears, same distinctive handsome features, his navy school jacket with gold piping, cream shirt, loose tie and small pack are NOW INTACT and neat with no holes, blood, tears or damage. Dark trousers tucked into worn, low brown leather boots. No magic. FULL LENGTH profile view from the side. The gnome woman is less than two-thirds his height. Her one clog taps him on the shin below his knee in a little impatient kick, her other foot planted on the flagstones. Exactly two feet each, natural correct posture. Thom pitches forward in a perfectly readable comic wince, eyes squeezed shut and one knee recoiling up instinctively, his arms flying out for balance. The baker looks straight up at him, eyebrows furrowed in irritation, floury hands on hips, pure deadpan. No injury. Medium-wide uncluttered composition, their entire bodies including their heads and footwear with the contact visible, expressive detailed faces. The floor and stone oven glow behind them. Include an edge of the floury table with some golden and violet mushrooms to the far left out of their way. No further people, suspended props, movement lines, symbols or words.",
+      "files": [
+        {
+          "path": "public/images/comics/session-2-kitchen/shin.webp",
+          "width": 1448,
+          "height": 1086,
+          "bytes": 409700,
+          "sha256": "77fadf90619e31a2146a4fa18f57824f864b14b925c35710f42095c1d84b6c1e"
+        },
+        {
+          "path": "public/images/comics/session-2-kitchen/shin-960.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 175796,
+          "sha256": "79bde826d5e8b0f61fc2f7c0f9f169478d847a9ef59ef1a72fa156e8649d5dc8"
+        },
+        {
+          "path": "public/images/comics/session-2-kitchen/shin-480.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 58146,
+          "sha256": "4a9331da35d57aa3e93f7df325b147ba67388329c0b437cc9153e79e4ac2a7ec"
+        }
+      ]
+    }
+  ]
+}

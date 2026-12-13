@@ -23,7 +23,8 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 760px) calc(10
     <RecapRail id={track} variant="painting">
       {works.map((work, index) => (
         <figure data-session={`${index + 1} of ${works.length} · ${work.title}`}>
-          <a class="painting-full" href={typeof work.image === 'string' ? url(work.image) : work.image.src}
+          <a class="painting-full" data-location={work.location} data-title={work.title}
+            href={typeof work.image === 'string' ? url(work.image) : work.image.src}
             aria-label={`View full illustration: ${work.title}`} data-credit={work.credit} data-scene={work.source}>
             <PlaceThumbnail study={work} sizes={sizes} />
             <svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6">
