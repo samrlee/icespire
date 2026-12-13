@@ -6,6 +6,7 @@ import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
 import Base from '../../layouts/Base.astro';
 import SessionCover from '../../components/SessionCover.astro';
 import { getCampaignPaintings } from '../../lib/campaign-paintings';
+import { paintingLink } from '../../lib/painting-link';
 import { url } from '../../utils/url';
 
 const { groups, sessions } = await getCampaignPaintings();
@@ -25,16 +26,19 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
       <div class="gallery-grid">
         {group.works.map((work, index) => {
           const loading = section === 0 && index < 2 ? 'eager' : 'lazy';
+          const original = typeof work.image === 'string' ? url(work.image) : work.image.src;
           return (
             <figure id={work.location && `place-${work.location}`}>
               <a class="gallery-full" data-place={work.location} aria-label={`View full illustration: ${work.title}`}
-                href={typeof work.image === 'string' ? url(work.image) : work.image.src}>
+                href={original} data-credit={work.credit}>
                 {group.id === 'covers' && typeof work.image === 'string'
                   ? <SessionCover src={work.image} alt={work.alt} sizes={sizes} loading={loading} maximum={1200} />
                   : <PlaceThumbnail study={work} sizes={sizes} loading={loading} />}
               </a>
               <figcaption>
-                <h3 class="gallery-title">{work.title}</h3>
+                <h3 class="gallery-title">
+                  <a href={paintingLink(original, work.location)}>{work.title}</a>
+                </h3>
                 <span>{work.credit}</span>
                 <div class="gallery-links">
                   {work.location && (
@@ -96,6 +100,8 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
     gap: var(--space-1) var(--space-3);
   }
   h3 { font: var(--weight-semibold) var(--text-lg)/var(--leading-tight) var(--font-body); margin: 0; }
+  .gallery-title a { color: inherit; text-decoration-color: var(--accent-gold-muted); text-underline-offset: .2em; }
+  .gallery-title a:hover { color: var(--link-hover); }
   figcaption span { font-size: var(--text-xs); color: var(--text-muted); }
   .gallery-links {
     grid-column: 2;

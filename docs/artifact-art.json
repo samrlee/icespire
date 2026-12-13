@@ -197,5 +197,33 @@
       "independentReview": "Full and square views passed natural-light, grounded-contact, complete-silhouette and historical-sale review; no repair needed.",
       "createdTimezone": "America/Chicago"
     }
-  ]
+  ],
+  "finalOffering": {
+    "created": "2026-12-12",
+    "createdTimezone": "America/Chicago",
+    "credit": "AI-generated illustration",
+    "sources": [
+      "src/content/sessions/session-7.md#scene-s5100d73fb7",
+      "src/content/lore/final-offering-note.md"
+    ],
+    "referenced_image_paths": [
+      "public/images/moments/bean-opens-the-offering.webp"
+    ],
+    "transparent_background": false,
+    "prompt": "Create an exquisite original painted 16:9 LANDSCAPE still life for a tabletop campaign chronicle. Use the reference image to match only the warm earth tones, painterly fantasy oil brushwork and the small ancient wooden chest with dark wood grain and worn bronze strapping. It is now open. A strict straight DOWN bird's-eye close view INTO the small rectangular offering chest. Only the interior of this chest with its coins and a piece of folded parchment, no people, no people parts or hands, no statues. A single warm-ivory, roughly rectangular piece of folded old paper rests horizontally in the exact center, its width about 32% of image width. We see the blank OUTSIDE FOLD of the simple note, with slightly irregular edges, a few creases, and one straight folded edge. Not a triangular mail envelope. No lettering or marks, no seal or wax or ribbon; writing is hidden inside. Dark rich wood behind it, a small pile of overlapping tarnished silver coins mostly to its left and a larger pile of muted antique gold coins to its right, more gold than silver, spare splashes of coins below, nothing on top of the note. No other contents. The inner corners, old nailheads and narrow worn rims of the open box should just show around the edges. A soft diagonal ray of amber cave light across the blank note and the worn edges of the gold coins, beautiful glints on patina and brushed metal, subdued corners. Keep this utterly tangible, realistic depth, richly detailed brush strokes. No glow effects, text, graphic frame, logos or typography. Make the rectangle of paper the clear luminous focal point in the center of the image.",
+    "sourcePng": "exec-ea33e05e-d877-485c-b55c-af90ae9bfcc1.png",
+    "inspection": "A blank folded note sits among tarnished silver on the left and a larger pile of gold on the right. No signature or seal identifies an author. The full inscription comes from each page’s blockquote.",
+    "assets": [
+      {
+        "path": "/images/artifacts/final-offering.webp",
+        "width": 1672,
+        "height": 941,
+        "bytes": 359912,
+        "sha256": "4617af303f9e7c237619db4ebdff4c1b409db99238521094ce4ea5f8ab10ec45",
+        "encoder": "sharp",
+        "quality": 88,
+        "effort": 5
+      }
+    ]
+  }
 }

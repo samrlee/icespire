@@ -71,3 +71,19 @@ an illustration. See the README for metadata fields.
 Review full-size art, detail crop, phone layout, alt text and source citation
 together. Keep art credits separate from narrative claims. Future illustrations
 should enrich existing entries rather than introduce a treasury dashboard.
+
+## The Final Offering Note
+
+The December 2026 chest painting appears at the original blockquote in
+[Session 7](../src/content/sessions/session-7.md) (`scene-s5100d73fb7`) and
+[the Codex](../src/content/lore/final-offering-note.md). The reference
+painting of Bean opening the chest supplied the wood, metalwork and light.
+The fold, wear and arrangement of the coins are illustrative. The author
+remains unknown.
+
+`FinalOffering.astro` keeps this painting outside the gallery. The image
+stays still while three CSS panels unfold. Each page supplies the inscription
+from its own Markdown, with the recap’s attribution below the painting. Keep
+the two blockquotes in sync. Print and readers without JavaScript get the
+full quote, and reduced motion skips the unfolding. See `finalOffering` in
+[artifact-art.json](artifact-art.json) for the prompt and file details.

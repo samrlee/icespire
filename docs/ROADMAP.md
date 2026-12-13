@@ -49,10 +49,19 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Share a painting** — each published painting and recap cover has a
+  permanent page with its own preview, credit and source. Open the phone’s
+  share sheet or copy the link from the viewer. Gallery titles lead to
+  the same pages with JavaScript disabled. _(Dec 2026)_
+
 - **Session paintings** — each illustrated recap ends with the paintings
   drawn from its scenes, in reading order. Swipe through them, open one
   full screen or return to the passage. Two new paintings show King
   Korboz’s sealed reply and Harbin at the door. _(Dec 2026)_
+
+- **The Final Offering Note** — tap the folded note among the coins in
+  Session 7 or the Codex to unfold it. The original words stay legible
+  in print and without JavaScript. _(Dec 2026)_
 
 - **Illustrated continuation point** — Phantom waits below the tower in
   a new painting. Open it on the homepage, briefing or campaign summary
@@ -63,6 +72,10 @@ issue stays open through final review; its older recommendations are historical.
   and portraits mark the graph. Select a figure to trace its connections
   or swipe through the faction cards on a phone. _(Dec 2026)_
 
+- **Too many questions** — three panels from Gnomengarde’s mushroom kitchen
+  in Session 2. The gallery reader now links twelve panels to their scenes.
+  _(Dec 2026)_
+
 - **Comics on the homepage and in the gallery** — illustrated Rut and
   Barnaby’s two goodberries in Session 10. Readers can swipe through all
   nine panels, open a scene and jump between panels on phones. _(Dec 2026)_
@@ -71,9 +84,17 @@ issue stays open through final review; its older recommendations are historical.
   open a profile or follow an animated emblem to a faction. Added Zeleen’s
   portrait and previews of existing lore illustrations. _(Dec 2026)_
 
+- **Storybook paintings** — pause at a chapter, swipe through just its
+  paintings and return to the same page or read the cited scene. Catch Up
+  keeps the paintings inside the selected range. _(Dec 2026)_
+
 - **Campaign storybook** — swipe through illustrated chapters on the homepage,
   Timeline and Catch Up. Eleven original emblems mark the chapters. Optional
   playback follows the chosen reading range and stops at its end. _(Dec 2026)_
+
+- **Illustrated profile histories** — character and NPC mentions pair a small
+  cover and chapter emblem with each recap’s date and scene links. A gold
+  thread lights up once as readers reach each chapter. _(Dec 2026)_
 
 - **Portraits around the campfire** — select a crest or Phantom’s paw on
   the party painting, swipe through portraits in seating order and open
@@ -92,6 +113,10 @@ issue stays open through final review; its older recommendations are historical.
   published route on the map, and open recaps and profiles with shared artwork.
   Three new landscapes, seven party crests, a passing dragon, scene dividers
   and small animations for theme, search and Ask complete this pass. _(Dec 2026)_
+
+- **Recap swipe cues** — the next painting peeks into both homepage rows on
+  phones. A gold marker follows each swipe and a counter shows which recaps
+  are in view, including pairs on wider screens. _(Dec 2026)_
 
 - **Swipeable recaps and journal artwork** — readers can swipe through every
   published recap on the homepage or use the Newer and Older buttons. The

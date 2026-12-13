@@ -1,8 +1,10 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { isMapLocationPublished } from './map-publication';
 import { getPlaceStudies, publishedStudies, type Study } from './place-studies';
+import { paintingId } from './painting-link';
 import { recapScenes } from './recap-scenes';
 import { isSessionPublished } from './session-publication';
+import { validateContent } from './validate-content';
 import { url } from '../utils/url';
 
 interface Painting extends Study {
@@ -18,6 +20,9 @@ export interface SessionPainting extends Painting {
 }
 
 async function collectPaintings() {
+  // The permanent pages and preview images enumerate their routes before
+  // Base renders. Report all broken references before resolving any artwork.
+  await validateContent();
   const [sessions, locations, characters, npcs, lore] = await Promise.all([
     getCollection('sessions', isSessionPublished),
     getCollection('locations', isMapLocationPublished),
@@ -54,7 +59,22 @@ async function collectPaintings() {
     ...studies,
     { id: 'covers', label: 'Recap covers', works: publishedStudies<Study>(covers, sessions) },
   ].filter(group => group.works.length);
-  return { groups, sessions, byScene };
+  // Only works which passed the gallery's publication gates get a page.
+  // A master used several times for the same passage needs only one URL.
+  const byId = new Map<string, { work: Study & { source: string; number: number }; group: string; original: string }>();
+  for (const { id: group, works } of groups) {
+    for (const work of works) {
+      const original = typeof work.image === 'string' ? url(work.image) : work.image.src;
+      const id = paintingId(original, work.location);
+      const previous = byId.get(id);
+      if (!/^[a-z0-9][a-z0-9_-]*$/.test(id) ||
+          (previous && (previous.original !== original || previous.work.source !== work.source))) {
+        throw new Error(`Expected a unique, URL-safe gallery painting ID for ${original} (got "${id}")`);
+      }
+      if (!previous) byId.set(id, { group, work, original });
+    }
+  }
+  return { groups, sessions, byScene, byId };
 }
 
 let buildPaintings: ReturnType<typeof collectPaintings> | undefined;

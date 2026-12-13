@@ -12,6 +12,7 @@ import { submaps } from '../../components/map/submaps/registry';
 import { readingMinutes } from '../../lib/reading-time';
 import SessionCover from '../../components/SessionCover.astro';
 import SessionPaintings from '../../components/SessionPaintings.astro';
+import FinalOffering from '../../components/FinalOffering.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -93,7 +94,7 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
   <DramatisPersonae session={session} />
   <div class={`session-layout${hasAside ? '' : ' no-aside'}`}>
     <div class="prose">
-      <Content />
+      {session.id === 'session-7' ? <FinalOffering recap><Content /></FinalOffering> : <Content />}
     </div>
     {
       hasAside && (
