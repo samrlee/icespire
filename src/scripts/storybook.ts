@@ -110,7 +110,7 @@ function setup(book: HTMLDialogElement) {
   track.addEventListener('scroll', () => {
     if (book.open && track.clientWidth) select(Math.round(track.scrollLeft / track.clientWidth));
   });
-  for (const event of ['pointerdown', 'wheel', 'focusin']) track.addEventListener(event, pause, { passive: true });
+  for (const event of ['pointerdown', 'wheel', 'focusin', 'click']) track.addEventListener(event, pause, { passive: true });
   previous.addEventListener('click', () => { pause(); move(current - 1); });
   next.addEventListener('click', () => { pause(); move(current + 1); });
   play.addEventListener('click', () => {

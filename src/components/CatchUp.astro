@@ -41,7 +41,7 @@ const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S
     </nav>
     <div class="reference-count">
       <span data-catchup-count role="status">{entries.length} published {entries.length === 1 ? 'recap' : 'recaps'} through Session {through?.number}.</span>
-      <Storybook sessions={sessions.filter(session => included.has(session.id))} />
+      <Storybook sessions={sessions.filter(session => included.has(session.id))} includeViewer />
       {entries.length > 1 && <a class="catchup-jump" href={'#session-' + through?.number}>Jump to Session {through?.number} ↓</a>}
     </div>
     <ol class="catchup-list">

@@ -112,6 +112,72 @@ test('phone swipes move one chapter in either direction and stop playback', asyn
   await expect(page).toHaveURL('/');
 });
 
+test('chapter paintings pause the chosen range, follow scene order and restore focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const originals: string[] = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/images/moments/')) originals.push(path);
+  });
+  await page.goto('/catch-up/session-9/?from=7');
+  await expect(page.locator('template[data-story-paintings="10"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open storybook' }).click();
+  const book = page.locator('#storybook');
+  const viewer = page.locator('#art-viewer');
+  await expect(book.locator('[data-paintings]')).toHaveCount(3);
+  await expectChapter(book, 7);
+  const opener = book.getByRole('link', { name: 'View 6 paintings' });
+  await book.getByRole('button', { name: 'Play storybook' }).click();
+  await expect(book.getByRole('button', { name: 'Pause storybook' })).toBeVisible();
+  expect(originals).toEqual([]);
+  await opener.click();
+  await expect(viewer.locator('.art-counter')).toHaveText('1 / 6');
+  await expect(viewer.locator('.art-caption')).toHaveText('The last locked chest');
+  await expect(viewer.locator('.art-credit')).toContainText('AI-generated');
+  await expect(viewer.locator('.art-scene')).toHaveAttribute('href', '/sessions/session-7/#scene-s5100d73fb7');
+  await expect.poll(() => originals.length).toBe(2);
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer.locator('.art-caption')).toHaveText('Thom’s burden');
+  await expect(viewer.locator('.art-scene')).toHaveAttribute('href', '/sessions/session-7/#scene-s9647e4181d');
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  await expect(opener).toBeFocused();
+  await expectChapter(book, 7);
+  await expect(book.getByRole('button', { name: 'Play storybook' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expectChapter(book, 8);
+  await book.getByRole('link', { name: 'View 1 painting' }).click();
+  await expect(viewer.locator('.art-track img')).toHaveCount(1);
+  await expect(viewer.locator('.art-counter')).toBeHidden();
+  const href = await viewer.locator('.art-scene').getAttribute('href');
+  expect(href).toContain('/sessions/session-8/#scene-');
+  await viewer.locator('.art-scene').click();
+  await expect(page).toHaveURL(href!);
+});
+
+test('a swipe inside a painting keeps the same chapter behind it', async ({ page, browserName, isMobile }) => {
+  test.skip(!isMobile || browserName !== 'chromium', 'Native touch injection requires mobile Chromium.');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open storybook' }).tap();
+  const book = page.locator('#storybook');
+  await expect(book.locator('[data-chapter="0"] [data-paintings]')).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  await expectChapter(book, 1);
+  const opener = book.locator('[data-chapter="1"]').getByRole('link', { name: 'View 2 paintings' });
+  await opener.tap();
+  const viewer = page.locator('#art-viewer');
+  await expect(viewer).toHaveCount(1);
+  await expect(viewer.locator('.art-counter')).toHaveText('1 / 2');
+  const box = (await viewer.locator('.art-track').boundingBox())!;
+  const y = box.y + box.height / 2;
+  const session = await page.context().newCDPSession(page);
+  await touchGesture(page, session, [{ from: { x: box.x + box.width - 32, y }, to: { x: box.x + 32, y } }]);
+  await expect(viewer.locator('.art-caption')).toHaveText('The inn at Phandalin');
+  await viewer.getByRole('button', { name: 'Close viewer' }).tap();
+  await expect(opener).toBeFocused();
+  await expectChapter(book, 1);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the storybook stays hidden and catch-up remains readable and navigable', async ({ page }) => {

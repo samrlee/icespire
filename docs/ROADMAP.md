@@ -71,6 +71,10 @@ issue stays open through final review; its older recommendations are historical.
   open a profile or follow an animated emblem to a faction. Added Zeleen’s
   portrait and previews of existing lore illustrations. _(Dec 2026)_
 
+- **Storybook paintings** — pause at a chapter, swipe through just its
+  paintings and return to the same page or read the cited scene. Catch Up
+  keeps the paintings inside the selected range. _(Dec 2026)_
+
 - **Campaign storybook** — swipe through illustrated chapters on the homepage,
   Timeline and Catch Up. Eleven original emblems mark the chapters. Optional
   playback follows the chosen reading range and stops at its end. _(Dec 2026)_

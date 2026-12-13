@@ -191,6 +191,16 @@ function setup(dialog: HTMLDialogElement) {
     const alternate = link.closest('figure')?.querySelector<HTMLAnchorElement>('.party-panorama-view');
     if (alternate) bind(alternate, link);
   });
+  // The storybook moves its original links into the dialog. Bind them in
+  // the template so each remains the focus target when the art closes.
+  const pages = document.querySelector<HTMLTemplateElement>('#story-pages')?.content;
+  for (const set of document.querySelectorAll<HTMLTemplateElement>('template[data-story-paintings]')) {
+    const trigger = pages?.querySelector<HTMLAnchorElement>(`[data-paintings="${set.dataset.storyPaintings}"]`);
+    const works = set.content.querySelectorAll<HTMLAnchorElement>('.painting-full');
+    if (!trigger || !works.length) continue;
+    sources.push(...works);
+    bind(trigger, works[0]);
+  }
   mapPanel?.addEventListener('click', event => {
     const trigger = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('.map-study-full');
     if (trigger) open(event, trigger, sources.find(link => link.dataset.place === trigger.dataset.place));
