@@ -1,3 +1,5 @@
+import { slidePicker } from './slide-picker';
+
 // Full-image links work without JS and still open normally in new tabs.
 const viewer = document.querySelector<HTMLDialogElement>('#art-viewer');
 if (viewer && typeof viewer.showModal === 'function') setup(viewer);
@@ -23,6 +25,7 @@ function setup(dialog: HTMLDialogElement) {
   const series = dialog.querySelector<HTMLElement>('.art-series')!;
   const panels = dialog.querySelector<HTMLElement>('.art-panels')!;
   const track = dialog.querySelector<HTMLElement>('.art-track')!;
+  const picker = slidePicker(track);
   const counter = dialog.querySelector<HTMLElement>('.art-counter')!;
   const crest = dialog.querySelector<HTMLElement>('.art-crest')!;
   const original = dialog.querySelector<HTMLAnchorElement>('.art-original')!;
@@ -93,7 +96,7 @@ function setup(dialog: HTMLDialogElement) {
         }
         const index = links.indexOf(target);
         button.value = String(index);
-        button.addEventListener('click', () => track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' }));
+        button.addEventListener('click', () => picker.pick(index));
         panels.append(button);
       });
     }
@@ -151,7 +154,7 @@ function setup(dialog: HTMLDialogElement) {
   function step(direction: number) {
     if (!links[current + direction]) return;
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    track.scrollTo({ left: (current + direction) * track.clientWidth, behavior });
+    picker.pick(current + direction, behavior);
   }
 
   function open(event: MouseEvent, trigger: HTMLAnchorElement, source: HTMLAnchorElement | undefined) {
@@ -231,6 +234,7 @@ function setup(dialog: HTMLDialogElement) {
     start = undefined;
   });
   dialog.addEventListener('close', () => {
+    picker.cancel();
     track.replaceChildren();
     opener?.focus({ preventScroll: true });
   });

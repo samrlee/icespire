@@ -51,9 +51,12 @@ test('a native swipe from the tower to the gatehouse changes the portrait and po
   const picks = viewer.getByRole('group', { name: 'Party positions' }).getByRole('button');
   await expect(picks).toHaveCount(8);
   await expect(picks.nth(2)).toHaveAttribute('aria-current', 'step');
+  // Tap as soon as the next portrait is visible, even if the browser is
+  // still snapping. The swipe must not undo the new selection.
   await picks.last().tap();
   await expect(viewer.locator('.art-caption')).toHaveText('Thom');
   await expect(picks.last()).toHaveAttribute('aria-current', 'step');
+  await expect(track.locator('img').last()).toBeInViewport({ ratio: .99 });
   await picks.first().tap();
   await expect(viewer.locator('.art-scene')).toHaveAttribute('href', scene);
   await viewer.getByRole('button', { name: 'Close viewer' }).tap();
