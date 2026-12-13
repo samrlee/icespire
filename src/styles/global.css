@@ -6323,26 +6323,51 @@ html.map-explorer-open { overflow: hidden; }
   background: var(--bg-surface);
 }
 .battle-start {
-  text-align: center;
-  padding: clamp(44px, 9vh, 100px) var(--space-4);
-  background-image: radial-gradient(ellipse, var(--bg-surface) 32%, transparent),
-    linear-gradient(var(--border-subtle) 1px, transparent 1px),
-    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
-  background-size: auto, 54px 54px, 54px 54px;
-  background-position: center;
+  padding: clamp(48px, 8vh, 86px) clamp(22px, 6vw, 100px);
+  color: var(--snow-100);
+  background: linear-gradient(90deg, #0d1114 0%, #0d1114e6 32%, #0d111433 78%),
+    url('/images/places/umbrage-hill.webp') center 46% / cover;
 }
-.battle-squad { display: flex; justify-content: center; margin: 0 0 var(--space-5); }
-.battle-map img { border: 1px solid var(--accent-gold); border-radius: 50%; object-fit: cover; object-position: 50% 24%; }
-.battle-squad img { width: 74px; height: 74px; box-shadow: 0 0 0 5px var(--bg-surface); }
+.battle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.battle-start h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.battle-row.battle-shortcuts { margin: 18px 0; color: var(--text-secondary); }
+#battle-return { margin-left: auto; }
+#battle-import-status:empty,
+#battle-start[data-populated] .battle-start,
+#battle-start:not([data-populated]) .battle-catalog { display: none; }
+.battle-catalog { padding-inline: 0; margin-bottom: 14px; }
+#battle-search {
+  margin-left: auto;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  font: inherit;
+  max-width: 100%;
+}
+#battle-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr)); gap: 18px; }
+#battle-shelf article { position: relative; }
+#battle-shelf button:first-child { text-align: left; width: 100%; height: 100%; padding: 0 0 14px; overflow: hidden; }
+#battle-shelf img { display: block; background: var(--slate-950); width: 100%; aspect-ratio: 1.65; object-fit: contain; }
+#battle-shelf :is(strong,span) { display: block; padding: 0 14px; overflow-wrap: anywhere; }
+#battle-shelf strong { font: 500 var(--text-base)/1.4 var(--font-display); margin: 14px 0 4px; }
+#battle-shelf span { color: var(--accent-gold-strong); font-size: var(--text-sm); }
+#battle-shelf button + button {
+  position: absolute; top: 6px; right: 6px; background: var(--slate-950); color: var(--snow-100);
+  min-height: 32px; min-width: 32px; padding: 0; font-size: 22px;
+}
+.battle-squad { display: flex; margin: 0 0 var(--space-5); }
+.battle-squad img, .battle-party img { border: 1px solid var(--accent-gold); border-radius: 50%; object-fit: cover; object-position: 50% 24%; }
+.battle-squad img { width: 58px; height: 58px; box-shadow: 0 0 0 5px var(--bg-surface); }
 .battle-squad img:nth-child(2) { margin: -14px -9px 0; z-index: 1; }
-.battle-start p { max-width: 50ch; margin: var(--space-3) auto var(--space-5); color: var(--text-secondary); }
-.battle-start .battle-primary { padding: 12px 24px; font-size: var(--text-md); }
-.battle-start .battle-file-note { margin-bottom: 0; color: var(--text-muted); font-size: var(--text-sm); }
+.battle-start p { max-width: 43ch; margin: var(--space-3) 0 var(--space-5); color: var(--frost-200); font-size: var(--text-md); }
+.battle-start button { padding: 12px 22px; font-size: var(--text-md); }
+.battle-start .battle-file-note { margin-bottom: 0; color: var(--frost-200); font-size: var(--text-sm); }
 .battle-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); color: var(--text-secondary); }
 .battle-notes strong { display: block; color: var(--text-primary); margin-bottom: 4px; }
 #battle-alert:empty, #battle-save:empty { display: none; }
 #battle-alert { color: var(--status-hostile); }
-#battle-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: var(--space-4); align-items: start; }
+#battle-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 255px; gap: var(--space-4); align-items: start; }
 .battle-bar { padding: var(--space-2); }
 .battle-surface { position: relative; background: #080b0e; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
 #battle-distance:not(:empty) {
@@ -6373,14 +6398,29 @@ html.map-explorer-open { overflow: hidden; }
 #battle-hint { min-height: 41px; align-content: center; }
 #battle-save { text-align: right; font-size: var(--text-sm); }
 #battle-selection { border-top: 1px solid var(--border-default); padding-inline: var(--space-3); }
-.battle-map aside { display: grid; gap: var(--space-3); padding: var(--space-3); }
+.battle-map aside { display: grid; gap: var(--space-2); padding: var(--space-3); }
 .battle-map aside h2 { font-size: var(--text-md); }
-.battle-party { display: grid; gap: 4px; }
-.battle-party button { display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 8px; }
-.battle-party button[data-placed]::after { content: '✓'; color: var(--accent-gold); margin-left: auto; }
+.battle-party { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.battle-party button { position: relative; display: flex; align-items: center; gap: 6px; text-align: left; padding: 4px; font-size: var(--text-sm); }
+.battle-party button[data-placed]::after { content: '✓'; position: absolute; color: var(--text-on-gold); left: 0; bottom: 0; background: var(--accent-gold); border-radius: 50%; padding-inline: 2px; font-size: 12px; }
 #battle-enemy { color: var(--status-hostile); border-color: currentColor; }
 #battle-size { display: block; width: 100%; }
 .battle-map input { accent-color: var(--accent-gold); }
+.battle-map aside p { margin: -4px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.battle-map aside summary { color: var(--text-secondary); cursor: pointer; }
+#battle-actions button { white-space: nowrap; }
+#battle-toolbar button { display: inline-flex; justify-content: center; align-items: center; padding-inline: 10px; gap: 6px; }
+#battle-toolbar svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+#battle-workspace[data-preview] { grid-template-columns: 1fr; }
+#battle-workspace[data-preview] :is(aside, #battle-toolbar) { display: none; }
+#battle-workspace[data-preview] #battle-board { cursor: default; max-height: 75vh; }
+#battle-monitor { padding: 0; background: #080b0e; color: #dfba76; font-size: var(--text-sm); }
+#battle-monitor canvas { display: block; width: 100%; height: 112px; object-fit: contain; }
+#battle-monitor span { display: block; padding-block: 6px; color: var(--gold-400); background: var(--slate-900); }
+#battle-wait { position: absolute; text-align: center; color: var(--gold-400); font: 500 var(--text-lg)/1.5 var(--font-display); }
+.battle-hostiles { display: grid; gap: 6px; margin-block: 4px; border-block: 1px solid var(--border-default); padding-block: 10px; }
+.battle-map .page-title { font-size: clamp(24px,2.2vw,34px); overflow-wrap: anywhere; }
+#battle-feedback { color: var(--text-secondary); padding-inline: 0; font-size: var(--text-sm); }
 @media (min-width: 841px) {
   #battle-board { max-height: max(320px, 100svh - 300px); }
 }
@@ -6388,5 +6428,10 @@ html.map-explorer-open { overflow: hidden; }
   #battle-workspace, .battle-notes { grid-template-columns: 1fr; gap: var(--space-2); }
   .battle-party { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
   .battle-map button { padding-inline: 9px; }
+  .battle-start { background-image: linear-gradient(90deg, #0d1114ee, #0d111488), url('/images/places/umbrage-hill.webp'); }
+  #battle-search { margin-left: 0; }
+  #battle-monitor { display: none; }
+  #battle-toolbar button { padding-inline: 6px; }
+  #battle-toolbar svg { display: none; }
   .battle-notes p { margin-bottom: 0; }
 }

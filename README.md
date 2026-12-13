@@ -450,16 +450,29 @@ The design is implemented from the **Icespire Peak Campaign Design System**
 
 ## Battle map for the DM
 
-Go to **Tools → Battle map** on a laptop with JavaScript enabled. Choose or
-paste a JPEG, PNG or WebP you have permission to use. Prefer the official
-player version because any printed DM labels inside a reveal will show too.
-The limit is 32 MiB, 16 million pixels and 8,192 pixels per side.
+Go to **Tools → Battle map** on the DM laptop. **Try a practice board**
+opens a temporary encounter with a revealed area, portraits and enemies.
 
-1. Use an extended display for a TV. Choose **Open player view**, allow
-   the pop-up and move that window to the TV, or share just that window
-   on a call. Keep the controls on the laptop. A new image starts covered.
+- **Import maps** saves a batch of JPEG, PNG or WebP files, or a ZIP containing
+  them, to this browser. To prepare the campaign pack locally, zip the contents
+  of `offical-assets/Maps/` and keep that ZIP outside the website. Import it once,
+  then select the current map by thumbnail. The library is private to that browser
+  profile and site. Other people using the same profile can see the maps.
+- **Open one image** or paste to play without keeping a local copy of the art.
+  Prefer the official player edition. Printed DM labels inside a reveal will
+  show too. Files are limited to 32 MiB, 16 million pixels and 8,192 pixels
+  per side. A ZIP can include up to 100 images and 96 MiB total.
+- **Player preview** checks the party’s view on the laptop. **Back to DM**
+  returns to editing. The small player preview also updates while you play.
+
+1. Choose **Open player view**. Allow the new tab and cast just that tab
+   from the browser, or drag it into its own window on an extended TV display.
+   Double-click the player map for full screen. Return to the DM tab on
+   the laptop. Leave both open. Sharing the desktop or mirroring the laptop
+   would show the DM controls. A separate device cannot join by pasting the
+   URL. A fresh map waits for the first reveal.
 2. Choose **Set scale** and check the distance printed on the sheet.
-   The 2888 × 1838 local scans offer **Use 66 × 42 grid**. For another
+   New 2888 × 1838 images default to a 66 × 42 grid of five-foot squares. For another
    square grid, enter the feet per square and drag from a grid intersection
    across the chosen number of squares in a single row or column. Calibrating
    over several squares reduces rounding error. For a printed **Scale bar**,
@@ -479,11 +492,11 @@ The limit is 32 MiB, 16 million pixels and 8,192 pixels per side.
    Changing images with the player window open switches on **Blackout**.
    Check the scene before choosing **End blackout**.
 
-Reopen the exact same file in the same browser profile on the same site
-to resume. Local storage holds scale, fog rectangles, token positions, size and
+Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, fog rectangles, token positions, size and
 visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
-image changes its key. Clearing site data loses progress. Keep the file
-yourself. The tool does not upload or save a copy of it.
+image changes its key. Imported originals and thumbnails live in IndexedDB.
+Removing an image retains progress for reimport. Clearing site data loses
+the local library and progress. Keep your own files. Nothing is uploaded.
 
 The public chronicle map and discovery rules stay separate. Never bundle
 the module scans with the site. The player window receives a canvas painted

@@ -1,10 +1,15 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 
-// Synthetic artwork only. Keep the filename constant to test save isolation.
+// Synthetic artwork only.
+async function mapFile(name: string, background: string, width = 600, height = 400) {
+  const buffer = await sharp({ create: { width, height, channels: 3, background } }).png().toBuffer();
+  return { name, mimeType: 'image/png', buffer };
+}
+
+// Keep the filename constant to test save isolation.
 async function openMap(page: Page, background = '#ddffee') {
-  const buffer = await sharp({ create: { width: 600, height: 400, channels: 3, background } }).png().toBuffer();
-  await page.locator('#battle-file').setInputFiles({ name: 'map.png', mimeType: 'image/png', buffer });
+  await page.locator('#battle-file').setInputFiles(await mapFile('map.png', background));
   await expect(page.locator('#battle-board')).toBeVisible();
 }
 
@@ -26,10 +31,44 @@ async function openPlayerView(page: Page) {
   const screen = player.locator('canvas');
   await expect(screen).toBeVisible();
   await page.bringToFront();
-  // Read the projected pixels, independent of CSS scaling and device pixel ratio.
+  return readPixels(screen);
+}
+
+// Read the projected pixels, independent of CSS scaling and device pixel ratio.
+function readPixels(screen: Locator) {
   return (x: number) => screen.evaluate((canvas: HTMLCanvasElement, x) =>
     Array.from(canvas.getContext('2d')!.getImageData(canvas.width * x, canvas.height / 2, 1, 1).data), x);
 }
+
+test('the library persists imported maps and player preview conceals unrevealed rooms', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM prepares maps on a laptop.');
+  await page.goto('/battle-map/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const shelf = page.locator('#battle-shelf');
+  const board = page.locator('#battle-board');
+  await page.locator('#battle-import').setInputFiles([
+    await mapFile('hall.png', '#ddffee'), await mapFile('cellar.png', '#ffffcc', 2888, 1838),
+  ]);
+  await expect(shelf).toContainText(/hall/i);
+  await expect(shelf).toContainText(/cellar/i);
+  await page.reload();
+  await shelf.getByRole('button', { name: /cellar/i }).click();
+  await expect(page.locator('#battle-scale-note')).toContainText('1 square = 5 ft');
+  await button('Map library').click();
+  await shelf.getByRole('button', { name: /hall/i }).click();
+  await expect(board).toBeVisible();
+  const pixel = readPixels(board);
+  await button('Player preview').click();
+  await expect(button('Reveal')).toBeHidden();
+  const fog = await pixel(0.3);
+  expect(Math.max(...fog.slice(0, 3))).toBeLessThan(50);
+  await button('Back to DM').click();
+  await button('Reveal').click();
+  await drag(page, 0.1, 0.6, 0.25, 0.75);
+  await button('Player preview').click();
+  await expect.poll(() => pixel(0.3)).toEqual([221, 255, 238, 255]);
+  expect(await pixel(0.8)).toEqual(fog);
+});
 
 test('place a party member and toggle visibility by touch or mouse', async ({ page, isMobile }) => {
   await page.goto('/battle-map/');

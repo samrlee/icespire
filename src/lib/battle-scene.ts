@@ -64,7 +64,8 @@ export function drawBoard(
 ) {
   const ctx = canvas.getContext('2d', { alpha: false })!;
   ctx.save();
-  ctx.scale(camera.zoom, camera.zoom);
+  const factor = camera.zoom * canvas.width / rooms.width;
+  ctx.scale(factor, factor);
   ctx.translate(-camera.x, -camera.y);
   ctx.drawImage(rooms, 0, 0);
   if (dm) {

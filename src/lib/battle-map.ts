@@ -1,3 +1,6 @@
+import { decodeMap, displayName, mapKey } from './battle-library';
+import { setupPicker } from './battle-picker';
+import { url } from '../utils/url';
 import { distance, drawBoard, paintRooms, rectangle, snap, visible,
   type Fog, type Line, type Point, type Scene, type Token } from './battle-scene';
 
@@ -32,52 +35,99 @@ let screen: HTMLCanvasElement | undefined;
 let legend: HTMLElement | undefined;
 let blackout = false;
 
-function render() {
-  drawBoard(board, rooms, scene, camera, portraits, { image, selected, box, line });
-  element('distance').textContent = line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
-  if (!screen || !player || player.closed) return;
-  if (blackout) {
-    const ctx = screen.getContext('2d', { alpha: false })!;
-    ctx.fillStyle = '#080b0e';
-    ctx.fillRect(0, 0, screen.width, screen.height);
-  } else {
-    drawBoard(screen, rooms, scene, camera, portraits);
+const monitor = document.querySelector<HTMLCanvasElement>('#battle-monitor canvas')!;
+let preview = false;
+let mapTitle = '';
+let practice = false;
+
+function playerFrame(target: HTMLCanvasElement) {
+  if (!blackout) {
+    drawBoard(target, rooms, scene, camera, portraits);
+    return;
   }
+  const ctx = target.getContext('2d', { alpha: false })!;
+  ctx.fillStyle = '#080b0e';
+  ctx.fillRect(0, 0, target.width, target.height);
 }
 
-// The second window has no site shell, file picker or DM controls. It only
-// receives a painted canvas, even when sharing the whole window on a call.
+function render() {
+  if (preview) playerFrame(board);
+  else drawBoard(board, rooms, scene, camera, portraits, { image, selected, box, line });
+  element('distance').textContent = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
+  playerFrame(monitor);
+  if (screen && player && !player.closed) playerFrame(screen);
+}
+
+// Open a regular tab so the DM can cast it by itself, or move it to a TV.
+// A reload reconnects to this presenting window. The display gets no library,
+// map source, file name, hidden tokens, ruler or fog editing controls.
+window.addEventListener('message', event => {
+  if (!player || event.source !== player || event.origin !== location.origin ||
+      event.data !== 'icespire:display-ready') return;
+  screen = player.document.querySelector('canvas')!;
+  screen.width = board.width;
+  screen.height = board.height;
+  legend = player.document.getElementById('legend')!;
+  refresh();
+  screen.hidden = false;
+});
 element('project').onclick = () => {
   element('alert').textContent = '';
-  // A reloaded about:blank window leaves the old canvas attached to a
-  // discarded document. Reopen the view instead of focusing a blank screen.
-  if (!player || player.closed || screen?.ownerDocument.defaultView !== player) {
-    player = window.open('', '_blank', 'popup,width=1100,height=740');
+  if (!player || player.closed) {
+    player = window.open(url('/battle-map/display/'), '_blank');
     if (!player) {
       element('alert').textContent = 'Allow pop-ups for this site, then open player view again.';
       return;
     }
-    player.opener = null;
-    const doc = player.document;
-    doc.title = 'Battle map · Player view';
-    doc.body.style.cssText = 'margin:0;background:#080b0e;overflow:hidden;display:grid;height:100vh;grid-template-rows:minmax(0,1fr) auto';
-    screen = doc.createElement('canvas');
-    screen.width = board.width;
-    screen.height = board.height;
-    screen.style.cssText = 'display:block;width:100vw;height:100%;min-height:0;object-fit:contain';
-    legend = doc.createElement('div');
-    legend.style.cssText = 'color:#ffda89;text-align:center;font:18px/1.7 sans-serif';
-    doc.body.append(screen, legend);
-    refresh();
+    element('live').textContent = 'Connecting player tab…';
   }
   player.focus();
 };
+window.setInterval(() => {
+  if (player?.closed) {
+    player = null;
+    screen = legend = undefined;
+    blackout = false;
+    refresh();
+  }
+}, 1000);
+window.addEventListener('pagehide', () => {
+  if (screen) screen.width = 1;
+  player?.close();
+});
 
-window.addEventListener('pagehide', () => player?.close());
+function togglePreview() {
+  preview = !preview;
+  drag = undefined;
+  choose('move');
+}
+element('preview').onclick = element('monitor').onclick = togglePreview;
 element('blackout').onclick = () => {
   blackout = !blackout;
   refresh();
 };
+
+function updatePresentation(gridNote: string) {
+  const noRooms = !scene.fog.some(r => r.reveal);
+  const message = blackout ? 'Paused' : noRooms ? 'Waiting for the first reveal' : '';
+  if (legend) {
+    legend.textContent = blackout ? '' : gridNote;
+    legend.ownerDocument.getElementById('waiting')!.textContent = message;
+  }
+  element('wait').hidden = !preview || !message;
+  element('wait').textContent = message;
+  element('monitor-note').textContent = blackout ? 'Paused' : noRooms ? 'Party sees fog' : 'Player preview';
+  element('workspace').toggleAttribute('data-preview', preview);
+  element('role').textContent = preview ? 'Player preview' : 'Dungeon master';
+  element('title').textContent = preview ? 'Party view' : mapTitle;
+  board.setAttribute('aria-label', preview ? 'Player map' : 'Dungeon master map');
+  element('preview').textContent = preview ? 'Back to DM' : 'Player preview';
+  element('library').hidden = element('save').hidden = preview;
+  element('project').textContent = screen ? 'Focus player tab' : 'Open player view';
+  element('live').textContent = screen
+    ? (blackout ? 'Paused · End blackout to resume the TV.' : 'Live · Cast the player tab only, or move it to your TV.')
+    : 'For a TV, open player view and cast that tab or move it to an extended display.';
+}
 
 function name(id: string) {
   return party.get(id)?.textContent?.trim() || 'Enemy';
@@ -92,7 +142,7 @@ function refresh() {
   const gridNote = scale?.kind === 'grid' ? '1 square = ' + scale.length + ' ft' : '';
   element('scale-note').textContent = gridNote || (scale?.kind === 'bar'
     ? 'Straight line · ' + scale.units : 'Set scale to measure moves');
-  if (legend) legend.textContent = blackout ? '' : gridNote;
+  updatePresentation(gridNote);
   for (const button of tools) button.setAttribute('aria-pressed', String(button.dataset.tool === mode));
   for (const [id, button] of party) {
     button.toggleAttribute('data-placed', scene.tokens.some(t => t.party === id));
@@ -120,7 +170,9 @@ function refresh() {
     mode === 'measure' ? 'Drag to measure a single move. Only you see the ruler.' :
     mode === 'scale' ? 'Release to save the scale for this file. Escape cancels.' :
       'Drag a rectangle to ' + mode + ' an area. Release to apply, or press Esc to cancel.';
-  element('hint').textContent = (blackout ? 'Player screen dark. ' : '') + hint;
+  element('hint').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
+    blackout ? 'The TV is paused. Choose End blackout when you’re ready to share.' :
+    mode === 'move' && !scene.fog.length ? 'The party sees fog. Choose Reveal and drag across the starting room.' : hint;
   render();
 }
 
@@ -142,61 +194,107 @@ function save() {
 }
 
 function freshScene(): Scene {
-  return { fog: [], tokens: [], nextEnemy: 1, size: Math.max(8, Math.round(board.width / 60)) };
+  // The full-size encounter sheets have 66 columns and 42 rows. The DM
+  // can recalibrate a different image that happens to share these dimensions.
+  const columns = practice ? 20 : board.width === 2888 && board.height === 1838 ? 66 : 0;
+  const scene: Scene = { fog: [], tokens: [], nextEnemy: 1, size: Math.max(8, Math.round(board.width / 60)) };
+  if (columns) {
+    const pixels = board.width / columns;
+    scene.scale = { kind: 'grid', pixels, origin: { x: 0, y: 0 }, length: 5, snap: true };
+    scene.size = Math.round(pixels * 0.93);
+  }
+  return scene;
+}
+
+function showLibrary(show: boolean) {
+  element('start').hidden = element('notes').hidden = !show;
+  element('workspace').hidden = element('actions').hidden = element('feedback').hidden = show;
+  element('alert').textContent = '';
+  if (show) {
+    element('return').hidden = false;
+    element('title').textContent = 'Battle map';
+    void reloadLibrary();
+  } else refresh();
 }
 
 let loading = 0;
-async function openMap(source: File) {
+async function openMap(source: File, title?: string, demo = false) {
   const request = ++loading;
   element('alert').textContent = '';
   let next: ImageBitmap;
   try {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(source.type) || source.size > 32 * 1024 ** 2) throw Error();
-    next = await createImageBitmap(source);
-    if (next.width * next.height > 16_000_000 || Math.max(next.width, next.height) > 8192) {
-      next.close();
-      throw Error();
-    }
+    next = await decodeMap(source);
   } catch {
     if (request === loading) element('alert').textContent =
       'Choose a readable JPEG, PNG or WebP up to 32 MB, 16 megapixels and 8,192 pixels per side.';
     return;
   }
-  // Match by bytes, never by a reused filename that could reveal a new map.
   let key, restored: Scene | undefined;
-  try {
-    const hash = await crypto.subtle.digest('SHA-256', await source.arrayBuffer());
-    key = 'battle-map:v1:' + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
-    const data = localStorage.getItem(key);
-    if (data) restored = JSON.parse(data);
-  } catch {
-    key = undefined;
+  if (!demo) {
+    try {
+      key = await mapKey(source);
+      const data = localStorage.getItem(key);
+      if (data) restored = JSON.parse(data);
+    } catch { key = undefined; }
   }
   if (request !== loading) { next.close(); return; }
   drag = undefined;
+  preview = false;
+  practice = demo;
+  mapTitle = title || displayName(source.name);
   image?.close();
   image = next;
   board.width = rooms.width = image.width;
   board.height = rooms.height = image.height;
-  if (screen && player && !player.closed) {
+  const ratio = Math.min(360 / board.width, 220 / board.height);
+  monitor.width = Math.max(1, Math.round(board.width * ratio));
+  monitor.height = Math.max(1, Math.round(board.height * ratio));
+  blackout = !!player && !player.closed;
+  if (screen && blackout) {
     screen.width = image.width;
     screen.height = image.height;
-    blackout = true;
   }
   saveKey = key;
   scene = restored ?? freshScene();
-  element('save').textContent = !key ? 'Browser storage unavailable. Changes will be lost when you leave.' :
-    restored ? 'Restored fog and tokens from this browser' : 'New map · Fully covered';
+  if (demo) {
+    scene.fog.push({ x: 240, y: 180, width: 660, height: 360, reveal: true });
+    [...party.keys()].slice(0, 3).forEach((id, index) => {
+      scene.tokens.push({ party: id, hidden: false, x: 390 + index * 60, y: 330 + index % 2 * 60 });
+    });
+    scene.tokens.push({ enemy: 1, hidden: false, x: 750, y: 330 }, { enemy: 2, hidden: false, x: 990, y: 330 });
+    scene.nextEnemy = 3;
+  }
+  element('save').textContent = demo ? 'Practice only · Changes are temporary' :
+    !key ? 'Browser storage unavailable. Changes will be lost when you leave.' :
+    restored ? 'Restored from this browser' : 'New map · Fully covered';
   size.min = String(Math.max(4, Math.round(image.width / 160)));
   size.max = String(Math.max(24, Math.round(image.width / 10)));
   undo.length = 0;
   Object.assign(camera, { x: 0, y: 0, zoom: 1 });
   paintRooms(rooms, image, scene.fog);
-  element('start').hidden = true;
-  element('workspace').hidden = element('actions').hidden = false;
+  showLibrary(false);
   choose('move');
+  window.scrollTo(0, 0);
 }
 
+const reloadLibrary = setupPicker(openMap);
+element('library').onclick = () => showLibrary(true);
+element('return').onclick = () => showLibrary(false);
+element('demo').onclick = () => {
+  const grid = document.createElement('canvas');
+  grid.width = 1200;
+  grid.height = 720;
+  const ctx = grid.getContext('2d')!;
+  ctx.fillStyle = '#536573';
+  ctx.fillRect(0, 0, 1200, 720);
+  ctx.strokeStyle = '#aebac5';
+  for (let x = 0; x < 1200; x += 60) {
+    for (let y = 0; y < 720; y += 60) ctx.strokeRect(x, y, 60, 60);
+  }
+  grid.toBlob(blob => {
+    if (blob) void openMap(new File([blob], 'practice.png', { type: 'image/png' }), 'Practice board', true);
+  });
+};
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-open-map]')) {
   button.onclick = () => file.click();
 }
@@ -341,7 +439,7 @@ function destination(point: Point) {
   return { x: clamp(x, board.width - 1), y: clamp(y, board.height - 1) };
 }
 board.onpointerdown = event => {
-  if (event.button !== 0 || drag) return;
+  if (preview || event.button !== 0 || drag) return;
   line = undefined;
   const start = point(event);
   board.setPointerCapture(event.pointerId);
@@ -421,8 +519,14 @@ function cancelDrag() {
 }
 board.onlostpointercapture = () => { if (drag) cancelDrag(); };
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && image && !document.querySelector('dialog[open]')) {
+  if (!image || element('workspace').hidden || document.querySelector('dialog[open]')) return;
+  if (event.key === 'Escape' && preview) return togglePreview();
+  if (event.key === 'Escape') {
     cancelDrag();
     choose('move');
+  } else if (!preview && !drag && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z'
+      && !(event.target instanceof HTMLInputElement)) {
+    event.preventDefault();
+    element('undo').click();
   }
 });

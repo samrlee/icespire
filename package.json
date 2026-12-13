@@ -20,6 +20,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
     "astro": "^7.1.0",
+    "fflate": "^0.8.4",
     "satori": "^0.12.2",
     "sharp": "^0.35.5"
   },

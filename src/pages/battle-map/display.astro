@@ -1,0 +1,61 @@
+---
+import '../../styles/fonts.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Player view · Icespire</title>
+  </head>
+  <body>
+    <canvas hidden aria-label="Live player map"></canvas>
+    <div id="legend"></div>
+    <p id="waiting">Open player view from the DM’s battle map on this computer.</p>
+    <button id="fullscreen" hidden>Full screen</button>
+    <script>
+      const fullscreen = document.querySelector<HTMLButtonElement>('#fullscreen')!;
+      const waiting = document.querySelector<HTMLElement>('#waiting')!;
+      const canvas = document.querySelector('canvas')!;
+      function toggleScreen() {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void document.documentElement.requestFullscreen();
+      }
+      if (document.fullscreenEnabled) {
+        fullscreen.hidden = false;
+        fullscreen.onclick = canvas.ondblclick = toggleScreen;
+        document.onfullscreenchange = () => {
+          fullscreen.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+        };
+        let timer: number;
+        window.onpointermove = () => {
+          fullscreen.classList.add('awake');
+          clearTimeout(timer);
+          timer = window.setTimeout(() => fullscreen.classList.remove('awake'), 1800);
+        };
+      }
+      if (window.opener) {
+        waiting.textContent = 'Waiting for the DM…';
+        window.opener.postMessage('icespire:display-ready', location.origin);
+        // A reload of the control page must not leave a stale scene on the TV.
+        window.setInterval(() => {
+          if (window.opener?.closed) {
+            canvas.width = 1;
+            document.querySelector('#legend')!.textContent = '';
+            waiting.textContent = 'Presentation ended';
+          }
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>
+<style>
+  body { margin: 0; background: #080b0e; overflow: hidden; display: grid; height: 100dvh; grid-template-rows: minmax(0,1fr) auto; color: #dfba76; text-align: center; }
+  canvas[hidden] { display: none; }
+  canvas { display: block; width: 100vw; height: 100%; min-height: 0; object-fit: contain; }
+  #legend { font: 500 20px/1.6 'Crimson Pro', serif; }
+  p { position: fixed; inset: 45% 10% auto; margin: 0; font: 500 clamp(20px,3vw,42px)/1.4 Cinzel, serif; pointer-events: none; }
+  button { position: fixed; right: 16px; top: 16px; padding: 10px 16px; background: #141a20; border: 1px solid #dfba76; color: inherit; cursor: pointer; opacity: 0; }
+  button.awake, button:focus-visible, button:hover { opacity: 1; }
+</style>
