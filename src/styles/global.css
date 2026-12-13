@@ -3072,14 +3072,158 @@ body {
   border-color: color-mix(in srgb, var(--status-deceased) 20%, transparent);
 }
 
-/* ---------- NpcEntry ---------- */
+/* ---------- Character and NPC recap histories ---------- */
 
-.recap-mentions { max-width: 75ch; margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--border-subtle); }
-.recap-mentions h2 { font-family: var(--font-display); font-size: var(--text-xl); margin: 0 0 var(--space-4); }
+.recap-mentions {
+  --medallion: 48px;
+  --preview: 192px;
+  --gutter: var(--space-5);
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+.recap-mentions h2 {
+  font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-display);
+  margin: 0 0 var(--space-5);
+}
 .recap-mentions ul { list-style: none; margin: 0; padding: 0; }
-.recap-mentions li { margin-bottom: var(--space-4); }
-.recap-mentions a { display: inline-block; padding: var(--space-2) 0; }
-.recap-mention-date { display: block; color: var(--text-muted); font-size: var(--text-sm); }
+.mention {
+  position: relative;
+  padding: 0 0 var(--space-6) calc(var(--medallion) + var(--gutter));
+  overflow-wrap: anywhere;
+}
+.mention:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: var(--medallion);
+  bottom: 0;
+  left: calc(var(--medallion) / 2);
+  width: 1px;
+  background: linear-gradient(var(--accent-gold-muted), var(--border-strong) 50%, var(--accent-gold-muted));
+}
+.mention-mark {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--medallion);
+  height: var(--medallion);
+  border-radius: 50%;
+  color: var(--accent-gold);
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-gold-muted);
+  outline: 1px solid var(--border-strong);
+  outline-offset: -4px;
+}
+.mention-mark svg { width: 72%; height: auto; }
+.mention-mark::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.mention-link { display: block; text-decoration: none; }
+.mention-cover {
+  display: block;
+  width: var(--preview);
+  height: auto;
+  max-height: calc(var(--preview) * 9 / 16);
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  outline: 1px solid var(--accent-gold-muted);
+  outline-offset: -1px;
+}
+.mention-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  line-height: var(--leading-snug);
+}
+.mention-session {
+  font: var(--text-xs) var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--accent-gold-strong);
+}
+.recap-mention-date { font-size: var(--text-sm); color: var(--text-muted); }
+.mention-title {
+  flex-basis: 100%;
+  font: var(--weight-semibold) var(--text-xl)/var(--leading-tight) var(--font-body);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+.mention-link:is(:hover, :focus-visible) .mention-title { color: var(--link-hover); text-decoration: underline; }
+.mention-link:is(:hover, :focus-visible) .mention-cover { outline: 2px solid var(--link-hover); outline-offset: -2px; }
+.mention .recap-scenes { margin: var(--space-1) 0 0; gap: 0 var(--space-4); }
+.mention .recap-scenes a {
+  gap: var(--space-2);
+  font-size: var(--text-base);
+  line-height: var(--leading-snug);
+}
+.mention .recap-scenes a::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--accent-gold-muted);
+  transform: rotate(45deg);
+}
+@media screen and (min-width: 831px) {
+  .mention.illustrated {
+    min-height: calc(var(--preview) * 9 / 16 + var(--space-6));
+    padding-left: calc(var(--medallion) + var(--preview) + 2 * var(--gutter));
+  }
+  .mention-cover { position: absolute; left: calc(var(--medallion) + var(--gutter)); top: 0; }
+}
+@media (max-width: 830px) {
+  .recap-mentions { --medallion: 36px; --preview: min(26vw, 160px); --gutter: var(--space-3); }
+  .recap-mentions h2 { font-size: var(--text-lg); }
+  .mention { padding-bottom: var(--space-5); }
+  .mention-link { display: flex; gap: var(--space-3); align-items: center; }
+  .mention-title { font-size: clamp(var(--text-md), 3.5vw, var(--text-lg)); }
+  .mention .recap-scenes a { font-size: var(--text-sm); }
+}
+@media (max-width: 380px) {
+  .mention.illustrated .mention-link {
+    display: grid;
+    grid-template-columns: var(--preview) 1fr;
+    gap: 0 var(--space-3);
+  }
+  .mention.illustrated .mention-heading { display: contents; }
+  .mention-cover { grid-row: span 2; }
+  .mention-title { grid-column: 1 / -1; margin-top: var(--space-2); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mention:not(:last-child):has(.traced)::before {
+    animation: trace-thread 1.2s ease-out;
+  }
+  .mention-mark.traced::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    animation: mention-light 1s ease-out;
+  }
+  @keyframes mention-light {
+    35% { box-shadow: 0 0 0 1px var(--accent-gold-strong), 0 0 18px var(--accent-gold-muted); }
+    100% { box-shadow: 0 0 0 1px transparent, 0 0 20px transparent; }
+  }
+  @keyframes trace-thread {
+    from { transform: scaleY(0); transform-origin: top; }
+    65% { transform: scaleY(1); transform-origin: top; box-shadow: 0 0 3px var(--accent-gold-muted); }
+  }
+}
+@media print {
+  .mention-mark, .mention-cover, .mention:not(:last-child)::before { display: none; }
+  .mention { padding-left: 0; break-inside: avoid; }
+}
+
+/* ---------- NpcEntry ---------- */
 
 .npc-list {
   display: grid;

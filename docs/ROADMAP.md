@@ -75,6 +75,10 @@ issue stays open through final review; its older recommendations are historical.
   Timeline and Catch Up. Eleven original emblems mark the chapters. Optional
   playback follows the chosen reading range and stops at its end. _(Dec 2026)_
 
+- **Illustrated profile histories** — character and NPC mentions pair a small
+  cover and chapter emblem with each recap’s date and scene links. A gold
+  thread lights up once as readers reach each chapter. _(Dec 2026)_
+
 - **Portraits around the campfire** — select a crest or Phantom’s paw on
   the party painting, swipe through portraits in seating order and open
   a profile. Each crest has its own brief animation. _(Dec 2026)_
