@@ -49,6 +49,10 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Portraits around the campfire** — select a crest or Phantom’s paw on
+  the party painting, swipe through portraits in seating order and open
+  a profile. Each crest has its own brief animation. _(Dec 2026)_
+
 - **Illustrated recap journeys** — swipe through the places in travel order
   and follow the highlighted stop on a small route map. Neighboring recaps
   show cover previews and share the painting during navigation. _(Dec 2026)_

@@ -28,6 +28,14 @@ const portraitCss = portrait && variant === 'page'
 
 <article class:list={['card', 'character-card', { page: variant === 'page' }]}>
   <div class="portrait" style={portraitCss}>
+    {portrait && variant === 'page' && (
+      <a class="profile-portrait-full" href={portrait} data-name={name} aria-label={`View full portrait of ${name}`}>
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <rect width="32" height="32" rx="4" fill="#11171d" fill-opacity=".85" />
+          <path d="M8 14V8h6m4 0h6v6m0 4v6h-6m-4 0H8v-6" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </a>
+    )}
     {portrait && variant === 'roster' ? (
       <Portrait src={portrait} alt={`Portrait of ${name}`} width={300} height={400}
         sizes="(max-width: 520px) calc(100vw - 64px), 300px" />
@@ -52,3 +60,19 @@ const portraitCss = portrait && variant === 'page'
     }
   </div>
 </article>
+
+<style is:global>
+  .profile-portrait-full {
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    align-items: end;
+    justify-content: end;
+    padding: var(--space-2);
+    color: var(--snow-100);
+    border-radius: inherit;
+    cursor: zoom-in;
+  }
+  .profile-portrait-full:is(:hover, :focus-visible) { color: var(--gold-400); }
+  .profile-portrait-full:focus-visible { outline: 2px solid var(--accent-gold); }
+</style>

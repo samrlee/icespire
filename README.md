@@ -574,11 +574,16 @@ the roster and illustrated lore pages. Full-image links work without JavaScript.
 
 ## Party artwork
 
-The Party Roster (`/characters/`) includes a static camp panorama above its
-seven character cards. The small gold crests on cards and profiles illustrate
-details from each character’s story. Its caption identifies an imagined campaign
-ensemble. The complete composition stays visible on phones, and native
-full-illustration links provide a closer view.
+On the Party Roster (`/characters/`), select a gold crest in the imagined
+camp scene to open a portrait. Phantom has a paw print. Swipe through the
+portraits in seating order or use the arrows, then choose **View profile**.
+On a character’s page, open their portrait to see it alongside their
+illustrated scenes. The links open the original images without JavaScript.
+
+**Show crests** switches the markers on and off. The painting stays still
+and retains its complete composition on phones. The individual emblems
+animate once on keyboard focus, hover or profile entry. Reduced motion
+keeps the emblems and the campfire divider still.
 
 `PartyPanorama.astro` imports `src/assets/party/camp-panorama.webp` through
 `astro:assets`; `Image` supplies hashed responsive WebPs capped at the 1774px

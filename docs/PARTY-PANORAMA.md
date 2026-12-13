@@ -76,8 +76,17 @@ repair, source filenames, export settings and checksum are recorded in
 `PartyPanorama.astro` imports the master through `astro:assets`. Astro's `Image`
 produces hashed WebP variants at 640, 960, 1440 and 1774px, capped at source
 width, with intrinsic dimensions and responsive `sizes`. The banner loads
-eagerly. Its image and “View full illustration” link open the original hashed
-master for native browser zoom; no custom viewer or JavaScript is required.
+eagerly. Its image and “View full illustration” link open a viewer with the
+original hashed master. Without JavaScript, the browser opens the file directly.
+
+The removable gold markers are links over the picture. The seven shields
+reuse the roster crests and a paw print identifies Phantom. These symbols are
+navigation aids, separate from the painted clothing and equipment. The viewer
+uses the existing individual portraits in order from left to right, with
+Phantom between Sage and Dax. Character names, roles, links and portraits
+come from their profiles. If a portrait is missing its marker is omitted.
+The fixed marker positions in `PartyPanorama.astro` belong to this composition.
+Check them again at 320px and desktop sizes if the painting ever changes.
 
 The image retains its full aspect ratio on phones and desktops. It is never
 cropped to fill a narrow banner, so all seven faces and Phantom remain in the

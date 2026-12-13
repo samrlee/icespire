@@ -41,6 +41,12 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
 
       // On a fresh history load pick one visible card for the previous URL.
       if (!path.startsWith('sessions/') && !path.startsWith('characters/')) return;
+      // A portrait opened from the camp may have changed after a swipe.
+      const viewer = document.querySelector('#art-viewer[open]');
+      if (viewer?.querySelector('.art-profile')?.href === other.href) {
+        const current = viewer.querySelector('.art-track img:not([aria-hidden])');
+        if (inView(current)) return current;
+      }
       const links = selected?.href === other.href ? [selected] : document.links;
       for (const link of links) {
         if (link.href !== other.href) continue;
