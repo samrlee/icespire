@@ -172,6 +172,9 @@ issue stays open through final review; its older recommendations are historical.
   JavaScript. Storyboards and provenance are in
   [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
 
+- **Three encounters in paint** — Facktoré’s escape, Adabra’s note for Harbin
+  and Zeleen marking the shrine on Thom’s map appear beside the people and
+  the recaps, in the storybook and in the gallery. Each links to its passage.
 - **Illustrated character moments** — the seven-profile series is complete:
   Sage's first panther meeting, Thom carrying the emerald, Rut telling Sage
   his name, Dax's private offer to Norbus, Hamish keeping watch, Bean opening
