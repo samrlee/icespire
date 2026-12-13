@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import { evidencePaths } from '../lib/evidence-paths';
+import { portraitThumbnail } from '../lib/portraits';
+import type { ResolvedEvidenceClaim } from '../lib/provenance';
+import { url } from '../utils/url';
+
+interface Props { claims: ResolvedEvidenceClaim[] }
+const reports = evidencePaths(Astro.props.claims);
+const characters = await getCollection('characters');
+const cast = [...new Set(reports.flatMap(report => Object.keys(report.positions)))];
+const faces = new Map(await Promise.all(cast.map(async id => {
+  const character = characters.find(character => character.id === id)!;
+  const name = character.data.name.split(' ')[0];
+  const portrait = character.data.portrait && await portraitThumbnail(character.data.portrait);
+  return [id, { name, portrait }] as const;
+})));
+---
+<section class="paths" aria-labelledby="paths-title" data-paths>
+  <h2 id="paths-title">Who heard what?</h2>
+  <div role="group" aria-label="Choose a report" hidden>
+    {reports.map((report, i) => (
+      <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`report-${i}`}>
+        {report.label}
+      </button>
+    ))}
+  </div>
+  <div aria-live="polite" aria-atomic="true">
+    {reports.map((report, i) => (
+      <figure hidden={i > 0} id={`report-${i}`} data-claim={report.claimId}
+        data-people={report.people.join(' ')} data-witnesses={report.witnesses.join(' ')}
+        data-recipients={report.recipients.join(' ')}>
+        <div class="field" aria-hidden="true">
+          <svg viewBox="0 0 400 237" fill="none">
+            <defs>
+              <marker id={`arrow-${i}`} markerWidth="10" markerHeight="14" refX="8" refY="7"
+                markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M1 2L8 7 1 12" stroke="var(--accent-gold-strong)" stroke-width="2" />
+              </marker>
+              <clipPath id={`crop-${i}`}><circle r="30" /></clipPath>
+            </defs>
+            {report.arrows.map((d, index) => (
+              <g style={`--step:${Math.min(index, report.stages.length - 2)}`}>
+                <path class="guide" d={d} stroke-dasharray="2 5" />
+                <path class="arrow" d={d} pathLength="1" stroke-dasharray="1" />
+                <path class="spark" d={d} pathLength="1" stroke-dasharray=".02 1" />
+                <path class="tip" d={d} marker-end={`url(#arrow-${i})`} />
+              </g>
+            ))}
+            {Object.entries(report.positions).map(([id, [x, y]]) => {
+              const step = report.stages.findIndex(stage => stage.includes(id));
+              const { name, portrait } = faces.get(id)!;
+              return (
+                <g class:list={['face', { active: step >= 0, listener: step > 0 }]} data-person={id}
+                  transform={`translate(${x} ${y})`} style={`--step:${step}`}>
+                  <circle class="rim" r="35" />
+                  <circle r="32" />
+                  {portrait
+                    ? <image href={portrait} x="-30" y="-30" width="60" height="60"
+                        preserveAspectRatio="xMidYMin slice" clip-path={`url(#crop-${i})`} />
+                    : <text y="6">{name[0]}</text>}
+                  <text y="56">{name}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <figcaption>
+          <div class="source">Session {report.citation.sessionNumber} · {report.citation.sceneLabel}</div>
+          <p>{report.account}</p>
+          <p class="limit">{report.limit}</p>
+          <div class="actions">
+            <button type="button" class="trace" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 4v6h6M3 10a9 9 0 1 1 1.3 7" />
+                <path d="M11 9v6l5-3z" fill="currentColor" />
+              </svg>
+              Trace report
+            </button>
+            <a href={url(report.citation.href)}>Read scene</a>
+            <a href={`#${report.claimId}`}>See evidence</a>
+          </div>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .paths {
+    width: min(100%, 960px);
+    margin: var(--space-5) auto;
+    color: var(--text-primary);
+    border-top: 1px solid var(--border-default);
+    padding-top: var(--space-4);
+  }
+  h2 {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    margin: 0 0 var(--space-3);
+    font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-display);
+  }
+  h2::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--accent-gold-muted), transparent);
+  }
+  [role="group"]:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 3px;
+    gap: 2px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-3);
+  }
+  button {
+    min-height: 44px;
+    flex: 1 1 auto;
+    padding: var(--space-1) var(--space-2);
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font: var(--weight-medium) var(--text-base)/1.2 var(--font-body);
+    cursor: pointer;
+  }
+  button:hover { color: var(--link-hover); border-color: var(--border-strong); }
+  button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 1px; }
+  button[aria-pressed="true"], .trace {
+    border-color: var(--accent-gold-muted);
+    background: var(--accent-gold-wash);
+    color: var(--link);
+  }
+  figure:not([hidden]) {
+    display: grid;
+    grid-template-columns: 47% 1fr;
+    align-items: center;
+    gap: var(--space-5);
+    margin: 0;
+  }
+  .field {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background:
+      radial-gradient(circle, var(--border-default) .75px, transparent 1px) 0 0 / 16px 16px,
+      radial-gradient(ellipse, var(--bg-inset), var(--bg-surface) 80%);
+    padding: var(--space-2);
+  }
+  .field > svg { display: block; width: 100%; }
+  .face { color: var(--text-muted); }
+  .face image { opacity: .48; }
+  .face circle { fill: var(--bg-page); stroke: currentColor; stroke-width: 1.4; }
+  .face .rim { stroke-width: .7; }
+  .face text {
+    font: var(--weight-medium) 18px var(--font-body);
+    text-anchor: middle;
+    fill: currentColor;
+  }
+  .active { color: var(--accent-gold-strong); }
+  .active image { opacity: 1; }
+  .guide { stroke: var(--text-muted); stroke-width: 1.5; }
+  .arrow { stroke: var(--accent-gold-strong); stroke-width: 2; stroke-linecap: round; }
+  .spark {
+    opacity: 0;
+    stroke: var(--accent-gold-strong);
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px var(--accent-gold));
+  }
+  figcaption { line-height: var(--leading-snug); }
+  .source {
+    color: var(--accent-gold-strong);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+  p { margin: var(--space-2) 0; font-size: var(--text-lg); text-wrap: pretty; }
+  .limit { font-size: var(--text-base); color: var(--text-secondary); }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .actions a, .trace:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; }
+  .trace { flex: none; font-size: inherit; gap: var(--space-2); }
+  .trace:hover { border-color: currentColor; }
+  @media (max-width: 760px) {
+    figure:not([hidden]) { grid-template-columns: 100%; gap: var(--space-4); }
+    .field { width: min(100%, 465px); margin: auto; padding: var(--space-1); }
+    h2 { font-size: var(--text-lg); }
+    p { font-size: var(--text-md); }
+    button { font-size: var(--text-sm); }
+    .actions { column-gap: var(--space-3); }
+  }
+  @media (max-width: 360px) {
+    [role="group"] button { padding-inline: var(--space-1); font-size: .875rem; }
+    .actions { column-gap: var(--space-2); }
+    .trace { gap: var(--space-1); padding-inline: var(--space-1); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tracing :is(.arrow, .tip, .spark) {
+      animation-duration: 620ms;
+      animation-delay: calc(260ms + var(--step) * 910ms);
+      animation-timing-function: ease-in-out;
+      animation-fill-mode: backwards;
+    }
+    .tracing .arrow { animation-name: send; }
+    .tracing .tip { animation-name: arrive; }
+    .tracing .spark { animation-name: carry; }
+    .tracing .listener { animation: hear 300ms ease-out calc(var(--step) * 910ms) backwards; }
+    :global(html:is([data-motion="off"], [data-motion="subtle"])) .tracing :is(.arrow, .tip, .spark, .listener) {
+      animation: none;
+    }
+    @keyframes send {
+      from { opacity: 0; stroke-dashoffset: 1; }
+      20% { opacity: 1; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes carry {
+      from { stroke-dashoffset: 0; }
+      15%, 85% { opacity: 1; }
+      to { stroke-dashoffset: -.98; }
+    }
+    @keyframes arrive { 0%, 80% { opacity: 0; } }
+    @keyframes hear {
+      from { opacity: .55; }
+      65% { filter: drop-shadow(0 0 5px var(--accent-gold-muted)); }
+    }
+  }
+  @media print { .paths { display: none; } }
+</style>
