@@ -5,7 +5,8 @@ if (viewer && typeof viewer.showModal === 'function') setup(viewer);
 function setup(dialog: HTMLDialogElement) {
   const sources = Array.from(document.querySelectorAll<HTMLAnchorElement>(
     '.gallery-full:not(.map-study-full), .session-cover-full, .lore-illustration-full, .recap-comic-full, ' +
-    '.party-panorama-full, .camp-portrait-link, .profile-portrait-full, .npc-portrait-full',
+    '.party-panorama-full, .camp-portrait-link, .profile-portrait-full, .npc-portrait-full, ' +
+    '.position-scene, .position-portrait',
   ));
   // Map panels are cloned on selection. Use the inert templates for slide
   // order and metadata, then delegate activation to the actual panel link.
@@ -33,7 +34,7 @@ function setup(dialog: HTMLDialogElement) {
   let slides: HTMLImageElement[] = [];
   let current = -1;
   let opener: HTMLAnchorElement | undefined;
-  let strip: HTMLElement | null = null;
+  let thumbnailGroup: HTMLElement | null = null;
 
   function createSlide(link: HTMLAnchorElement) {
     const image = new Image();
@@ -45,7 +46,7 @@ function setup(dialog: HTMLDialogElement) {
   }
 
   function portraitEmblem(link: HTMLAnchorElement) {
-    if (link.matches('.camp-portrait-link')) return link.querySelector('svg');
+    if (link.matches('.camp-portrait-link, .position-portrait')) return link.querySelector('svg');
     if (link.matches('.npc-portrait-full')) {
       const row = link.closest<HTMLElement>('.npc-entry');
       if (!row) return document.querySelector('.npc-faction-link .faction-emblem');
@@ -55,23 +56,33 @@ function setup(dialog: HTMLDialogElement) {
     return link.closest('.character-card')?.querySelector('.char-crest svg');
   }
 
-  // On tall phones use the space below the landscape artwork for direct
-  // panel selection. Only the current strip needs thumbnail controls.
+  // On tall phones give the current strip or party a row of direct links.
   function updatePanels(link: HTMLAnchorElement) {
-    const comic = link.closest<HTMLElement>('.comic-strip, [data-recap-comic]');
-    if (strip !== comic) {
-      strip = comic;
-      series.hidden = panels.hidden = !comic;
+    const group = link.closest<HTMLElement>('.comic-strip, [data-recap-comic], .party-positions');
+    if (thumbnailGroup !== group) {
+      thumbnailGroup = group;
+      const positions = !!group?.matches('.party-positions');
+      const comic = positions ? null : group;
+      series.hidden = !comic;
       series.textContent = comic?.dataset.title ?? comic?.querySelector('h3')?.textContent ?? '';
+      panels.hidden = !group || links.length < 2;
+      panels.classList.toggle('art-positions', positions);
+      panels.setAttribute('aria-label', positions ? 'Party positions' : 'Comic panels');
       panels.replaceChildren();
-      comic?.querySelectorAll<HTMLAnchorElement>('.recap-comic-full').forEach((target, i) => {
+      const selector = positions ? '.position-scene, .position-portrait' : '.recap-comic-full';
+      group?.querySelectorAll<HTMLAnchorElement>(selector).forEach((target, i) => {
         const button = document.createElement('button');
         button.type = 'button';
-        button.setAttribute('aria-label', `Show panel ${i + 1}`);
-        const thumbnail = target.querySelector('img')!.cloneNode(false) as HTMLImageElement;
-        thumbnail.alt = '';
-        thumbnail.sizes = '100px';
-        button.append(thumbnail);
+        button.setAttribute('aria-label', positions ? target.getAttribute('aria-label')! : `Show panel ${i + 1}`);
+        const head = target.querySelector('.position-head');
+        if (head) {
+          button.append(head.cloneNode(true));
+        } else {
+          const thumbnail = target.querySelector('img')!.cloneNode(false) as HTMLImageElement;
+          thumbnail.alt = '';
+          thumbnail.sizes = positions ? '44px' : '100px';
+          button.append(thumbnail);
+        }
         const index = links.indexOf(target);
         button.value = String(index);
         button.addEventListener('click', () => track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' }));
@@ -79,8 +90,10 @@ function setup(dialog: HTMLDialogElement) {
       });
     }
     for (const button of panels.querySelectorAll('button')) {
-      if (Number(button.value) === current) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
+      if (Number(button.value) === current) {
+        button.setAttribute('aria-current', 'step');
+        if (panels.scrollWidth > panels.clientWidth) button.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      } else button.removeAttribute('aria-current');
     }
   }
 
@@ -113,7 +126,7 @@ function setup(dialog: HTMLDialogElement) {
     if (source) scene.href = source;
     else scene.removeAttribute('href');
     const description = panel?.querySelector(
-      '.gallery-title, .lore-illustration-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
+      '.gallery-title, .lore-illustration-caption, .position-caption, .party-panorama-caption, .recap-comic-caption, .session-cover figcaption > span:not(.session-cover-credit)',
     );
     const text = description?.textContent?.trim();
     caption.textContent = name || (description?.querySelector('.recap-comic-number') ? text?.replace(/^\d+\s+/, '') : text) || slides[index].alt;
@@ -136,11 +149,13 @@ function setup(dialog: HTMLDialogElement) {
 
   function open(event: MouseEvent, trigger: HTMLAnchorElement, source: HTMLAnchorElement | undefined) {
     if (!source || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
-    // Keep the gallery's comic reader separate from its paintings. Within
+    // Keep comic strips separate from paintings and party positions. Within
     // a recap, the cover and the embedded panels still share a reading order.
-    const readingComics = !!source.closest('.comic-strip');
+    const section = (link: HTMLAnchorElement) =>
+      link.closest('.party-positions') ?? (link.closest('.comic-strip') ? 'comics' : 'artwork');
+    const reading = section(source);
     links = sources.filter(link => !link.closest('.npc-entry[hidden]') &&
-      !!link.closest('.comic-strip') === readingComics);
+      section(link) === reading);
     const index = links.indexOf(source);
     if (index < 0) return;
     event.preventDefault();

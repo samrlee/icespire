@@ -22,6 +22,21 @@ export async function getCurrentState() {
     if (group.location && !location) throw new Error(`Current state has unknown location ${group.location}`);
     return { ...group, members, mapLocation: location && isMapLocationPublished(location) ? location : undefined };
   });
+  // An illustration is optional. A previous session's scene must not follow
+  // the party to a different location or survive a new continuation point.
+  const selection = entry.data.illustration;
+  let illustration;
+  if (selection) {
+    const npc = await getEntry('npcs', selection.npc);
+    if (!npc) throw new Error(`Current state illustration has unknown NPC ${selection.npc}`);
+    if (!locations.some(place => place.id === selection.location)) {
+      throw new Error(`Current state illustration has unknown location ${selection.location}`);
+    }
+    if (groups.some(group => group.mapLocation?.id === selection.location)) {
+      const scene = npc.data.illustrations.find(work => work.sourceSession === source.id);
+      if (scene) illustration = { ...scene, npc: npc.id, name: npc.data.name };
+    }
+  }
   const latest = sessions.filter(isSessionPublished).sort((a, b) => b.data.sessionNumber - a.data.sessionNumber)[0];
-  return { source, groups, newerRecap: latest.data.sessionNumber > source.data.sessionNumber ? latest : undefined };
+  return { source, groups, illustration, newerRecap: latest.data.sessionNumber > source.data.sessionNumber ? latest : undefined };
 }

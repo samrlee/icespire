@@ -9,11 +9,10 @@ import { url } from '../utils/url';
 const widths = [320, 640, 960, 1440, 1920];
 
 async function collectLoreIllustrations() {
-  // Lore and character pages all publish. Keep the original endpoint/helper
-  // names and URLs while sharing the registry with character scene studies.
-  // Their evidence must still refer to an exact published recap scene.
+  // Lore and profile pages share a single image registry. Validate their
+  // published source scenes before generating responsive files.
   await validateContent();
-  const collections = await Promise.all([getCollection('lore'), getCollection('characters')]);
+  const collections = await Promise.all([getCollection('lore'), getCollection('characters'), getCollection('npcs')]);
   const sources = [...new Set(collections.flat().flatMap(entry => entry.data.illustrations.flatMap(illustration =>
     illustration.detailImage ? [illustration.image, illustration.detailImage] : [illustration.image]
   )))];

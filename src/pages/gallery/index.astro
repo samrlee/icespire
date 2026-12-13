@@ -11,10 +11,11 @@ import { isSessionPublished } from '../../lib/session-publication';
 import { getPlaceStudies, publishedStudies, type Study } from '../../lib/place-studies';
 import { url } from '../../utils/url';
 
-const [sessions, locations, characters, lore] = await Promise.all([
+const [sessions, locations, characters, npcs, lore] = await Promise.all([
   getCollection('sessions', isSessionPublished),
   getCollection('locations', isMapLocationPublished),
   getCollection('characters'),
+  getCollection('npcs'),
   getCollection('lore'),
 ]);
 function collection(id: string, label: string, studies: Study[]) {
@@ -24,7 +25,7 @@ function collection(id: string, label: string, studies: Study[]) {
 const comics = getRecapComics(sessions);
 const groups = [
   { id: 'places', label: 'Places', works: getPlaceStudies(locations, sessions, lore) },
-  collection('party', 'The party', characters.sort((a, b) => a.data.name.localeCompare(b.data.name))
+  collection('party', 'Character moments', [...characters, ...npcs].sort((a, b) => a.data.name.localeCompare(b.data.name))
     .flatMap(entry => entry.data.illustrations)),
   collection('artifacts', 'Artifacts', lore.filter(entry => entry.data.category !== 'places')
     .flatMap(entry => entry.data.illustrations)),

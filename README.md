@@ -262,12 +262,13 @@ the candidates, source proportions, original bytes, and reduced thumbnail size.
 ## Current campaign state
 
 `src/content/current-state/current.yaml` supplies **Where we left off** on the
-homepage and campaign page, and its own search/Ask document. Edit it once after
-publishing a recap; do not duplicate the snapshot in campaign prose.
+homepage, campaign summary and briefing, plus a search/Ask document. Update it
+once after publishing a recap. Keep the historical prose separate.
 
 | Field | Meaning |
 | --- | --- |
 | `sourceSession` | Published recap ID, such as `session-9`; supplies the as-of number and date |
+| `illustration` | Optional `{ npc: phantom, location: shrine-of-savras }`. Selects that NPC's first illustration from the source session when a group is at that visited location. Remove or replace the selection when the party moves on. |
 | `groups` | One or more groups at the continuation point; separate them when the party splits |
 | `groups[].label` | Short heading shown on the homepage and in the full update. When the party splits, identify who is where. |
 | `groups[].characters` | Nonempty list of character IDs; no character may repeat across groups |
@@ -280,8 +281,12 @@ and repeated members. A newer published recap produces a visible freshness
 notice; the old snapshot never silently claims to describe that newer session.
 Do not infer present spell slots, health or resources from an earlier rest.
 
-`CurrentState.astro` renders both copies through `getCurrentState()`; search uses
-the same helper. The campaign Markdown retains its history and open threads,
+`CurrentState.astro` renders the compact homepage and both full updates through
+`getCurrentState()`. Open the painting or a portrait and swipe through the
+party in group order. Groups without eligible artwork keep their labels and
+portraits. The print view keeps names and details. Search uses the same
+snapshot text without adding any illustration captions or credits.
+The campaign Markdown retains its history and open threads,
 with open threads first. Its `showCurrentState: true` frontmatter makes
 `MarkdownPage.astro` render the page title and snapshot ahead of the contents rail.
 Existing campaign routes and heading anchors remain available.
@@ -561,11 +566,11 @@ immutable caching and stay out of the sitemap. Art direction, sources and
 generation provenance are in
 [`docs/ARTIFACT-ART.md`](docs/ARTIFACT-ART.md).
 
-Character profiles accept the same `illustrations` metadata. Their scenes render
-after prose and load lazily, while the existing identity portrait stays in the
-profile card. The shared source validator and asset registry cover both lore and
-characters; `/lore-illustrations/` keeps its existing URL for compatibility.
-The first two scenes and portrait reference sheet are recorded in
+Character and NPC profiles accept the same `illustrations` metadata. Their
+scenes load lazily below the prose. Each scene shares a viewer with the
+portrait and links to its published source. The shared validator and
+`/lore-illustrations/` image registry cover all three collections.
+The sources and portrait reference sheet are recorded in
 [`docs/CHARACTER-MOMENTS.md`](docs/CHARACTER-MOMENTS.md).
 
 ## Campaign storybook

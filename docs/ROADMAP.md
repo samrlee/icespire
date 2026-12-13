@@ -49,6 +49,11 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated continuation point** — Phantom waits below the tower in
+  a new painting. Open it on the homepage, briefing or campaign summary
+  to swipe through the party by group. A compass settles as the heading
+  comes into view. The gallery and Phantom’s profile keep the scene. _(Dec 2026)_
+
 - **Illustrated Political Web** — a seven-star party seal, faction emblems
   and portraits mark the graph. Select a figure to trace its connections
   or swipe through the faction cards on a phone. _(Dec 2026)_
