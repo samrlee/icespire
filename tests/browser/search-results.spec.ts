@@ -7,6 +7,7 @@ const docs = Array.from({ length: 19 }, (_, i) => ({
 }));
 test.beforeEach(async ({ page }) => {
   await page.route('https://**', route => route.abort());
+  await page.route('**/gallery-search.json', route => route.fulfill({ json: [] }));
   await page.route('**/search-index.json', route => route.fulfill({ json: docs }));
   await page.route('**/api/ask', route => route.fulfill({ json: { answer: 'Same question answer.' } }));
   await page.goto('/');

@@ -53,7 +53,7 @@ async function buildLibrary(directory, origin) {
     }
     for (const [tag, attrs, enclosingLink] of elements(parse(await read(entry)))) {
       if (route === '/library/' && tag === 'a' && 'data-library-page' in attrs) {
-        if (!/^\/(?:briefing|campaign|table|sessions\/[\w/-]+)\/$/.test(attrs.href)) {
+        if (!/^\/(?:play|briefing|campaign|table|map|(?:map|characters|sessions)(?:\/[\w-]+)+)\/$/.test(attrs.href)) {
           throw new Error(`Unexpected library entry ${attrs.href}`);
         }
         pages.add(attrs.href);

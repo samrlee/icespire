@@ -1,6 +1,7 @@
 ---
 import ComicFlourish from './ComicFlourish.astro';
 import RecapRail from './RecapRail.astro';
+import PaintingShare from './PaintingShare.astro';
 import type { ComicStrip } from '../lib/recap-comics';
 import { url } from '../utils/url';
 
@@ -9,12 +10,12 @@ interface Props {
   featured?: boolean;
 }
 const { strip, featured = false } = Astro.props;
-const { kind, title, number, intro, panels } = strip;
-const id = `comic-${number}-${kind}`;
+const { id, href, kind, title, number, intro, panels } = strip;
 const Heading = featured ? 'h2' : 'h3';
 ---
 
-<section class="comic-strip" aria-labelledby={id} data-title={title}>
+<section class="comic-strip" aria-labelledby={id} data-title={title} data-comic-link={href}
+  data-gallery-work={featured ? undefined : id}>
   <header>
     <ComicFlourish kind={kind} />
     <div>
@@ -42,12 +43,19 @@ const Heading = featured ? 'h2' : 'h3';
   </RecapRail>
   <div class="credits">
     <small>AI-generated scene illustrations</small>
+    <PaintingShare />
     <a href={panels[0].source} aria-label={`Read the scene for ${title}`}>Read the scene →</a>
     {featured && <a href={url('/gallery/#comics')}>All comics →</a>}
   </div>
 </section>
 
 <script>
+  import { paintingShare } from '../scripts/painting-share';
+
+  for (const strip of document.querySelectorAll<HTMLElement>('.comic-strip[data-comic-link]')) {
+    const share = strip.querySelector<HTMLElement>('.credits .painting-share')!;
+    paintingShare(share)(strip.dataset.comicLink, strip.dataset.title, true);
+  }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
@@ -111,7 +119,10 @@ const Heading = featured ? 'h2' : 'h3';
     color: var(--accent-gold-strong);
     font: var(--text-sm) var(--font-display);
   }
-  .credits { gap: var(--space-5); }
+  .credits { position: relative; gap: 0 var(--space-3); flex-wrap: wrap; }
+  .credits :global(.painting-share) { position: static; }
+  .credits :global(.share-feedback) { right: auto; left: 0; }
+  .section-title { scroll-margin-top: var(--space-6); }
   small { margin-right: auto; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-snug); }
   .comic-strip :global(.comic-controls:not([hidden])) {
     padding: 0;
@@ -134,7 +145,7 @@ const Heading = featured ? 'h2' : 'h3';
     .intro { line-height: var(--leading-normal); }
   }
   @media (max-width: 500px) {
-    .credits { flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-2); }
-    .credits:has(a + a) small { order: 1; flex-basis: 100%; }
+    .credits { justify-content: flex-start; gap: 0 var(--space-2); }
+    .credits small { order: 1; flex-basis: 100%; }
   }
 </style>

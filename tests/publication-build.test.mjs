@@ -313,7 +313,11 @@ test('production publication across assembled routes, indexes, maps and navigati
 
     await t.test('search thumbnails match published destinations and stay outside Ask documents', async () => {
       const art = JSON.parse(await html('search-art.json'));
+      const gallery = JSON.parse(await html('gallery-search.json'));
       assert.ok(!sitemap.includes('/search-art.json'));
+      assert.ok(!sitemap.includes('/gallery-search.json'));
+      assert.ok(gallery.some(doc => doc.kind === 'Comic' && doc.sessionNumber === published[1].number));
+      assert.ok(gallery.every(doc => art[doc.href] && !search.some(source => source.href === doc.href)));
       assert.ok(search.every(doc => !('srcset' in doc) && !('thumbnail' in doc)));
       for (const draft of drafts) assert.ok(!art[`/sessions/${draft.id}/`]);
       for (const place of [known, rumored, unknown]) assert.ok(!art[`/map/#${place.id}`]);
@@ -323,7 +327,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.ok(!art[`/sessions/${published[2].id}/`], 'coverless fixture stays text-only');
       assert.match(art[`/characters/${prefix}-hero/`], /^\/portraits\//);
       for (const [href, srcset] of Object.entries(art)) {
-        assert.ok(search.some(doc => doc.href === href), `thumbnail has a published search result at ${href}`);
+        assert.ok([...search, ...gallery].some(doc => doc.href === href), `thumbnail has a published search result at ${href}`);
         for (const candidate of srcset.split(',')) {
           const [file, descriptor] = candidate.trim().split(/\s+/);
           const image = await sharp(await readFile(path.join(dist, file))).metadata();

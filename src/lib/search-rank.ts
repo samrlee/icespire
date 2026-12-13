@@ -43,7 +43,7 @@ export type Hit = {
 
 /** Canonical decompositions let both composed and combining accents match. */
 export function foldSearchText(text: string): string {
-  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('’', "'");
 }
 
 export type FoldedSearchText = { text: string; starts: number[]; ends: number[] };

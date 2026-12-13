@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { getRecapComics } from './recap-comics';
 import { validateContent } from './validate-content';
 import { url } from '../utils/url';
 
@@ -14,10 +15,13 @@ async function collectLoreIllustrations() {
   // published source scenes before generating responsive files.
   await validateContent();
   const collections = await Promise.all([getCollection('lore'), getCollection('characters'), getCollection('npcs')]);
-  const sources = [...new Set(collections.flat().flatMap(entry => entry.data.illustrations.flatMap(illustration =>
+  const sources = new Set(collections.flat().flatMap(entry => entry.data.illustrations.flatMap(illustration =>
     illustration.detailImage ? [illustration.image, illustration.detailImage] : [illustration.image]
-  )))];
-  return Promise.all(sources.map(async source => {
+  )));
+  // Only the first panel of each published comic needs search thumbnails.
+  // Its existing page sizes stay in the authored panel's srcset.
+  const panels = getRecapComics(await getCollection('sessions')).map(strip => strip.panels[0].image);
+  return Promise.all([...new Set([...sources, ...panels])].map(async source => {
     const file = resolve('public', '.' + decodeURIComponent(source));
     const bytes = await readFile(file);
     const metadata = await sharp(bytes).metadata();
@@ -27,7 +31,7 @@ async function collectLoreIllustrations() {
       key: createHash('sha256').update(bytes).digest('hex').slice(0, 16),
       width: metadata.width,
       height: metadata.height,
-      widths: [...new Set(widths.map(width => Math.min(width, metadata.width!)))],
+      widths: [...new Set((sources.has(source) ? widths : [80, 160]).map(width => Math.min(width, metadata.width!)))],
     };
   }));
 }

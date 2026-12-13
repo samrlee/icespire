@@ -1,5 +1,5 @@
-// Keep sharing user-initiated. Send the page URL only, never an image
-// file or the query/fragment from the reader's current page.
+// Share the canonical painting page or the published strip's anchor, never
+// an image file or the query/fragment from the reader's current page.
 export function paintingShare(widget: HTMLElement) {
   const button = widget.querySelector('button')!;
   const label = button.querySelector('span')!;
@@ -8,6 +8,7 @@ export function paintingShare(widget: HTMLElement) {
   const input = feedback.querySelector('input')!;
   let painting: ShareData | undefined;
   let nativeShare = false;
+  let comic = false;
   let timer: number | undefined;
 
   function reset() {
@@ -22,8 +23,8 @@ export function paintingShare(widget: HTMLElement) {
     const text = native ? 'Share' : 'Copy link';
     button.toggleAttribute('data-copy', !native);
     label.textContent = text;
-    button.setAttribute('aria-label', text);
-    button.title = text;
+    button.title = comic ? (native ? 'Share comic strip' : 'Copy link to comic strip') : text;
+    button.setAttribute('aria-label', button.title);
   }
 
   input.addEventListener('click', () => input.select());
@@ -71,8 +72,10 @@ export function paintingShare(widget: HTMLElement) {
     }
   });
 
-  return (path?: string, title?: string) => {
+  return (path?: string, title?: string, strip = false) => {
     reset();
+    comic = strip;
+    input.setAttribute('aria-label', comic ? 'Comic strip link' : 'Painting link');
     widget.hidden = !path;
     painting = path ? { title, url: new URL(path, location.origin).href } : undefined;
     if (painting) {

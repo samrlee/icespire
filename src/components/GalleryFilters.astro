@@ -1,0 +1,195 @@
+---
+import { getGalleryCatalog } from '../lib/gallery-catalog';
+
+interface Props {
+  groups: { id: string; label: string }[];
+}
+const { groups } = Astro.props;
+const works = await getGalleryCatalog();
+const sessions = [...new Set(works.map(work => work.number))].sort((a, b) => b - a);
+const types = groups.map(({ id, label }) => ({ id, label }));
+if (works.some(work => work.type === 'comics')) types.push({ id: 'comics', label: 'Comics' });
+const characters = new Map<string, string>();
+const places = new Map<string, string>();
+for (const work of works) {
+  work.characterIds.forEach((id, i) => characters.set(id, work.characters[i]));
+  if (work.locationId) places.set(work.locationId, work.locations[0]);
+}
+const byName = (items: Map<string, string>) => [...items].sort(([, a], [, b]) => a.localeCompare(b));
+const filters = works.map(work => ({
+  id: work.id, session: String(work.number), type: work.type,
+  character: work.characterIds, location: work.locationId,
+  text: [work.title, work.text, ...work.characters, ...work.locations,
+    'Session ' + work.number, types.find(group => group.id === work.type)?.label].join(' '),
+}));
+---
+<form id="gallery-filters" aria-label="Filter gallery" hidden data-works={JSON.stringify(filters)}>
+  <label class="gallery-query">Find artwork
+    <input type="search" name="q" placeholder="Title, name or detail" />
+  </label>
+  <label>Session
+    <select name="session">
+      <option value="">All sessions</option>
+      {sessions.map(number => <option value={number}>Session {number}</option>)}
+    </select>
+  </label>
+  <label>Character
+    <select name="character">
+      <option value="">All characters</option>
+      {byName(characters).map(([id, name]) => <option value={id}>{name}</option>)}
+    </select>
+  </label>
+  <label>Location
+    <select name="location">
+      <option value="">All locations</option>
+      {byName(places).map(([id, name]) => <option value={id}>{name}</option>)}
+    </select>
+  </label>
+  <label>Art type
+    <select name="type">
+      <option value="">All types</option>
+      {types.map(({ id, label }) => <option value={id}>{label}</option>)}
+    </select>
+  </label>
+  <div class="gallery-result">
+    <span role="status" aria-atomic="true"></span>
+    <button type="reset">Clear filters</button>
+  </div>
+</form>
+
+<script>
+  import { foldSearchText } from '../lib/search-rank';
+
+  interface Work {
+    id: string;
+    session: string;
+    type: string;
+    character: string[];
+    location?: string;
+    text: string;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#gallery-filters')!;
+  const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input, select'));
+  const status = form.querySelector<HTMLElement>('[role=status]')!;
+  const reset = form.querySelector('button')!;
+  const fold = (value: string) => foldSearchText(value).replace(/[’']/g, '');
+  const works: Work[] = JSON.parse(form.dataset.works!);
+  const cards = new Map(Array.from(document.querySelectorAll<HTMLElement>('[data-gallery-work]'),
+    card => [card.dataset.galleryWork!, card]));
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('.gallery-section'));
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gallery-index a'));
+  form.hidden = false;
+
+  function apply(fromURL = false) {
+    const url = new URL(location.href);
+    if (fromURL) {
+      for (const field of fields) {
+        field.value = url.searchParams.get(field.name) ?? '';
+        if (field instanceof HTMLSelectElement && field.selectedIndex < 0) field.selectedIndex = 0;
+      }
+    }
+    const { q, session, character, location: place, type } = Object.fromEntries(
+      fields.map(field => [field.name, field.value.trim()]),
+    );
+    const terms = fold(q).split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const work of works) {
+      const show = (!session || work.session === session) && (!type || work.type === type) &&
+        (!character || work.character.includes(character)) && (!place || work.location === place) &&
+        terms.every(term => fold(work.text).includes(term));
+      cards.get(work.id)!.hidden = !show;
+      if (show) count++;
+    }
+    for (const section of sections) {
+      section.hidden = !section.querySelector('[data-gallery-work]:not([hidden])');
+      const link = links.find(link => link.hash === '#' + section.getAttribute('aria-labelledby'));
+      if (link) link.hidden = section.hidden;
+    }
+    status.textContent = count ? `${count} of ${works.length} works` : 'No matching artwork';
+    reset.disabled = !fields.some(field => field.value);
+    const target = document.getElementById(url.hash.slice(1));
+    if (target?.closest('[hidden]')) {
+      // A shared place or comic takes priority when opening a link. When
+      // changing filters, remove an obsolete fragment instead.
+      if (fromURL) {
+        form.reset();
+        target.scrollIntoView({ block: 'start' });
+        return;
+      }
+      url.hash = '';
+    }
+    for (const field of fields) {
+      if (field.value) url.searchParams.set(field.name, field.value);
+      else url.searchParams.delete(field.name);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  }
+  form.addEventListener('input', () => apply());
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    for (const field of fields) field.value = '';
+    apply();
+    if (document.activeElement === reset) fields[0].focus();
+  });
+  window.addEventListener('hashchange', () => apply(true));
+  window.addEventListener('pageshow', event => { if (event.persisted) apply(true); });
+  apply(true);
+</script>
+
+<style>
+  form:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1.4fr .85fr 1fr 1.1fr 1fr;
+    gap: var(--space-3);
+    align-items: end;
+    margin-block: var(--space-4);
+  }
+  label {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-1);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  input, select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--space-2);
+    font: 1rem var(--font-body);
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    text-overflow: ellipsis;
+  }
+  input::placeholder { color: var(--text-muted); }
+  .gallery-result {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    margin-block: calc(-1 * var(--space-2));
+  }
+  button {
+    min-height: 44px;
+    background: none;
+    border: 0;
+    color: var(--link);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:not(:disabled):hover { text-decoration: underline; }
+  button:disabled { color: var(--text-muted); cursor: default; }
+  @media (max-width: 900px) {
+    form:not([hidden]) { grid-template-columns: repeat(4, 1fr); }
+    .gallery-query { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    form:not([hidden]) { grid-template-columns: repeat(2, 1fr); gap: var(--space-2); }
+  }
+</style>

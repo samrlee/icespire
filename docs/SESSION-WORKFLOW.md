@@ -228,7 +228,7 @@ time, and skip an item deliberately rather than by forgetting it.
       an optional location slug.
       Use separate groups when the party splits. Preserve knowledge boundaries
       and unpaid promises; do not infer resources from an earlier rest.
-      Homepage, campaign and search share this record. A newer published recap
+      The homepage, game-night page, prep sheet, campaign and search share this record. A newer published recap
       displays a freshness notice until the snapshot is updated; draft sources
       and invalid references fail the build.
 - [ ] **`src/data/player-reference.ts` and `src/lib/table-reference.ts`** — review
@@ -237,6 +237,13 @@ time, and skip an item deliberately rather than by forgetting it.
       unpaid agreements and source limits; update citations when the passage changes.
       Advance `referenceReview` only after checking the curated reference through
       that session. Otherwise retain its older checkpoint and freshness warning.
+- [ ] **Game night and personal accounts** — check the first three briefing
+      reminders, the scene citations and uncertainty in `src/data/character-records.ts`
+      and the printed prep sheet. Advance `characterReview` only after reviewing
+      those notes. Recheck the position layer in `src/components/map/local-map.ts`
+      before showing it for a new session. Link only published maps and keep
+      uncertain positions approximate. Record new artwork subjects in
+      `src/lib/gallery-catalog.ts` when the scene establishes them.
 - [ ] **`src/content/journey/session-N.yaml`** — the ordered `route` of location
       slugs and the `events` pinned to them. Include intermediate stops on a
       return trip so the trail overlaps instead of cutting a new line. Unknown

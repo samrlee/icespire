@@ -1,0 +1,69 @@
+---
+import { getCharacterRecord } from '../lib/character-records';
+import { url } from '../utils/url';
+import PlaceThumbnail from './PlaceThumbnail.astro';
+import SessionCover from './SessionCover.astro';
+
+interface Props { characterId: string }
+const record = await getCharacterRecord(Astro.props.characterId);
+const sizes = '(max-width: 740px) calc(100vw - 40px), 340px';
+---
+
+{record && (
+  <section id="history" tabindex="-1" aria-labelledby="history-title">
+    <h2 id="history-title">{record.character.name} in the chronicle</h2>
+    <ol role="list">
+      {record.passages.map(({ source, title, excerpt, cover, illustration, connection }) => (
+        <li>
+          <a class="passage" href={url(source.href)}>
+            {illustration
+              ? <PlaceThumbnail study={illustration} sizes={sizes} />
+              : cover && <SessionCover src={cover.image} alt={`Session ${source.sessionNumber} cover. ${cover.alt}`} sizes={sizes} maximum={800} />}
+            <span>Session {source.sessionNumber}</span>
+            <h3>{title}</h3>
+          </a>
+          <blockquote cite={url(source.href)}>{excerpt}</blockquote>
+          <a class="connection" href={url(connection.href)}>In this scene · {connection.name} →</a>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+
+<style>
+  section { margin-block: var(--space-7); scroll-margin-top: var(--space-4); }
+  h2 { font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-display); margin: 0 0 var(--space-4); }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li { display: flex; flex-direction: column; }
+  .passage { display: block; text-decoration: none; }
+  .passage :global(img) { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); margin-bottom: var(--space-3); }
+  .passage span { font-family: var(--font-display); font-size: var(--text-xs); letter-spacing: var(--tracking-wider); }
+  h3 { color: var(--text-primary); font: var(--weight-semibold) var(--text-md)/var(--leading-snug) var(--font-display); margin: var(--space-1) 0; }
+  .passage:is(:hover, :focus-visible) h3 { color: var(--link-hover); text-decoration: underline; }
+  blockquote {
+    margin: var(--space-2) 0;
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--accent-gold-muted);
+    color: var(--text-secondary);
+    font-size: var(--text-md);
+    font-style: italic;
+    line-height: var(--leading-snug);
+  }
+  .connection { display: flex; align-items: center; align-self: flex-start; margin-top: auto; min-height: 44px; }
+  @media (max-width: 740px) {
+    ol { grid-template-columns: minmax(0, 1fr); }
+    h2 { font-size: var(--text-lg); }
+  }
+  @media print {
+    ol { display: block; }
+    li { break-inside: avoid; }
+    .passage :global(img) { display: none; }
+  }
+</style>

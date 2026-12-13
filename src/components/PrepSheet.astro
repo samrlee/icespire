@@ -1,0 +1,75 @@
+---
+import { getCurrentState } from '../lib/current-state';
+import { getPlayerReference } from '../lib/player-reference';
+import { url } from '../utils/url';
+
+const { source, groups, newerRecap } = await getCurrentState();
+const reference = await getPlayerReference();
+const date = source.data.date.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+<button type="button" class="prep-print" hidden>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6zM16 10.5h2"/>
+  </svg>
+  Print prep sheet
+</button>
+<section class="prep-sheet" aria-label="Game night prep sheet">
+  <header>
+    <h2>Dragon of Icespire Peak</h2>
+    <p>After <a href={url(`/sessions/${source.id}/`)}>Session {source.data.sessionNumber}</a> · {date}</p>
+  </header>
+  {newerRecap && <strong>Check Session {newerRecap.data.sessionNumber} for more recent events.</strong>}
+  <h3>Where we left off</h3>
+  {groups.map(group => <div>
+    <strong>{group.label}</strong>{group.members.length > 1 && ` · ${group.members.map(person => person.data.name).join(', ')}`}
+    <p>{[group.summary, ...group.details].join(' ')}</p>
+  </div>)}
+  <h3>Keep in mind · through Session {reference.checkpoint.data.sessionNumber}</h3>
+  {reference.newerRecap && <strong>Newer recaps may change these reminders.</strong>}
+  <div class="prep-columns">
+    {reference.briefing.map(item => <article>
+      <strong>{item.title}</strong>
+      <p>{item.text}</p>
+      <small>{item.citations.map((source, i) => <>{i > 0 && ' · '}<a href={url(source.href)}>S{source.sessionNumber} · {source.sceneLabel}</a></>)}</small>
+    </article>)}
+  </div>
+</section>
+<script>
+  const print = document.querySelector<HTMLButtonElement>('.prep-print')!;
+  print.hidden = false;
+  print.addEventListener('click', () => {
+    // A normal print of the full briefing still includes every citation.
+    document.body.classList.add('print-prep');
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-prep'), { once: true });
+    window.print();
+  });
+</script>
+<style>
+  .prep-print:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: var(--text-sm) var(--font-body);
+    cursor: pointer;
+  }
+  .prep-print:hover { text-decoration: underline; }
+  .prep-sheet { display: none; }
+  @media print {
+    .prep-print, :global(body.print-prep .page > :not(.prep-sheet)) { display: none !important; }
+    :global(body.print-prep) .prep-sheet { display: block; font: 11pt/1.19 var(--font-body); }
+    header { display: flex; align-items: baseline; justify-content: space-between; }
+    h2, h3 { font-family: var(--font-display); margin: 0; }
+    h2 { font-size: 16pt; }
+    h3 { font-size: 11pt; border-bottom: 1px solid; padding-bottom: 2pt; margin: 9pt 0 5pt; }
+    p { margin: 1pt 0 3pt; }
+    .prep-columns { columns: 2; column-gap: 16pt; }
+    article { break-inside: avoid; margin-bottom: 6pt; }
+    small { display: block; font-size: 8.5pt; }
+    a { text-decoration: none; }
+  }
+</style>
