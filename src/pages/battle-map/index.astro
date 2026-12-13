@@ -10,7 +10,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
   })));
 ---
 
-<Base title="Battle map" description="Open a map on your device, move the party and reveal rooms on a second screen.">
+<Base title="Battle map" description="Choose an official campaign map, move the party and reveal rooms on a second screen.">
   <section class="battle-map">
     <header>
       <div>
@@ -26,7 +26,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
     </header>
     <input hidden type="file" id="battle-file" accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
     <p id="battle-alert" role="alert"></p>
-    <noscript>Enable JavaScript to open a local image and move tokens.</noscript>
+    <noscript>Enable JavaScript to choose a map and move tokens.</noscript>
 
     <input id="battle-import" type="file" multiple hidden accept=".zip,image/png,image/webp,image/jpeg" aria-label="Save map files" />
     <div id="battle-start">
@@ -34,22 +34,26 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div class="battle-squad" aria-hidden="true">
           {party.filter(c => c.portrait).slice(0, 3).map(c => <img src={c.portrait} alt="" />)}
         </div>
-        <h2>Build your map library</h2>
-        <p>Drop the campaign ZIP or select several images. Pick a map by its thumbnail next time you play.</p>
+        <h2>Choose a battlefield</h2>
+        <p>Pick an official campaign map. The party sees only the rooms you reveal on the player screen.</p>
         <div class="battle-row">
-          <button class="battle-primary" data-import>Import maps</button>
+          <button class="battle-primary" id="battle-official" aria-controls="battle-official-shelf" aria-expanded="false">Choose official map</button>
           <button id="battle-demo">Try a practice board</button>
         </div>
-        <p class="battle-file-note">Saved privately in this browser · ZIP, JPEG, PNG or WebP</p>
+        <p class="battle-file-note">DM only · The map picker shows undiscovered locations.</p>
       </div>
       <div class="battle-bar battle-catalog">
-        <h2>Map library</h2>
+        <button id="battle-back" hidden>← Back</button>
+        <h2 id="battle-category">My maps</h2>
         <input type="search" id="battle-search" placeholder="Find a map…" aria-label="Find a map" />
-        <button class="battle-primary" data-import>Import maps</button>
+
       </div>
       <p id="battle-import-status" role="status"></p>
-      <div id="battle-shelf"></div>
+      <p id="battle-official-note" hidden>Use a player edition when available. Printed labels and secrets will show inside a revealed area.</p>
+      <div class="battle-shelf" id="battle-official-shelf" hidden></div>
+      <div class="battle-shelf" id="battle-shelf"></div>
       <div class="battle-row battle-shortcuts">
+        <button data-import>Import maps</button>
         <button data-open-map>Open one image</button>
         <span>or paste to play without saving a copy</span>
         <button id="battle-return" hidden>Return to map</button>
@@ -140,9 +144,9 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       <span id="battle-save" role="status"></span>
     </div>
     <div class="battle-notes" id="battle-notes">
-      <p><strong>1 · Choose a map</strong> Choose a version without DM labels. Everything printed in a revealed area will show. Share only the player window on the TV or call.</p>
-      <p><strong>2 · Measure movement</strong> Use Set scale on the printed grid or scale bar. A diagonal costs one square. The ruler measures a single move and ignores terrain.</p>
-      <p><strong>3 · Check the player view</strong> Drag with Reveal, then use Player preview on this screen. Open player view opens a live tab. Cast only that tab or move it to an extended display.</p>
+      <p><strong>1 · Choose a map</strong> Select an official map or bring your own. Return to the same map in this browser to resume play.</p>
+      <p><strong>2 · Measure movement</strong> Encounter maps start at five feet per square. Use Set scale to match a different grid or a printed scale bar.</p>
+      <p><strong>3 · Share the player view</strong> Drag with Reveal, then check Player preview. Select Open player view and cast only that tab or move it to an extended display.</p>
     </div>
   </section>
 </Base>

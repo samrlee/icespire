@@ -40,6 +40,42 @@ function readPixels(screen: Locator) {
     Array.from(canvas.getContext('2d')!.getImageData(canvas.width * x, canvas.height / 2, 1, 1).data), x);
 }
 
+test('the DM opens the official catalog on demand and only the selected map loads in full', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const requests: string[] = [];
+  page.context().on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/battle-map/official/')) requests.push(path);
+  });
+  const originals = () => requests.filter(path => /\.(jpg|png)$/i.test(path));
+  await page.goto('/battle-map/');
+  expect(requests).toEqual([]);
+  await page.locator('#battle-official').click();
+  const shelf = page.locator('#battle-official-shelf');
+  await expect(shelf.locator('article')).toHaveCount(17);
+  await expect(shelf.locator('article button')).toHaveCount(17);
+  await expect(shelf.locator('article img[src$=".webp"]')).toHaveCount(17);
+  expect(requests).toContain('/battle-map/official/catalog.json');
+  await expect.poll(() => requests.some(path => path.endsWith('.webp'))).toBe(true);
+  expect(originals()).toHaveLength(0);
+
+  const choice = shelf.getByRole('button', { name: /Umbrage Hill.*Player/i });
+  await choice.click();
+  await expect(page.locator('#battle-board')).toBeVisible();
+  await expect(page.locator('#battle-scale-note')).toContainText('1 square = 5 ft');
+  const pixel = await openPlayerView(page);
+  await expect(page.locator('#battle-live')).toContainText('Live');
+  const fog = await pixel(0.3);
+  expect(Math.max(...fog.slice(0, 3))).toBeLessThan(50);
+  await page.getByRole('button', { name: 'Reveal', exact: true }).click();
+  await drag(page, 0.1, 0.6, 0.25, 0.75);
+  await expect.poll(() => pixel(0.3)).not.toEqual(fog);
+  expect(await pixel(0.8)).toEqual(fog);
+  await page.locator('#battle-library').click();
+  await expect(choice).toBeVisible();
+  expect(originals()).toHaveLength(1);
+});
+
 test('the library persists imported maps and player preview conceals unrevealed rooms', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The DM prepares maps on a laptop.');
   await page.goto('/battle-map/');

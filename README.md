@@ -26,7 +26,7 @@ This README stays the reference manual for the collections and subsystems below.
 | Recaps | `/sessions/` | `src/content/sessions/` |
 | Story so far | `/campaign/` | `src/pages/campaign.md` (single running page, edit in place) |
 | Map | `/map/` | `src/content/locations/` + `src/content/journey/` |
-| Battle map | `/battle-map/` | Local image and party portraits |
+| Battle map | `/battle-map/` | Official campaign maps, optional local art and party portraits |
 | Party | `/characters/` | `src/content/characters/` |
 | NPCs | `/npcs/` | `src/content/npcs/` |
 | Relationships | `/graph/` | derived from `src/content/npcs/` + `factions/` + `characters/` |
@@ -115,8 +115,8 @@ that explicit `faction` reference.
 (`src/components/map/MapTerrain.astro` — terrain only; markers, route, and
 event pins are generated from the content collections by
 `src/pages/map/index.astro`). The geography follows the official Sword Coast
-map in `offical-assets/Maps/` (reference only — the scans are never shipped
-to the built site). The full reference sheet uses a 1344×1872 coordinate space
+map in `offical-assets/Maps/`. The atlas uses a tracing. Only the separate
+[DM battle map](#battle-map-for-the-dm) serves original scans. The full reference sheet uses a 1344×1872 coordinate space
 and five-mile hexes. Only visited places are labelled; all other terrain is unnamed.
 Ordinary scrolling over the map moves the page. On phones and narrow windows,
 **Explore map** opens a viewport-sized native dialog: drag/pinch or use the
@@ -168,7 +168,7 @@ an ellipsis separates visible stops when the route between them is withheld.
 The published recaps remain the record of
 what the party heard or saw; the map does not label those places early.
 
-Every published map here is a measured tracing of its official scan, redrawn in
+Every published atlas map is a measured tracing of its official scan, redrawn in
 the site's palette. The coordinate spaces, working order, publication gates,
 pre-publish audit, and list of placeholder maps still to redraw are in
 [`docs/MAP-STYLE.md`](docs/MAP-STYLE.md). Read it before drawing or editing one.
@@ -450,14 +450,18 @@ The design is implemented from the **Icespire Peak Campaign Design System**
 
 ## Battle map for the DM
 
-Go to **Tools → Battle map** on the DM laptop. **Try a practice board**
-opens a temporary encounter with a revealed area, portraits and enemies.
+On the DM laptop, go to **Tools → Battle map → Choose official map**.
+Search by name or choose one of the 17 thumbnails. The full image loads
+when selected, with its original grid and scale. Choose the player edition
+when available. **Map library** returns to the picker.
 
-- **Import maps** saves a batch of JPEG, PNG or WebP files, or a ZIP containing
-  them, to this browser. To prepare the campaign pack locally, zip the contents
-  of `offical-assets/Maps/` and keep that ZIP outside the website. Import it once,
-  then select the current map by thumbnail. The library is private to that browser
-  profile and site. Other people using the same profile can see the maps.
+The picker includes unexplored locations. Anyone with access to the site
+can open it. Its spoiler warning and indexing exclusions do not restrict
+access. Share only the player tab.
+
+- **Try a practice board** opens a temporary encounter with portraits and enemies.
+- **Import maps** optionally saves custom images or a ZIP to this browser.
+  Other people using the same browser profile can see those local maps.
 - **Open one image** or paste to play without keeping a local copy of the art.
   Prefer the official player edition. Printed DM labels inside a reveal will
   show too. Files are limited to 32 MiB, 16 million pixels and 8,192 pixels
@@ -498,8 +502,11 @@ image changes its key. Imported originals and thumbnails live in IndexedDB.
 Removing an image retains progress for reimport. Clearing site data loses
 the local library and progress. Keep your own files. Nothing is uploaded.
 
-The public chronicle map and discovery rules stay separate. Never bundle
-the module scans with the site. The player window receives a canvas painted
+The atlas and discovery rules stay separate. The explicit list in
+`src/pages/battle-map/official/[asset].ts` is the sole exception for shipping
+scans. The build generates originals, WebP previews and a catalog under
+`/battle-map/official/`. The picker requests the catalog on demand. The
+player window receives a canvas painted
 from revealed pixels and visible tokens. It is for screen sharing from a
 single computer, with the DM controlling movement.
 

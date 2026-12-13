@@ -49,7 +49,7 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
-- **Battle map** — the DM picks a local map from a private thumbnail library, previews the scene and reveals rooms on a live TV tab. The ruler, grid, fog and tokens use the original image coordinates. Scale and progress resume per file in the same browser. _(Dec 2026)_
+- **Battle map** — the DM picks one of 17 official maps or a custom image, previews the scene and reveals rooms on a live TV tab. The ruler, grid, fog and tokens use the original image coordinates. Scale and progress resume per file in the same browser. _(Dec 2026)_
 
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s

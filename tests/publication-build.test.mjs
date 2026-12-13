@@ -228,7 +228,7 @@ test('production publication across assembled routes, indexes, maps and navigati
   const site = await mkdtemp(path.join(tmpdir(), 'icespire-publication-'));
   try {
     // No writes to campaign files or the real dist/. No old build/cache is copied.
-    for (const item of ['src', 'public', 'docs', 'integrations', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
+    for (const item of ['src', 'public', 'offical-assets/Maps', 'docs', 'integrations', 'astro.config.mjs', 'tsconfig.json', 'package.json']) {
       await cp(path.join(root, item), path.join(site, item), { recursive: true });
     }
     // Dependencies are reused through a symlink, but Astro's default
@@ -718,6 +718,32 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.doesNotMatch(headers, /script-src[^;]*'unsafe-inline'/);
       assert.match(headers, /\/session-covers\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
       assert.match(headers, /\/lore-illustrations\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
+    });
+    await t.test('official scans are confined to the on-demand battle map catalog', async () => {
+      const folder = 'battle-map/official/';
+      const catalog = JSON.parse(await html(folder + 'catalog.json'));
+      assert.equal(catalog.length, 17);
+      assert.equal(new Set(catalog.map(item => item.image)).size, 17);
+      const originals = new Set();
+      for (const name of await readdir(path.join(site, 'offical-assets/Maps'))) {
+        const bytes = await readFile(path.join(site, 'offical-assets/Maps', name));
+        originals.add(createHash('sha256').update(bytes).digest('hex'));
+      }
+      for (const { image, thumbnail } of catalog) {
+        const bytes = await readFile(path.join(dist, folder, image));
+        const hash = createHash('sha256').update(bytes).digest('hex');
+        assert.ok(originals.has(hash));
+        assert.equal(image.split('.')[0], hash);
+        assert.equal(thumbnail, hash + '.webp');
+        const meta = await sharp(path.join(dist, folder, thumbnail)).metadata();
+        assert.ok(meta.width <= 400 && meta.height <= 260);
+      }
+      for (const name of ['battle-map/index.html', 'battle-map/display/index.html', 'map/index.html',
+        'search-index.json', 'library-files.json']) {
+        assert.ok(!(await html(name)).includes(folder), name);
+      }
+      assert.ok(!sitemap.includes(folder));
+      assert.ok((await html('_headers')).includes('/battle-map/official/*\n  X-Robots-Tag: noindex'));
     });
     await t.test('the party panorama retains its master, full proportions and all individual portraits', async () => {
       const page = await html('characters/index.html');

@@ -123,7 +123,7 @@ sketched with enough detail to pick up cold.
 | Sitemap + crawler rules | `astro.config.mjs`, `public/robots.txt` |
 | Ask endpoint (Cloudflare Pages Function) | `functions/api/ask.ts` |
 | Response headers / CSP | `integrations/security-headers.mjs` |
-| Official module scans (**reference only, never shipped**) | `offical-assets/` |
+| Official module scans (reference only except for the DM battle map) | `offical-assets/` |
 
 ## The rules that are not obvious
 
@@ -151,7 +151,13 @@ what is inside Axeholm. The chronicle does not, until they walk in. This
 applies to prose, to lore entries, to map rooms, and to anything the Ask bot
 could retrieve.
 
-**The maps are traced, not invented.** Every map on this site is a measured
+**The DM battle map is the only exception for official scans.** The 17
+sheets explicitly listed in `src/pages/battle-map/official/[asset].ts` are
+served under `/battle-map/official/`. Keep them out of the atlas, player
+display source, search, Ask, sitemap and offline library. The DM opens
+the catalog deliberately. Its URLs are public.
+
+**The atlas maps are traced, not invented.** Every atlas map is a measured
 tracing of its official scan in `offical-assets/Maps/`, redrawn in the design
 system's ink — the module's geometry, our palette, and only what the party has
 seen. The nine undiscovered local maps are still in the old invented style and

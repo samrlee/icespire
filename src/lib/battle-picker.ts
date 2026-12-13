@@ -1,3 +1,4 @@
+import { url } from '../utils/url';
 import { forgetMap, importMap, listMaps, readMap, type LibraryEntry } from './battle-library';
 
 // The website never requests the archive. Extract only bounded image entries
@@ -21,10 +22,17 @@ async function unpack(zip: File) {
   });
 }
 
+const officialRoot = url('/battle-map/official/');
+type Sheet = { name: string; edition: string; image: string; thumbnail: string };
 type Open = (file: File, title?: string) => Promise<void>;
 
 export function setupPicker(open: Open) {
   const shelf = document.querySelector<HTMLElement>('#battle-shelf')!;
+  const officialShelf = document.querySelector<HTMLElement>('#battle-official-shelf')!;
+  const officialButton = document.querySelector<HTMLButtonElement>('#battle-official')!;
+  const back = document.querySelector<HTMLButtonElement>('#battle-back')!;
+  const category = document.querySelector<HTMLElement>('#battle-category')!;
+  const note = document.querySelector<HTMLElement>('#battle-official-note')!;
   const search = document.querySelector<HTMLInputElement>('#battle-search')!;
   const input = document.querySelector<HTMLInputElement>('#battle-import')!;
   const status = document.querySelector<HTMLElement>('#battle-import-status')!;
@@ -32,34 +40,80 @@ export function setupPicker(open: Open) {
   const start = document.querySelector<HTMLElement>('#battle-start')!;
   const error = document.querySelector<HTMLElement>('#battle-alert')!;
   let maps: LibraryEntry[] = [];
+  let catalog: Sheet[] | undefined;
+  let official = false;
   let version = 0;
+
+  async function select(map: LibraryEntry | Sheet, button: HTMLButtonElement, caption: HTMLElement) {
+    const details = caption.textContent;
+    caption.textContent = 'Opening…';
+    button.setAttribute('aria-busy', 'true');
+    start.inert = true;
+    error.textContent = '';
+    try {
+      if ('image' in map) {
+        const response = await fetch(officialRoot + map.image);
+        if (!response.ok) throw Error();
+        const blob = await response.blob();
+        // Pass identical original bytes through the same decoder and SHA-256
+        // save path as local imports, without copying them into IndexedDB.
+        await open(new File([blob], map.image, { type: blob.type }), map.name);
+      } else {
+        await open(await readMap(map.key), map.name);
+      }
+    } catch {
+      error.textContent = 'image' in map ? 'Could not load the official map. Check your connection and try again.'
+        : 'Could not open that map. Import the file again.';
+    } finally {
+      start.inert = false;
+      button.removeAttribute('aria-busy');
+      caption.textContent = details;
+      if (error.textContent) error.scrollIntoView({ block: 'center' });
+    }
+  }
 
   function display() {
     start.toggleAttribute('data-populated', !!maps.length);
-    const query = search.value.toLowerCase().trim();
-    const matches = maps.filter(m => m.name.toLowerCase().includes(query));
-    shelf.replaceChildren();
-    if (!matches.length && query) shelf.textContent = 'No maps match this search.';
+    start.toggleAttribute('data-official', official);
+    officialButton.setAttribute('aria-expanded', String(official));
+    back.hidden = note.hidden = officialShelf.hidden = !official;
+    shelf.hidden = official;
+    category.textContent = official ? 'Official maps' : 'My maps';
+    const target = official ? officialShelf : shelf;
+    const choices = official ? catalog ?? [] : maps;
+    const fold = (value: string) => value.toLowerCase().replace(/[’']/g, '');
+    const query = fold(search.value.trim());
+    const matches = choices.filter(m => fold(m.name + ('edition' in m ? ' ' + m.edition : '')).includes(query));
+    target.replaceChildren();
+    if (!matches.length && query) target.textContent = 'No maps match this search.';
     for (const map of matches) {
       const card = document.createElement('article');
       const button = document.createElement('button');
       const img = document.createElement('img');
       img.alt = '';
-      const reader = new FileReader();
-      reader.onload = () => img.src = String(reader.result);
-      reader.readAsDataURL(map.thumbnail);
       const title = document.createElement('strong');
       title.textContent = map.name;
       const caption = document.createElement('span');
-      const grid = map.width === 2888 && map.height === 1838;
+      let key, detail;
+      if ('image' in map) {
+        img.src = officialRoot + map.thumbnail;
+        key = 'battle-map:v1:' + map.image.split('.')[0];
+        detail = map.edition === 'Encounter' ? '5 ft grid' : map.edition;
+      } else {
+        const reader = new FileReader();
+        reader.onload = () => img.src = String(reader.result);
+        reader.readAsDataURL(map.thumbnail);
+        key = map.key;
+        detail = map.width === 2888 && map.height === 1838 ? '5 ft grid' : 'Custom map';
+      }
       let saved = false;
-      try { saved = !!localStorage.getItem(map.key); } catch { /* Storage is optional. */ }
-      caption.textContent = [saved ? 'Resume' : 'Open', grid ? '5 ft grid' : 'Set scale'].join(' · ');
+      try { saved = !!localStorage.getItem(key); } catch { /* Storage is optional. */ }
+      caption.textContent = [saved ? 'Resume' : 'Open', detail].join(' · ');
       button.append(img, title, caption);
-      button.onclick = async () => {
-        try { await open(await readMap(map.key), map.name); }
-        catch { error.textContent = 'Could not open that map. Import the file again.'; }
-      };
+      button.onclick = () => void select(map, button, caption);
+      card.append(button);
+      target.append(card);
+      if ('image' in map) continue;
       const remove = document.createElement('button');
       remove.textContent = '×';
       remove.title = 'Remove from library';
@@ -72,12 +126,45 @@ export function setupPicker(open: Open) {
           await reload();
         } catch { error.textContent = 'Could not remove this map.'; }
       };
-      card.append(button, remove);
-      shelf.append(card);
+      card.append(remove);
     }
   }
 
+  // Keep even the list of locations out of the initial page and the TV tab.
+  officialButton.onclick = async () => {
+    error.textContent = '';
+    officialButton.disabled = true;
+    status.textContent = 'Loading official maps…';
+    try {
+      if (!catalog) {
+        const response = await fetch(officialRoot + 'catalog.json');
+        if (!response.ok) throw Error();
+        catalog = await response.json();
+      }
+      official = true;
+      search.value = '';
+      display();
+      search.focus({ preventScroll: true });
+    } catch {
+      error.textContent = 'Could not load official maps. Check your connection and try again.';
+    } finally {
+      status.textContent = '';
+      officialButton.disabled = false;
+    }
+  };
+  back.onclick = () => {
+    official = false;
+    search.value = '';
+    display();
+    officialButton.focus();
+  };
+
   async function reload() {
+    if (official) {
+      search.value = '';
+      display();
+      return;
+    }
     const current = ++version;
     try {
       const next = await listMaps();
@@ -86,7 +173,7 @@ export function setupPicker(open: Open) {
       search.value = '';
       display();
     } catch {
-      status.textContent = 'Local library unavailable. You can still open a single image.';
+      status.textContent = 'Local storage unavailable. Official maps and single images still work.';
     }
   }
 
@@ -116,6 +203,7 @@ export function setupPicker(open: Open) {
       status.textContent = '';
       error.textContent = 'Could not read the ZIP. Try a smaller pack (up to 96 MB) or select the images directly.';
     } finally {
+      if (successes) official = false;
       await reload();
       input.disabled = false;
       for (const b of buttons) b.disabled = false;
