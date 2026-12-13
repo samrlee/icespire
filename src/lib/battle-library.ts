@@ -16,18 +16,24 @@ async function pack(file: File): Promise<StoredImage> {
   return { bytes: await file.arrayBuffer(), type: file.type, name: file.name };
 }
 
+const invalid = 'Choose a readable JPEG, PNG or WebP up to 32 MB, 16 megapixels and 8,192 pixels per side.';
+
+function checkFile(file: File) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 32 * 1024 ** 2) {
+    throw new Error(invalid);
+  }
+}
+
 // Match the existing scene keys. Reusing a filename must never carry visible
 // rooms over to a different image.
 export async function mapKey(file: File): Promise<string> {
+  checkFile(file);
   const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
   return 'battle-map:v1:' + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
 }
 
 export async function decodeMap(file: File): Promise<ImageBitmap> {
-  const invalid = 'Choose a readable JPEG, PNG or WebP up to 32 MB, 16 megapixels and 8,192 pixels per side.';
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 32 * 1024 ** 2) {
-    throw new Error(invalid);
-  }
+  checkFile(file);
   const image = await createImageBitmap(file).catch(() => { throw new Error(invalid); });
   if (image.width * image.height > 16_000_000 || Math.max(image.width, image.height) > 8192) {
     image.close();

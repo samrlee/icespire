@@ -722,36 +722,94 @@ test('production publication across assembled routes, indexes, maps and navigati
     await t.test('official scans are confined to the on-demand battle map catalog', async () => {
       const folder = 'battle-map/official/';
       const catalog = JSON.parse(await html(folder + 'catalog.json'));
-      assert.equal(catalog.length, 17);
-      assert.equal(new Set(catalog.map(item => item.image)).size, 17);
+      assert.equal(catalog.length, 32);
+      assert.equal(new Set(catalog.map(item => item.image)).size, 32);
       const references = catalog.filter(sheet => sheet.edition !== 'Player edition');
       assert.equal(new Set(references.map(sheet => sheet.name)).size, 16);
       const players = catalog.filter(sheet => sheet.edition === 'Player edition');
-      assert.equal(players.length, 1);
-      assert.equal(players[0].name, 'Umbrage Hill');
-      for (const dm of references) {
-        assert.equal(dm.player, players.find(player => player.name === dm.name)?.image);
+      assert.equal(players.length, 16);
+      const originals = new Map();
+      const scans = path.join(site, 'offical-assets/Maps');
+      for (const name of await readdir(scans)) {
+        const bytes = await readFile(path.join(scans, name));
+        originals.set(createHash('sha256').update(bytes).digest('hex'), name);
       }
-      const originals = new Set();
-      for (const name of await readdir(path.join(site, 'offical-assets/Maps'))) {
-        const bytes = await readFile(path.join(site, 'offical-assets/Maps', name));
-        originals.add(createHash('sha256').update(bytes).digest('hex'));
-      }
-      for (const { image, thumbnail } of catalog) {
+      const prepared = new Set(['Sword Coast', 'Phandalin', 'Icespire Hold', 'Woodland Manse']);
+      for (const { name, edition, image, thumbnail } of catalog) {
         const bytes = await readFile(path.join(dist, folder, image));
         const hash = createHash('sha256').update(bytes).digest('hex');
-        assert.ok(originals.has(hash));
+        if (edition === 'Player edition' && prepared.has(name)) {
+          assert.ok(!originals.has(hash));
+          assert.ok(image.endsWith('.png'));
+        } else {
+          assert.ok(originals.has(hash));
+          assert.equal(originals.get(hash).endsWith('-player.jpg'), edition === 'Player edition');
+        }
         assert.equal(image.split('.')[0], hash);
         assert.equal(thumbnail, hash + '.webp');
         const meta = await sharp(path.join(dist, folder, thumbnail)).metadata();
         assert.ok(meta.width <= 400 && meta.height <= 260);
       }
+      assert.deepEqual(new Set(await readdir(path.join(dist, folder))),
+        new Set(['catalog.json', ...catalog.flatMap(s => [s.image, s.thumbnail])]));
       for (const name of ['battle-map/index.html', 'battle-map/display/index.html', 'map/index.html',
         'search-index.json', 'library-files.json']) {
         assert.ok(!(await html(name)).includes(folder), name);
       }
       assert.ok(!sitemap.includes(folder));
       assert.ok((await html('_headers')).includes('/battle-map/official/*\n  X-Robots-Tag: noindex'));
+    });
+    await t.test('each player sheet is registered to its DM image, including both resized overviews', async () => {
+      const folder = 'battle-map/official/';
+      const catalog = JSON.parse(await html(folder + 'catalog.json'));
+      const gray = image => sharp(path.join(dist, folder, image)).greyscale().raw().toBuffer({ resolveWithObject: true });
+      for (const dm of catalog.filter(sheet => sheet.edition !== 'Player edition')) {
+        const counterpart = catalog.find(sheet => sheet.edition === 'Player edition' && sheet.name === dm.name);
+        assert.equal(dm.player, counterpart.image);
+        const reference = await gray(dm.image);
+        const player = await gray(dm.player);
+        const { width, height } = reference.info;
+        assert.equal(player.info.width, width);
+        assert.equal(player.info.height, height);
+        // Sample the entire artwork. Matching dimensions alone wouldn't catch
+        // a wrong companion or a one-pixel shift in the shared coordinate space.
+        function difference(offset) {
+          let error = 0;
+          for (let y = 3; y < height - 3; y += 7) {
+            for (let x = 3; x < width - 3; x += 7) {
+              const i = y * width + x;
+              error += Math.abs(reference.data[i] - player.data[i + offset]);
+            }
+          }
+          return error;
+        }
+        const aligned = difference(0);
+        for (const offset of [-2, -1, 1, 2, -width, width]) {
+          assert.ok(aligned < difference(offset), dm.name + ' is out of alignment');
+        }
+      }
+    });
+    await t.test('all six player markings are replaced with clean wall pixels', async () => {
+      const folder = 'battle-map/official/';
+      const catalog = JSON.parse(await html(folder + 'catalog.json'));
+      // Check a vertical span through each glyph against its clean donor.
+      for (const [name, file, samples] of [
+        ['Icespire Hold', 'map-08.01-icespire-hold-player.jpg', [
+          [570, 766, 657, 1075], [798, 897, 798, 941], [828, 897, 828, 941],
+          [1099, 897, 658, 1076], [1008, 1116, 658, 1074],
+        ]],
+        ['Woodland Manse', 'map-14.01-woodland-manse-player.jpg', [[1928, 1161, 1928, 1201]]],
+      ]) {
+        const source = path.join(site, 'offical-assets/Maps', file);
+        const output = path.join(dist, folder, catalog.find(c => c.name === name && c.player).player);
+        const strip = (image, x, y) => sharp(image).extract({ left: x - 3, top: y - 11, width: 7, height: 23 }).raw().toBuffer();
+        for (const [x, y, fromX, fromY] of samples) {
+          const cleaned = await strip(output, x, y);
+          assert.notDeepEqual(cleaned, await strip(source, x, y));
+          assert.deepEqual(cleaned, await strip(source, fromX, fromY));
+        }
+        assert.deepEqual(await strip(output, 200, 200), await strip(source, 200, 200));
+      }
     });
     await t.test('the party panorama retains its master, full proportions and all individual portraits', async () => {
       const page = await html('characters/index.html');

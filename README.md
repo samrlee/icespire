@@ -467,15 +467,16 @@ Search the 16 locations and choose one thumbnail. The DM always sees the
 full reference sheet, with its original grid and scale. **Map library**
 returns to the picker.
 
-- **DM + player** loads both original editions. Umbrage Hill is the first
-  matched pair. The two sheets share coordinates, fog, zoom, scale and
-  tokens. Reveals on the player screen use only the clean edition.
-- **DM only** shows players a blank board with fog, tokens and a grid if
-  calibrated. **Add player map** attaches a matching player-safe image to
-  this DM map in this browser. Check that it has the same crop and dimensions.
-  The tool rejects known DM originals and size mismatches. It cannot verify
-  the content or alignment of arbitrary local art. Check **Player preview**
-  before ending blackout. **Change player map** replaces a local pairing.
+- **DM + player** opens both editions automatically at all 16 locations.
+  Fog, zoom, scale and tokens use the DM sheet’s coordinates. The build
+  aligns the two overview maps and covers stray secret-door markings on
+  the affected player sheets. The DM sheets and original files stay intact.
+  The player preview and TV both use the prepared player edition.
+- **Add player map** is available for local DM images without a bundled
+  companion. Players see a blank board with fog, tokens and any calibrated
+  grid until you attach a player image. The tool rejects known DM originals
+  and size mismatches. Check the crop and content of custom files in
+  **Player preview** before ending blackout.
 
 The picker includes unexplored locations. Anyone with access to the site
 can open it. Its spoiler warning and indexing exclusions do not restrict
@@ -486,7 +487,9 @@ access. Share only the player tab.
   Other people using the same browser profile can see those local maps.
 - **Open one image** or paste to play without keeping a local copy of the art.
   Use player-safe custom art. Exact copies of official DM sheets are
-  recognized by their file hashes. Other custom images are shared, including
+  recognized by their file hashes. Exact copies of the two player files
+  with stray markings also load their protected version from the site.
+  Other custom images are shared, including
   any printed labels. Files are limited to 32 MiB, 16 million pixels and 8,192 pixels
   per side. A ZIP can include up to 100 images and 96 MiB total.
 - **Player preview** checks the party’s view on the laptop. **Back to DM**

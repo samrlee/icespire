@@ -26,7 +26,7 @@ const officialRoot = url('/battle-map/official/');
 type Sheet = { name: string; edition: string; image: string; thumbnail: string; player?: string };
 type Open = (file: File, title?: string, options?: { official: boolean; player?: File }) => Promise<void>;
 
-async function loadSheet(image: string) {
+export async function loadSheet(image: string) {
   const response = await fetch(officialRoot + image);
   if (!response.ok) throw Error();
   const blob = await response.blob();

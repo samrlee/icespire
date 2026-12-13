@@ -2,7 +2,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
-// Synthetic artwork only.
+// Use synthetic artwork for interactions that don't depend on a specific scan.
 async function mapFile(name: string, background: string, width = 600, height = 400) {
   const buffer = await sharp({ create: { width, height, channels: 3, background } }).png().toBuffer();
   return { name, mimeType: 'image/png', buffer };
@@ -139,6 +139,7 @@ test('the DM opens the official catalog on demand and only the selected map load
   const shelf = page.locator('#battle-official-shelf');
   await expect(shelf.locator('article')).toHaveCount(16);
   await expect(shelf.locator('article button')).toHaveCount(16);
+  await expect(shelf.locator('article button').filter({ hasText: 'DM + player' })).toHaveCount(16);
   await expect(shelf.locator('article img[src$=".webp"]')).toHaveCount(16);
   expect(requests).toContain('/battle-map/official/catalog.json');
   await expect.poll(() => requests.some(path => path.endsWith('.webp'))).toBe(true);
@@ -161,22 +162,79 @@ test('the DM opens the official catalog on demand and only the selected map load
   expect(originals()).toHaveLength(2);
 });
 
-// Keep the real catalog and replace only its full images. The colors make
-// accidentally sharing the DM's artwork visible at any point on the canvas.
+async function officialCatalog(): Promise<{ name: string; edition: string; image: string; player?: string }[]> {
+  const path = new URL('../../dist/battle-map/official/catalog.json', import.meta.url);
+  return JSON.parse(await readFile(path, 'utf8'));
+}
+
+test('both player views retain the prepared artwork through zoom and undo', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const sheet = (await officialCatalog()).find(m => m.name === 'Woodland Manse' && m.player)!;
+  // Compare a corrected pixel with the original before and after changing the view.
+  const left = 1928, top = 1157;
+  const x = (left + 0.5) / 2888, y = (top + 0.5) / 1838;
+  const sample = async (path: string) => Array.from(await sharp(path)
+    .extract({ left, top, width: 1, height: 1 }).ensureAlpha().raw().toBuffer());
+  const prepared = await sample('dist/battle-map/official/' + sheet.player);
+  const original = await sample('offical-assets/Maps/map-14.01-woodland-manse-player.jpg');
+  expect(original[1] - prepared[1]).toBeGreaterThan(50);
+
+  await page.goto('/battle-map/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Choose official map').click();
+  await page.locator('#battle-official-shelf button').filter({ hasText: sheet.name }).click();
+  const tv = await openPlayerView(page);
+  const board = readPixels(page.locator('#battle-board'));
+  const fog = await tv(x, y);
+  async function checkViews(u: number, v: number, expected: number[]) {
+    expect(await tv(u, v)).toEqual(expected);
+    await button('Player preview').click();
+    expect(await board(u, v)).toEqual(expected);
+    await button('Back to DM').click();
+  }
+  await button('Reveal').click();
+  await drag(page, x - 0.05, x + 0.05, y - 0.05, y + 0.05);
+  await checkViews(x, y, prepared);
+  await button('Zoom in').click();
+  const u = 0.5 + (x - 0.5) * 1.5, v = 0.5 + (y - 0.5) * 1.5;
+  const zoomed = await tv(u, v);
+  expect(zoomed).not.toEqual(fog);
+  expect(original[1] - zoomed[1]).toBeGreaterThan(50);
+  await button('Cover').click();
+  await drag(page, u - 0.03, u + 0.03, v - 0.03, v + 0.03);
+  expect(await tv(u, v)).toEqual(fog);
+  await button('Undo').click();
+  await checkViews(u, v, zoomed);
+  await button('Fit').click();
+  await checkViews(x, y, prepared);
+
+  // A local copy of this player edition also needs the protected artwork.
+  await button('Map library').click();
+  await page.locator('#battle-file').setInputFiles('offical-assets/Maps/map-14.01-woodland-manse-player.jpg');
+  await button('Reveal').click();
+  await drag(page, x - 0.05, x + 0.05, y - 0.05, y + 0.05);
+  expect(await tv(x, y)).toEqual(fog);
+  await button('End blackout').click();
+  await checkViews(x, y, prepared);
+});
+
+// Flat colors make accidentally sharing the DM's artwork visible anywhere on the canvas.
 const dmArt = [255, 85, 51, 255];
 const playerArt = [51, 170, 255, 255];
 
 async function openColorCodedMap(page: Page, name: 'Umbrage Hill' | 'Axeholm') {
-  const path = new URL('../../dist/battle-map/official/catalog.json', import.meta.url);
-  const catalog: { name: string; edition: string; image: string }[] = JSON.parse(await readFile(path, 'utf8'));
-  const sheet = (edition: string) => catalog.find(m => m.name === name && m.edition === edition)?.image;
-  const dmImage = sheet(name === 'Umbrage Hill' ? 'DM edition' : 'Encounter');
-  const playerImage = sheet('Player edition');
+  const catalog = await officialCatalog();
+  const sheet = catalog.find(m => m.name === name && m.edition !== 'Player edition')!;
+  if (name === 'Axeholm') {
+    // Exercise the fallback for a future missing companion, including after reload.
+    delete sheet.player;
+    await page.route('**/battle-map/official/catalog.json', route => route.fulfill({ json: catalog }));
+  }
   const dm = await mapFile('dm.png', '#ff5533');
   const player = await mapFile('player.png', '#33aaff');
-  await page.route('**/battle-map/official/*.jpg', route => {
+  await page.route('**/battle-map/official/*.{jpg,png}', route => {
     const image = route.request().url().split('/').pop();
-    const file = image === dmImage ? dm : image === playerImage ? player : undefined;
+    const file = image === sheet.image ? dm : image === sheet.player ? player : undefined;
     if (!file) return route.abort();
     return route.fulfill({ body: file.buffer, contentType: file.mimeType });
   });

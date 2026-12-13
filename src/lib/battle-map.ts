@@ -1,5 +1,5 @@
 import { decodeMap, displayName, mapKey, readMap, savePlayerMap } from './battle-library';
-import { setupPicker } from './battle-picker';
+import { loadSheet, setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
 import { url } from '../utils/url';
@@ -14,6 +14,7 @@ const dmRooms = document.createElement('canvas');
 const file = element<HTMLInputElement>('file');
 const playerFile = element<HTMLInputElement>('player-file');
 const dmKeys = new Set(file.dataset.dmHashes!.split(' ').map(hash => 'battle-map:v1:' + hash));
+const replacements: Record<string, string> = JSON.parse(file.dataset.replacements!);
 const size = element<HTMLInputElement>('size');
 const ambush = element<HTMLInputElement>('ambush');
 const reference = element<HTMLSelectElement>('reference');
@@ -266,10 +267,19 @@ function showLibrary(show: boolean) {
 let loading = 0;
 type MapOptions = { guided?: boolean; official?: boolean; player?: File };
 
+// Exact copies from old imports and saved attachments must use the same
+// protected pixels as the picker. Never fall back to an unmasked original.
+async function decodeSheet(source: File, key?: string) {
+  const replacement = key && replacements[key.slice('battle-map:v1:'.length)];
+  if (!replacement) return decodeMap(source);
+  try { return await decodeMap(await loadSheet(replacement)); }
+  catch { throw Error('Could not load the protected player map. Check your connection and try again.'); }
+}
+
 async function matchPlayer(source: File, dm: ImageBitmap, dmKey?: string) {
   const key = await mapKey(source);
   if (key === dmKey || dmKeys.has(key)) throw Error('That is a DM map. Choose the matching player edition.');
-  const player = await decodeMap(source);
+  const player = await decodeSheet(source, key);
   if (player.width !== dm.width || player.height !== dm.height) {
     player.close();
     throw Error('Choose a player image with the same crop and dimensions as the DM map (' +
@@ -283,23 +293,23 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   element('alert').textContent = '';
   let next: ImageBitmap;
   let companion: ImageBitmap | undefined;
+  let key: string | undefined;
   try {
     if (source === 'practice') {
       const example = await practiceBoard();
       next = example.dm;
       companion = example.player;
-    } else next = await decodeMap(source);
-  } catch {
-    if (request === loading) element('alert').textContent =
+    } else {
+      try { key = await mapKey(source); } catch { /* Unidentified files stay private. */ }
+      next = await decodeSheet(source, key);
+    }
+  } catch (error) {
+    if (request === loading) element('alert').textContent = error instanceof Error ? error.message :
       'Choose a readable JPEG, PNG or WebP up to 32 MB, 16 megapixels and 8,192 pixels per side.';
     return;
   }
-  let key: string | undefined;
   let restored: Scene | undefined;
   let playerKey: string | undefined;
-  if (source instanceof File) {
-    try { key = await mapKey(source); } catch { /* Storage may be unavailable. */ }
-  }
   // Official selections and exact local copies of the DM references never
   // get the shared-art path. Missing or unreadable player art stays blank.
   const referenceOnly = options.official || (source instanceof File && (!key || dmKeys.has(key)));
