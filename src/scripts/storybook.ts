@@ -1,3 +1,5 @@
+import { minimizeMotion } from './motion';
+
 // The same reader serves the full chronology and a limited catch-up range.
 const dialog = document.querySelector<HTMLDialogElement>('#storybook');
 if (dialog && typeof dialog.showModal === 'function') setup(dialog);
@@ -13,7 +15,6 @@ function setup(book: HTMLDialogElement) {
   const previous = book.querySelector<HTMLButtonElement>('.story-prev')!;
   const next = book.querySelector<HTMLButtonElement>('.story-next')!;
   const play = book.querySelector<HTMLButtonElement>('.story-play')!;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let pages: HTMLElement[] = [];
   let current = -1;
   let timer: Animation | undefined;
@@ -37,7 +38,7 @@ function setup(book: HTMLDialogElement) {
 
   function move(index: number, instant = false) {
     if (!pages[index]) return;
-    const smooth = !instant && Math.abs(index - current) === 1 && !motion.matches;
+    const smooth = !instant && Math.abs(index - current) === 1 && !minimizeMotion();
     track.scrollTo({ left: index * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
     if (!smooth) select(index);
   }
@@ -128,7 +129,7 @@ function setup(book: HTMLDialogElement) {
     move(keys[event.key]);
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
-  motion.addEventListener('change', pause);
+  window.addEventListener('icespire:motion', pause);
   window.addEventListener('pagehide', pause);
 }
 

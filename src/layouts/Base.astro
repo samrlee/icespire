@@ -1,6 +1,8 @@
 ---
 import EntityLinks from '../components/EntityLinks.astro';
 import IllustratedTransitions from '../components/IllustratedTransitions.astro';
+import MotionChoice from '../components/MotionChoice.astro';
+import '../styles/motion.css';
 import SearchPalette from '../components/SearchPalette.astro';
 import { url } from '../utils/url';
 import '../styles/global.css';
@@ -123,6 +125,15 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
           document.documentElement.setAttribute('data-theme', 'light');
         }
       } catch { /* Storage may be unavailable; keep the default theme. */ }
+      (() => {
+        let choice = 'full';
+        try {
+          const saved = localStorage.getItem('icespire-motion');
+          if (saved === 'subtle' || saved === 'off') choice = saved;
+        } catch { /* Device preferences still apply without storage. */ }
+        document.documentElement.dataset.motion =
+          matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : choice;
+      })();
     </script>
   </head>
   <body class:list={{ 'print-document': printable }}>
@@ -338,6 +349,7 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
       <slot />
     </main>
     <footer class="site-footer">
+      <MotionChoice />
       <nav class="footer-nav" aria-label="Footer">
         {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
       </nav>

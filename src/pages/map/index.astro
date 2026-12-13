@@ -626,6 +626,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
 <script>
   import { initMapViewer } from '../../scripts/map-viewer';
   import { initJourneyReplay } from '../../scripts/journey-replay';
+  import { minimizeMotion } from '../../scripts/motion';
 
   const svg = document.getElementById('map-svg') as unknown as SVGSVGElement;
   const frame = document.getElementById('map-frame')!;
@@ -638,7 +639,6 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
   let selectedSlug: string | null = null;
   let selectionSource: HTMLElement | SVGElement | null = null;
   let ensureLocationVisible: (slug: string) => void = () => {};
-  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function syncMapAccessibility() {
     for (const el of svg.querySelectorAll<SVGGraphicsElement>('[data-open]')) {
@@ -770,7 +770,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       const heading = panelDetail.querySelector<HTMLElement>('.map-panel-title')!;
       heading.focus({ preventScroll: true });
       if (window.matchMedia('(max-width: 900px)').matches) {
-        panel.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'nearest' });
+        panel.scrollIntoView({ behavior: minimizeMotion() ? 'instant' : 'smooth', block: 'nearest' });
       }
     }
   }

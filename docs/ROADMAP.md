@@ -114,6 +114,9 @@ issue stays open through final review; its older recommendations are historical.
   Three new landscapes, seven party crests, a passing dragon, scene dividers
   and small animations for theme, search and Ask complete this pass. _(Dec 2026)_
 
+- **Motion controls** — choose Full, Subtle or Off in the footer. The choice
+  follows the reader across pages and tabs on this device. The system Reduce
+  Motion setting always takes precedence, including during map and story replay.
 - **Recap swipe cues** — the next painting peeks into both homepage rows on
   phones. A gold marker follows each swipe and a counter shows which recaps
   are in view, including pairs on wider screens. _(Dec 2026)_

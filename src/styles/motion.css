@@ -1,0 +1,25 @@
+/* Keep the native scroll gestures and manual replay controls. Only the
+   extras between states change. The device setting always takes priority. */
+html:is([data-motion="off"], [data-motion="subtle"]),
+html:is([data-motion="off"], [data-motion="subtle"]) *,
+html:is([data-motion="off"], [data-motion="subtle"]) *::before,
+html:is([data-motion="off"], [data-motion="subtle"]) *::after {
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+html:is([data-motion="off"], [data-motion="subtle"]) .peak-dragon { display: none; }
+html:is([data-motion="off"], [data-motion="subtle"]) .story-progress .current span {
+  transform: none !important;
+}
+html[data-motion="subtle"] :is(a, button, label span) {
+  transition: color .11s, border-color .11s, background-color .11s !important;
+}
+html[data-motion="subtle"] *,
+html[data-motion="subtle"] *::before,
+html[data-motion="subtle"] *::after,
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  transition: none !important;
+}

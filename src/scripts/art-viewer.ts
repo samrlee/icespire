@@ -1,6 +1,7 @@
 import { slidePicker } from './slide-picker';
 import { paintingLink } from '../lib/painting-link';
 import { paintingShare } from './painting-share';
+import { minimizeMotion } from './motion';
 
 // Full-image links work without JS and still open normally in new tabs.
 const viewer = document.querySelector<HTMLDialogElement>('#art-viewer');
@@ -161,7 +162,7 @@ function setup(dialog: HTMLDialogElement) {
 
   function step(direction: number) {
     if (!links[current + direction]) return;
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    const behavior = minimizeMotion() ? 'instant' : 'smooth';
     picker.pick(current + direction, behavior);
   }
 

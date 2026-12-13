@@ -1,4 +1,5 @@
 import type { MapViewer } from './map-viewer';
+import { minimizeMotion } from './motion';
 
 interface ReplayControls {
   svg: SVGSVGElement;
@@ -15,7 +16,6 @@ interface ReplayControls {
 export function initJourneyReplay({
   svg, viewer, range, playBtn, legs, hereAnchor, applyScrub,
 }: ReplayControls) {
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const playSymbol = playBtn.querySelector('path')!;
   const restart = document.getElementById('scrub-restart')!;
   const last = Number(range.max);
@@ -67,7 +67,7 @@ export function initJourneyReplay({
     svg.dataset.replay = 'playing';
     const rung = applyScrub(index, true);
     const segments = legs.flatMap(leg => {
-      if (Number(leg.dataset.session) !== rung?.session || motion.matches) return [];
+      if (Number(leg.dataset.session) !== rung?.session || minimizeMotion()) return [];
       const path = leg.querySelector<SVGPathElement>('.leg')!;
       const length = path.getTotalLength();
       if (!length) return [];
@@ -92,12 +92,12 @@ export function initJourneyReplay({
         x: (left + right) / 2, y: (top + bottom) / 2,
         zoom: Math.min(3.5, 1344 / (right - left + 260), 1872 / (bottom - top + 180)),
       };
-    } else if (motion.matches) {
+    } else if (minimizeMotion()) {
       viewer.reset();
     } else if (rung?.hereX != null && rung.hereY != null) {
       to = { x: rung.hereX, y: rung.hereY, zoom: 3.5 };
     }
-    const pan = motion.matches ? 0 : 600;
+    const pan = minimizeMotion() ? 0 : 600;
     const duration = segments.length ? pan + segments.length * legTime + 750 : 2200;
     return { segments, from, to, pan, duration, framed: !pan, rung };
   }
@@ -162,7 +162,7 @@ export function initJourneyReplay({
     range.value = '0';
     play();
   });
-  motion.addEventListener('change', endReplay);
+  window.addEventListener('icespire:motion', endReplay);
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   window.addEventListener('pagehide', endReplay);
   document.getElementById('map-explore')?.addEventListener('click', endReplay);
