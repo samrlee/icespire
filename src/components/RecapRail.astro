@@ -1,23 +1,24 @@
 ---
 interface Props {
   id: string;
+  journey?: boolean;
 }
-const { id } = Astro.props;
+const { id, journey = false } = Astro.props;
 ---
 
 <div class="recap-rail">
-  <div class="recap-track" id={id}>
+  <div class:list={['recap-track', { 'journey-track': journey }]} id={id}>
     <slot />
   </div>
   <div class="recap-controls" hidden>
-    <button type="button" aria-controls={id}>
+    <button type="button" aria-controls={id} aria-label={journey ? 'Previous stop' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7" /></svg>
-      Newer
+      {!journey && 'Newer'}
     </button>
-    <div class="recap-progress" aria-hidden="true"></div>
-    <span class="visually-hidden" role="status"></span>
-    <button type="button" aria-controls={id}>
-      Older
+    {!journey && <div class="recap-progress" aria-hidden="true"></div>}
+    <span class:list={{ 'visually-hidden': !journey }} role="status"></span>
+    <button type="button" aria-controls={id} aria-label={journey ? 'Next stop' : undefined}>
+      {!journey && 'Older'}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg>
     </button>
   </div>
@@ -29,11 +30,18 @@ const { id } = Astro.props;
   for (const rail of document.querySelectorAll<HTMLElement>('.recap-rail')) {
     const track = rail.querySelector<HTMLElement>('.recap-track')!;
     const cards = Array.from(track.children) as HTMLElement[];
-    if (cards.length < 2) continue;
+    const journey = rail.closest<HTMLElement>('[data-recap-journey]');
+    const stops = journey?.querySelectorAll('.journey-route li');
+    const pins = journey?.querySelectorAll('[data-route-map] .stop');
+    const legs = journey?.querySelectorAll('[data-route-map] .progress');
+    if (cards.length < 2) {
+      stops?.[0]?.setAttribute('aria-current', 'step');
+      continue;
+    }
     const controls = rail.querySelector<HTMLElement>('.recap-controls')!;
-    const [newer, older] = controls.querySelectorAll('button');
+    const [backButton, forwardButton] = controls.querySelectorAll('button');
     const status = controls.querySelector<HTMLElement>('[role="status"]')!;
-    const progress = controls.querySelector<HTMLElement>('.recap-progress')!;
+    const progress = controls.querySelector<HTMLElement>('.recap-progress');
     const links = cards.map(card => card.matches('a') ? card : card.querySelector('a')!);
     let step = 0;
     let visible = 1;
@@ -45,17 +53,25 @@ const { id } = Astro.props;
       if (first === index) return;
       first = index;
       // Keep the end buttons focusable so reaching either end doesn't drop focus.
-      newer.setAttribute('aria-disabled', String(first === 0));
-      older.setAttribute('aria-disabled', String(first === last));
-      progress.style.setProperty('--position', String(last ? first / last : 0));
+      backButton.setAttribute('aria-disabled', String(first === 0));
+      forwardButton.setAttribute('aria-disabled', String(first === last));
+      progress?.style.setProperty('--position', String(last ? first / last : 0));
       links.forEach((link, i) => {
         link.tabIndex = i >= first && i < first + visible ? 0 : -1;
       });
+      stops?.forEach((stop, i) => {
+        if (i === first) stop.setAttribute('aria-current', 'step');
+        else stop.removeAttribute('aria-current');
+      });
+      pins?.forEach((pin, i) => pin.classList.toggle('active', i === first));
+      legs?.forEach((leg, i) => leg.classList.toggle('reached', i < first));
       status.textContent = cards.slice(first, first + visible).map(card => card.dataset.session).join(', ');
     }
 
     function measure() {
+      if (!track.clientWidth) return;
       step = cards[1].offsetLeft - cards[0].offsetLeft;
+      if (!step) return;
       visible = Math.round(track.clientWidth / step);
       controls.hidden = visible >= cards.length;
       first = -1;
@@ -65,8 +81,8 @@ const { id } = Astro.props;
       const next = first + direction;
       if (next >= 0 && next <= cards.length - visible) track.scrollTo({ left: next * step });
     }
-    newer.addEventListener('click', () => move(-1));
-    older.addEventListener('click', () => move(1));
+    backButton.addEventListener('click', () => move(-1));
+    forwardButton.addEventListener('click', () => move(1));
     rail.addEventListener('keydown', event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const direction = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;

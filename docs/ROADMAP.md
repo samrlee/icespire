@@ -49,6 +49,10 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Illustrated recap journeys** — swipe through the places in travel order
+  and follow the highlighted stop on a small route map. Neighboring recaps
+  show cover previews and share the painting during navigation. _(Dec 2026)_
+
 - **Illustrated map** — all eight visited places now have a source-linked
   painting. Swipe through the landscapes from the map or jump to a place
   from the gallery. Wayside Camp and the Shrine of Savras complete the set.

@@ -1,0 +1,128 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { isSessionPublished } from '../lib/session-publication';
+import { isMapLocationPublished } from '../lib/map-publication';
+import { getPlaceStudies } from '../lib/place-studies';
+import RecapRail from './RecapRail.astro';
+import RecapRouteMap from './map/RecapRouteMap.astro';
+import PlaceThumbnail from './PlaceThumbnail.astro';
+
+interface Props {
+  route: string[];
+  locations: CollectionEntry<'locations'>[];
+  journeyMap: string;
+}
+const { route, locations, journeyMap } = Astro.props;
+const studies = getPlaceStudies(
+  locations, await getCollection('sessions', isSessionPublished), await getCollection('lore'),
+);
+const stops = route.flatMap(slug => {
+  const location = locations.find(place => place.id === slug);
+  const study = studies.find(study => study.location === slug);
+  if (!location || !isMapLocationPublished(location) || !study) return [];
+  const { name, x, y } = location.data;
+  return [{ slug, name, study, x, y }];
+});
+// Never draw a shortcut or renumber the stops when one of them is withheld.
+// The full written itinerary still supports reported places and new sites.
+const illustrated = stops.length > 0 && stops.length === route.length;
+const sizes = '(max-width: 640px) calc(100vw - 82px), (max-width: 900px) 365px, 250px';
+---
+<div data-recap-journey class:list={{ 'has-landscapes': illustrated }}>
+  {illustrated && (
+    <div class="journey-views">
+      <RecapRail id="journey-places" journey>
+        {stops.map(({ slug, name, study }, index) => (
+          <a href={journeyMap + '#' + slug} data-session={name}
+             aria-label={`Stop ${index + 1} of ${stops.length} · ${name} on the map`}>
+            <PlaceThumbnail study={study} sizes={sizes} />
+            {stops.length > 1 && <span class="stop-label">{index + 1} · {name}</span>}
+          </a>
+        ))}
+      </RecapRail>
+      {stops.length > 1 && <RecapRouteMap stops={stops} />}
+      <small>{stops.length > 1 ? 'AI-generated place illustrations' : 'AI-generated place illustration'}</small>
+    </div>
+  )}
+  <ol class="journey-route" aria-label="Route this session">
+    {route.map(slug => {
+      const place = locations.find(location => location.id === slug);
+      return (
+        <li>
+          {place && isMapLocationPublished(place)
+            ? <a href={journeyMap + '#' + slug}>{place.data.name}</a>
+            : <span>{place?.data.name ?? slug}</span>}
+        </li>
+      );
+    })}
+  </ol>
+</div>
+
+<style>
+  .journey-views {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    min-width: 0;
+  }
+  .journey-views small {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
+  }
+  .stop-label { display: block; text-align: center; padding-block: var(--space-2); }
+  .journey-views:has(:global(.recap-controls:not([hidden]))) .stop-label { display: none; }
+  .journey-views a { display: block; scroll-snap-stop: always; }
+  .journey-views a:focus-visible { outline-offset: -3px; }
+  .journey-views :global(img) { display: block; width: 100%; height: auto; }
+  .journey-views :global(.recap-controls) {
+    justify-content: space-between;
+    gap: var(--space-1);
+    padding-inline: 0;
+    margin-block: var(--space-1);
+  }
+  .journey-views :global(.recap-controls button) { justify-content: center; min-width: 44px; }
+  .journey-views :global([role='status']) {
+    display: grid;
+    place-items: center;
+    min-height: 2lh;
+    text-align: center;
+    color: var(--text-primary);
+    font-size: var(--text-base);
+    font-weight: var(--weight-semibold);
+    line-height: var(--leading-tight);
+    overflow-wrap: anywhere;
+  }
+  @media screen {
+    .has-landscapes .journey-route {
+      font-size: var(--text-base);
+      margin-block: var(--space-3) var(--space-4);
+    }
+    .has-landscapes li + li { margin-top: 0; }
+    .has-landscapes li a { display: block; padding-block: var(--space-2); }
+    .has-landscapes li[aria-current] a { color: var(--link); font-weight: var(--weight-semibold); }
+    .has-landscapes li[aria-current] a::after {
+      content: '';
+      display: inline-block;
+      margin-left: var(--space-2);
+      width: 6px;
+      height: 6px;
+      vertical-align: middle;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+    .has-landscapes li a:hover { text-decoration: underline; }
+  }
+  @media screen and (min-width: 570px) and (max-width: 900px) {
+    .has-landscapes {
+      display: grid;
+      align-items: start;
+      gap: var(--space-5);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      margin-bottom: var(--space-4);
+    }
+    .has-landscapes .journey-route { margin-top: 0; }
+  }
+  @media print { .journey-views { display: none; } }
+</style>

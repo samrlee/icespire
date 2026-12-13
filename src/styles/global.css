@@ -944,18 +944,35 @@ body {
 }
 
 .pager-link {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--space-1) var(--space-3);
   text-decoration: none;
   min-width: 0;
 }
+
+.pager-link.prev:has(.pager-cover) { grid-template-columns: auto minmax(0, 1fr); }
+.pager-link.next:has(.pager-cover) { grid-template-columns: minmax(0, 1fr) auto; }
+
+.pager-cover {
+  grid-row: 1 / 3;
+  align-self: center;
+  display: block;
+  width: min(15vw, 152px);
+  height: auto;
+  border-radius: var(--radius-md);
+  outline: 1px solid var(--border-default);
+}
+
+.pager-link.next .pager-cover { grid-column: 2; }
 
 .pager-link.next, .pager-briefing {
   text-align: right;
 }
 
 .pager-dir {
+  align-self: end;
   font-family: var(--font-body);
   font-size: var(--text-xs);
   letter-spacing: var(--tracking-wider);
@@ -964,18 +981,28 @@ body {
 }
 
 .pager-title {
-  font-family: var(--font-display);
+  align-self: start;
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
   font-size: var(--text-md);
-  line-height: var(--leading-snug);
+  line-height: var(--leading-tight);
   color: var(--text-primary);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.pager-link:hover .pager-title {
+.pager-link:is(:hover, :focus-visible) .pager-title {
   color: var(--link-hover);
 }
 
+.pager-link:is(:hover, :focus-visible) .pager-cover {
+  outline-color: var(--accent-gold);
+}
+
 .pager-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-body);
   font-size: var(--text-sm);
   color: var(--text-muted);
@@ -991,15 +1018,27 @@ body {
   border-color: var(--accent-gold);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 800px) {
   .session-pager {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
 
+  .session-pager > span:empty { display: none; }
+  .pager-cover { width: min(32vw, 152px); }
+  .pager-title { font-size: var(--text-base); }
+
   .pager-all {
-    grid-column: 1 / -1;
-    justify-self: center;
-    order: 1;
+    border: 0;
+    padding: 0;
+    gap: var(--space-4);
+  }
+
+  .pager-all::before, .pager-all::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-default);
   }
 }
 
