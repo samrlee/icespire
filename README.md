@@ -960,6 +960,21 @@ Two invariants the policy leans on, so change them together:
 To check a change locally, `npm run build` and read `dist/_headers`; `npm run
 preview` does **not** apply it.
 
+## Offline library
+
+The footer links to `/library/`, the Home Screen app’s start page. In iPhone
+Safari, use Share → Add to Home Screen. Open the app once online and save
+pages there, since app storage can be separate from Safari.
+
+At build time, `integrations/offline-library.mjs` follows only the library’s
+published recap and reference entries. It lists the linked styles, fonts,
+scripts and one responsive size per image in `library-files.json`. Each Save
+or Update downloads the library and the selected page into Cache Storage
+without credentials. Remove deletes that page’s copy. The service worker
+registers on first save and uses local copies only on network failure.
+It leaves queries, search data, Ask and other APIs alone. Test with a built
+site on localhost or HTTPS. The development server skips the build hook.
+
 ## One-time Cloudflare Pages setup
 
 Deploys are handled by Cloudflare Pages (not GitHub Actions). Connect the repo

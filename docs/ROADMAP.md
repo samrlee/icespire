@@ -128,6 +128,10 @@ issue stays open through final review; its older recommendations are historical.
   latest-session, DM and continuation questions. Recap map links preserve the
   journey and new place notes start at the top. _(Dec 2026)_
 
+- **Offline library** — add Icespire to the Home Screen and choose which
+  published recaps and references to keep, update or remove on this device.
+  _(Dec 2026)_
+
 - **Player reference updates** — direct briefing links, shareable catch-up
   ranges and clean text for illustrated scenes. Evidence separates witnesses
   from recipients at the shrine and can restore filters after revealing a

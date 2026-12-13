@@ -102,6 +102,8 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={url('/favicon-96.png')} type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('/manifest.webmanifest')} />
+    <meta name="theme-color" content="#141a20" />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:site_name" content="Dragon of Icespire Peak" />
     <meta property="og:type" content="website" />
@@ -340,9 +342,29 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
     <footer class="site-footer">
       <nav class="footer-nav" aria-label="Footer">
         {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
+        <a href={url('/library/')}>Offline library</a>
       </nav>
       A chronicle kept by the party. Updated between sessions.
     </footer>
+    {printable && (
+      <script is:inline>
+        // A standalone Home Screen window may have no browser Back button.
+        if (navigator.serviceWorker?.controller) {
+          const library = document.createElement('a');
+          library.href = '/library/';
+          library.textContent = '← Offline library';
+          library.className = 'backlink';
+          library.style.display = 'block';
+          const sync = () => {
+            if (navigator.onLine) library.remove();
+            else document.querySelector('main').prepend(library);
+          };
+          sync();
+          window.addEventListener('offline', sync);
+          window.addEventListener('online', sync);
+        }
+      </script>
+    )}
     {linkEntities && <EntityLinks />}
     <SearchPalette />
   </body>
