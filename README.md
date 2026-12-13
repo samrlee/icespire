@@ -26,6 +26,7 @@ This README stays the reference manual for the collections and subsystems below.
 | Recaps | `/sessions/` | `src/content/sessions/` |
 | Story so far | `/campaign/` | `src/pages/campaign.md` (single running page, edit in place) |
 | Map | `/map/` | `src/content/locations/` + `src/content/journey/` |
+| Battle map | `/battle-map/` | Local image and party portraits |
 | Party | `/characters/` | `src/content/characters/` |
 | NPCs | `/npcs/` | `src/content/npcs/` |
 | Relationships | `/graph/` | derived from `src/content/npcs/` + `factions/` + `characters/` |
@@ -447,9 +448,51 @@ The design is implemented from the **Icespire Peak Campaign Design System**
   Font License notices are documented there; public notices live under
   `/licenses/fonts/`. The original font tokens remain unchanged.
 
+## Battle map for the DM
+
+Go to **Tools → Battle map** on a laptop with JavaScript enabled. Choose or
+paste a JPEG, PNG or WebP you have permission to use. Prefer the official
+player version because any printed DM labels inside a reveal will show too.
+The limit is 32 MiB, 16 million pixels and 8,192 pixels per side.
+
+1. Use an extended display for a TV. Choose **Open player view**, allow
+   the pop-up and move that window to the TV, or share just that window
+   on a call. Keep the controls on the laptop. A new image starts covered.
+2. Choose **Set scale** and check the distance printed on the sheet.
+   The 2888 × 1838 local scans offer **Use 66 × 42 grid**. For another
+   square grid, enter the feet per square and drag from a grid intersection
+   across the chosen number of squares in a single row or column. Calibrating
+   over several squares reduces rounding error. For a printed **Scale bar**,
+   enter the distance in feet or miles and trace that length.
+3. Drag a rectangle with **Reveal** or **Cover**. Release to apply it.
+   Escape cancels a drag. **Undo** reverses the last change.
+4. Choose a portrait or **Add enemy**, then click the map. **Move** drags
+   tokens. A token shows when its centre is in a revealed area unless
+   you select **Hide token**. Dashed rings mark tokens hidden from players.
+   Check **Place enemies hidden** before setting up an ambush in an open room.
+5. **Measure** checks a move without moving a token. Dragging a token also
+   displays the distance on the DM screen. The grid counts a diagonal as
+   one square and snaps tokens to cell centres unless you turn snapping off.
+   The scale bar measures straight-line distance. Measure one leg at a time
+   around obstacles and apply terrain and speed rules at the table.
+6. Zoom and drag empty space with **Move** to pan both views together.
+   Changing images with the player window open switches on **Blackout**.
+   Check the scene before choosing **End blackout**.
+
+Reopen the exact same file in the same browser profile on the same site
+to resume. Local storage holds scale, fog rectangles, token positions, size and
+visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
+image changes its key. Clearing site data loses progress. Keep the file
+yourself. The tool does not upload or save a copy of it.
+
+The public chronicle map and discovery rules stay separate. Never bundle
+the module scans with the site. The player window receives a canvas painted
+from revealed pixels and visible tokens. It is for screen sharing from a
+single computer, with the DM controlling movement.
+
 ## Player tools
 
-The **Tools** menu links the player reference, next-session briefing, session
+The **Tools** menu also links the player reference, next-session briefing, session
 catch-up and evidence pilot. These pages have readable no-JavaScript
 fallbacks. Interactive filtering requires JavaScript.
 

@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { portraitThumbnail } from '../../lib/portraits';
+
+const party = await Promise.all((await getCollection('characters', c => c.data.status === 'active'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name))
+  .map(async ({ id, data }) => ({
+    id, name: data.name, portrait: data.portrait && await portraitThumbnail(data.portrait),
+  })));
+---
+
+<Base title="Battle map" description="Open a map on your device, move the party and reveal rooms on a second screen.">
+  <section class="battle-map">
+    <header>
+      <div>
+        <div class="kicker">Dungeon master</div>
+        <h1 class="page-title">Battle map</h1>
+      </div>
+      <div id="battle-actions" hidden>
+        <button data-open-map>Change map</button>
+        <button id="battle-blackout" aria-pressed="false">Blackout</button>
+        <button class="battle-primary" id="battle-project">Open player view</button>
+      </div>
+    </header>
+    <input hidden type="file" id="battle-file" accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
+    <p id="battle-alert" role="alert"></p>
+    <noscript>Enable JavaScript to open a local image and move tokens.</noscript>
+
+    <div class="battle-start" id="battle-start">
+      <div class="battle-squad" aria-hidden="true">
+        {party.filter(c => c.portrait).slice(0, 3).map(c => <img src={c.portrait} alt="" />)}
+      </div>
+      <h2>Bring a map to the table</h2>
+      <p>Open the official player map on your device. You’ll see the whole image here.
+        On a new map the party sees only the rooms you reveal.</p>
+      <button class="battle-primary" data-open-map>Choose map image</button>
+      <p class="battle-file-note">JPEG, PNG or WebP · You can also paste an image</p>
+    </div>
+
+    <div id="battle-workspace" hidden>
+      <div class="battle-stage">
+        <div class="battle-bar">
+          <div role="group" aria-label="Map tools">
+            <button data-tool="move" aria-pressed="true">Move</button>
+            <button data-tool="reveal" aria-pressed="false">Reveal</button>
+            <button data-tool="cover" aria-pressed="false">Cover</button>
+            <button id="battle-undo" disabled>Undo</button>
+          </div>
+          <div role="group" aria-label="Map distances">
+            <button data-tool="scale" aria-pressed="false">Set scale</button>
+            <button data-tool="measure" id="battle-measure" aria-pressed="false" disabled>Measure</button>
+          </div>
+          <div role="group" aria-label="Zoom on both screens">
+            <button id="battle-out" aria-label="Zoom out">−</button>
+            <button id="battle-fit">Fit</button>
+            <button id="battle-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="battle-bar" id="battle-calibration" hidden>
+          <label>Reference
+            <select id="battle-reference">
+              <option value="grid">Square grid</option>
+              <option value="bar">Scale bar</option>
+            </select>
+          </label>
+          <label id="battle-count-label">Squares <input id="battle-count" type="number" required min="1" max="500" value="5" /></label>
+          <label><span id="battle-unit-label">Feet per square</span>
+            <input id="battle-length" type="number" required min="0.01" step="any" max="100000" value="5" />
+          </label>
+          <select id="battle-units" hidden aria-label="Distance units">
+            <option value="ft">Feet</option>
+            <option value="mi">Miles</option>
+          </select>
+          <button id="battle-preset" hidden>Use 66 × 42 grid</button>
+          <div id="battle-instructions"></div>
+        </div>
+        <div class="battle-surface">
+          <canvas id="battle-board" aria-label="Dungeon master map" aria-describedby="battle-hint"></canvas>
+          <output id="battle-distance"></output>
+        </div>
+        <p id="battle-hint" role="status"></p>
+        <div class="battle-bar" id="battle-selection" hidden>
+          <strong id="battle-name"></strong>
+          <div>
+            <button id="battle-visibility">Hide token</button>
+            <button id="battle-remove">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <aside aria-label="Tokens">
+        <h2>Party</h2>
+        <div class="battle-party">
+          {party.map(c => (
+            <button data-party={c.id} aria-pressed="false">
+              {c.portrait && <img src={c.portrait} alt="" width="32" height="32" />}
+              {c.name}
+            </button>
+          ))}
+        </div>
+        <button id="battle-enemy" aria-pressed="false">Add enemy</button>
+        <label><input type="checkbox" id="battle-ambush" /> Place enemies hidden</label>
+        <label>Token size <input id="battle-size" type="range" /></label>
+        <div id="battle-scale-note"></div>
+        <label id="battle-snap-label" hidden><input type="checkbox" id="battle-snap" /> Snap to squares</label>
+        <button id="battle-reset">Reset this map</button>
+      </aside>
+    </div>
+    <p id="battle-save" role="status"></p>
+    <div class="battle-notes">
+      <p><strong>Keeping secrets</strong> Choose a version without DM labels. Everything printed in a revealed area will show. Share only the player window on the TV or call.</p>
+      <p><strong>Measuring movement</strong> Use Set scale on the printed grid or scale bar. A diagonal costs one square. The ruler measures a single move and ignores terrain.</p>
+      <p><strong>Resuming play</strong> Open the same file in this browser to restore the scale, fog and tokens. The image stays on your device and you keep the original.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../lib/battle-map';
+</script>

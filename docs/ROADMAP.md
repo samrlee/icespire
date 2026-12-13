@@ -49,6 +49,8 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **Battle map** — the DM opens a local image and reveals rooms on a second screen. The ruler, grid, fog and tokens use the original image coordinates. Scale and progress resume per file in the same browser. _(Dec 2026)_
+
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s
   share sheet or copy the link from the viewer. Gallery titles lead to
