@@ -1,0 +1,157 @@
+---
+// North-up detail of MapTerrain's map-00.02-sword-coast.jpg trace, 1344 × 1872.
+// The regional hex radius is 35 units. Keep the route and relief at one scale.
+interface Props {
+  stops: Array<{ slug: string; name: string; x: number; y: number }>;
+}
+type Point = { x: number; y: number };
+const { stops } = Astro.props;
+const xs = stops.map(s => s.x);
+const ys = stops.map(s => s.y);
+const left = Math.min(...xs), right = Math.max(...xs);
+const top = Math.min(...ys), bottom = Math.max(...ys);
+const scale = Math.min(1.75, 190 / (right - left), 90 / (bottom - top));
+const round = (n: number) => Math.round(n * 100) / 100;
+const dx = round(128 - (left + right) * scale / 2);
+const dy = round(66 - (top + bottom) * scale / 2);
+const points = stops.map(({ x, y }) => ({ x: round(x * scale + dx), y: round(y * scale + dy) }));
+
+// Like the region map, bow each leg relative to its direction of travel.
+// A return trip then describes the other side of the same arc.
+const arcs = points.slice(1).map((end, i) => {
+  const start = points[i];
+  const x = end.x - start.x, y = end.y - start.y;
+  const bow = Math.min(.13, 16 * scale / Math.hypot(x, y));
+  return `M${start.x} ${start.y} Q${round(start.x + x/2 - y*bow)} ${round(start.y + y/2 + x*bow)} ${end.x} ${end.y}`;
+});
+
+// Only move the numeral when two stops are very close or a place recurs.
+// A leader and dot retain the exact endpoint on the traced line.
+const labels: Point[] = [];
+for (const point of points) {
+  let label = point;
+  for (let radius = 0; radius <= 160; radius += 16) {
+    const steps = Math.max(1, radius / 2);
+    const directions = Array.from({ length: steps }, (_, i) => ({
+      x: round(point.x + radius * Math.cos(i * 2 * Math.PI / steps)),
+      y: round(point.y + radius * Math.sin(i * 2 * Math.PI / steps)),
+    }));
+    const clear = directions.find(p =>
+      p.x >= 15 && p.x <= 241 && p.y >= 15 && p.y <= 117 &&
+      Math.hypot(p.x - 24, p.y - 28) >= 30 &&
+      labels.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= 24) &&
+      (!radius || points.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= 14))
+    );
+    if (clear) { label = clear; break; }
+  }
+  labels.push(label);
+}
+
+// A reduced set of the regional sheet's measured relief marks and trails.
+// Stamp small engravings at the original centres rather than embedding the
+// full sheet's thousands of individual ridge strokes in each recap.
+const hills = [
+  [1149,1071,30,26],[1194,1067,32,26],[1204,1125,26,26],[1144,1138,30,28],[1088,1147,24,22],[1051,1100,34,23],[1260,1176,22,20],
+  [873,1248,29,22],[933,1245,25,27],[976,1229,32,25],[1024,1227,25,24],[1085,1227,28,22],[1140,1203,24,28],[1201,1228,30,24],[1248,1222,19,27],
+  [870,1299,24,27],[915,1288,29,22],[988,1291,25,24],[1022,1312,23,24],
+  [799,1449,26,21],[847,1432,29,23],[873,1477,33,24],[815,1516,29,22],
+  [913,1628,26,22],[868,1660,25,23],[819,1704,29,29],
+];
+const peaks = [
+  [930,1432,66,41],[994,1390,51,40],[1048,1376,66,52],[1117,1360,58,34],[1173,1349,54,39],[1234,1329,52,41],
+  [1060,1464,57,39],[1004,1513,58,42],[939,1570,58,34],[865,1585,57,37],
+  [679,1624,75,30],[758,1650,63,38],[835,1610,55,33],
+];
+const visible = ([x,y,w,h]: number[]) =>
+  (x + w) * scale + dx > 0 && (x - w) * scale + dx < 256 &&
+  (y + h) * scale + dy > 0 && (y - h) * scale + dy < 132;
+---
+{points.length > 0 && (
+  <svg class="recap-route-map" data-route-map aria-hidden="true" focusable="false" viewBox="0 0 256 132" fill="none">
+    <defs>
+      <pattern id="rr-grid" patternUnits="userSpaceOnUse" width="105" height="60.62" x="40.5" y="49.535">
+        <path d="M0 15.16H35L52.5 45.47H87.5L105 15.16 M35 15.16L43.75 0 M96.25 0L105 15.16 M52.5 45.47L43.75 60.62M87.5 45.47L96.25 60.62" />
+      </pattern>
+      <g id="rr-hill">
+        <path vector-effect="non-scaling-stroke" stroke-width=".8" d="M-10 1Q-10-5-5-8Q0-11 5-8T10 1 M9 4Q4 11-2 9T-9 4 M-7 1Q-6-5-1-6T6-2Q9 4 2 6T-6 3 M-3 0Q-1-5 3-2L4 1Q2 5-2 3" />
+        <path vector-effect="non-scaling-stroke" stroke-width=".8" d="M-9-3l3 1M-6-7l2 2M2-9L1-6M8-5L5-4M9 4L6 3M-2 9l1-3M-9 4l3-1" />
+      </g>
+      <g id="rr-peak" fill="var(--map-peak-fill)">
+        <path vector-effect="non-scaling-stroke" stroke-width=".8" d="M-10 3L-7-3.6-4.5-5-1.6-10 1.2-9 3.4-3.3 6.4-1.2 10 4Q0 5-10 3Z" />
+        <path vector-effect="non-scaling-stroke" stroke-width=".8" d="M-8 3L-4.5-5M-6 3L-1.6-10-1-6-2 4M1.2-9 2 2M3.4-3.3 5 3M6.4-1.2 8 3" fill="none" />
+      </g>
+    </defs>
+
+    <g transform={`translate(${dx} ${dy}) scale(${scale})`} class="relief">
+      <rect width="1344" height="1872" fill="url(#rr-grid)" stroke="none" />
+      {hills.filter(visible).map(([x,y,w,h]) =>
+        <use href="#rr-hill" transform={`translate(${x} ${y}) scale(${w/10} ${h/10})`} />)}
+      {peaks.filter(visible).map(([x,y,w,h]) =>
+        <use href="#rr-peak" transform={`translate(${x} ${y}) scale(${w/10} ${h/10})`} />)}
+      <path d="M537 1365Q581 1353 617 1355Q642 1353 672 1337Q701 1317 738 1305Q765 1298 789 1274Q811 1244 832 1213Q858 1173 897 1154Q929 1140 958 1108Q987 1074 1023 1056Q1081 1024 1112 990Q1148 980 1183 986Q1244 990 1280 1018 M718 1316Q711 1339 724 1364Q749 1397 765 1432" stroke-dasharray="3 3" />
+    </g>
+
+    <g class="rose" transform="translate(24 28)">
+      <circle r="11" />
+      <path d="M-9-9L9 9M-9 9L9-9" opacity=".55" />
+      <path d="M0-14L3-3 14 0 3 3 0 14-3 3-14 0-3-3Z" />
+      <path d="M0-14L3-3 0 0-3-3ZM0 0V14L-3 3ZM0 0H14L3 3ZM0 0H-14L-3 3Z" fill="currentColor" stroke="none" />
+      <text y="-16">N</text>
+    </g>
+
+    {arcs.map(d => (
+      <g stroke-linecap="round">
+        <path d={d} stroke="var(--map-land)" stroke-width="5" />
+        <path d={d} stroke="var(--accent-gold)" stroke-width="1.8" stroke-dasharray="3 4" />
+        <path class="progress" d={d} pathLength="1" stroke="var(--accent-gold-strong)" stroke-width="2.4" />
+      </g>
+    ))}
+    {points.map(({ x, y }, i) => (
+      <g class="stop">
+        {(labels[i].x !== x || labels[i].y !== y) && (
+          <g stroke="var(--accent-gold-strong)">
+            <line x1={x} y1={y} x2={labels[i].x} y2={labels[i].y} />
+            <circle cx={x} cy={y} r="2.2" fill="var(--accent-gold)" />
+          </g>
+        )}
+        <g transform={`translate(${labels[i].x} ${labels[i].y})`}>
+          <circle class="halo" r="12" />
+          <circle class="disc" r="9" />
+          <text y="4">{i + 1}</text>
+        </g>
+      </g>
+    ))}
+  </svg>
+)}
+
+<style>
+  .recap-route-map {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: radial-gradient(ellipse, transparent 50%, var(--map-vignette)), var(--map-land);
+    pointer-events: none;
+    stroke-linejoin: round;
+    text-anchor: middle;
+  }
+  .relief { stroke: var(--map-ridge); opacity: .64; }
+  .relief path, pattern path { vector-effect: non-scaling-stroke; stroke-width: .8; }
+  pattern path { stroke: var(--map-contour); }
+  .rose { fill: var(--map-land); stroke: currentColor; stroke-width: .85; color: var(--map-label); }
+  .rose text { fill: currentColor; stroke: none; font: 9px var(--font-display); }
+  .disc { fill: var(--map-land); stroke: var(--accent-gold); stroke-width: 1.4; }
+  .stop text { fill: var(--text-primary); font: var(--weight-semibold) 11px var(--font-mono); }
+  .halo { stroke: var(--accent-gold-strong); opacity: 0; }
+  .active .halo { opacity: .9; filter: drop-shadow(0 0 3px var(--map-glow)); }
+  .active .disc { fill: var(--gold-400); stroke: var(--accent-gold-strong); }
+  .active text { fill: var(--slate-950); }
+  .progress { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .progress.reached { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .progress { transition: stroke-dashoffset var(--duration-slow) var(--ease-standard); }
+    .halo { transition: opacity var(--duration-normal) var(--ease-standard); }
+    .disc, .stop text { transition: fill var(--duration-normal) var(--ease-standard); }
+  }
+</style>

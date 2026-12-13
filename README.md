@@ -644,6 +644,15 @@ timelines, a gold line tracks the reader through the timeline chapters.
 Reduced motion skips page transitions, decorative animations and smooth scrolling.
 The paintings themselves stay static.
 
+The journey in a recap presents the visited stops in travel order. Swipe the
+landscapes, use the arrows or follow a painting to its place on the map. The
+map link retains the session number. The small route drawing and ordered list
+follow the selected stop. A one-stop visit has a single painting. If a stop
+lacks a published illustration, the written itinerary remains available and
+the whole drawing is omitted to avoid implying a shortcut. Printed copies
+keep the list and event notes. Previous and next recap links include cover
+previews when available.
+
 Party membership uses optional `charactersPresent` character IDs when supplied.
 An explicit empty array selects no party characters. Otherwise `playersPresent`
 selects each attendee's sole roster character, preserving existing recap casts.

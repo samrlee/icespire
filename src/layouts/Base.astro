@@ -18,6 +18,8 @@ interface Props {
   canonicalPath?: string;
   printable?: boolean;
   linkEntities?: boolean;
+  // Let a native transition find its destination before the first snapshot.
+  transitionTarget?: string;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   canonicalPath = Astro.url.pathname,
   printable = false,
   linkEntities = true,
+  transitionTarget,
 } = Astro.props;
 
 const fullTitle = `${title} · Dragon of Icespire Peak`;
@@ -93,6 +96,7 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <IllustratedTransitions />
+    {transitionTarget && <link rel="expect" href={'#' + transitionTarget} blocking="render" />}
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
@@ -178,17 +182,6 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
         <button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>Menu</button>
       </div>
     </header>
-    <main class="page" id="main-content" tabindex="-1">
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <nav class="footer-nav" aria-label="Footer">
-        {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
-      </nav>
-      A chronicle kept by the party. Updated between sessions.
-    </footer>
-    {linkEntities && <EntityLinks />}
-    <SearchPalette />
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -214,6 +207,8 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
       })();
     </script>
     <script is:inline>
+      // Set up the header before the page body streams in. Otherwise a
+      // transition can capture the expanded, script-free phone menu.
       // Grouped nav: each "The Story" / "The World" trigger toggles its menu.
       // Click-based (not hover) so it behaves the same for touch, mouse, and
       // keyboard; a click anywhere else, or Escape, closes any open menu.
@@ -339,5 +334,16 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
         });
       })();
     </script>
+    <main class="page" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <nav class="footer-nav" aria-label="Footer">
+        {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
+      </nav>
+      A chronicle kept by the party. Updated between sessions.
+    </footer>
+    {linkEntities && <EntityLinks />}
+    <SearchPalette />
   </body>
 </html>

@@ -25,11 +25,14 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
       return rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight;
     }
 
-    function picture(other) {
+    function picture(other, useThumbnail) {
       const path = other.pathname.slice(base.length);
-      if (path === '' || path === 'sessions/' || path === 'timeline/') {
+      // On a long recap the browser can reveal the header before it has
+      // parsed the pager. Only the thumbnail side needs to find a link.
+      const fromRecap = !useThumbnail && path.startsWith('sessions/');
+      if (path === '' || path === 'sessions/' || path === 'timeline/' || fromRecap) {
         const cover = document.querySelector('.session-cover img');
-        if (inView(cover)) return cover;
+        if (cover) return inView(cover) ? cover : undefined;
       }
       if (path === '' || path === 'characters/') {
         const portrait = document.querySelector('.character-card.page .portrait[style]');
@@ -44,25 +47,29 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
         const art = link.closest('.journal-lead')?.querySelector('.journal-art')
           ?? link.closest('.recap-card')?.querySelector('.recap-card-cover img')
           ?? link.closest('.roster-grid .character-card')?.querySelector('.portrait:has(img)')
-          ?? link.querySelector('.tl-chapter-cover, .journal-entry img, img.party-portrait');
+          ?? link.querySelector('.pager-cover, .tl-chapter-cover, .journal-entry img, img.party-portrait');
         if (inView(art)) return art;
       }
     }
 
-    function share(transition, href) {
+    function share(transition, activation, leaving) {
+      const href = leaving ? activation?.entry?.url : activation?.from?.url;
       if (!transition || !href) return;
       const other = new URL(href);
       if (location.hash || other.hash) {
         transition.skipTransition();
         return;
       }
-      const art = picture(other);
+      // Either pager link opens a new entry. Back reverses the same pair,
+      // from the large cover to its thumbnail on the restored page.
+      const back = activation.navigationType === 'traverse' && activation.entry.index < activation.from?.index;
+      const art = picture(other, leaving !== back);
       if (!art) return;
       art.style.viewTransitionName = 'chronicle-art';
       transition.finished.then(() => art.style.removeProperty('view-transition-name'));
     }
 
-    window.addEventListener('pageswap', event => share(event.viewTransition, event.activation?.entry?.url));
-    window.addEventListener('pagereveal', event => share(event.viewTransition, window.navigation?.activation?.from?.url));
+    window.addEventListener('pageswap', event => share(event.viewTransition, event.activation, true));
+    window.addEventListener('pagereveal', event => share(event.viewTransition, window.navigation?.activation, false));
   })();
 </script>

@@ -45,6 +45,29 @@ test('a single painting or portrait carries through native navigation and Back',
   }
 });
 
+test('the pager previews each neighboring recap and returns to its thumbnail', async ({ page, browserName }) => {
+  await page.goto('/sessions/session-9/');
+  const pager = page.getByRole('navigation', { name: 'Session navigation' });
+  for (const [direction, number] of [['prev', 8], ['next', 10]] as const) {
+    const link = pager.locator(`.pager-link.${direction}`);
+    const href = `/sessions/session-${number}/`;
+    await expect(link).toHaveAttribute('href', href);
+    const thumbnail = link.locator('img');
+    await expect(thumbnail).toHaveAttribute('alt', '');
+    await expect(thumbnail).toHaveAttribute('loading', 'lazy');
+    const source = (await thumbnail.getAttribute('src'))!;
+    if (browserName === 'chromium') await expectSharedArt(thumbnail, href);
+    await link.click();
+    await expect(page).toHaveURL(href);
+    const cover = page.locator('.session-cover img');
+    expect(await cover.getAttribute('srcset')).toContain(source);
+    if (browserName === 'chromium') await expectSharedArt(cover);
+    await page.goBack();
+    await expect(page).toHaveURL('/sessions/session-9/');
+    if (browserName === 'chromium') await expectSharedArt(thumbnail);
+  }
+});
+
 test('reduced motion keeps recap navigation instant', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => {

@@ -366,10 +366,21 @@ test('production publication across assembled routes, indexes, maps and navigati
         assert.ok(textOf(copy).includes(session.body.split('\n').at(-1)));
         if (session === published.at(-1)) assert.ok(!chapter.node.childNodes.some(node => node.tagName === 'img'), 'a coverless recap keeps a native text-only chapter link');
       }
-      for (let number = 0; number <= 10; number++) {
-        const page = await html(`sessions/session-${number}/index.html`);
+      const recapCovers = page => {
         const images = [];
         walk(parse(page), images);
+        const isPreview = image => image.class?.split(' ').includes('pager-cover');
+        const previews = images.filter(isPreview);
+        for (const preview of previews) {
+          assert.equal(preview.alt, '', 'the neighboring session title names its link');
+          assert.equal(preview.loading, 'lazy');
+        }
+        return { covers: images.filter(image => !isPreview(image)), previews };
+      };
+      for (let number = 0; number <= 10; number++) {
+        const page = await html(`sessions/session-${number}/index.html`);
+        const { covers: images, previews } = recapCovers(page);
+        assert.ok(previews.length > 0, `Session ${number} has illustrated adjacent navigation`);
         assert.equal(images.length, 1, `Session ${number} retains one responsive cover`);
         assert.ok(images[0].alt.trim(), `Session ${number} retains its image description`);
         assert.equal(images[0].loading, 'eager');
@@ -382,6 +393,12 @@ test('production publication across assembled routes, indexes, maps and navigati
         assert.ok(!/<(?:video|canvas)\b/i.test(page));
         walk(parse(page));
       }
+      const fallback = await html(`sessions/${published.at(-1).id}/index.html`);
+      const { covers, previews } = recapCovers(fallback);
+      assert.equal(covers.length, 0, 'coverless recap has no header illustration');
+      assert.equal(previews.length, 1, 'coverless recap retains the preceding session preview');
+      const previous = await html(`sessions/${published.at(-2).id}/index.html`);
+      assert.equal(previews[0].src, recapCovers(previous).covers[0].src);
       assert.ok(sources.size > 0);
       for (const [href, width] of sources) {
         const metadata = await sharp(await readFile(path.join(dist, href))).metadata();
@@ -393,8 +410,6 @@ test('production publication across assembled routes, indexes, maps and navigati
         const hash = createHash('sha256').update(image).digest('hex').slice(0, 16);
         assert.ok(!files.some(file => file.includes(`/session-covers/${hash}-`)), 'draft artwork has no responsive route');
       }
-      const fallback = await html(`sessions/${published.at(-1).id}/index.html`);
-      assert.doesNotMatch(fallback, /<img[^>]+src="\/session-covers\//);
       const socialCard = await sharp(await readFile(path.join(dist, `og/sessions/${published.at(-1).id}.png`))).metadata();
       assert.equal(socialCard.width, 1200);
       assert.equal(socialCard.height, 630);
@@ -581,6 +596,17 @@ test('production publication across assembled routes, indexes, maps and navigati
       assert.ok(!files.includes(path.join(dist, `map/${shut.id}/index.html`)));
       assert.ok(!allText.includes(`/map/${shut.id}/`));
       assert.ok(map.includes(`data-slug="${shut.id}"`));
+    });
+
+    await t.test('recap journeys show artwork only for complete, visited routes', async () => {
+      const illustrated = await html('sessions/session-4/index.html');
+      assert.ok(illustrated.includes('id="journey-places"'));
+      assert.ok(!recap.includes('id="journey-places"'));
+      assert.ok(recap.includes('aria-label="Route this session"'));
+      assert.ok(recap.includes(`href="/map/?session=1002#${a.id}"`));
+      for (const place of [known, rumored, unknown]) {
+        assert.ok(!recap.includes(`/map/?session=1002#${place.id}`));
+      }
     });
 
     await t.test('hidden stops never create shortcut arcs, journey arrows or replay routes', () => {
