@@ -79,13 +79,13 @@ import { url } from '../utils/url';
   .art-crest { display: none; }
   .art-panels { display: none; }
   @media (min-height: 580px) and (max-aspect-ratio: 3/4) {
-    .art-panels:not([hidden]) {
+    .art-panels:not([hidden], .art-positions) {
       display: flex;
       justify-content: center;
       gap: var(--space-3);
       margin-bottom: var(--space-2);
     }
-    .art-panels :global(button) {
+    .art-panels:not(.art-positions) :global(button) {
       cursor: pointer;
       background: transparent;
       width: clamp(60px, 21vw, 100px);
@@ -99,7 +99,42 @@ import { url } from '../utils/url';
       opacity: 1;
       border-color: var(--accent-gold-strong);
     }
-    .art-panels :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4/3; }
+    .art-panels:not(.art-positions) :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4/3; }
+  }
+  @media (min-height: 680px) and (max-aspect-ratio: 3/4) {
+    .art-positions:not([hidden]) {
+      display: flex;
+      gap: clamp(2px, 1vw, 8px);
+      min-width: 0;
+      max-width: 100%;
+      justify-self: center;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding: 5px;
+    }
+    .art-positions :global(button) {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      padding: 2px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      opacity: .7;
+    }
+    .art-positions :global(button:is([aria-current], :focus-visible, :hover)) {
+      opacity: 1;
+      border-color: var(--accent-gold-strong);
+    }
+    .art-positions :global(.position-head),
+    .art-positions :global(button > img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
   }
   @media (min-height: 600px) {
     .art-crest:not(:empty) ~ .art-caption, .art-caption:has(~ .art-role:not([hidden])) {

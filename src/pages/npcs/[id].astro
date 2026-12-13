@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StatusPill from '../../components/StatusPill.astro';
 import NpcPortrait from '../../components/NpcPortrait.astro';
+import SceneIllustrations from '../../components/SceneIllustrations.astro';
 import ArtViewer from '../../components/ArtViewer.astro';
 import FactionEmblem from '../../components/FactionEmblem.astro';
 import RecapMentions from '../../components/RecapMentions.astro';
@@ -64,7 +65,15 @@ const faction = npc.data.faction
       )
     }
   </div>
+  {npc.data.illustrations.length > 0 ? (
+    <div class="character-moments">
+      <SceneIllustrations
+        illustrations={npc.data.illustrations}
+        label={npc.data.illustrations.length === 1 ? 'Illustrated NPC moment' : 'Illustrated NPC moments'}
+        loading="lazy"
+      />
+    </div>
+  ) : npc.data.portrait && <ArtViewer />}
   <RecapMentions href={url(`/npcs/${npc.id}/`)} />
   <ProfileReview sessionId={npc.data.reviewedThrough} />
-  {npc.data.portrait && <ArtViewer />}
 </Base>

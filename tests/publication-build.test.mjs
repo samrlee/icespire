@@ -783,6 +783,7 @@ test('production publication across assembled routes, indexes, maps and navigati
       const original = await readFile(path.join(site, statePath), 'utf8');
       try {
         await put(site, statePath, `sourceSession: ${published[1].id}
+illustration: { npc: phantom, location: phandalin }
 groups:
   - label: CURRENT_GROUP_A
     characters: [dax]
@@ -794,10 +795,12 @@ groups:
     summary: CURRENT_STATE_B
 `);
         await build(site);
-        for (const route of ['index.html', 'campaign/index.html']) {
+        for (const route of ['index.html', 'campaign/index.html', 'briefing/index.html']) {
           const page = await html(route);
           for (const sentinel of ['CURRENT_GROUP_A', 'CURRENT_GROUP_B', 'newer recap is available']) assert.ok(page.includes(sentinel));
           assert.ok(!page.includes(`/map/#${known.id}`));
+          assert.ok(!page.includes('phantom-at-the-tower.webp'), 'an earlier illustration cannot stand in for the new session');
+          assert.equal((page.match(/class="position-portrait"/g) ?? []).length, 3);
         }
         const campaignPage = await html('campaign/index.html');
         assert.ok((await html('index.html')).includes('href="/campaign/#where-we-left-off"'));

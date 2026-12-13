@@ -72,6 +72,19 @@ test('the Codex emblem and the selected portraits carry into their own pages', a
   await expectSharedArt(page.locator('.npc-portrait-card img'));
 });
 
+test('the briefing carries the selected portrait into its character profile', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Native NavigationActivation required.');
+  await page.goto('/briefing/');
+  await page.locator('.position-scene').click();
+  const viewer = page.locator('#art-viewer');
+  await viewer.getByRole('button', { name: 'Next artwork' }).click();
+  const profile = '/characters/sage/';
+  await expect(viewer.locator('.art-profile')).toHaveAttribute('href', profile);
+  await expectSharedArt(viewer.locator('.art-track img:not([aria-hidden])'), profile);
+  await viewer.locator('.art-profile').click();
+  await expectSharedArt(page.locator('.character-card.page .portrait'));
+});
+
 test('the pager previews each neighboring recap and returns to its thumbnail', async ({ page, browserName }) => {
   await page.goto('/sessions/session-9/');
   const pager = page.getByRole('navigation', { name: 'Session navigation' });

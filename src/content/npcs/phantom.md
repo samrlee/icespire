@@ -7,6 +7,14 @@ note: 'Found Thom''s pack by scent and warned Sage about figures searching town.
 firstAppearance: 7
 portrait: '/images/npcs/phantom.webp'
 portraitCredit: 'AI-generated campaign portrait, based on Sage’s portrait'
+illustrations:
+  - title: Phantom at the tower
+    image: /images/moments/phantom-at-the-tower.webp
+    alt: A black panther looks up beside a mossy stone wall as morning light breaks through the mist.
+    caption: Phantom waited at the foot of the northeastern tower while Sage climbed.
+    credit: AI-generated scene based on Phantom’s portrait
+    sourceSession: session-10
+    sourceScene: scene-the-northeast-tower
 reviewedThrough: session-10
 ---
 

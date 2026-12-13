@@ -1,11 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import { isSessionPublished } from '../lib/session-publication';
-import { getCurrentState } from '../lib/current-state';
+import CurrentState from '../components/CurrentState.astro';
 import Base from '../layouts/Base.astro';
 import Storybook from '../components/Storybook.astro';
 import ComicStrip from '../components/ComicStrip.astro';
-import ArtViewer from '../components/ArtViewer.astro';
 import { getRecapComics } from '../lib/recap-comics';
 import RecapRail from '../components/RecapRail.astro';
 import PeakSkyline from '../components/PeakSkyline.astro';
@@ -21,7 +20,6 @@ const characters = (await getCollection('characters')).sort((a, b) =>
 );
 const earlierSessions = sessions.slice(1);
 const [latestComic] = getRecapComics(sessions);
-const { source, groups, newerRecap } = await getCurrentState();
 ---
 
 <Base title="Home">
@@ -55,18 +53,9 @@ const { source, groups, newerRecap } = await getCurrentState();
     </section>
   )}
 
-  <section class="journal-note" aria-labelledby="where-we-left-off">
-    <h2 id="where-we-left-off">Where we left off</h2>
-    <div class="journal-positions">
-      {groups.map(group => <p>{group.label}</p>)}
-      {newerRecap && <p>A <a href={url(`/sessions/${newerRecap.id}/`)}>newer recap is available</a>.</p>}
-    </div>
-    <div class="journal-note-links">
-      <a href={url('/briefing/')}>Next-session briefing →</a>
-      <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
-      <Storybook sessions={sessions} />
-    </div>
-  </section>
+  <CurrentState compact>
+    <Storybook sessions={sessions} />
+  </CurrentState>
 
   {earlierSessions.length > 0 && (
     <section class="journal-earlier" aria-labelledby="earlier-recaps">
@@ -173,7 +162,6 @@ const { source, groups, newerRecap } = await getCurrentState();
   {latestComic && (
     <div class="home-section" id="latest-comic">
       <ComicStrip strip={latestComic} featured />
-      <ArtViewer />
     </div>
   )}
 </Base>

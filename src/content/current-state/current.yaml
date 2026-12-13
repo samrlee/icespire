@@ -1,4 +1,7 @@
 sourceSession: session-10
+illustration:
+  npc: phantom
+  location: shrine-of-savras
 groups:
   - label: Sage on the northeastern tower of the Shrine of Savras
     characters: [sage]

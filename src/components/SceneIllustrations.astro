@@ -17,26 +17,30 @@ const { illustrations, label, loading } = Astro.props;
 await validateContent();
 const sessions = await getCollection('sessions', isSessionPublished);
 const single = illustrations.length === 1;
+const heading = label ?? (single ? 'Artifact illustration' : 'Illustrated artifacts');
 const studies = illustrations.map(illustration => {
   // Validation above supplies useful authored-field diagnostics for either
   // missing reference, rather than silently dropping a source link.
   const session = sessions.find(session => session.id === illustration.sourceSession)!;
   const scene = recapScenes(session.body ?? '').find(scene => scene.id === illustration.sourceScene)!;
-  return { ...illustration, sessionNumber: session.data.sessionNumber, sceneLabel: scene.label };
+  const source = url(`/sessions/${session.id}/#${scene.id}`);
+  return { ...illustration, sessionNumber: session.data.sessionNumber, sceneLabel: scene.label, source };
 });
 ---
 
 <section
   class:list={['lore-illustration-gallery', { 'lore-illustration-feature': single }]}
-  aria-label={label ?? (single ? 'Artifact illustration' : 'Illustrated artifacts')}
+  aria-label={heading}
 >
-  {!single && <h2 class="section-title">Illustrated artifacts</h2>}
+  {!single && <h2 class="section-title">{heading}</h2>}
   <div class="lore-illustration-grid">
     {studies.map(study => (
       <figure class="lore-illustration">
         <a
           class="lore-illustration-full"
           href={url(study.image)}
+          data-scene={study.source}
+          data-credit={study.credit}
           aria-label={`View full illustration: ${study.title}`}
         >
           <LoreIllustrationImage
@@ -56,7 +60,7 @@ const studies = illustrations.map(illustration => {
           {single ? <p class="lore-illustration-title">{study.title}</p> : <h3 class="lore-illustration-title">{study.title}</h3>}
           <p class="lore-illustration-caption">{study.caption}</p>
           <p class="lore-illustration-credit">{study.credit}</p>
-          <a class="lore-illustration-source" href={url(`/sessions/${study.sourceSession}/#${study.sourceScene}`)}>
+          <a class="lore-illustration-source" href={study.source}>
             Session {study.sessionNumber} · {study.sceneLabel}
           </a>
         </figcaption>

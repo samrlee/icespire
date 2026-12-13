@@ -20,8 +20,7 @@ const sitePath = () =>
     .string()
     .regex(/^\/(?!\/)/, 'must be a site-relative path beginning with a single "/"');
 
-// A visual interpretation anchored to an exact published scene, shared by
-// artifact studies in lore and character moments on individual profiles.
+// Lore and profile illustrations each cite an exact published recap scene.
 const sceneIllustrations = () => z.array(z.object({
   title: filled(),
   image: sitePath(),
@@ -126,6 +125,7 @@ const npcs = defineCollection({
     firstAppearance: z.number().int().optional(), // session number
     portrait: sitePath().optional(),
     portraitCredit: filled().optional(),
+    illustrations: sceneIllustrations(),
   }),
 });
 
@@ -208,6 +208,7 @@ const currentState = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/current-state' }),
   schema: z.object({
     sourceSession: filled(),
+    illustration: z.object({ npc: filled(), location: filled() }).optional(),
     groups: z.array(z.object({
       label: filled(),
       characters: z.array(filled()).min(1),

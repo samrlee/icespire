@@ -1,21 +1,101 @@
 ---
+import ArtViewer from './ArtViewer.astro';
+import CharacterCrest from './CharacterCrest.astro';
+import LoreIllustrationImage from './LoreIllustrationImage.astro';
+import Portrait from './Portrait.astro';
+import TrailCompass from './TrailCompass.astro';
 import { getCurrentState } from '../lib/current-state';
 import { url } from '../utils/url';
-const { source, groups, newerRecap } = await getCurrentState();
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const { source, groups, illustration, newerRecap } = await getCurrentState();
 const date = source.data.date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const Label = compact ? 'p' : 'h3';
 ---
-<section class="current-state" aria-labelledby="where-we-left-off">
-  <h2 id="where-we-left-off">Where we left off</h2>
-  <p class="current-state-source">As of <a href={url(`/sessions/${source.id}/`)}>Session {source.data.sessionNumber}</a> · {date}</p>
-  {newerRecap && <p class="current-state-freshness">A <a href={url(`/sessions/${newerRecap.id}/`)}>newer recap is available</a>; this snapshot is still recorded through Session {source.data.sessionNumber}.</p>}
-  {groups.map(group => (
-    <div class="current-state-group">
-      <h3>{group.label}</h3>
-      <p>{group.summary}</p>
-      {group.details.length > 0 && <ul class="current-state-details">{group.details.map(detail => <li>{detail}</li>)}</ul>}
-      <p class="current-state-members">Party: {group.members.map((member, i) => <>{i > 0 && ', '}<a href={url(`/characters/${member.id}/`)}>{member.data.name}</a></>)}</p>
-      {group.mapLocation && <a class="current-state-map" href={url(`/map/#${group.mapLocation.id}`)}>View location on the map →</a>}
+
+<section class:list={['party-positions', compact ? 'journal-note' : 'current-state']} aria-labelledby="where-we-left-off">
+  <div class="positions-heading">
+    <TrailCompass />
+    <h2 id="where-we-left-off">Where we left off</h2>
+    {!compact && <p class="current-state-source">As of <a href={url(`/sessions/${source.id}/`)}>Session {source.data.sessionNumber}</a> · {date}</p>}
+  </div>
+  {newerRecap && (
+    <p class="current-state-freshness">
+      A <a href={url(`/sessions/${newerRecap.id}/`)}>newer recap is available</a>.
+      This snapshot covers events through Session {source.data.sessionNumber}.
+    </p>
+  )}
+  <div class:list={['positions-layout', { illustrated: illustration }]}>
+    {illustration && (
+      <figure class="position-painting">
+        <a class="position-scene" href={url(illustration.image)}
+          aria-label={`View full illustration: ${illustration.title}`}
+          data-credit={illustration.credit} data-scene={url(`/sessions/${source.id}/#${illustration.sourceScene}`)}>
+          <LoreIllustrationImage src={illustration.image} alt={illustration.alt}
+            sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 840px) calc(100vw - 64px), (max-width: 1120px) 43vw, 465px"
+            maximum={1440} />
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" />
+          </svg>
+        </a>
+        <figcaption>
+          <span class="position-caption">{illustration.caption}</span>
+          <div class="position-sources">
+            <a href={url(`/npcs/${illustration.npc}/`)}>{illustration.name}’s profile</a>
+            <a href={url(`/sessions/${source.id}/#${illustration.sourceScene}`)}>Read scene →</a>
+          </div>
+          {!compact && <small>{illustration.credit}</small>}
+        </figcaption>
+      </figure>
+    )}
+    <div class:list={['positions-list', { 'journal-positions': compact }]}>
+      {groups.map(group => (
+        <div class="current-state-group">
+          <Label>{group.label}</Label>
+          <div class="position-faces">
+            {group.members.map(({ id, data }) => data.portrait ? (
+              <a class="position-portrait" href={url(data.portrait)} data-name={data.name} data-role={group.label}
+                data-profile={url(`/characters/${id}/`)} aria-label={`View portrait of ${data.name}`}>
+                <span class="position-head">
+                  <Portrait src={data.portrait} alt="" width={128} height={128} sizes="(max-width: 640px) 96px, 120px" maximum={256} />
+                </span>
+                {compact && <span>{data.name.split(' ')[0]}</span>}
+                <div hidden><CharacterCrest characterId={id} /></div>
+              </a>
+            ) : compact && <a href={url(`/characters/${id}/`)}>{data.name}</a>)}
+          </div>
+          {!compact && (
+            <>
+              <p>{group.summary}</p>
+              {group.details.length > 0 && <ul class="current-state-details">{group.details.map(detail => <li>{detail}</li>)}</ul>}
+              <p class="current-state-members">Party: {group.members.map((member, i) => <>{i > 0 && ', '}<a href={url(`/characters/${member.id}/`)}>{member.data.name}</a></>)}</p>
+              {group.mapLocation && <a class="current-state-map" href={url(`/map/#${group.mapLocation.id}`)}>View location on the map →</a>}
+            </>
+          )}
+        </div>
+      ))}
     </div>
-  ))}
-  <a href={url('/campaign/#open-threads')}>Open threads →</a>
+  </div>
+  {compact ? (
+    <div class="journal-note-links">
+      <a href={url('/briefing/')}>Next-session briefing →</a>
+      <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
+      <slot />
+    </div>
+  ) : <a class="positions-threads" href={url('/campaign/#open-threads')}>Open threads →</a>}
 </section>
+<ArtViewer />
+
+<script>
+  // Give the compass a single turn when it actually enters the viewport.
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const compass = document.querySelector('.positions-heading')!;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      compass.closest('.party-positions')?.classList.add('bearing-found');
+      observer.disconnect();
+    });
+    observer.observe(compass);
+  }
+</script>

@@ -27,6 +27,19 @@ changes when reusing these references in earlier scenes.
 
 ## Sources and captions
 
+**Phantom at the tower** — Session 10, [The tower sentry](../src/content/sessions/session-10.md#scene-the-northeast-tower)
+
+> Phantom waited at the foot of the northeastern tower while Sage climbed.
+
+The first NPC scene uses [Phantom's portrait](../public/images/npcs/phantom.webp)
+for his markings, face and proportions, and the [shrine exterior](../src/assets/places/shrine-of-savras.webp)
+for its dawn palette. The AI-generated painting shows only a fragment of
+the wall. His raised gaze and the masonry are illustrative choices. Sage
+and the top of the tower remain outside the frame. The full 1672 × 941
+[WebP](../public/images/moments/phantom-at-the-tower.webp) retains the entire
+composition. His profile owns the scene and citation. The Session 10
+continuation point reuses it while the party is at the shrine.
+
 **The panther finds Sage** — Session 7, `scene-sec840c7d26`:
 
 > The panther approached Sage on the road north. She used Speak with Animals
