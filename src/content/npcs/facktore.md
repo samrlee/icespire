@@ -7,6 +7,14 @@ note: 'Shot Thom with a crossbow ballista. Freed by Rut. Screeched. Ran. Still o
 firstAppearance: 2
 portrait: '/images/npcs/facktore.webp'
 portraitCredit: 'AI-generated campaign portrait'
+illustrations:
+  - title: Facktoré takes flight
+    image: /images/moments/facktore-takes-flight.webp
+    alt: The red-haired gnome bolts for the tunnel. Rut stands beside the workbench with a length of loose rope.
+    caption: Rut freed Facktoré in the middle of the argument. She screeched and ran.
+    credit: AI-generated scene based on the campaign portraits
+    sourceSession: session-2
+    sourceScene: scene-s079c229890
 ---
 
 A crazed Gnomengarde gnome, eager to test her heavy crossbow ballista on new

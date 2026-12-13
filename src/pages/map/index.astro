@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ArtViewer from '../../components/ArtViewer.astro';
 import MapTerrain from '../../components/map/MapTerrain.astro';
+import DragonShadow from '../../components/DragonShadow.astro';
 import MapPlaceStudy from '../../components/map/MapPlaceStudy.astro';
 import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
@@ -334,6 +335,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
         aria-label="Sword Coast map with only locations visited by the party labelled"
       >
         <MapTerrain />
+        <DragonShadow />
 
         <g class="map-route" aria-hidden="true">
           {traversals.map((t) => (
@@ -624,10 +626,13 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
 </Base>
 
 <script>
+  import { firstSight } from '../../scripts/first-sight';
   import { initMapViewer } from '../../scripts/map-viewer';
   import { initJourneyReplay } from '../../scripts/journey-replay';
+  import { minimizeMotion } from '../../scripts/motion';
 
   const svg = document.getElementById('map-svg') as unknown as SVGSVGElement;
+  firstSight(svg.querySelector('.dragon-shadow')!);
   const frame = document.getElementById('map-frame')!;
   const tooltip = document.getElementById('map-tooltip')!;
   const panelHome = document.getElementById('map-panel-home')!;
@@ -638,7 +643,6 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
   let selectedSlug: string | null = null;
   let selectionSource: HTMLElement | SVGElement | null = null;
   let ensureLocationVisible: (slug: string) => void = () => {};
-  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function syncMapAccessibility() {
     for (const el of svg.querySelectorAll<SVGGraphicsElement>('[data-open]')) {
@@ -770,7 +774,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       const heading = panelDetail.querySelector<HTMLElement>('.map-panel-title')!;
       heading.focus({ preventScroll: true });
       if (window.matchMedia('(max-width: 900px)').matches) {
-        panel.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'nearest' });
+        panel.scrollIntoView({ behavior: minimizeMotion() ? 'instant' : 'smooth', block: 'nearest' });
       }
     }
   }

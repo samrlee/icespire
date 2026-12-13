@@ -1,5 +1,8 @@
 ---
-// One creature met during a session: official cutout art over an inset
+import { plateId } from '../lib/bestiary';
+import { url } from '../utils/url';
+
+// A recap encounter: official cutout art over an inset
 // backdrop, with a name and a one-line note. Expects an already-prefixed
 // image URL (see utils/url).
 interface Props {
@@ -19,5 +22,20 @@ const { name, image, note, href } = Astro.props;
   <figcaption>
     <div class="creature-name">{href ? <a href={href}>{name}</a> : name}</div>
     {note && <div class="creature-note">{note}</div>}
+    <a class="creature-journal" href={url(`/codex/bestiary/#${plateId(name)}`)}
+      aria-label={`Open in bestiary — ${name}`}>Open in bestiary <span aria-hidden="true">→</span></a>
   </figcaption>
 </figure>
+
+<style is:global>
+  .creature-card .creature-journal {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-size: var(--text-sm);
+  }
+  @media print {
+    .creature-card .creature-journal { display: none; }
+  }
+</style>

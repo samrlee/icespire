@@ -1,6 +1,8 @@
+import { attachDismissGesture } from './art-dismiss';
 import { slidePicker } from './slide-picker';
 import { paintingLink } from '../lib/painting-link';
 import { paintingShare } from './painting-share';
+import { minimizeMotion } from './motion';
 
 // Full-image links work without JS and still open normally in new tabs.
 const viewer = document.querySelector<HTMLDialogElement>('#art-viewer');
@@ -161,7 +163,7 @@ function setup(dialog: HTMLDialogElement) {
 
   function step(direction: number) {
     if (!links[current + direction]) return;
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    const behavior = minimizeMotion() ? 'instant' : 'smooth';
     picker.pick(current + direction, behavior);
   }
 
@@ -238,20 +240,7 @@ function setup(dialog: HTMLDialogElement) {
     }
   });
 
-  // Native scrolling owns horizontal swipes and pinch zoom. A downward flick
-  // dismisses only at normal scale and never after a second finger joins.
-  let start: Touch | undefined;
-  track.addEventListener('touchstart', event => {
-    start = event.touches.length === 1 && (visualViewport?.scale ?? 1) <= 1 ? event.touches[0] : undefined;
-  }, { passive: true });
-  track.addEventListener('touchcancel', () => { start = undefined; });
-  track.addEventListener('touchend', event => {
-    if (!start) return;
-    const end = event.changedTouches[0];
-    const dy = end.clientY - start.clientY;
-    if (dy > 80 && dy > Math.abs(end.clientX - start.clientX) * 2) dialog.close();
-    start = undefined;
-  });
+  attachDismissGesture(dialog, track);
   dialog.addEventListener('close', () => {
     share();
     picker.cancel();

@@ -6,7 +6,8 @@ import sharp from 'sharp';
 import { validateContent } from './validate-content';
 import { url } from '../utils/url';
 
-const widths = [320, 640, 960, 1440, 1920];
+// The two smallest sizes serve search. Regular page srcsets still start at 320.
+const widths = [80, 160, 320, 640, 960, 1440, 1920];
 
 async function collectLoreIllustrations() {
   // Lore and profile pages share a single image registry. Validate their
@@ -36,10 +37,10 @@ export function getLoreIllustrations() {
   return import.meta.env.PROD ? (buildIllustrations ??= collectLoreIllustrations()) : collectLoreIllustrations();
 }
 
-export async function loreIllustrationSources(source: string, maximum = 1920) {
+export async function loreIllustrationSources(source: string, maximum = 1920, minimum = 320) {
   const illustration = (await getLoreIllustrations()).find(item => item.source === source || url(item.source) === source);
   if (!illustration) throw new Error(`Unregistered scene illustration ${source}`);
-  const candidates = illustration.widths.filter(width => width <= maximum);
+  const candidates = illustration.widths.filter(width => width >= Math.min(illustration.width, minimum) && width <= maximum);
   const href = (width: number) => url(`/lore-illustrations/${illustration.key}-${width}.webp`);
   return {
     src: href(candidates[candidates.length - 1] ?? illustration.widths[0]),

@@ -1,0 +1,94 @@
+---
+import Woodland from './Woodland.astro';
+---
+<Woodland />
+<defs>
+  <linearGradient id="inn-sky" x2=".25" y2="1">
+    <stop stop-color="#4f567a"/><stop offset=".45" stop-color="#f2a47b"/><stop offset=".62" stop-color="#ffdc98"/>
+  </linearGradient>
+  <linearGradient id="inn-lane" x2=".3" y2="1">
+    <stop stop-color="#ffcd83"/><stop offset="1" stop-color="#995251"/>
+  </linearGradient>
+  <radialGradient id="hearth">
+    <stop stop-color="#ffb839"/><stop offset="1" stop-color="#ff6627" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="shingles" width="31" height="16" patternUnits="userSpaceOnUse" patternTransform="skewY(-5)">
+    <path d="M0 0h31v16H0z" fill="#4e3342"/>
+    <path d="M0 1h31M0 9h31M11 1l4 8m12 0 4 7" fill="none" stroke="#241d34" stroke-width="2"/>
+    <path d="M2 3h10m5 8h10" stroke="#cd7657"/>
+  </pattern>
+  <pattern id="inn-stone" width="52" height="26" patternUnits="userSpaceOnUse">
+    <path d="M0 0h52v26H0z" fill="#39293a"/>
+    <path d="M0 1h22l2 8-7 2H0zm27 0h25v10H28zM0 13h11v11H0zm13 1 19-1 4 5-2 7H14zm24 0 15-1v11H38z" fill="#765051"/>
+    <path d="M0 2h19L0 6Zm14 12h17l-17 3Zm26 1h10l-8 2Z" fill="#bf7753"/>
+  </pattern>
+  <g id="inn-window">
+    <circle class="glow" r="49" fill="url(#hearth)"/>
+    <path d="M-15-18h30v36h-30Z" fill="#ffa239" stroke="#231c30" stroke-width="5"/>
+    <path d="M-13-16h26v12L-13 14Z" fill="#ffed92"/>
+    <path d="M0-19v37M-16-6h32M-16 6h32M-22 21h43" stroke="#44283a" stroke-width="3"/>
+    <path d="M-22 20h43" stroke="#ffb459" stroke-width="2"/>
+  </g>
+</defs>
+<path d="M0 0h960v320H0z" fill="url(#inn-sky)"/>
+<path d="m0 37 201 36-52-1 129 28-237-32L0 72Zm659 51 125-30-30 2 177-41 29 46-207 21 30-9Z" fill="#ffcf90" opacity=".63"/>
+<path d="m0 94 88-15 52 32 73 19 22 17 107 10 82 30 238-18 86-42 57-4 73-43 82-21v170H0Z" fill="#9c6065"/>
+<path d="m0 148 76-15 102 19 118 37 374-4 156-44 134-16v137H0Z" fill="#70475a"/>
+<g fill="#50384f">
+  <use href="#ridge" transform="translate(43 245) scale(1.25 1.42)"/>
+  <use href="#ridge" transform="translate(639 244) scale(1.45 1.53)"/>
+  <use href="#pine" transform="translate(272 246) scale(1.28 1.55)"/>
+  <use href="#pine" transform="translate(710 244) scale(1.3 1.75)"/>
+</g>
+<path d="M0 217 432 229l225-4 303-20v115H0Z" fill="url(#inn-lane)"/>
+<path d="m0 216 602 10 78 30-240-6-230 11 164 4-237 16L0 276Zm960-5-353 22 18 41 150 14 185 32Z" fill="#523045"/>
+<g fill="#ffe6bd">
+  <path class="smoke" d="M565 59c4-8-35-11-19-31S639 17 645-6h24c-13 43-92 14-108 39s19 7 13 26Z" opacity=".42"/>
+  <path class="smoke wisp" d="M572 60c5-20 61-7 48-22S598 26 598 26q49 13 34 21t-34 5q-21 1-26 8" opacity=".34"/>
+</g>
+<path d="M313 147 389 54l72 79 136-11 32 26 29 84-190 12-149-3Z" fill="url(#inn-stone)"/>
+<path d="M314 164v-22l76-78 68 47 136-17 17 61-157 13Z" fill="#a25943"/>
+<path d="m310 145 79-94 87 35 119-10 50 57-192 10-65-72-67 78Z" fill="url(#shingles)"/>
+<path d="m561 95-3-39 23-3 2 40Z" fill="url(#inn-stone)"/>
+<path d="m554 57 31-3" stroke="#281f34" stroke-width="7"/>
+<path d="m307 149 82-94 73 86 151-11m-295 36 143 3 150-11m-283-15 2 97m113-107 2 106M387 71v84m-47-29 32 39m63-47-30 48m68-28 3 29m70-32 1 26" fill="none" stroke="#382137" stroke-width="9"/>
+<path d="m299 147 89-98 82 34 128-10 50 60m-341 22 82-94 70 84 164-11" fill="none" stroke="#ffb169" stroke-width="3"/>
+<path d="m569 188 70-41 42 36v56l-108-2Z" fill="url(#inn-stone)"/>
+<path d="m546 189 44-41 61-9 39 45-50-21-32 27Z" fill="url(#shingles)" stroke="#342339" stroke-width="6"/>
+<path d="m543 188 46-43 62-9 43 49" stroke="#ffa95e" stroke-width="3" fill="none"/>
+<path d="M444 241v-49q27-24 54 0v49Z" fill="#40243a" stroke="#271c2f" stroke-width="8"/>
+<path d="M455 193v43m13-48v48m12-45v45m11-42v42" stroke="#82473c" stroke-width="3"/>
+<path d="M425 182 447 153h45l29 25Z" fill="url(#shingles)" stroke="#261e32" stroke-width="4"/>
+<path d="M429 239h84l10 11h-88Z" fill="#342333"/>
+<path d="M433 240h80m-75 5h80" stroke="#dc8053" stroke-width="2"/>
+<use href="#inn-window" transform="translate(387 131) scale(.83)"/>
+<use href="#inn-window" transform="translate(381 206)"/>
+<use href="#inn-window" transform="translate(531 203) scale(.82)"/>
+<use href="#inn-window" transform="translate(647 205) scale(.68)"/>
+<g fill="#4d293e">
+  <use href="#bank" transform="translate(254 253) scale(.93 .67)"/>
+  <use href="#bank" transform="translate(523 249)"/>
+</g>
+<path d="m349 260 126-7-28 7 67 4-122 4Zm149 16 75-4 76 8Zm-280 17 114-15 65 1Z" fill="#ffd27c"/>
+<g fill="#241f34">
+  <use href="#pine" transform="translate(124 287) scale(4.2)"/>
+  <use href="#pine" transform="translate(840 303) scale(3.6)"/>
+  <path d="m0 245 210 13 146 62H0Zm960-6-146 8-166 73h312Z"/>
+  {[0, 173, 681, 830].map(x => <use href="#bank" transform={`translate(${x} 316) scale(1.15 1.87)`}/>)}
+</g>
+<style>
+  :global([data-playing]) .glow { animation: hearth 2.4s ease-in-out 2; }
+  :global([data-playing]) .smoke {
+    transform-origin: 570px 60px;
+    animation: rising 4.8s ease-in-out;
+  }
+  :global([data-playing]) .wisp { animation-duration: 3.8s; }
+  @keyframes hearth {
+    24%, 73% { opacity: .3; }
+    52% { opacity: .92; }
+  }
+  @keyframes rising {
+    32% { transform: skewX(-24deg) scaleY(1.28); opacity: .67; }
+    74% { transform: skewX(9deg) scaleY(1.06); opacity: .22; }
+  }
+</style>

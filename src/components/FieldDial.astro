@@ -1,0 +1,36 @@
+<!-- A surveyor’s ring and two sprigs of fern. Reuse the same engraving
+     behind every illustration, including on the printed pages. -->
+<svg width="0" height="0" aria-hidden="true" class="dial-definitions">
+  <defs>
+    <g id="fern">
+      <path d="M181 378Q46 361 22 238" fill="none" stroke="currentColor" stroke-width="1.4" />
+      <g fill="currentColor">
+        <path d="M27 256Q9 237 21 210Q29 226 27 256M35 278Q10 273 4 244Q26 253 35 278M33 275Q25 259 44 236Q50 257 33 275"/>
+        <path d="M52 306Q21 305 10 277Q35 282 52 306M50 303Q39 279 56 265Q60 284 50 303"/>
+        <path d="M76 332Q42 335 28 315Q48 314 76 332M75 331Q55 305 69 288Q79 307 75 331"/>
+        <path d="M105 353Q67 362 51 346Q77 340 105 353M103 352Q77 330 88 314Q99 321 103 352"/>
+        <path d="M143 369Q113 382 85 369Q111 360 143 369M143 369Q114 358 113 337Q132 343 143 369"/>
+      </g>
+    </g>
+    <symbol id="field-dial" viewBox="0 0 400 400">
+      <g stroke="currentColor" fill="none">
+        <circle cx="200" cy="200" r="164" opacity=".75"/>
+        <circle cx="200" cy="200" r="159" stroke-dasharray="1 4.55" />
+        <circle cx="200" cy="200" r="144" opacity=".5"/>
+        <path opacity=".4" d="M200 30V370M30 200H370M85 85L315 315M85 315L315 85" stroke-dasharray="7 4 2 4"/>
+        {Array.from({ length: 8 }, (_, index) => (
+          <g transform={`rotate(${index * 45} 200 200)`}>
+            <path d="M200 12L209 41L200 62L191 41Z" />
+            <path fill="currentColor" d="M200 12L191 41L200 36ZM200 36L209 41L200 62Z"/>
+            <path d="M200 31V56" transform="rotate(22.5 200 200)" />
+            <path d="M200 36V49" transform="rotate(11.25 200 200)" />
+            <path d="M200 36V49" transform="rotate(33.75 200 200)" />
+          </g>
+        ))}
+      </g>
+      <use href="#fern"/>
+      <use href="#fern" transform="translate(400) scale(-1 1)"/>
+    </symbol>
+  </defs>
+</svg>
+<style>.dial-definitions { position: absolute; }</style>

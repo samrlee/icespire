@@ -300,6 +300,13 @@ into one static JSON file at `/search-index.json` during the build, and
 does the ranking, snippets, and highlighting in the browser. Nothing to run,
 nothing to pay for, nothing to rate-limit.
 
+The first matching profile, place or recap result loads a separate
+`/search-art.json` lookup. Portraits use 64 and 128 pixel versions.
+Visited places and published recap covers use images up to 160 pixels wide.
+Recap parts reuse their chapter cover. A missing image leaves a small
+initial or session number beside the result. This visual lookup stays
+outside the text index, Ask citations and saved answer versions.
+
 **The index publishes only what the site publishes**, and that is the rule to
 keep when editing it. Each collection is filtered exactly as its page filters:
 a `draft` recap and an unvisited location are absent from the index. A place becomes a
@@ -959,6 +966,21 @@ Two invariants the policy leans on, so change them together:
 
 To check a change locally, `npm run build` and read `dist/_headers`; `npm run
 preview` does **not** apply it.
+
+## Offline library
+
+The footer links to `/library/`, the Home Screen app’s start page. In iPhone
+Safari, use Share → Add to Home Screen. Open the app once online and save
+pages there, since app storage can be separate from Safari.
+
+At build time, `integrations/offline-library.mjs` follows only the library’s
+published recap and reference entries. It lists the linked styles, fonts,
+scripts and one responsive size per image in `library-files.json`. Each Save
+or Update downloads the library and the selected page into Cache Storage
+without credentials. Remove deletes that page’s copy. The service worker
+registers on first save and uses local copies only on network failure.
+It leaves queries, search data, Ask and other APIs alone. Test with a built
+site on localhost or HTTPS. The development server skips the build hook.
 
 ## One-time Cloudflare Pages setup
 

@@ -1,0 +1,138 @@
+---
+import ArtifactStudy from './ArtifactStudy.astro';
+import LoreIllustrationImage from '../LoreIllustrationImage.astro';
+import { paintingLink } from '../../lib/painting-link';
+import { sourceScene } from './source';
+import { facets } from './facets';
+const source = await sourceScene('session-9', 'scene-s9ba2a11016');
+const original = '/images/artifacts/great-emerald.webp';
+const initial = facets(0);
+---
+{source && (
+  <ArtifactStudy id="great-emerald" title="The great emerald" source={source}>
+    <svg slot="picture" viewBox="0 0 840 480" role="img" aria-label="A diamond-cut green emerald reflecting a candle flame on its facets.">
+      <defs>
+        <radialGradient id="lamplight" cx=".16" cy=".32" r=".85">
+          <stop stop-color="#ce9048"/><stop offset=".12" stop-color="#634024"/><stop offset=".55" stop-color="#201e20"/><stop offset="1" stop-color="#101316"/>
+        </radialGradient>
+        <radialGradient id="reflection">
+          <stop stop-color="#66ffa5" stop-opacity=".7"/><stop offset=".45" stop-color="#3aff9b" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#068947" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="candle-glint">
+          <stop stop-color="#ffec9c" stop-opacity=".86"/><stop offset=".42" stop-color="#ffdf83" stop-opacity=".31"/>
+          <stop offset="1" stop-color="#ffb252" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="candle">
+          <stop stop-color="#9f6533" /><stop offset=".35" stop-color="#ffe1a1"/><stop offset=".68" stop-color="#d9a968"/><stop offset="1" stop-color="#67412e"/>
+        </linearGradient>
+        <linearGradient id="cloth" x1=".56" x2=".43" y2=".78">
+          <stop stop-color="#130f0d"/><stop offset=".65" stop-color="#63554b"/><stop offset="1" stop-color="#1d1818"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#lamplight)" d="M0 0H840V480H0Z"/>
+      <path fill="url(#cloth)" opacity=".64" d="M0 293Q186 347 427 347T840 247V480H0Z"/>
+      <path fill="url(#cloth)" d="M0 422Q137 339 366 393T840 298V480H0Z"/>
+      <ellipse cx="153" cy="360" rx="122" ry="19" fill="#171414"/>
+      <ellipse cx="144" cy="351" rx="99" ry="18" fill="#674738" stroke="#b48957" stroke-width="3"/>
+      <path fill="url(#candle)" d="M91 201Q133 171 187 203V340Q152 365 91 343Z"/>
+      <path fill="#ffeac0" d="M91 201Q153 179 187 203V238Q183 252 175 238V217Q147 205 130 224L127 268Q116 277 115 267L114 221Q90 213 91 201Z"/>
+      <ellipse fill="#e7b36e" cx="140" cy="202" rx="33" ry="7"/>
+      <path fill="#ffb951" d="M127 73C141 141 188 152 142 189C94 176 137 119 127 73"/>
+      <path fill="#fff8c8" d="M132 100C139 139 168 164 142 187Q112 181 132 100"/>
+      <path d="M141 203L137 174" stroke="#482c23" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="485" cy="405" rx="192" ry="33" fill="#151011" opacity=".65"/>
+      <ellipse cx="432" cy="408" rx="156" ry="19" fill="url(#reflection)" opacity=".5"/>
+      <g stroke="#c9ffe8" stroke-width=".9" stroke-opacity=".16">
+        {initial.pieces.map(f => <polygon points={f.points} fill={f.fill}/>)}
+      </g>
+      <ellipse fill="url(#reflection)" cx="442" cy="335" rx="44" ry="74" transform="rotate(23 442 335)"/>
+      <g class="specular" transform={initial.reflection}>
+        <circle r="68" fill="url(#candle-glint)"/>
+        <path fill="#fff9d1" d="M0-33Q1-2 38 0Q1 2 0 33Q-1 2-38 0Q-1-2 0-33"/>
+      </g>
+    </svg>
+    <p>Thom sold the emerald to Barthen for <strong>350 gp</strong>. Its properties were never identified.</p>
+    <a class="painting" href={paintingLink(original)}>
+      <LoreIllustrationImage src={original} sizes="100px" maximum={640} alt="The great emerald on charcoal cloth." />
+      See the painting →
+    </a>
+    <button type="button" slot="controls">Turn the emerald</button>
+    <Fragment slot="caption"><span class="drag">Drag the gem to turn it by hand. </span>The candlelight and reflections are imagined.</Fragment>
+  </ArtifactStudy>
+)}
+<script>
+  import { facets } from './facets';
+  import { finishOnChange, motion } from './motion';
+
+  const study = document.querySelector<HTMLElement>('#great-emerald');
+  if (study) {
+    const gem = study.querySelector('svg')!;
+    const faces = gem.querySelectorAll('polygon');
+    const glint = gem.querySelector('.specular')!;
+    let angle = 0;
+    let frame = 0;
+    let target = 0;
+    const draw = (value: number) => {
+      angle = value;
+      const { pieces, reflection } = facets(angle);
+      glint.setAttribute('transform', reflection);
+      pieces.forEach((facet, i) => {
+        faces[i].setAttribute('points', facet.points);
+        faces[i].setAttribute('fill', facet.fill);
+      });
+    };
+    const finish = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        draw(target);
+      }
+    };
+    const turn = () => {
+      cancelAnimationFrame(frame);
+      const start = angle;
+      target = start + Math.PI / 3;
+      const begin = performance.now();
+      const duration = motion() === 'subtle' ? 140 : 1080;
+      const tick = (time: number) => {
+        const t = Math.min(1, (time - begin) / duration);
+        draw(start + (target - start) * (1 - Math.cos(Math.PI * t)) / 2);
+        frame = t < 1 ? requestAnimationFrame(tick) : 0;
+      };
+      if (motion() === 'off') draw(target);
+      else frame = requestAnimationFrame(tick);
+    };
+    finishOnChange(finish);
+    study.querySelector('button')!.addEventListener('click', turn);
+    let drag: { id: number; x: number; start: number; moved: boolean } | undefined;
+    gem.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      drag = { id: e.pointerId, x: e.clientX, start: angle, moved: false };
+      gem.setPointerCapture(e.pointerId);
+    });
+    gem.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const delta = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(delta) < 6) return;
+      drag.moved = true;
+      draw(drag.start + delta / gem.getBoundingClientRect().width * Math.PI);
+    });
+    gem.addEventListener('pointerup', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.moved) turn();
+      drag = undefined;
+    });
+    gem.addEventListener('lostpointercapture', () => { drag = undefined; });
+    study.dataset.ready = '';
+  }
+</script>
+<style>
+  :global(.study:not([data-ready])) .drag { display: none; }
+  :global([data-ready]) svg { cursor: grab; touch-action: pan-y pinch-zoom; }
+  :global([data-ready]) svg:active { cursor: grabbing; }
+  .painting { display: inline-flex; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+  .painting :global(img) { width: 100px; height: auto; border: 1px solid var(--border-strong); }
+</style>

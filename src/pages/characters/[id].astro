@@ -5,6 +5,7 @@ import ArtViewer from '../../components/ArtViewer.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
 import RecapMentions from '../../components/RecapMentions.astro';
 import ProfileReview from '../../components/ProfileReview.astro';
+import PhantomTrail from '../../components/PhantomTrail.astro';
 import SceneIllustrations from '../../components/SceneIllustrations.astro';
 import { url } from '../../utils/url';
 
@@ -47,5 +48,6 @@ const statusNote =
     </div>
   ) : character.data.portrait && <ArtViewer />}
   <RecapMentions href={url(`/characters/${character.id}/`)} />
+  {character.id === 'sage' && <PhantomTrail />}
   <ProfileReview sessionId={character.data.reviewedThrough} />
 </Base>

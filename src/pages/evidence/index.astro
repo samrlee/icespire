@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import EvidencePaths from '../../components/EvidencePaths.astro';
 import ReferenceSources from '../../components/ReferenceSources.astro';
 import { getPlayerReference } from '../../lib/player-reference';
 import { evidenceTopics as topics } from '../../lib/provenance';
@@ -41,6 +42,7 @@ const observerLabels = { observed: 'Established witnesses', reported: 'Readers o
   <p class="reference-copy reference-filter-note">Character filtering includes only explicit witnessing, reading, interpretation or a recorded telling. An omitted claim does not prove that character is ignorant.</p>
   <p class="reference-count" data-evidence-status role="status" aria-live="polite">{evidence.length} curated claims.</p>
   <p class="reference-notice" data-evidence-empty hidden>No recorded witnessing or telling matches these filters in this pilot.</p>
+  <EvidencePaths claims={evidence} />
   <div class="reference-notice evidence-reveal" data-evidence-reveal hidden>
     Filters were adjusted to show this claim.
     <button type="button" class="reference-button">Restore filters</button>
@@ -75,6 +77,8 @@ const observerLabels = { observed: 'Established witnesses', reported: 'Readers o
     <a href={url('/catch-up/')}>Catch up through a session →</a>
   </nav>
   <script>
+    import { setupEvidencePaths } from '../../scripts/evidence-paths';
+
     const controls = document.querySelector<HTMLFormElement>('[data-evidence-controls]');
     const character = document.querySelector<HTMLSelectElement>('#evidence-character');
     const topic = document.querySelector<HTMLSelectElement>('#evidence-topic');
@@ -85,6 +89,7 @@ const observerLabels = { observed: 'Established witnesses', reported: 'Readers o
     const status = document.querySelector<HTMLElement>('[data-evidence-status]');
     const empty = document.querySelector<HTMLElement>('[data-evidence-empty]');
     if (controls && character && topic && role && status && empty && notice) {
+      const updatePaths = setupEvidencePaths(document.querySelector<HTMLElement>('[data-paths]')!);
       const matches = (card: HTMLElement, field: string) => {
         const people = card.dataset[field || 'recordedFor'] || '';
         return character.value ? people.split(' ').includes(character.value) : !field || !!people;
@@ -97,6 +102,7 @@ const observerLabels = { observed: 'Established witnesses', reported: 'Readers o
           if (!card.hidden) count++;
         }
         for (const section of sections) section.hidden = ![...section.querySelectorAll<HTMLElement>('[data-evidence-claim]')].some(card => !card.hidden);
+        updatePaths(character.value, role.value);
         const who = character.value ? character.selectedOptions[0].textContent : 'all characters';
         status.textContent = `${count} curated ${count === 1 ? 'claim' : 'claims'} recorded for ${who}.`;
         empty.hidden = count !== 0;

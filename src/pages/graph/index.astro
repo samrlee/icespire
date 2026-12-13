@@ -542,6 +542,7 @@ const roleLine = (role?: string, affiliation?: string) =>
 
 <script>
   import { initMapViewer } from '../../scripts/map-viewer';
+  import { minimizeMotion } from '../../scripts/motion';
 
   const svg = document.getElementById('graph-svg') as unknown as SVGSVGElement;
   const frame = document.getElementById('graph-frame')!;
@@ -631,7 +632,7 @@ const roleLine = (role?: string, affiliation?: string) =>
     focusNode(diagramId);
     panelDetail.querySelector<HTMLElement>('.graph-panel-title')!.focus({ preventScroll: true });
     if (narrow.matches || panel.getBoundingClientRect().top >= window.innerHeight) {
-      panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+      panel.scrollIntoView({ behavior: minimizeMotion() ? 'instant' : 'smooth', block: 'start' });
     }
   }
 

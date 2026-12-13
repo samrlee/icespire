@@ -59,6 +59,10 @@ issue stays open through final review; its older recommendations are historical.
   full screen or return to the passage. Two new paintings show King
   Korboz’s sealed reply and Harbin at the door. _(Dec 2026)_
 
+- **Interactive artifacts** — replay Thom’s twenty-five words, turn the
+  pages of Abbathor’s ledger, rotate the emerald in candlelight and draw
+  back Thornton’s cloak to see the dragon pin. _(Dec 2026)_
+
 - **The Final Offering Note** — tap the folded note among the coins in
   Session 7 or the Codex to unfold it. The original words stay legible
   in print and without JavaScript. _(Dec 2026)_
@@ -68,9 +72,18 @@ issue stays open through final review; its older recommendations are historical.
   to swipe through the party by group. A compass settles as the heading
   comes into view. The gallery and Phantom’s profile keep the scene. _(Dec 2026)_
 
+- **Who heard what?** — trace the scouts’ reports and the tellings at
+  the temple and inn through the party’s portraits. Each path follows
+  the Evidence filters and links to the scene. _(Dec 2026)_
+
 - **Illustrated Political Web** — a seven-star party seal, faction emblems
   and portraits mark the graph. Select a figure to trace its connections
   or swipe through the faction cards on a phone. _(Dec 2026)_
+
+- **Tracks in the margins** — count Rut’s seven squeaks or swing his
+  cowbell in Session 10. A goodberry rolls by the campfire passage,
+  Phantom leaves prints on Sage’s profile and a dragon’s shadow crosses
+  the regional map. All five details are silent. _(Dec 2026)_
 
 - **Too many questions** — three panels from Gnomengarde’s mushroom kitchen
   in Session 2. The gallery reader now links twelve panels to their scenes.
@@ -79,6 +92,10 @@ issue stays open through final review; its older recommendations are historical.
 - **Comics on the homepage and in the gallery** — illustrated Rut and
   Barnaby’s two goodberries in Session 10. Readers can swipe through all
   nine panels, open a scene and jump between panels on phones. _(Dec 2026)_
+
+- **Illustrated bestiary** — open the field journal from the Codex or a
+  recap encounter. Swipe through the plates and follow each dated note
+  back to the scene, including secondhand reports. _(Dec 2026)_
 
 - **Illustrated NPC directory and Codex** — swipe through filtered portraits,
   open a profile or follow an animated emblem to a faction. Added Zeleen’s
@@ -96,10 +113,17 @@ issue stays open through final review; its older recommendations are historical.
   cover and chapter emblem with each recap’s date and scene links. A gold
   thread lights up once as readers reach each chapter. _(Dec 2026)_
 
+- **Portrait seals** — press each hero’s crest into gold wax to reveal
+  their own illustration around the portrait. Lift the seal to clear
+  it. Reduced motion shows the finished design at once. _(Dec 2026)_
+
 - **Portraits around the campfire** — select a crest or Phantom’s paw on
   the party painting, swipe through portraits in seating order and open
   a profile. Each crest has its own brief animation. _(Dec 2026)_
 
+- **Scene arrivals** — a gold star and a single sweep of light mark the
+  opening passage of a linked scene. The star stays put for readers with
+  reduced motion. Addresses, print layout and keyboard focus are unchanged.
 - **Illustrated recap journeys** — swipe through the places in travel order
   and follow the highlighted stop on a small route map. Neighboring recaps
   show cover previews and share the painting during navigation. _(Dec 2026)_
@@ -114,10 +138,16 @@ issue stays open through final review; its older recommendations are historical.
   Three new landscapes, seven party crests, a passing dragon, scene dividers
   and small animations for theme, search and Ask complete this pass. _(Dec 2026)_
 
+- **Motion controls** — choose Full, Subtle or Off in the footer. The choice
+  follows the reader across pages and tabs on this device. The system Reduce
+  Motion setting always takes precedence, including during map and story replay.
 - **Recap swipe cues** — the next painting peeks into both homepage rows on
   phones. A gold marker follows each swipe and a counter shows which recaps
   are in view, including pairs on wider screens. _(Dec 2026)_
 
+- **Pull down to close** — a full-screen painting follows one finger down,
+  revealing the page underneath. A short pull settles back. Horizontal
+  swipes and pinch zoom stay native, and reduced motion skips the effect.
 - **Swipeable recaps and journal artwork** — readers can swipe through every
   published recap on the homepage or use the Newer and Older buttons. The
   mountain skyline, illustrated shortcuts and timeline trail respect reduced
@@ -127,6 +157,10 @@ issue stays open through final review; its older recommendations are historical.
   search, a phone shortcut while reading, and matching sources for Ask’s
   latest-session, DM and continuation questions. Recap map links preserve the
   journey and new place notes start at the top. _(Dec 2026)_
+
+- **Offline library** — add Icespire to the Home Screen and choose which
+  published recaps and references to keep, update or remove on this device.
+  _(Dec 2026)_
 
 - **Player reference updates** — direct briefing links, shareable catch-up
   ranges and clean text for illustrated scenes. Evidence separates witnesses
@@ -140,6 +174,12 @@ issue stays open through final review; its older recommendations are historical.
   and tablets. Later art loads lazily, print keeps the text, and sessions
   without covers remain readable. Dates, events, routes, source links and
   publication gates are preserved. _(Dec 2026)_
+
+- **Living landscapes** — six gallery links open illustrated panoramas below
+  the original paintings. Smoke, spores, dust, sails, rain and mist move once
+  on arrival and can be replayed. Each view matches a published painting and
+  source scene. The mill is dated before Adabra’s evacuation. Reduced motion,
+  quieter site settings and script-free visits keep the artwork still. _(Dec 2026)_
 
 - **Illustrated place exteriors** — three paintings on the existing
   Phandalin, Umbrage Hill and Temple of Abbathor lore pages, with full views,
@@ -172,6 +212,9 @@ issue stays open through final review; its older recommendations are historical.
   JavaScript. Storyboards and provenance are in
   [COMIC-ART.md](COMIC-ART.md). _(Dec 2026)_
 
+- **Three encounters in paint** — Facktoré’s escape, Adabra’s note for Harbin
+  and Zeleen marking the shrine on Thom’s map appear beside the people and
+  the recaps, in the storybook and in the gallery. Each links to its passage.
 - **Illustrated character moments** — the seven-profile series is complete:
   Sage's first panther meeting, Thom carrying the emerald, Rut telling Sage
   his name, Dax's private offer to Norbus, Hamish keeping watch, Bean opening
@@ -271,6 +314,10 @@ issue stays open through final review; its older recommendations are historical.
 - **Publication review report** — [PR #89](https://github.com/samrlee/icespire/pull/89)
   merged: changed campaign files, gate transitions, reference findings and
   snapshot freshness in local output and the CI job summary. _(Sep 2026)_
+
+- **Illustrated search** — matching results show portraits, paintings of
+  visited places and recap covers. The palette waits for a matching query
+  before requesting the small images. _(Dec 2026)_
 
 - **Search filters and more results** — [PR #88](https://github.com/samrlee/icespire/pull/88)
   merged: type filters, complete counts and batches beyond eight results;
