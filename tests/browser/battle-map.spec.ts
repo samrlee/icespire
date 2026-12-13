@@ -36,17 +36,98 @@ async function openPlayerView(page: Page) {
 
 // Read the projected pixels, independent of CSS scaling and device pixel ratio.
 function readPixels(screen: Locator) {
-  return (x: number) => screen.evaluate((canvas: HTMLCanvasElement, x) =>
-    Array.from(canvas.getContext('2d')!.getImageData(canvas.width * x, canvas.height / 2, 1, 1).data), x);
+  return (x: number, y = 0.5) => screen.evaluate((canvas: HTMLCanvasElement, point) =>
+    Array.from(canvas.getContext('2d')!.getImageData(canvas.width * point.x, canvas.height * point.y, 1, 1).data), { x, y });
 }
 
-test('the DM opens the official catalog on demand and only the selected map loads in full', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'The DM projects from a laptop.');
+function trackOfficialMapRequests(page: Page) {
   const requests: string[] = [];
   page.context().on('request', request => {
     const path = new URL(request.url()).pathname;
     if (path.startsWith('/battle-map/official/')) requests.push(path);
   });
+  return requests;
+}
+
+test('the shared tutorial rehearses a session without opening the catalog or changing saves', async ({ page }) => {
+  const requests = trackOfficialMapRequests(page);
+  const key = 'battle-map:v1:' + '0'.repeat(64);
+  await page.addInitScript(key => localStorage.setItem(key, 'existing save'), key);
+  await page.goto('/battle-map/?tutorial=1');
+  await expect(page.locator('#battle-guide')).toBeVisible();
+  const action = page.locator('#battle-guide-action');
+  for (let step = 1; step <= 5; step++) {
+    await expect(page.locator('#battle-step')).toHaveText(`Step ${step} of 5`);
+    await expect(action).toContainText('Show me');
+    await action.click();
+    if (step < 5) {
+      await expect(action).toContainText('Next');
+      await action.click();
+    }
+  }
+  await expect(page.getByRole('button', { name: 'Back to DM' })).toBeVisible();
+  expect(requests).toEqual([]);
+  const saves = await page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('battle-map:v1:')));
+  expect(saves).toEqual([[key, 'existing save']]);
+
+  await expect(action).toContainText('Choose official map');
+  await action.click();
+  await expect(page).toHaveURL('/battle-map/');
+  await expect(page.locator('#battle-guide')).toBeHidden();
+  await expect(page.locator('#battle-official-shelf article')).toHaveCount(17);
+});
+
+test('the tutorial link starts a fresh lesson and allows an early exit', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await page.locator('#battle-tutorial-link').click();
+  await expect(page).toHaveURL('/battle-map/?tutorial=1');
+  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 5');
+  await page.getByRole('button', { name: 'Exit tutorial' }).click();
+  await expect(page).toHaveURL('/battle-map/');
+  await expect(page.locator('#battle-guide')).toBeHidden();
+  await expect(page.locator('#battle-official')).toBeVisible();
+});
+
+test('the guide recognizes real moves and keeps prompts off the TV', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/?tutorial=1');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const next = () => button('Next').click();
+  const pixel = await openPlayerView(page);
+  const fog = await pixel(0.15);
+  expect(await pixel(0.15, 0.25)).toEqual(fog); // Gold corner on the DM board.
+  await expect(button('Zoom to room')).toBeDisabled();
+  await button('Reveal').click();
+  await drag(page, 0.15, 0.45, 0.25, 0.75);
+  await expect.poll(() => pixel(0.3)).not.toEqual(fog);
+  expect(await pixel(0.5)).toEqual(fog);
+  await button('Zoom to room').click();
+  await expect.poll(() => pixel(0.5)).not.toEqual(fog);
+  await button('Fit').click();
+  await next();
+  await button('Dax').click();
+  const row = 5.5 / 12;
+  await drag(page, 0.225, 0.225, row, row);
+  await next();
+  // Start near a corner of the occupied square, just outside the circular portrait.
+  await drag(page, 0.205, 0.355, 5.1 / 12, 5.1 / 12);
+  await expect(page.locator('#battle-prompt')).toContainText('15 ft');
+  await next();
+  await button('Add enemy').click();
+  await drag(page, 0.725, 0.725, row, row);
+  expect(await pixel(0.725, row)).toEqual(fog);
+  await next();
+  await button('Player preview').click();
+  await expect(page.locator('#battle-guide-action')).toHaveText('Choose official map');
+  await button('Restart').click();
+  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 5');
+  await expect.poll(() => pixel(0.3)).toEqual(fog);
+  await expect(button('End blackout')).toBeVisible();
+});
+
+test('the DM opens the official catalog on demand and only the selected map loads in full', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const requests = trackOfficialMapRequests(page);
   const originals = () => requests.filter(path => /\.(jpg|png)$/i.test(path));
   await page.goto('/battle-map/');
   expect(requests).toEqual([]);
@@ -192,6 +273,13 @@ test('the second window only shows revealed map pixels and visible tokens', asyn
   await expect(button('Show token')).toBeVisible();
   expect(await pixel(0.3)).toEqual(art);
   await button('Blackout').click();
+  expect(await pixel(0.3)).toEqual(fog);
+  await button('Player preview').click();
+  const preview = readPixels(page.locator('#battle-board'));
+  expect(await preview(0.3)).toEqual(art);
+  expect(await preview(0.8)).toEqual(fog);
+  expect(await pixel(0.3)).toEqual(fog);
+  await button('Back to DM').click();
   expect(await pixel(0.3)).toEqual(fog);
   await button('End blackout').click();
   expect(await pixel(0.3)).toEqual(art);

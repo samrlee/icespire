@@ -1,5 +1,7 @@
 import { decodeMap, displayName, mapKey } from './battle-library';
 import { setupPicker } from './battle-picker';
+import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
+import { practiceBoard } from './battle-practice';
 import { url } from '../utils/url';
 import { distance, drawBoard, paintRooms, rectangle, snap, visible,
   type Fog, type Line, type Point, type Scene, type Token } from './battle-scene';
@@ -39,6 +41,7 @@ const monitor = document.querySelector<HTMLCanvasElement>('#battle-monitor canva
 let preview = false;
 let mapTitle = '';
 let practice = false;
+let guide: BattleGuide | undefined;
 
 function playerFrame(target: HTMLCanvasElement) {
   if (!blackout) {
@@ -51,8 +54,12 @@ function playerFrame(target: HTMLCanvasElement) {
 }
 
 function render() {
-  if (preview) playerFrame(board);
-  else drawBoard(board, rooms, scene, camera, portraits, { image, selected, box, line });
+  // A private preview can be inspected before lifting the TV blackout.
+  if (preview) drawBoard(board, rooms, scene, camera, portraits);
+  else {
+    drawBoard(board, rooms, scene, camera, portraits, { image, selected, box, line });
+    guide?.draw(board, camera);
+  }
   element('distance').textContent = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
   playerFrame(monitor);
   if (screen && player && !player.closed) playerFrame(screen);
@@ -71,6 +78,9 @@ window.addEventListener('message', event => {
   refresh();
   screen.hidden = false;
 });
+const tvHelp = element<HTMLDialogElement>('tv');
+element('help').onclick = () => tvHelp.showModal();
+element('tv-open').onclick = () => element('project').click();
 element('project').onclick = () => {
   element('alert').textContent = '';
   if (!player || player.closed) {
@@ -109,24 +119,32 @@ element('blackout').onclick = () => {
 
 function updatePresentation(gridNote: string) {
   const noRooms = !scene.fog.some(r => r.reveal);
-  const message = blackout ? 'Paused' : noRooms ? 'Waiting for the first reveal' : '';
+  const message = noRooms ? 'Waiting for the first reveal' : '';
   if (legend) {
     legend.textContent = blackout ? '' : gridNote;
-    legend.ownerDocument.getElementById('waiting')!.textContent = message;
+    legend.ownerDocument.getElementById('waiting')!.textContent = blackout ? 'Paused' : message;
   }
   element('wait').hidden = !preview || !message;
   element('wait').textContent = message;
   element('monitor-note').textContent = blackout ? 'Paused' : noRooms ? 'Party sees fog' : 'Player preview';
   element('workspace').toggleAttribute('data-preview', preview);
-  element('role').textContent = preview ? 'Player preview' : 'Dungeon master';
-  element('title').textContent = preview ? 'Party view' : mapTitle;
+  const inLibrary = element('workspace').hidden;
+  element('role').textContent = guide ? 'DM tutorial · Practice only' : preview ? 'Player preview' : 'Dungeon master';
+  element('title').textContent = inLibrary ? 'Battle map' : preview ? 'Party view' : mapTitle;
   board.setAttribute('aria-label', preview ? 'Player map' : 'Dungeon master map');
   element('preview').textContent = preview ? 'Back to DM' : 'Player preview';
-  element('library').hidden = element('save').hidden = preview;
-  element('project').textContent = screen ? 'Focus player tab' : 'Open player view';
-  element('live').textContent = screen
-    ? (blackout ? 'Paused · End blackout to resume the TV.' : 'Live · Cast the player tab only, or move it to your TV.')
-    : 'For a TV, open player view and cast that tab or move it to an extended display.';
+  element('library').hidden = preview && !guide;
+  element('library').textContent = guide ? 'Exit tutorial' : 'Map library';
+  element('save').hidden = inLibrary || preview || !!guide;
+  element('project').textContent = element('tv-open').textContent = screen ? 'Focus player tab' : 'Open player view';
+  element('feedback').hidden = inLibrary && !screen;
+  element('feedback').toggleAttribute('data-live', !!screen && !blackout);
+  element('feedback').toggleAttribute('data-paused', blackout);
+  element('live').textContent = blackout
+    ? inLibrary ? 'TV paused while you choose a map.' : preview ? 'TV paused · Only you see this preview.' :
+      'TV paused · Check Player preview, then choose End blackout.'
+    : screen ? 'Live · Cast only the player tab, or move it to your TV.' :
+      player ? 'Connecting player tab…' : 'Laptop only · Use TV setup for casting instructions.';
 }
 
 function name(id: string) {
@@ -145,13 +163,17 @@ function refresh() {
   updatePresentation(gridNote);
   for (const button of tools) button.setAttribute('aria-pressed', String(button.dataset.tool === mode));
   for (const [id, button] of party) {
-    button.toggleAttribute('data-placed', scene.tokens.some(t => t.party === id));
+    const placed = scene.tokens.some(t => t.party === id);
+    button.toggleAttribute('data-placed', placed);
+    button.title = (placed ? 'Move ' : 'Place ') + name(id) + ' on the map';
     button.setAttribute('aria-pressed', String(placing === id));
   }
   element('enemy').setAttribute('aria-pressed', String(placing === 'enemy'));
   element('blackout').setAttribute('aria-pressed', String(blackout));
+  element('blackout').hidden = !player;
   element('blackout').textContent = blackout ? 'End blackout' : 'Blackout';
   element<HTMLButtonElement>('undo').disabled = !undo.length;
+  element<HTMLButtonElement>('room').disabled = !scene.fog.some(area => area.reveal);
   element<HTMLButtonElement>('out').disabled = element<HTMLButtonElement>('fit').disabled = camera.zoom === 1;
   element<HTMLButtonElement>('in').disabled = camera.zoom >= 8;
   size.value = String(scene.size);
@@ -165,14 +187,17 @@ function refresh() {
     element('visibility').textContent = selected.hidden ? 'Show token' : 'Hide token';
   }
   const enemy = ambush.checked ? 'a hidden enemy' : 'an enemy';
-  const hint = placing ? 'Tap the map to place ' + (placing === 'enemy' ? enemy : name(placing)) + '.' :
+  const placement = placing && scene.tokens.some(t => t.party === placing) ? 'move ' : 'place ';
+  const hint = placing ? 'Tap the map to ' + placement + (placing === 'enemy' ? enemy : name(placing)) + '. Esc cancels.' :
     mode === 'move' ? 'Drag tokens to move them. Zoom in and drag the map to pan both screens.' :
     mode === 'measure' ? 'Drag to measure a single move. Only you see the ruler.' :
     mode === 'scale' ? 'Release to save the scale for this file. Escape cancels.' :
       'Drag a rectangle to ' + mode + ' an area. Release to apply, or press Esc to cancel.';
   element('hint').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
-    blackout ? 'The TV is paused. Choose End blackout when you’re ready to share.' :
-    mode === 'move' && !scene.fog.length ? 'The party sees fog. Choose Reveal and drag across the starting room.' : hint;
+    mode === 'move' && !scene.fog.length ? 'The party sees fog. Choose Reveal and drag across the starting room.' :
+    mode === 'reveal' && scene.fog.some(area => area.reveal) ?
+      'Drag to reveal more. Zoom to room frames your last reveal on both screens. Fit shows the full map.' : hint;
+  guide?.update(scene, preview, mode);
   render();
 }
 
@@ -208,29 +233,32 @@ function freshScene(): Scene {
 
 function showLibrary(show: boolean) {
   element('start').hidden = element('notes').hidden = !show;
-  element('workspace').hidden = element('actions').hidden = element('feedback').hidden = show;
+  element('home-actions').hidden = !show;
+  element('workspace').hidden = element('actions').hidden = show;
+  element('guide').hidden = !guide || show;
   element('alert').textContent = '';
   if (show) {
     element('return').hidden = false;
-    element('title').textContent = 'Battle map';
+    if (player && !player.closed) blackout = true;
     void reloadLibrary();
-  } else refresh();
+  }
+  refresh();
 }
 
 let loading = 0;
-async function openMap(source: File, title?: string, demo = false) {
+async function openMap(source: File | HTMLCanvasElement, title?: string, guided = false) {
   const request = ++loading;
   element('alert').textContent = '';
   let next: ImageBitmap;
   try {
-    next = await decodeMap(source);
+    next = source instanceof File ? await decodeMap(source) : await createImageBitmap(source);
   } catch {
     if (request === loading) element('alert').textContent =
       'Choose a readable JPEG, PNG or WebP up to 32 MB, 16 megapixels and 8,192 pixels per side.';
     return;
   }
   let key, restored: Scene | undefined;
-  if (!demo) {
+  if (source instanceof File) {
     try {
       key = await mapKey(source);
       const data = localStorage.getItem(key);
@@ -240,8 +268,9 @@ async function openMap(source: File, title?: string, demo = false) {
   if (request !== loading) { next.close(); return; }
   drag = undefined;
   preview = false;
-  practice = demo;
-  mapTitle = title || displayName(source.name);
+  practice = !(source instanceof File);
+  guide = guided ? new BattleGuide() : undefined;
+  mapTitle = title || (source instanceof File ? displayName(source.name) : 'Practice board');
   image?.close();
   image = next;
   board.width = rooms.width = image.width;
@@ -256,7 +285,7 @@ async function openMap(source: File, title?: string, demo = false) {
   }
   saveKey = key;
   scene = restored ?? freshScene();
-  if (demo) {
+  if (practice && !guide) {
     scene.fog.push({ x: 240, y: 180, width: 660, height: 360, reveal: true });
     [...party.keys()].slice(0, 3).forEach((id, index) => {
       scene.tokens.push({ party: id, hidden: false, x: 390 + index * 60, y: 330 + index % 2 * 60 });
@@ -264,7 +293,7 @@ async function openMap(source: File, title?: string, demo = false) {
     scene.tokens.push({ enemy: 1, hidden: false, x: 750, y: 330 }, { enemy: 2, hidden: false, x: 990, y: 330 });
     scene.nextEnemy = 3;
   }
-  element('save').textContent = demo ? 'Practice only · Changes are temporary' :
+  element('save').textContent = practice ? 'Practice only · Changes are temporary' :
     !key ? 'Browser storage unavailable. Changes will be lost when you leave.' :
     restored ? 'Restored from this browser' : 'New map · Fully covered';
   size.min = String(Math.max(4, Math.round(image.width / 160)));
@@ -278,22 +307,47 @@ async function openMap(source: File, title?: string, demo = false) {
 }
 
 const reloadLibrary = setupPicker(openMap);
-element('library').onclick = () => showLibrary(true);
+function exitTutorial() {
+  guide = undefined;
+  preview = false;
+  ambush.checked = false;
+  clearHighlights();
+  history.replaceState(history.state, '', location.pathname);
+  choose('move');
+  showLibrary(true);
+  element('return').hidden = true;
+  element('tutorial-link').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+element('library').onclick = () => guide ? exitTutorial() : showLibrary(true);
 element('return').onclick = () => showLibrary(false);
-element('demo').onclick = () => {
-  const grid = document.createElement('canvas');
-  grid.width = 1200;
-  grid.height = 720;
-  const ctx = grid.getContext('2d')!;
-  ctx.fillStyle = '#536573';
-  ctx.fillRect(0, 0, 1200, 720);
-  ctx.strokeStyle = '#aebac5';
-  for (let x = 0; x < 1200; x += 60) {
-    for (let y = 0; y < 720; y += 60) ctx.strokeRect(x, y, 60, 60);
+element('demo').onclick = () => void openMap(practiceBoard());
+function startTutorial() {
+  ambush.checked = false;
+  void openMap(practiceBoard(), 'Practice board', true);
+}
+element('restart').onclick = startTutorial;
+element('guide-action').onclick = () => {
+  if (!guide) return;
+  if (guide.step === 4) {
+    if (!guide.done) togglePreview();
+    else {
+      exitTutorial();
+      element('official').click();
+    }
+    return;
   }
-  grid.toBlob(blob => {
-    if (blob) void openMap(new File([blob], 'practice.png', { type: 'image/png' }), 'Practice board', true);
-  });
+  preview = false;
+  if (guide.done) {
+    guide.next(scene);
+    // Each lesson's target must be in frame, even after practicing the zoom controls.
+    Object.assign(camera, { x: 0, y: 0, zoom: 1 });
+  } else {
+    remember();
+    guide.demonstrate(scene, [...party.keys()][0]);
+    paintRooms(rooms, image, scene.fog);
+  }
+  choose('move');
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-open-map]')) {
   button.onclick = () => file.click();
@@ -304,7 +358,7 @@ file.onchange = () => {
 };
 document.addEventListener('paste', event => {
   const source = event.clipboardData?.files[0];
-  if (source && !document.querySelector('dialog[open]')) void openMap(source);
+  if (source && !guide && !document.querySelector('dialog[open]')) void openMap(source);
 });
 
 function choose(tool: string, id?: string) {
@@ -421,6 +475,16 @@ function zoom(factor: number) {
   pan(camera.x + board.width * offset, camera.y + board.height * offset);
   refresh();
 }
+element('room').onclick = () => {
+  const room = scene.fog.findLast(area => area.reveal);
+  if (!room) return;
+  // Fit the last rectangle with some context, regardless of the previous pan.
+  const fit = Math.min(board.width / room.width, board.height / room.height);
+  camera.zoom = Math.max(1, Math.min(8, fit * 0.85));
+  pan(room.x + (room.width - board.width / camera.zoom) / 2,
+      room.y + (room.height - board.height / camera.zoom) / 2);
+  choose('move');
+};
 element('in').onclick = () => zoom(1.5);
 element('out').onclick = () => zoom(1 / 1.5);
 element('fit').onclick = () => zoom(0);
@@ -445,6 +509,12 @@ board.onpointerdown = event => {
   board.setPointerCapture(event.pointerId);
   if (mode === 'move') {
     selected = scene.tokens.findLast(t => Math.hypot(t.x - start.x, t.y - start.y) <= scene.size / 2);
+    // A snapped token can be very small on a full sheet. Let the DM grab it
+    // anywhere in its square, with a direct hit on the portrait taking priority.
+    if (!selected && scene.scale?.kind === 'grid' && scene.scale.snap) {
+      const center = destination(start);
+      selected = scene.tokens.findLast(t => t.x === center.x && t.y === center.y);
+    }
   }
   drag = { id: event.pointerId, start, origin: selected && { ...selected } };
 };
@@ -530,3 +600,7 @@ document.addEventListener('keydown', event => {
     element('undo').click();
   }
 });
+
+setupTutorialLink();
+if (new URLSearchParams(location.search).get('tutorial') === '1') startTutorial();
+else void reloadLibrary();

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { portraitThumbnail } from '../../lib/portraits';
+import { url } from '../../utils/url';
 
 const party = await Promise.all((await getCollection('characters', c => c.data.status === 'active'))
   .sort((a, b) => a.data.name.localeCompare(b.data.name))
@@ -17,18 +18,63 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div class="kicker" id="battle-role">Dungeon master</div>
         <h1 class="page-title" id="battle-title">Battle map</h1>
       </div>
+      <div class="battle-row" id="battle-home-actions">
+        <button id="battle-return" hidden>Return to map</button>
+        <button id="battle-copy" aria-live="polite">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 12l4-4m-2 6-2 2a4.25 4.25 0 0 1-6-6l3-3a4.25 4.25 0 0 1 5 0m0-1 2-2a4.25 4.25 0 0 1 6 6l-3 3a4.25 4.25 0 0 1-5 0"/></svg>
+          <span>Copy tutorial link</span>
+        </button>
+        <input hidden id="battle-url" readonly aria-label="Tutorial link" />
+      </div>
       <div id="battle-actions" hidden>
         <button id="battle-library">Map library</button>
+        <button id="battle-help" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="17" height="12" rx="1.5"/><path d="M6 18h8M10 15v3"/></svg>
+          TV setup
+        </button>
         <button id="battle-preview">Player preview</button>
         <button id="battle-blackout" aria-pressed="false">Blackout</button>
         <button class="battle-primary" id="battle-project">Open player view</button>
       </div>
     </header>
+    <dialog id="battle-tv" aria-labelledby="battle-tv-title">
+      <div class="kicker">Presenter guide</div>
+      <h2 id="battle-tv-title">Show the party their map</h2>
+      <ol>
+        <li><strong>Check the view.</strong> Use Player preview on your laptop. The party sees only revealed areas, including any labels printed there.</li>
+        <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
+        <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
+        <li><strong>Return to the DM tab.</strong> Moves and reveals update live. Use Blackout to prepare a surprise, check Player preview, then select End blackout.</li>
+      </ol>
+      <p>Mirroring the desktop shows your DM controls and hidden rooms.</p>
+      <form method="dialog">
+        <button value="close" autofocus>Close</button>
+        <button value="open" class="battle-primary" id="battle-tv-open">Open player view</button>
+      </form>
+    </dialog>
     <input hidden type="file" id="battle-file" accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
     <p id="battle-alert" role="alert"></p>
     <noscript>Enable JavaScript to choose a map and move tokens.</noscript>
 
     <input id="battle-import" type="file" multiple hidden accept=".zip,image/png,image/webp,image/jpeg" aria-label="Save map files" />
+    <div id="battle-guide" hidden>
+      <div class="battle-progress">
+        <span class="kicker" id="battle-step"></span>
+        <div aria-hidden="true">{Array.from({ length: 5 }, () => <i></i>)}</div>
+      </div>
+      <div id="battle-lesson" aria-live="polite" aria-atomic="true">
+        <h2 id="battle-task"></h2>
+        <p id="battle-prompt"></p>
+      </div>
+      <div class="battle-row">
+        <button id="battle-restart">Restart</button>
+        <button id="battle-guide-action">Show me</button>
+      </div>
+    </div>
+    <div class="battle-bar" id="battle-feedback" hidden>
+      <span id="battle-live" role="status"></span>
+      <span id="battle-save" role="status"></span>
+    </div>
     <div id="battle-start">
       <div class="battle-start">
         <div class="battle-squad" aria-hidden="true">
@@ -38,7 +84,10 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <p>Pick an official campaign map. The party sees only the rooms you reveal on the player screen.</p>
         <div class="battle-row">
           <button class="battle-primary" id="battle-official" aria-controls="battle-official-shelf" aria-expanded="false">Choose official map</button>
-          <button id="battle-demo">Try a practice board</button>
+          <a class="battle-tutorial-link" id="battle-tutorial-link" href={url('/battle-map/?tutorial=1')}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4q4-2 8 0 4-2 8 0v13q-4-2-8 0-4-2-8 0zM10 4v13"/></svg>
+            Start tutorial
+          </a>
         </div>
         <p class="battle-file-note">DM only · The map picker shows undiscovered locations.</p>
       </div>
@@ -46,17 +95,16 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <button id="battle-back" hidden>← Back</button>
         <h2 id="battle-category">My maps</h2>
         <input type="search" id="battle-search" placeholder="Find a map…" aria-label="Find a map" />
-
       </div>
       <p id="battle-import-status" role="status"></p>
       <p id="battle-official-note" hidden>Use a player edition when available. Printed labels and secrets will show inside a revealed area.</p>
       <div class="battle-shelf" id="battle-official-shelf" hidden></div>
       <div class="battle-shelf" id="battle-shelf"></div>
       <div class="battle-row battle-shortcuts">
+        <button id="battle-demo">Try a practice board</button>
         <button data-import>Import maps</button>
         <button data-open-map>Open one image</button>
-        <span>or paste to play without saving a copy</span>
-        <button id="battle-return" hidden>Return to map</button>
+        <span>or paste an image</span>
       </div>
     </div>
 
@@ -74,6 +122,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <button data-tool="measure" id="battle-measure" aria-pressed="false" disabled>Measure</button>
           </div>
           <div role="group" aria-label="Zoom on both screens">
+            <button id="battle-room" disabled title="Zoom both screens to the last revealed area">Zoom to room</button>
             <button id="battle-out" aria-label="Zoom out">−</button>
             <button id="battle-fit">Fit</button>
             <button id="battle-in" aria-label="Zoom in">+</button>
@@ -98,7 +147,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           <div id="battle-instructions"></div>
         </div>
         <div class="battle-surface">
-          <canvas id="battle-board" aria-label="Dungeon master map" aria-describedby="battle-hint"></canvas>
+          <canvas id="battle-board" aria-label="Dungeon master map" aria-describedby="battle-hint battle-lesson"></canvas>
           <output id="battle-distance"></output>
           <p id="battle-wait" hidden></p>
         </div>
@@ -118,7 +167,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           <span id="battle-monitor-note"></span>
         </button>
         <h2>Party</h2>
-        <p>Choose a portrait, then tap the map.</p>
+        <p>Pick a portrait, then tap the map.</p>
         <div class="battle-party">
           {party.map(c => (
             <button data-party={c.id} aria-pressed="false">
@@ -129,24 +178,20 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         </div>
         <div class="battle-hostiles">
           <button id="battle-enemy" aria-pressed="false">Add enemy</button>
-        <label><input type="checkbox" id="battle-ambush" /> Place enemies hidden</label>
+          <label><input type="checkbox" id="battle-ambush" /> Place enemies hidden</label>
         </div>
-        <label>Token size <input id="battle-size" type="range" /></label>
         <div id="battle-scale-note"></div>
         <label id="battle-snap-label" hidden><input type="checkbox" id="battle-snap" /> Snap to squares</label>
         <details><summary>Map options</summary>
+          <label>Token size <input id="battle-size" type="range" /></label>
           <button id="battle-reset">Reset this map</button>
         </details>
       </aside>
     </div>
-    <div class="battle-bar" id="battle-feedback" hidden>
-      <span id="battle-live" role="status"></span>
-      <span id="battle-save" role="status"></span>
-    </div>
     <div class="battle-notes" id="battle-notes">
-      <p><strong>1 · Choose a map</strong> Select an official map or bring your own. Return to the same map in this browser to resume play.</p>
-      <p><strong>2 · Measure movement</strong> Encounter maps start at five feet per square. Use Set scale to match a different grid or a printed scale bar.</p>
-      <p><strong>3 · Share the player view</strong> Drag with Reveal, then check Player preview. Select Open player view and cast only that tab or move it to an extended display.</p>
+      <p><strong>New to the table?</strong> Start the tutorial to rehearse a short encounter. You can follow along on one screen. Practice leaves your saved maps alone.</p>
+      <p><strong>Ready to play?</strong> Choose a map, then drag with Reveal to open the first room. Fog, tokens and scale stay saved in this browser.</p>
+      <p><strong>Playing on a TV?</strong> Check Player preview, then select Open player view. Cast just that tab or move it to an extended display.</p>
     </div>
   </section>
 </Base>

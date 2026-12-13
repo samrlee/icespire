@@ -220,6 +220,5 @@ export function setupPicker(open: Open) {
     event.preventDefault();
     void add(Array.from(event.dataTransfer?.files ?? []));
   };
-  void reload();
   return reload;
 }

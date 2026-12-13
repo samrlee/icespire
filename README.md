@@ -450,6 +450,17 @@ The design is implemented from the **Icespire Peak Campaign Design System**
 
 ## Battle map for the DM
 
+For a first session, use **Start tutorial** or share the link from **Copy
+tutorial link**. The address `/battle-map/?tutorial=1` opens a practice
+dungeon on the current site. Try each of the five tasks on the board or
+select **Show me** for a demonstration. **Restart** resets the exercise.
+**Exit tutorial** returns to the library. Choosing an official map at the
+end opens the full catalog, including undiscovered locations.
+
+The tutorial works on one screen. Its prompts stay on the DM laptop, and
+practice leaves saved encounters untouched. **TV setup** explains how to
+present during practice or play.
+
 On the DM laptop, go to **Tools → Battle map → Choose official map**.
 Search by name or choose one of the 17 thumbnails. The full image loads
 when selected, with its original grid and scale. Choose the player edition
@@ -492,9 +503,11 @@ access. Share only the player tab.
    one square and snaps tokens to cell centres unless you turn snapping off.
    The scale bar measures straight-line distance. Measure one leg at a time
    around obstacles and apply terrain and speed rules at the table.
-6. Zoom and drag empty space with **Move** to pan both views together.
-   Changing images with the player window open switches on **Blackout**.
-   Check the scene before choosing **End blackout**.
+6. **Zoom to room** frames the last reveal on both screens. Drag empty
+   space with **Move** to pan. **Fit** shows the full map again.
+7. Returning to the library with a player tab open switches on **Blackout**.
+   The small monitor reflects the paused TV. Open **Player preview** to
+   inspect what will be visible before choosing **End blackout**.
 
 Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, fog rectangles, token positions, size and
 visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
