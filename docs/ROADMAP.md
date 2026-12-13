@@ -100,6 +100,9 @@ issue stays open through final review; its older recommendations are historical.
   the party painting, swipe through portraits in seating order and open
   a profile. Each crest has its own brief animation. _(Dec 2026)_
 
+- **Scene arrivals** — a gold star and a single sweep of light mark the
+  opening passage of a linked scene. The star stays put for readers with
+  reduced motion. Addresses, print layout and keyboard focus are unchanged.
 - **Illustrated recap journeys** — swipe through the places in travel order
   and follow the highlighted stop on a small route map. Neighboring recaps
   show cover previews and share the painting during navigation. _(Dec 2026)_
