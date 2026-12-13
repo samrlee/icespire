@@ -1,0 +1,143 @@
+---
+import type { Landscape } from '../../lib/living-landscapes';
+import Phandalin from './Phandalin.astro';
+import Gnomengarde from './Gnomengarde.astro';
+import UmbrageHill from './UmbrageHill.astro';
+import Excavation from './Excavation.astro';
+import Conyberry from './Conyberry.astro';
+import Savras from './Savras.astro';
+
+interface Props { view: Landscape; session: number }
+const { view, session } = Astro.props;
+const Scene = {
+  phandalin: Phandalin,
+  gnomengarde: Gnomengarde,
+  'umbrage-hill': UmbrageHill,
+  'dwarven-excavation': Excavation,
+  conyberry: Conyberry,
+  'shrine-of-savras': Savras,
+}[view.location];
+---
+
+<section id="living-landscape" aria-labelledby="landscape-title">
+  <header>
+    <div>
+      <div class="kicker">Living landscape · Session&nbsp;{session}</div>
+      <h2 id="landscape-title">{view.title}</h2>
+      {view.location === 'umbrage-hill' && <small>Before Adabra’s evacuation</small>}
+    </div>
+    <button type="button" hidden aria-label="Replay landscape">
+      <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7" />
+      </svg>
+      Replay
+    </button>
+  </header>
+  <svg class="panorama" viewBox="0 0 960 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label={view.description}>
+    <defs>
+      <radialGradient id="edge-shade" r="65%">
+        <stop offset=".52" stop-color="#090e1e" stop-opacity="0"/>
+        <stop offset="1" stop-color="#090e1e" stop-opacity=".56"/>
+      </radialGradient>
+      <pattern id="engraving" width="6" height="5" patternUnits="userSpaceOnUse">
+        <path d="M-1 4 4-1M2 6 7 1" fill="none" stroke="#091427" stroke-width=".75" opacity=".36"/>
+      </pattern>
+    </defs>
+    <Scene />
+    <path d="M0 0h960v320H0z" fill="url(#edge-shade)"/>
+  </svg>
+</section>
+
+<script>
+  function prepareLandscape(section: HTMLElement) {
+    const replay = section.querySelector('button')!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let played = false;
+
+    function play() {
+      if (replay.hidden) return;
+      played = true;
+      observer.disconnect();
+      section.removeAttribute('data-playing');
+      // Start the strokes together, including on a second click mid-play.
+      void section.offsetWidth;
+      section.setAttribute('data-playing', '');
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.45) play();
+    }, { threshold: 0.45 });
+
+    function sync() {
+      const motion = document.documentElement.dataset.motion;
+      replay.hidden = reduced.matches || motion === 'off' || motion === 'subtle';
+      if (replay.hidden) {
+        section.removeAttribute('data-playing');
+        observer.disconnect();
+      } else if (!played) {
+        observer.observe(section.querySelector('.panorama')!);
+      }
+    }
+
+    replay.addEventListener('click', play);
+    window.addEventListener('icespire:motion', sync);
+    reduced.addEventListener('change', sync);
+    sync();
+  }
+
+  const landscape = document.getElementById('living-landscape');
+  if (landscape && 'IntersectionObserver' in window) prepareLandscape(landscape);
+</script>
+
+<style>
+  section {
+    scroll-margin-block-start: var(--space-5);
+    border-block-start: 1px solid var(--border-default);
+    margin-block: var(--space-6);
+    padding-block-start: var(--space-5);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+  h2 {
+    margin: var(--space-1) 0 0;
+    font: var(--weight-semibold) clamp(1.1rem, 3vw, 1.55rem)/var(--leading-tight) var(--font-display);
+    text-wrap: balance;
+  }
+  small { color: var(--text-muted); }
+  button:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent-gold-muted);
+    background: transparent;
+    color: var(--link);
+    font: var(--weight-semibold) var(--text-sm) var(--font-body);
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    touch-action: manipulation;
+  }
+  button:is(:hover, :focus-visible) { background: var(--accent-gold-wash); }
+  .panorama {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3;
+    border-radius: var(--radius-md);
+  }
+  @media (max-width: 640px) {
+    .panorama { aspect-ratio: 1.6; }
+    .kicker { font-size: .7rem; letter-spacing: .08em; }
+  }
+  :global(html[data-motion="off"]) .panorama :global(*),
+  :global(html[data-motion="subtle"]) .panorama :global(*) { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .panorama :global(*) { animation: none !important; }
+  }
+  @media print { section { display: none; } }
+</style>

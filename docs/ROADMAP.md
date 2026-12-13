@@ -141,6 +141,12 @@ issue stays open through final review; its older recommendations are historical.
   without covers remain readable. Dates, events, routes, source links and
   publication gates are preserved. _(Dec 2026)_
 
+- **Living landscapes** — six gallery links open illustrated panoramas below
+  the original paintings. Smoke, spores, dust, sails, rain and mist move once
+  on arrival and can be replayed. Each view matches a published painting and
+  source scene. The mill is dated before Adabra’s evacuation. Reduced motion,
+  quieter site settings and script-free visits keep the artwork still. _(Dec 2026)_
+
 - **Illustrated place exteriors** — three paintings on the existing
   Phandalin, Umbrage Hill and Temple of Abbathor lore pages, with full views,
   generated-art credits and exact published source scenes. The windmill predates Adabra's

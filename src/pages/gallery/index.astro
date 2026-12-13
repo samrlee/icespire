@@ -6,7 +6,8 @@ import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
 import Base from '../../layouts/Base.astro';
 import SessionCover from '../../components/SessionCover.astro';
 import { getCampaignPaintings } from '../../lib/campaign-paintings';
-import { paintingLink } from '../../lib/painting-link';
+import { landscapeFor } from '../../lib/living-landscapes';
+import { paintingId, paintingLink } from '../../lib/painting-link';
 import { url } from '../../utils/url';
 
 const { groups, sessions } = await getCampaignPaintings();
@@ -27,6 +28,7 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
         {group.works.map((work, index) => {
           const loading = section === 0 && index < 2 ? 'eager' : 'lazy';
           const original = typeof work.image === 'string' ? url(work.image) : work.image.src;
+          const landscape = group.id === 'places' && landscapeFor(paintingId(original, work.location), work);
           return (
             <figure id={work.location && `place-${work.location}`}>
               <a class="gallery-full" data-place={work.location} aria-label={`View full illustration: ${work.title}`}
@@ -51,6 +53,16 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
                     </a>
                   )}
                   <a href={work.source} aria-label={`Session ${work.number} · ${work.title}`}>Session {work.number} →</a>
+                  {landscape && (
+                    <a class="landscape-link" href={paintingLink(original, work.location) + '#living-landscape'}
+                      aria-label={`Living landscape · ${landscape.title}`}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M1 19 8 8l4 6 4-8 7 13ZM9 19l3-5" stroke-linejoin="round" />
+                        <circle cx="4" cy="5" r="2" />
+                      </svg>
+                      Living landscape
+                    </a>
+                  )}
                 </div>
               </figcaption>
             </figure>
@@ -112,10 +124,9 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
     font-size: var(--text-sm);
   }
   .gallery-links svg { margin-right: var(--space-1); }
-  @media (max-width: 460px), (min-width: 641px) and (max-width: 960px) {
-    figure[id] figcaption { display: block; }
-    .gallery-links { gap: var(--space-5); }
-  }
+  figure[id] figcaption { display: block; }
+  figure[id] .gallery-links { flex-wrap: wrap; gap: 0 clamp(10px, 4vw, var(--space-5)); }
+  @media print { .gallery-links .landscape-link { display: none; } }
   @media (max-width: 640px) {
     .page-title { font-size: clamp(1.5rem, 7.6vw, 2.125rem); margin-bottom: var(--space-4); }
     .gallery-section { margin-block: var(--space-5); }
