@@ -1,11 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { catchUpThrough, type CatchUpSession } from '../lib/catch-up';
+import type { CollectionEntry } from 'astro:content';
+import Storybook from './Storybook.astro';
+import { catchUpThrough } from '../lib/catch-up';
 import { toPlainText, withoutRecapComics } from '../lib/search-index';
 import { url } from '../utils/url';
-interface Props { sessions: readonly CatchUpSession[]; throughId?: string }
+interface Props { sessions: readonly CollectionEntry<'sessions'>[]; throughId?: string }
 const { sessions, throughId } = Astro.props;
 const { through, choices, entries } = catchUpThrough(sessions, throughId);
+const included = new Set(entries.map(entry => entry.id));
 const date = (value: Date) => value.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
 // Search snippets flatten whitespace; a whole scene needs its paragraph breaks
 // to stay readable. Remove non-prose blocks before separating the paragraphs.
@@ -36,10 +39,11 @@ const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S
     <nav class="reference-cutoffs" data-catchup-fallback aria-label="Choose where to stop">
       {choices.map(choice => <a href={url(`/catch-up/${choice.id}/`)} aria-current={choice.id === through?.id ? 'page' : undefined}>Through Session {choice.number}</a>)}
     </nav>
-    <p class="reference-count">
+    <div class="reference-count">
       <span data-catchup-count role="status">{entries.length} published {entries.length === 1 ? 'recap' : 'recaps'} through Session {through?.number}.</span>
+      <Storybook sessions={sessions.filter(session => included.has(session.id))} />
       {entries.length > 1 && <a class="catchup-jump" href={'#session-' + through?.number}>Jump to Session {through?.number} ↓</a>}
-    </p>
+    </div>
     <ol class="catchup-list">
       {entries.map(entry => <li class="reference-card reference-copy catchup-entry" id={'session-' + entry.number} tabindex="-1" data-catchup-entry data-session-number={entry.number}>
         <p class="reference-review">Session {entry.number} · {date(entry.date)}</p>

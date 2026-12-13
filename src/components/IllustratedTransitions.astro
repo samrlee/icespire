@@ -30,7 +30,7 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
       // On a long recap the browser can reveal the header before it has
       // parsed the pager. Only the thumbnail side needs to find a link.
       const fromRecap = !useThumbnail && path.startsWith('sessions/');
-      if (path === '' || path === 'sessions/' || path === 'timeline/' || fromRecap) {
+      if (path === '' || path === 'sessions/' || path === 'timeline/' || path.startsWith('catch-up/') || fromRecap) {
         const cover = document.querySelector('.session-cover img');
         if (cover) return inView(cover) ? cover : undefined;
       }
@@ -41,6 +41,11 @@ import transitionStyles from '../styles/illustrated-transitions.css?url&no-inlin
 
       // On a fresh history load pick one visible card for the previous URL.
       if (!path.startsWith('sessions/') && !path.startsWith('characters/')) return;
+      const chapter = document.querySelector('#storybook[open] [aria-current="step"]');
+      if (chapter?.querySelector('a')?.href === other.href) {
+        const cover = chapter.querySelector('img');
+        return inView(cover) ? cover : undefined;
+      }
       // A portrait opened from the camp may have changed after a swipe.
       const viewer = document.querySelector('#art-viewer[open]');
       if (viewer?.querySelector('.art-profile')?.href === other.href) {

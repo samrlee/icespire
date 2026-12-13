@@ -1762,6 +1762,9 @@ body {
 
 /* ---------- Timeline: the whole story on one chronological spine ---------- */
 
+.timeline-head { flex-wrap: wrap; align-items: center; }
+.timeline-head h1 { margin: 0; }
+
 .timeline-intro {
   max-width: 62ch;
   margin-bottom: var(--space-6);
@@ -5677,7 +5680,7 @@ html.map-explorer-open { overflow: hidden; }
 .evidence-telling + .evidence-telling { margin-top: var(--space-3); }
 .reference-cutoffs { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
 .catchup-list { padding: 0; list-style: none; display: grid; gap: var(--space-5); }
-.reference-count:has(.catchup-jump) { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.reference-count:has([data-catchup-count]) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block: var(--space-4); }
 .catchup-entry { scroll-margin-top: var(--space-4); }
 .catchup-passages { margin-top: var(--space-4); }
 .catchup-passages > summary { cursor: pointer; color: var(--accent-gold); padding: var(--space-2) 0; }

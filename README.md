@@ -442,7 +442,7 @@ fallbacks. Interactive filtering requires JavaScript.
   Advance `referenceReview` and review the curated claims as play progresses;
   newer recaps produce a stale-reference notice rather than inferred updates.
 - `/catch-up/` starts at the earliest published recap. Each
-  `/catch-up/<session-id>/` route includes only summaries and passages through
+  `/catch-up/<session-id>/` route includes only summaries, covers and passages through
   that cutoff. **Start at** optionally hides earlier sessions. For example,
   `/catch-up/session-10/?from=9` shows Sessions 9 and 10. Without JavaScript,
   all entries through the selected cutoff remain readable. Catch-up and
@@ -554,6 +554,25 @@ profile card. The shared source validator and asset registry cover both lore and
 characters; `/lore-illustrations/` keeps its existing URL for compatibility.
 The first two scenes and portrait reference sheet are recorded in
 [`docs/CHARACTER-MOMENTS.md`](docs/CHARACTER-MOMENTS.md).
+
+## Campaign storybook
+
+Choose **Open storybook** on the homepage or Timeline to read the published
+summaries in chronological order. On Catch Up, choose **Start at** and
+**Stop after**, then **Show catch-up** before opening the book. A range such
+as `/catch-up/session-9/?from=7` opens with Session 7 and ends at Session 9.
+The build excludes later chapters and their illustrations from that page.
+
+Swipe or use the arrows to turn a page. Home and End jump to the first and
+last chapters. Play advances at a pace based on the length of the summary.
+Moving manually or leaving the tab pauses playback. Escape closes the book.
+Reduced motion keeps changes instant. The paintings themselves stay still.
+
+`Storybook.astro` keeps the chapter markup in a template until the reader
+opens the dialog. A chapter without a cover keeps its title, summary and
+recap link. `ChapterEmblem.astro` supplies a small drawing for each of the
+first eleven sessions and a compass for later chapters. Without JavaScript
+the ordinary recaps, timeline and Catch Up text remain available.
 
 ## Campaign gallery
 
