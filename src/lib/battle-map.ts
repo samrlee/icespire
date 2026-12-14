@@ -20,6 +20,8 @@ import { hitToken, resizeToken, tokenDestination, tokenDiameter } from './battle
 import { labelAt, type Nameplate, type PartyIcon } from './battle-token-labels';
 import { anchoredZoom, boundedCamera, compactFog, fittedCamera, partyCamera, revealedBounds } from './battle-camera';
 import { extent, FogControls } from './battle-fog-controls';
+import { exteriorFor, paintPlayerRooms, type Exterior } from './battle-exterior';
+import { closeOutside, previewOutside } from './battle-outside-dialog';
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById('battle-' + id) as T;
@@ -48,6 +50,8 @@ let nameplates: Nameplate[] = [];
 const tools = document.querySelectorAll<HTMLButtonElement>('[data-tool]');
 const camera = { x: 0, y: 0, zoom: 1 };
 const fog = new FogControls(camera);
+const showRoofs = element<HTMLInputElement>('show-roofs');
+let exterior: Exterior | undefined;
 const framing = element<HTMLSelectElement>('camera');
 let heldCamera = { ...camera };
 let heldForLookup = false;
@@ -95,7 +99,7 @@ function repaint() {
   const bounds = revealedBounds(scene.fog, board.width, board.height);
   hasReveals = !!bounds;
   autoCamera = fittedCamera(bounds, board.width, board.height);
-  paintRooms(playerRooms, playerImage, scene.fog, scene.scale);
+  paintPlayerRooms(playerRooms, playerImage, scene, exterior);
   if (playerImage !== image) paintRooms(dmRooms, image, scene.fog);
 }
 
@@ -202,6 +206,9 @@ function refresh() {
   if (display.paused) ping.clear();
   syncTurns(scene, preview);
   fog.sync(mode, scale);
+  element('outside').hidden = !exterior || mode !== 'reveal';
+  element('roofs').hidden = !exterior?.roofs || scene.roof === undefined || !hasReveals;
+  showRoofs.checked = !!scene.roof;
   const planning = mode === 'route';
   const casting = mode === 'spell';
   const grouping = mode === 'group';
@@ -299,7 +306,9 @@ function refresh() {
     mode === 'scale' ? 'Release to save the scale for this file. Escape cancels.' :
       'Release to ' + mode + '. Shift to ' + (mode === 'reveal' ? 'cover' : 'reveal') + '. Esc cancels.';
   element('hint-text').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
-    mode === 'move' && !hasReveals ? 'The party sees fog. Choose Reveal, then click or drag on the map.' : hint;
+    mode === 'move' && !hasReveals ? (exterior
+      ? 'Choose Reveal → Reveal outside to preview the grounds, or reveal one room at a time.'
+      : 'The party sees fog. Choose Reveal, then click or drag on the map.') : hint;
   guide?.update(scene, preview, mode);
   render();
 }
@@ -378,6 +387,14 @@ async function matchPlayer(source: File, dm: ImageBitmap, dmKey?: string) {
   return { player, key };
 }
 
+function matchedExterior(dmKey?: string, playerKey?: string) {
+  if (pairing !== 'bundled' || !dmKey || !playerSheet || playerKey !== sheetKey(playerSheet)) return;
+  // Corrected PNGs are fingerprinted at build time. Match them to the
+  // reviewed scan without ever loading that uncorrected original.
+  const original = Object.keys(replacements).find(hash => replacements[hash] === playerSheet);
+  return exteriorFor(dmKey.slice('battle-map:v1:'.length), original ?? playerSheet.split('.')[0], image.width, image.height);
+}
+
 async function openMap(source: File | 'practice', title?: string, options: MapOptions = {}) {
   const request = ++loading;
   element('alert').textContent = '';
@@ -430,6 +447,7 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   }
   // An image can finish decoding while the previous map's order is open.
   element<HTMLDialogElement>('order').close();
+  closeOutside();
   closeCheckpoints();
   closeVitals();
   drag = undefined;
@@ -443,6 +461,7 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   pairing = nextPairing;
   playerSheet = options.playerSheet;
   playerImage = referenceOnly || practice ? companion : image;
+  exterior = matchedExterior(key, playerKey);
   board.width = playerRooms.width = image.width;
   board.height = playerRooms.height = image.height;
   dmRooms.width = playerImage !== image ? image.width : 1;
@@ -509,6 +528,7 @@ async function attachPlayer(fileOrSheet: File | string) {
     playerImage?.close();
     playerImage = match.player;
     pairing = bundled ? 'bundled' : 'local';
+    exterior = matchedExterior(key, match.key);
     repaint();
     refresh();
     if (key && !bundled) {
@@ -717,6 +737,23 @@ element('remove').onclick = () => {
   scene.turns = removeTurn(scene.turns, selected);
   scene.tokens = scene.tokens.filter(t => t !== selected);
   selected = undefined;
+  save();
+};
+element('outside').onclick = () => {
+  if (drag || preview || !exterior || !playerImage || mode !== 'reveal') return;
+  fog.clear();
+  previewOutside(exterior, playerImage, scene, partyIcons, draft => {
+    remember();
+    scene = draft;
+    repaint();
+    save();
+  });
+};
+showRoofs.onchange = () => {
+  if (!exterior?.roofs || drag || preview) return;
+  remember();
+  scene.roof = showRoofs.checked;
+  repaint();
   save();
 };
 element('checkpoints').onclick = () => {

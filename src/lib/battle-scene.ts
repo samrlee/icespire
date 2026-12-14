@@ -15,6 +15,7 @@ export type Scale = { pixels: number; length: number } & (
 );
 export type Scene = {
   fog: Fog[]; lastReveal?: Fog; tokens: Token[]; size: number; nextEnemy: number; scale?: Scale;
+  roof?: boolean;
   icons?: 'portrait' | 'name' | 'initials';
   turns?: Turns;
 };
@@ -34,10 +35,18 @@ const darkness = '#080b0e';
 
 // Copy only whole, revealed pixels to an opaque canvas *before* applying
 // camera zoom. Image filtering at room edges can then only sample safe pixels.
-export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefined, fog: Fog[], scale?: Scale) {
+export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefined, fog: Fog[], scale?: Scale,
+  roofs?: { dx: number; dy: number; areas: Fog[] }[]) {
   const ctx = layer.getContext('2d', { alpha: false })!;
   ctx.fillStyle = darkness;
   ctx.fillRect(0, 0, layer.width, layer.height);
+  if (image && roofs) {
+    for (const { dx, dy, areas } of roofs) {
+      for (const { x, y, width, height } of areas) {
+        ctx.drawImage(image, x + dx, y + dy, width, height, x, y, width, height);
+      }
+    }
+  }
   for (const { x, y, width, height, reveal } of fog) {
     ctx.fillRect(x, y, width, height);
     if (!reveal) continue;

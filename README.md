@@ -528,6 +528,21 @@ access. Share only the player tab.
    press Esc to cancel. **Undo** reverses a whole stroke. **Redo** brings
    it back until you make a different edit. Hold Shift when starting a
    stroke to swap Reveal and Cover for that stroke.
+
+   **Approaching a building?** Choose **Reveal → Reveal outside** to check
+   the grounds privately. The preview shows which tokens the party could
+   see, including enemies. Cancel to hide any surprises first. Confirm to
+   add the grounds in one undoable step. Existing discoveries stay visible.
+   Use **Freeze TV** if you want to adjust the edges before going live.
+
+   The shortcut is available on Butterskull Ranch, Circle of Thunder,
+   Falcon’s Hunting Lodge, Icespire Hold, Loggers’ Camp, Shrine of Savras,
+   Umbrage Hill and Woodland Manse. The lodge, hold and shrine have roof
+   drawings for some buildings. **Show roofs** places those drawings over
+   the hidden rooms on the player map. Reveal lifts just the part you paint.
+   Cover puts it back. The DM keeps the floor plan throughout.
+   Turning off roofs leaves those rooms in fog.
+
 4. Choose a portrait or **Add enemy**, then click the map. **Move** drags
    tokens. A token shows when its centre is in a revealed area unless
    you select **Hide token**. Dashed rings mark tokens hidden from players.

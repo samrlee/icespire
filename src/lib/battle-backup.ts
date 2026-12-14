@@ -84,7 +84,7 @@ function initiative(value: unknown, ids: Set<string>): Turns {
 export function readScene(value: unknown, map: MapIdentity): Scene {
   const { width, height } = map;
   check(integer(width, 1, 8192) * integer(height, 1, 8192) <= 16_000_000);
-  const raw = record(value, 'fog', 'lastReveal', 'tokens', 'size', 'nextEnemy', 'scale', 'icons', 'turns');
+  const raw = record(value, 'fog', 'lastReveal', 'tokens', 'size', 'nextEnemy', 'scale', 'icons', 'turns', 'roof');
   const nextEnemy = integer(raw.nextEnemy);
   const maxSize = Math.max(24, width, height);
   const size = number(raw.size, 1, maxSize);
@@ -123,6 +123,10 @@ export function readScene(value: unknown, map: MapIdentity): Scene {
   }
   const fog = Array.from(list(raw.fog, 100000), item => area(item, map));
   const scene: Scene = { fog, tokens, size, nextEnemy };
+  if (raw.roof !== undefined) {
+    check(typeof raw.roof === 'boolean');
+    scene.roof = raw.roof;
+  }
   if (raw.lastReveal !== undefined) {
     scene.lastReveal = area(raw.lastReveal, map);
     check(scene.lastReveal.reveal);

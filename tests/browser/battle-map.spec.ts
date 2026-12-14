@@ -180,6 +180,101 @@ async function officialCatalog(): Promise<{ name: string; edition: string; image
   return JSON.parse(await readFile(path, 'utf8'));
 }
 
+test('the shrine exterior stays private until confirmed and its roof conceals rooms and enemies', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const sheet = (await officialCatalog()).find(m => m.name === 'Shrine of Savras' && m.player)!;
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto('/battle-map/');
+  await button('Choose official map').click();
+  await page.locator('#battle-official-shelf button').filter({ hasText: sheet.name }).click();
+  const tv = await openPlayerView(page);
+  await followDM(page);
+  // Decode the player JPEG with the same browser as the TV to allow for codec differences.
+  const art = await page.evaluate(async file => {
+    const image = await createImageBitmap(await (await fetch('/battle-map/official/' + file)).blob());
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    const pixel = (x: number, y: number) => {
+      ctx.drawImage(image, x, y, 1, 1, 0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    };
+    const samples = { ground: pixel(650, 500), floor: pixel(1000, 850), roof: pixel(2269, 850) };
+    image.close();
+    return samples;
+  }, sheet.player);
+  expect(art.roof).not.toEqual(art.floor);
+  const ground = () => tv(650.5 / 2888, 500.5 / 1838);
+  const room = () => tv(1000.5 / 2888, 850.5 / 1838);
+  const fog = await ground();
+  await button('Reveal').click();
+  const outside = page.locator('#battle-outside');
+  await outside.click();
+  await expect(page.locator('#battle-outside-dialog')).toBeVisible();
+  await expect(page.locator('#battle-roof')).toBeChecked();
+  expect(await ground()).toEqual(fog);
+  expect(await room()).toEqual(fog);
+  await page.locator('#battle-outside-cancel').click();
+  await expect(button('Undo')).toBeDisabled();
+  expect(await ground()).toEqual(fog);
+
+  await outside.click();
+  await page.locator('#battle-outside-apply').click();
+  await expect.poll(ground).toEqual(art.ground);
+  expect(await room()).toEqual(art.roof);
+  expect(await tv(2270.5 / 2888, 850.5 / 1838)).toEqual(fog); // Original inset stays dark.
+  await button('Undo').click();
+  await expect.poll(ground).toEqual(fog);
+  expect(await room()).toEqual(fog);
+  await button('Redo').click();
+  await expect.poll(room).toEqual(art.roof);
+  await page.locator('#battle-show-roofs').uncheck();
+  await expect.poll(room).toEqual(fog);
+  expect(await ground()).toEqual(art.ground);
+  await page.locator('#battle-show-roofs').check();
+  await expect.poll(room).toEqual(art.roof);
+
+  for (const tool of ['Reveal', 'Cover'] as const) {
+    await chooseBox(page, tool);
+    await drag(page, 960 / 2888, 1040 / 2888, 810 / 1838, 890 / 1838);
+    await expect.poll(room).toEqual(tool === 'Reveal' ? art.floor : art.roof);
+    expect(await ground()).toEqual(art.ground);
+    if (tool === 'Reveal') {
+      await outside.click();
+      await page.locator('#battle-outside-apply').click();
+      expect(await room()).toEqual(art.floor);
+    }
+  }
+  await button('Add enemy').click();
+  await drag(page, 22.5 / 66, 22.5 / 66, 19.5 / 42, 19.5 / 42);
+  await expect(page.locator('#battle-name')).toContainText('In fog');
+  expect(await room()).toEqual(art.roof);
+  await button('Player preview').click();
+  expect(await readPixels(page.locator('#battle-board'))(1000.5 / 2888, 850.5 / 1838)).toEqual(art.roof);
+});
+
+test('Umbrage Hill keeps the windmill dark and a custom copy cannot inherit a preset by name', async ({ page }) => {
+  await page.goto('/battle-map/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Choose official map').click();
+  await page.locator('#battle-official-shelf button').filter({ hasText: 'Umbrage Hill' }).click();
+  await followDM(page);
+  await button('Add enemy').click();
+  await page.locator('#battle-board').click();
+  await button('Reveal').click();
+  await page.locator('#battle-outside').click();
+  await expect(page.locator('#battle-outside-dialog')).toBeVisible();
+  await expect(page.locator('#battle-outside-tokens')).toHaveText('1 enemy will become visible.');
+  await expect(page.locator('#battle-roof')).toBeHidden();
+  await page.locator('#battle-outside-apply').click();
+  await button('Player preview').click();
+  const board = readPixels(page.locator('#battle-board'));
+  expect(await board(980.5 / 2888, 1200.5 / 1838)).toEqual([8, 11, 14, 255]);
+  await button('Back to DM').click();
+  await button('Map library').click();
+  await page.locator('#battle-file').setInputFiles(await mapFile('Umbrage Hill.png', '#ddffee', 2888, 1838));
+  await button('Reveal').click();
+  await expect(page.locator('#battle-outside')).toBeHidden();
+});
+
 test('both player views retain the prepared artwork through zoom and undo', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The DM projects from a laptop.');
   const sheet = (await officialCatalog()).find(m => m.name === 'Woodland Manse' && m.player)!;
