@@ -1,4 +1,5 @@
 import { tokenDiameter } from './battle-token-size.ts';
+import type { Turns } from './battle-turns.ts';
 import { TokenLabels, type PartyIcon } from './battle-token-labels.ts';
 
 // Coordinates and token diameters are pixels of the original file, regardless
@@ -12,6 +13,7 @@ export type Scale = { pixels: number; length: number } & (
 export type Scene = {
   fog: Fog[]; lastReveal?: Fog; tokens: Token[]; size: number; nextEnemy: number; scale?: Scale;
   icons?: 'portrait' | 'name' | 'initials';
+  turns?: Turns;
 };
 export type Camera = Point & { zoom: number };
 export type Line = { start: Point; end: Point };
@@ -79,7 +81,7 @@ export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefi
 
 export function drawBoard(
   canvas: HTMLCanvasElement, rooms: HTMLCanvasElement, scene: Scene, camera: Camera,
-  party: Map<string, PartyIcon>, dm?: { image: ImageBitmap; selected?: Token; line?: Line },
+  party: Map<string, PartyIcon>, dm?: { image: ImageBitmap; selected?: Token; active?: Token; line?: Line },
 ) {
   const ctx = canvas.getContext('2d', { alpha: false })!;
   ctx.save();
@@ -102,6 +104,22 @@ export function drawBoard(
     ctx.save();
     ctx.translate(token.x, token.y);
     ctx.lineWidth = radius * 0.12;
+    if (token === dm?.active) {
+      ctx.save();
+      ctx.strokeStyle = '#ffdc89';
+      ctx.shadowColor = '#101419';
+      ctx.shadowBlur = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 1.46, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#ffdc89';
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.46, -radius * 2.24);
+      ctx.lineTo(radius * 0.46, -radius * 2.24);
+      ctx.lineTo(0, -radius * 1.62);
+      ctx.fill();
+      ctx.restore();
+    }
     if (token === dm?.selected) {
       ctx.strokeStyle = '#fff';
       if (token.squares && token.squares > 1 && scene.scale?.kind === 'grid') {

@@ -70,6 +70,9 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div><dt>Reveal / Cover</dt><dd><kbd>R</kbd> <kbd>C</kbd></dd></div>
         <div><dt>Reverse one stroke</dt><dd><kbd>Shift</kbd> + drag</dd></div>
         <div><dt>Measure distance</dt><dd><kbd>D</kbd></dd></div>
+        <div><dt>Ping a revealed spot</dt><dd><kbd>P</kbd> then click</dd></div>
+        <div><dt>Keep placing enemies</dt><dd><kbd>Shift</kbd> + click</dd></div>
+        <div><dt>Initiative</dt><dd><kbd>I</kbd></dd></div>
         <div><dt>Fit the whole map</dt><dd><kbd>F</kbd></dd></div>
         <div><dt>Undo / Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
         <div><dt>Cancel or return to Move</dt><dd><kbd>Esc</kbd></dd></div>
@@ -77,6 +80,38 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       </dl>
       <form method="dialog"><span>On Mac, use ⌘ in place of Ctrl.</span><button autofocus>Close</button></form>
     </dialog>
+    <dialog id="battle-order" aria-labelledby="battle-order-title">
+      <form id="battle-order-form" autocomplete="off">
+        <div>
+          <div class="kicker">Dungeon master only</div>
+          <h2 id="battle-order-title">Initiative</h2>
+          <p id="battle-order-note">Enter rolls from the table. Highest goes first. Leave a roll blank to skip that token.</p>
+        </div>
+        <div id="battle-order-scroll">
+          <div class="battle-initiative-row battle-column-headings" aria-hidden="true">
+            <span>Combatant</span><span>Roll</span><span>Private note</span><span>Turn</span>
+          </div>
+          <div id="battle-order-fields"></div>
+        </div>
+        <div id="battle-order-tip" role="status"></div>
+        <div class="battle-row">
+          <button type="button" id="battle-end" hidden>End encounter</button>
+          <button type="button" id="battle-cancel-order">Cancel</button>
+          <button type="submit" class="battle-primary" id="battle-start-order">Start encounter</button>
+        </div>
+      </form>
+    </dialog>
+    <template id="battle-initiative-row">
+      <div class="battle-initiative-row">
+        <div class="battle-fighter">
+          <span class="battle-piece"></span>
+          <div><strong></strong><small></small></div>
+        </div>
+        <input type="number" step="1" placeholder="—" />
+        <input type="text" maxlength="64" placeholder="Optional" />
+        <button type="button" class="battle-rank" disabled></button>
+      </div>
+    </template>
     <input hidden type="file" id="battle-file" data-dm-hashes={dmHashes.join(' ')} data-replacements={JSON.stringify(replacements)} accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
     <input hidden type="file" id="battle-player-file" accept="image/jpeg,image/png,image/webp" aria-label="Matching player map" />
     <p id="battle-alert" role="alert"></p>
@@ -141,11 +176,25 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
 
     <div id="battle-workspace" hidden>
       <div class="battle-stage">
+        <div id="battle-turns" hidden>
+          <strong id="battle-round"></strong>
+          <div class="battle-turn-info" aria-live="polite">
+            <strong id="battle-active"></strong>
+            <span id="battle-active-note"></span>
+          </div>
+          <span id="battle-upcoming"></span>
+          <div class="battle-turn-actions">
+            <button id="battle-edit-turns" aria-haspopup="dialog">Edit order</button>
+            <button id="battle-previous" title="Previous turn" aria-label="Previous turn">←</button>
+            <button id="battle-next" class="battle-primary">Next turn <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
         <div class="battle-bar" id="battle-toolbar">
           <div role="group" aria-label="Map tools">
             <button data-tool="move" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3"/></svg>Move</button>
             <button data-tool="reveal" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q10 -2 19 10Q10 22 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>Reveal</button>
             <button data-tool="cover" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q10 -2 19 10Q10 22 1 10Z M2 2L18 18"/></svg>Cover</button>
+            <button id="battle-ping" data-tool="ping" aria-pressed="false" title="Point out a revealed spot to the party (P)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 0v5m0 10v5M0 10h5m10 0h5"/><circle cx="10" cy="10" r="1"/></svg>Ping</button>
             <button id="battle-undo" disabled aria-label="Undo" title="Undo (Ctrl or Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2L2 7l5 5M2 7h10a5 5 0 0 1 0 10H9"/></svg><span>Undo</span></button>
             <button id="battle-redo" disabled aria-label="Redo" title="Redo (Ctrl or Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 2l5 5-5 5M18 7H8a5 5 0 0 0 0 10h3"/></svg><span>Redo</span></button>
           </div>
@@ -175,6 +224,10 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <span id="battle-fog-note"></span>
           </div>
           <p id="battle-hint" role="status"></p>
+          <div id="battle-repeat" hidden>
+            <label><input type="checkbox" id="battle-keep" /> Keep placing</label>
+            <button id="battle-done">Done</button>
+          </div>
           <div class="battle-bar" id="battle-selection" hidden>
             <strong id="battle-name"></strong>
             <div>
@@ -187,6 +240,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
                   <option value="custom" disabled>Custom</option>
                 </select>
               </label>
+              <button id="battle-copy-enemy" title="Place another enemy with this size and visibility">Copy enemy</button>
               <button id="battle-visibility">Hide token</button>
               <button id="battle-remove">Remove</button>
             </div>
@@ -230,7 +284,10 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <option value="follow">Follow DM</option>
           </select>
         </label>
-        <button id="battle-frame" title="Use your current zoom and position on the TV, then hold them. Fog stays in place."><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V3h5M13 3h5v4M2 13v4h5M13 17h5v-4"/><circle cx="10" cy="10" r="3"/></svg>Frame TV here</button>
+        <div class="battle-quick-actions">
+          <button id="battle-frame" title="Use your current zoom and position on the TV, then hold them. Fog stays in place.">Frame TV here</button>
+          <button id="battle-initiative" aria-haspopup="dialog" title="Set up turn order (I)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/></svg>Initiative</button>
+        </div>
         <label class="battle-sizing" for="battle-size">
           <span id="battle-size-label">Default size</span>
           <span id="battle-dimensions" aria-hidden="true"></span>

@@ -3,6 +3,9 @@ import { loadSheet, rememberLastMap, setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
 import { BattleDisplay } from './battle-display';
+import { BattlePing } from './battle-ping';
+import { setupInitiative } from './battle-initiative';
+import { removeTurn, tokenId } from './battle-turns';
 import { distance, drawBoard, paintRooms, visible,
   type Line, type Point, type Scene, type Token } from './battle-scene';
 import { hitToken, resizeToken, tokenDestination, tokenDiameter } from './battle-token-size';
@@ -25,6 +28,7 @@ const icons = element<HTMLSelectElement>('icons');
 const presets = [...footprint.options].filter(option => Number(option.value))
   .map(option => ({ option, gridLabel: option.text }));
 const ambush = element<HTMLInputElement>('ambush');
+const keepPlacing = element<HTMLInputElement>('keep');
 const reference = element<HTMLSelectElement>('reference');
 const squareCount = element<HTMLInputElement>('count');
 const length = element<HTMLInputElement>('length');
@@ -51,6 +55,7 @@ let scene: Scene;
 let saveKey: string | undefined;
 let mode = 'move';
 let placing: string | undefined;
+let copy: Token | undefined;
 let selected: Token | undefined;
 let line: Line | undefined;
 let preview = false;
@@ -58,7 +63,14 @@ let mapTitle = '';
 let practice = false;
 let guide: BattleGuide | undefined;
 
-const display = new BattleDisplay(board, refresh, () => render());
+const ping = new BattlePing(board, () => render());
+const display = new BattleDisplay(board, refresh, () => render(), () => ping.clear());
+const syncTurns = setupInitiative(partyIcons, () => scene, turns => {
+  if (drag) cancelDrag();
+  remember();
+  scene.turns = turns;
+  save();
+});
 
 function repaint() {
   const bounds = revealedBounds(scene.fog, board.width, board.height);
@@ -83,20 +95,24 @@ element('frame').onclick = () => {
 function render(current = scene, focus = selected) {
   // A token picked up in fog can pass through a lit room en route to
   // another dark room. Withhold it until the DM commits the drop.
-  const shared = drag?.privateToken
-    ? { ...current, tokens: current.tokens.filter(token => token !== focus) }
-    : current;
+  const { turns, ...shared } = current;
+  if (drag?.privateToken) shared.tokens = current.tokens.filter(token => token !== focus);
   if (preview) drawBoard(board, playerRooms, shared, playerCamera(), partyIcons);
   else {
+    const active = turns && current.tokens.find(token => tokenId(token) === turns.current);
     nameplates = drawBoard(board, playerImage === image ? playerRooms : dmRooms, current, camera, partyIcons,
-      { image, selected: focus, line });
+      { image, selected: focus, active, line });
     guide?.draw(board, camera);
   }
+  ping.draw(board, preview ? playerCamera() : camera);
   const ruler = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
   const warning = drag?.privateToken && focus && visible(focus, current.fog)
     ? 'Drop to reveal token · Esc to cancel' : '';
   element('distance').textContent = [warning, ruler].filter(Boolean).join(' · ');
-  display.draw(target => drawBoard(target, playerRooms, shared, playerCamera(), partyIcons));
+  display.draw(target => {
+    drawBoard(target, playerRooms, shared, playerCamera(), partyIcons);
+    ping.draw(target, playerCamera());
+  });
   // Selecting Hold captures the last displayed (or privately previewed) frame.
   if (framing.value !== 'hold') heldCamera = { ...playerCamera() };
 }
@@ -138,6 +154,8 @@ function name(id: string) {
 
 function refresh() {
   const scale = scene.scale;
+  if (display.paused) ping.clear();
+  syncTurns(scene, preview);
   fog.sync(mode, scale);
   element('calibration').hidden = mode !== 'scale';
   element<HTMLButtonElement>('measure').disabled = !scale;
@@ -155,6 +173,7 @@ function refresh() {
     button.setAttribute('aria-pressed', String(placing === id));
   }
   element('enemy').setAttribute('aria-pressed', String(placing === 'enemy'));
+  element('repeat').hidden = placing !== 'enemy';
   element<HTMLButtonElement>('undo').disabled = !undo.length;
   element<HTMLButtonElement>('redo').disabled = !redo.length;
   element<HTMLButtonElement>('room').disabled = !hasReveals;
@@ -183,10 +202,15 @@ function refresh() {
     element('name').textContent = label + (selected.hidden ? ' · Hidden' :
       visible(selected, scene.fog) ? ' · Revealed' : ' · In fog');
     element('visibility').textContent = selected.hidden ? 'Show token' : 'Hide token';
+    element('copy-enemy').hidden = !selected.enemy;
   }
-  const enemy = ambush.checked ? 'a hidden enemy' : 'an enemy';
+  const enemy = copy ? (copy.hidden || ambush.checked ? 'a hidden copy of ' : 'a copy of ') + 'Enemy ' + copy.enemy :
+    ambush.checked ? 'a hidden enemy' : 'an enemy';
   const placement = placing && scene.tokens.some(t => t.party === placing) ? 'move ' : 'place ';
-  const hint = placing ? 'Tap the map to ' + placement + (placing === 'enemy' ? enemy : name(placing)) + '. Esc cancels.' :
+  const hint = placing === 'enemy' ? 'Tap to place ' + enemy + '. ' + (keepPlacing.checked ? 'Choose Done when finished.' : 'Shift-click to repeat.') :
+    placing ? 'Tap the map to ' + placement + name(placing) + '. Esc cancels.' :
+    mode === 'ping' ? (display.paused ? 'The TV is paused. Pings are off.' :
+      'Click a revealed spot to point it out for 3 seconds. Esc returns to Move.') :
     mode === 'move' ? 'Select a token to resize it. Scroll to zoom. Hold Space and drag to pan. ' +
       (framing.value === 'follow' ? 'The TV follows your view.' : framing.value === 'hold'
         ? 'TV framing is locked.' : 'The TV fits revealed areas.') :
@@ -200,6 +224,7 @@ function refresh() {
 }
 
 function remember() {
+  ping.clear();
   // Paint runs are immutable. Share them across undo snapshots while copying
   // the mutable token positions, scale and the list itself.
   undo.push({ ...structuredClone({ ...scene, fog: [] }), fog: scene.fog.slice() });
@@ -316,6 +341,8 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
       if (saved) restored = JSON.parse(saved);
     } catch { /* Opening a map also works with storage disabled. */ }
   }
+  // An image can finish decoding while the previous map's order is open.
+  element<HTMLDialogElement>('order').close();
   drag = undefined;
   preview = false;
   practice = source === 'practice';
@@ -454,8 +481,15 @@ document.addEventListener('paste', event => {
   if (source && !guide && !document.querySelector('dialog[open]')) void openMap(source);
 });
 
-function choose(tool: string, id?: string) {
+function enemyTemplate(source: Token) {
+  return { ...source, hidden: !visible(source, scene.fog) };
+}
+
+function choose(tool: string, id?: string, source?: Token) {
   if (drag) cancelDrag();
+  ping.clear();
+  copy = source && enemyTemplate(source);
+  keepPlacing.checked = false;
   mode = tool;
   line = undefined;
   if (tool === 'scale') {
@@ -524,6 +558,11 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-party]'
   button.onclick = () => choose('place', id);
 }
 element('enemy').onclick = () => choose('place', 'enemy');
+element('copy-enemy').onclick = () => {
+  if (selected?.enemy) choose('place', 'enemy', selected);
+};
+keepPlacing.onchange = refresh;
+element('done').onclick = () => choose('move');
 ambush.onchange = refresh;
 element('visibility').onclick = () => {
   if (!selected) return;
@@ -532,18 +571,30 @@ element('visibility').onclick = () => {
   save();
 };
 element('remove').onclick = () => {
+  if (!selected) return;
   remember();
+  scene.turns = removeTurn(scene.turns, selected);
   scene.tokens = scene.tokens.filter(t => t !== selected);
   selected = undefined;
   save();
 };
 function restore(from: Scene[], to: Scene[]) {
   if (!from.length || drag) return;
+  ping.clear();
   fog.clear();
   to.push(scene);
   scene = from.pop()!;
   selected = undefined;
   line = undefined;
+  if (copy) {
+    const source = scene.tokens.find(token => token.enemy === copy?.enemy);
+    copy = source && enemyTemplate(source);
+    if (!copy) {
+      placing = undefined;
+      keepPlacing.checked = false;
+      mode = 'move';
+    }
+  }
   if (mode === 'measure' && !scene.scale) mode = 'move';
   repaint();
   save();
@@ -725,6 +776,10 @@ board.onpointerup = event => {
     refresh();
     return;
   }
+  if (mode === 'ping') {
+    if (!display.paused) element('hint').textContent = ping.show(point(event), scene.fog, playerCamera());
+    return;
+  }
   if (mode === 'scale' && line) {
     const referenceLine = line;
     line = undefined;
@@ -734,12 +789,20 @@ board.onpointerup = event => {
   } else if (placing) {
     remember();
     selected = scene.tokens.find(t => t.party === placing);
-    const target = destination(point(event), selected);
+    const target = destination(point(event), copy ?? selected);
     if (!selected) {
-      const kind = placing === 'enemy' ? { enemy: scene.nextEnemy++ } : { party: placing };
-      selected = { ...kind, ...target, hidden: placing === 'enemy' && ambush.checked };
+      selected = placing === 'enemy'
+        ? { ...target, enemy: scene.nextEnemy++, hidden: !!copy?.hidden || ambush.checked,
+            squares: copy?.squares, size: copy?.size }
+        : { ...target, party: placing, hidden: false };
       scene.tokens.push(selected);
     } else Object.assign(selected, target);
+    if (placing === 'enemy' && (event.shiftKey || keepPlacing.checked)) {
+      selected = undefined;
+      save();
+      return;
+    }
+    copy = undefined;
     placing = undefined;
     mode = 'move';
   } else if (editingFog()) {
@@ -816,6 +879,8 @@ document.addEventListener('keydown', event => {
   else if (key === 'm') choose('move');
   else if (key === 'r') choose('reveal');
   else if (key === 'c') choose('cover');
+  else if (key === 'p') choose('ping');
+  else if (key === 'i') element('initiative').click();
   else if (key === 'd' && scene.scale) choose('measure');
   else if (key === 'f') zoom(0);
 });

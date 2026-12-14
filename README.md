@@ -537,6 +537,20 @@ access. Share only the player tab.
    - Beside **Party**, choose **Portraits**, **Names** or **Initials**.
      When text won’t fit inside a token, a small label points to its square.
      You can drag the label to move the token.
+   - To place a group, choose **Add enemy** and check **Keep placing**.
+     Click each position, then **Done** or Esc. You can also Shift-click
+     to keep placing and finish with an ordinary click. Each placement
+     has its own Undo.
+   - Select an enemy and choose **Copy enemy** to reuse its size. A copy
+     gets a new number and no initiative or notes. Copying a hidden enemy
+     or one in fog keeps the copy hidden even in a revealed room.
+   - Press **I** for **Initiative**. Enter rolls for the tokens in the
+     encounter, leaving the others blank. Use ↑ to break ties. Add short
+     reminders such as hit points or conditions in **Private note**.
+     **Start encounter** highlights the current token on the DM map.
+     **Next turn** advances the order and counts rounds. Use the back arrow
+     to step back, or **Edit order** to add a late arrival. **End encounter**
+     clears the order and notes while keeping the tokens and fog in place.
 5. **Measure** checks a move without moving a token. Dragging a token also
    displays the distance on the DM screen. The grid counts a diagonal as
    one square. Turn off **Snap to squares** for free placement.
@@ -551,6 +565,9 @@ access. Share only the player tab.
    current TV frame or **Frame TV here** to hold the view you’ve lined up
    on your laptop. Tokens and fog still update. **Follow DM** links the
    two cameras. In all three modes the TV uses only the player artwork.
+   To point out a spot, press **P** for **Ping** and click a revealed
+   location within the TV frame. Both views mark the spot for three
+   seconds. Esc returns to Move. Pings are off during freeze and blackout.
 7. **Freeze TV** keeps the last player image and scale on screen while
    you move pieces or reveal a new room. The small monitor matches the TV.
    Check **Player preview** privately and choose **Go live** when ready.
@@ -560,8 +577,12 @@ access. Share only the player tab.
    the TV blank. Reopening the player tab preserves either pause while
    the original DM tab stays open.
 
-Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, painted areas, party icon style, token positions, sizes and
-visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
+Select a library thumbnail or reopen the same file in the same browser on
+the same site to resume. Local storage holds scale, painted areas, party
+icon style, token positions, sizes, visibility, turn order, round and notes
+keyed by a SHA-256 digest of the file. The player screen never shows the
+tracker or notes. Anyone using the same browser profile can reopen them
+on the DM map. Editing or re-encoding the
 image changes its key. Paired maps prefer the DM save and can resume an
 older official player save when there is no DM save. Imported originals,
 local player copies and thumbnails live in IndexedDB.

@@ -15,7 +15,9 @@ export class BattleDisplay {
   private readonly monitor = document.querySelector<HTMLCanvasElement>('#battle-monitor canvas')!;
   private readonly observer: ResizeObserver;
 
-  constructor(private board: HTMLCanvasElement, refresh: () => void, redraw: () => void) {
+  get paused() { return this.blackout || !!this.frozen; }
+
+  constructor(private board: HTMLCanvasElement, refresh: () => void, redraw: () => void, clearPointer: () => void) {
     this.observer = new ResizeObserver(() => {
       if (!get('workspace').hidden) redraw();
     });
@@ -32,6 +34,9 @@ export class BattleDisplay {
       if (this.blackout || !this.screen || !this.legend || !this.waiting) return;
       if (this.frozen) this.frozen = undefined;
       else {
+        // Transient pointers must not become part of the frozen image.
+        clearPointer();
+        redraw();
         const image = document.createElement('canvas');
         image.width = this.screen.width;
         image.height = this.screen.height;

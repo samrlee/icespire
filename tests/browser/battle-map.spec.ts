@@ -1010,3 +1010,263 @@ test('zoom at the cursor and pan without painting or switching tools', async ({ 
   await page.keyboard.press('Escape');
   await expect(button('Cover')).toHaveAttribute('aria-pressed', 'true');
 });
+
+async function pingSession(page: Page) {
+  await page.clock.install();
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const popup = page.waitForEvent('popup');
+  await openPlayerView(page);
+  await followDM(page);
+  const canvases = [page.locator('#battle-board'), (await popup).locator('canvas')];
+  // Compare complete frames without transferring the images to the test runner.
+  const frames = () => Promise.all(canvases.map(surface => surface.evaluate(async (c: HTMLCanvasElement) => {
+    const pixels = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', pixels)).join(',');
+  })));
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const fog = await frames();
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.05, 0.7, 0.1, 0.9);
+  await button('Ping').click();
+  return { button, frames, fog, canvases };
+}
+
+test('a ping marks the same revealed point on both screens, expires and never enters history', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const { button, frames, fog, canvases } = await pingSession(page);
+  const clear = await frames();
+  await drag(page, 0.35, 0.35, 0.4, 0.4);
+  await expect(button('Ping')).toHaveAttribute('aria-pressed', 'true');
+  for (const surface of canvases) {
+    // On the flat floor, the bounding box of the ring should centre on the click.
+    const offset = await surface.evaluate((canvas: HTMLCanvasElement) => {
+      const pixels = canvas.getContext('2d')!.getImageData(150, 100, 120, 120).data;
+      let left = 120, right = -1, top = 120, bottom = -1;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] === pixels[0] && pixels[i + 1] === pixels[1] && pixels[i + 2] === pixels[2]) continue;
+        const x = i / 4 % 120, y = Math.floor(i / 480);
+        left = Math.min(x, left); right = Math.max(x, right);
+        top = Math.min(y, top); bottom = Math.max(y, bottom);
+      }
+      return right < left ? Infinity : Math.hypot((left + right) / 2 - 60, (top + bottom) / 2 - 60);
+    });
+    expect(offset).toBeLessThan(4);
+  }
+  await page.clock.fastForward(3_100);
+  expect(await frames()).toEqual(clear);
+  await drag(page, 0.35, 0.35);
+  await button('Undo').click();
+  expect(await frames()).toEqual(fog);
+  await button('Redo').click();
+  expect(await frames()).toEqual(clear);
+  await button('Ping').click();
+  await drag(page, 0.35, 0.35);
+  await chooseBox(page, 'Cover');
+  await drag(page, 0.01, 0.75, 0.05, 0.95);
+  expect(await frames()).toEqual(fog);
+  await button('Undo').click();
+  expect(await frames()).toEqual(clear);
+});
+
+test('fog, a held TV frame, freeze and blackout prevent stray pings', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const { button, frames } = await pingSession(page);
+  const clear = await frames();
+  await drag(page, 0.85, 0.85);
+  await expect(page.locator('#battle-hint')).toContainText(/fog/i);
+  expect(await frames()).toEqual(clear);
+  await drag(page, 0.35, 0.35);
+  expect((await frames())[1]).not.toEqual(clear[1]);
+  await button('Freeze TV').click();
+  await page.clock.fastForward(3_100);
+  expect(await frames()).toEqual(clear);
+  await drag(page, 0.45, 0.45);
+  expect(await frames()).toEqual(clear);
+  await button('Go live').click();
+  expect(await frames()).toEqual(clear);
+  await button('Blackout').click();
+  const paused = await frames();
+  await drag(page, 0.45, 0.45);
+  expect(await frames()).toEqual(paused);
+  await button('End blackout').click();
+  expect(await frames()).toEqual(clear);
+
+  await button('Zoom in').click();
+  await button('Zoom in').click();
+  await button('Frame TV here').click();
+  await button('Fit').click();
+  const held = await frames();
+  await drag(page, 0.15, 0.15); // Revealed, but outside the held frame.
+  expect(await frames()).toEqual(held);
+  await followDM(page);
+  expect(await frames()).toEqual(clear);
+  await drag(page, 0.35, 0.35);
+  expect((await frames())[1]).not.toEqual(clear[1]);
+  await button('Map library').click();
+  await openMap(page, '#ffffcc');
+  await button('End blackout').click();
+  expect((await frames())[1]).toEqual(paused[1]);
+});
+
+test('Shift places numbered enemies repeatedly and each placement has its own Undo', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Keyboard placement on a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const add = page.getByRole('button', { name: 'Add enemy', exact: true });
+  const name = page.locator('#battle-name');
+  await add.click();
+  await page.keyboard.down('Shift');
+  for (const x of [0.25, 0.5]) {
+    await drag(page, x, x);
+    await expect(add).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.keyboard.up('Shift');
+  await drag(page, 0.75, 0.75);
+  await expect(add).toHaveAttribute('aria-pressed', 'false');
+  await expect(name).toContainText('Enemy 3');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await drag(page, 0.25, 0.25);
+  await expect(name).toContainText('Enemy 1');
+  await drag(page, 0.5, 0.5);
+  await expect(name).toContainText('Enemy 2');
+  await drag(page, 0.75, 0.75);
+  await expect(name).toBeHidden();
+});
+
+test('initiative follows the fight across rounds and reloads without changing any TV pixel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const popup = page.waitForEvent('popup');
+  await openPlayerView(page);
+  const player = await popup;
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const active = page.locator('#battle-active');
+  const round = page.locator('#battle-round');
+  const frame = () => player.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.9, 0.2, 0.8);
+  await button('Dax').click();
+  await drag(page, 0.25, 0.25);
+  await page.getByLabel('Place enemies hidden').check();
+  await button('Add enemy').click();
+  await drag(page, 0.5, 0.5);
+  await button('Sage').click();
+  await drag(page, 0.75, 0.75);
+  const before = await frame();
+  await button('Initiative').click();
+  await page.getByLabel('Dax initiative').fill('13');
+  await page.getByLabel('Enemy 1 initiative').fill('17');
+  await page.getByLabel('Enemy 1 private note').fill('Secret reinforcements');
+  await button('Start encounter').click();
+  await expect(active).toContainText('Enemy 1');
+  await expect(page.locator('#battle-active-note')).toHaveText('Secret reinforcements');
+  await expect(button('Previous turn')).toBeDisabled();
+  expect(await frame() === before).toBe(true);
+  await expect(player.locator('body')).not.toContainText('Secret reinforcements');
+  await button('Player preview').click();
+  await expect(page.locator('#battle-turns')).toBeHidden();
+  await expect(page.getByText('Secret reinforcements', { exact: true })).toBeHidden();
+  await button('Back to DM').click();
+  await button('Next turn').click();
+  await expect(active).toContainText('Dax');
+  expect(await frame() === before).toBe(true);
+  await button('Next turn').click();
+  await expect(active).toContainText('Enemy 1');
+  await expect(round).toHaveText('Round 2');
+  await button('Previous turn').click();
+  await expect(round).toHaveText('Round 1');
+  await button('Undo').click();
+  await page.reload();
+  await openMap(page);
+  await expect(round).toHaveText('Round 2');
+  await expect(page.locator('#battle-active-note')).toHaveText('Secret reinforcements');
+  await drag(page, 0.5, 0.5);
+  await button('Remove').click();
+  await expect(active).toContainText('Dax');
+  await button('Edit order').click();
+  await button('End encounter').click();
+  await expect(page.locator('#battle-turns')).toBeHidden();
+  await button('Undo').click();
+  await expect(active).toContainText('Dax');
+});
+
+test('the DM can break initiative ties, edit rolls and cancel a change', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  for (const name of ['Dax', 'Sage']) {
+    await button(name).click();
+    await page.locator('#battle-board').click();
+  }
+  await button('Initiative').click();
+  await expect(button('Start encounter')).toBeDisabled();
+  await page.getByLabel('Dax initiative').fill('0');
+  await page.getByLabel('Sage initiative').fill('0');
+  await page.getByTitle('Move Sage ahead in the tie').click();
+  await button('Start encounter').click();
+  await expect(page.locator('#battle-active')).toContainText('Sage');
+  await button('Edit order').click();
+  await page.getByLabel('Sage initiative').fill('-1');
+  await button('Cancel').click();
+  await button('Edit order').click();
+  await expect(page.getByLabel('Sage initiative')).toHaveValue('0');
+  await page.getByLabel('Sage initiative').fill('-1');
+  await button('Save changes').click();
+  await expect(page.locator('#battle-active')).toHaveText('Sage · -1');
+  await button('Next turn').click();
+  await expect(page.locator('#battle-active')).toContainText('Dax');
+  await expect(page.locator('#battle-round')).toHaveText('Round 2');
+});
+
+test('copy enemy repeats its size and concealment without copying initiative', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const board = page.locator('#battle-board');
+  await button('Add enemy').click();
+  await board.click();
+  await page.locator('#battle-footprint').selectOption('2');
+  await button('Hide token').click();
+  await button('Initiative').click();
+  await page.getByLabel('Enemy 1 initiative').fill('9');
+  await button('Start encounter').click();
+  await button('Copy enemy').click();
+  await page.getByLabel('Keep placing').check();
+  for (const x of [0.25, 0.75]) {
+    const { width, height } = (await board.boundingBox())!;
+    await board.click({ position: { x: x * width, y: 0.5 * height } });
+  }
+  await button('Done').click();
+  const { width, height } = (await board.boundingBox())!;
+  await board.click({ position: { x: 0.75 * width, y: 0.5 * height } });
+  await expect(page.locator('#battle-name')).toContainText('Enemy 3 · Hidden');
+  await expect(page.locator('#battle-footprint')).toHaveValue('2');
+  await button('Edit order').click();
+  await expect(page.getByLabel('Enemy 1 initiative')).toHaveValue('9');
+  await expect(page.getByLabel('Enemy 2 initiative')).toHaveValue('');
+  await expect(page.getByLabel('Enemy 3 initiative')).toHaveValue('');
+});
+
+test('undoing Show token while copying an enemy also conceals the copy', async ({ page }) => {
+  await page.goto('/battle-map/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Try a practice board').click();
+  await button('Add enemy').click();
+  const board = page.locator('#battle-board');
+  await board.click();
+  await button('Hide token').click();
+  await button('Show token').click();
+  await button('Copy enemy').click();
+  await button('Undo').click();
+  await expect(page.locator('#battle-hint')).toContainText('hidden copy of Enemy 3');
+  const { width, height } = (await board.boundingBox())!;
+  await board.click({ position: { x: width * 0.5, y: height * 0.65 } });
+  await expect(page.locator('#battle-name')).toContainText('Enemy 4 · Hidden');
+  await button('Copy enemy').click();
+  await button('Undo').click();
+  await expect(button('Move')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Keep placing')).toBeHidden();
+});

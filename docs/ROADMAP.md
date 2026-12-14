@@ -49,7 +49,7 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
-- **Battle map** — the DM can resume the last map and laptop view, choose one of 16 paired official locations or use a custom image. The build aligns both overview maps and masks stray secret-door markings on player copies. Fog tools include tiles, a brush and a box, with private previews, undo and redo. Tokens have individual sizes and party portraits, names or initials. Players see a concealed piece only after the DM drops it in a revealed area. The TV can frame reveals, hold its position, follow the DM or freeze the last player image during setup. A five-step tutorial and keyboard shortcuts support play. _(Dec 2026)_
+- **Battle map** — the DM can resume the last map and laptop view, choose one of 16 paired official locations or use a custom image. The build aligns both overview maps and masks stray secret-door markings on player copies. Fog tools include tiles, a brush and a box, with private previews, undo and redo. Tokens have individual sizes and party portraits, names or initials. The DM can place a group, copy an enemy and track initiative, rounds and notes privately. The TV can frame reveals, hold its position, follow the DM or freeze the last player image during setup. A three-second ping points out a revealed spot to the party. A five-step tutorial and keyboard shortcuts support play. _(Dec 2026)_
 
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s
