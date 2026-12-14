@@ -113,9 +113,22 @@ export function openCheckpoints(map: MapIdentity, title: string, scene: Scene, r
     message('');
   }
 
+  // The opening read must not lock the name field or steal focus. A save can
+  // finish before that read returns, so only paint the newest list.
+  let listVersion = 0;
   async function refresh() {
-    const entries = await listCheckpoints(map.key);
-    if (!active()) return;
+    const version = ++listVersion;
+    let entries: CheckpointSummary[];
+    try {
+      entries = await listCheckpoints(map.key);
+    } catch (error) {
+      if (active() && version === listVersion) {
+        list.replaceChildren();
+        message(error instanceof Error ? error.message : 'Could not load checkpoints.', true);
+      }
+      return false;
+    }
+    if (!active() || version !== listVersion) return false;
     list.replaceChildren();
     get('checkpoint-count').textContent = entries.length ? String(entries.length) : '';
     if (!entries.length) list.textContent = 'No checkpoints yet for this map.';
@@ -138,17 +151,17 @@ export function openCheckpoints(map: MapIdentity, title: string, scene: Scene, r
           await deleteCheckpoint(map.key, entry.id);
           if (!active()) return;
           showList();
-          await refresh();
-          if (active()) message('Checkpoint deleted. Your current board is unchanged.');
+          if (await refresh() && active()) message('Checkpoint deleted. Your current board is unchanged.');
         }));
       list.append(row);
     }
+    return true;
   }
 
   get('checkpoint-map').textContent = title;
   get('checkpoint-stats').textContent = details(scene.tokens.length, scene.turns?.round);
   get('checkpoint-count').textContent = '';
-  list.replaceChildren();
+  list.textContent = 'Loading checkpoints…';
   name.value = file.value = '';
   main.inert = confirm.inert = false;
   showList();
@@ -161,8 +174,7 @@ export function openCheckpoints(map: MapIdentity, title: string, scene: Scene, r
       await addCheckpoint(backup);
       if (!active()) return;
       name.value = '';
-      await refresh();
-      if (active()) {
+      if (await refresh() && active()) {
         list.scrollTop = 0;
         message('Saved “' + backup.name + '” in this browser.');
       }
@@ -184,5 +196,6 @@ export function openCheckpoints(map: MapIdentity, title: string, scene: Scene, r
       reviewRestore(readBackup(parsed, map), 'Restore backup');
     });
   };
-  void run(refresh).then(() => { if (active() && !main.hidden) name.focus(); });
+  name.focus();
+  void refresh();
 }

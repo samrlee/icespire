@@ -1480,6 +1480,37 @@ test('checkpoints are available only while editing a real map', async ({ page })
   await expect(open).toBeVisible();
 });
 
+test('a slow checkpoint list leaves the name editable and cannot overwrite a new save', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await openMap(page);
+  // Deliver the first (empty) list after the save has already updated the dialog.
+  await page.evaluate(() => {
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (...args) {
+      const tx = transaction.apply(this, args);
+      if (this.name === 'icespire-battle-checkpoints' && tx.mode === 'readonly') {
+        IDBDatabase.prototype.transaction = transaction;
+        tx.addEventListener('complete', event => {
+          event.stopImmediatePropagation();
+          window.addEventListener('release-list', () => tx.dispatchEvent(new Event('complete')), { once: true });
+          document.body.dataset.listHeld = '';
+        }, { once: true });
+      }
+      return tx;
+    };
+  });
+  const { open, dialog, entries, button } = checkpointControls(page);
+  await open.click();
+  await expect(page.locator('body')).toHaveAttribute('data-list-held', '');
+  const input = dialog.getByLabel('Checkpoint name');
+  await expect(input).toBeFocused();
+  await input.fill('Before the ambush');
+  await button('Save checkpoint').click();
+  await expect(entries).toContainText('Before the ambush');
+  await page.evaluate(() => window.dispatchEvent(new Event('release-list')));
+  await expect(entries).toContainText('Before the ambush');
+});
+
 test('checkpoints survive reload, stay with their image and can be deleted without changing play', async ({ page }) => {
   await page.goto('/battle-map/');
   await openMap(page);
