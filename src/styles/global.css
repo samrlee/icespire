@@ -6562,6 +6562,17 @@ html.map-explorer-open { overflow: hidden; }
 .battle-hostiles { display: grid; gap: 6px; margin-block: 4px; border-block: 1px solid var(--border-default); padding-block: 10px; }
 .battle-map .page-title { font-size: clamp(24px,2.2vw,34px); overflow-wrap: anywhere; }
 #battle-feedback { color: var(--text-secondary); padding-inline: 0; font-size: var(--text-sm); }
+#battle-concealed {
+  display: flex; align-items: center; gap: 12px; min-height: 30px; padding: 3px 9px;
+  font-size: var(--text-sm); font-variant-numeric: tabular-nums;
+}
+#battle-concealed > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#battle-fogged { color: #bceaff; }
+#battle-hidden { color: #ffda89; }
+#battle-concealed svg { width: 20px; height: 20px; fill: currentColor; stroke: #080b0e; stroke-width: 1.5; }
+#battle-concealed path { stroke-linecap: round; stroke-width: 2; }
+#battle-hidden path:first-of-type { fill: none; stroke-width: 1.6; }
+#battle-keys form { flex-wrap: wrap; }
 #battle-pair { color: var(--accent-gold-strong); }
 #battle-pair-add, #battle-pair-retry { min-height: 32px; padding: 4px 9px; font-size: var(--text-sm); }
 #battle-live { display: flex; gap: var(--space-2); align-items: center; }
@@ -6659,21 +6670,44 @@ body:has(#battle-workspace:not([hidden])) :is(.site-header, .site-footer) { disp
 .page:has(#battle-workspace:not([hidden])) { padding-block: var(--space-4); }
 .battle-map:has(#battle-workspace:not([hidden])) header { margin-bottom: var(--space-1); }
 #battle-guide {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-5);
-  padding: var(--space-3) var(--space-4); margin-top: var(--space-3);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5);
+  padding: var(--space-2) var(--space-4); margin-top: var(--space-3);
   border: 1px solid var(--accent-gold-muted); border-radius: var(--radius-lg);
   background: linear-gradient(110deg, var(--accent-gold-wash), transparent 70%), var(--bg-surface);
 }
 .battle-progress .kicker { white-space: nowrap; color: var(--accent-gold-strong); }
 .battle-progress div { display: flex; gap: 4px; margin-top: 7px; }
-.battle-progress i { width: 19px; height: 4px; border-radius: 1px; background: var(--border-strong); }
+.battle-progress i { width: 15px; height: 4px; border-radius: 1px; background: var(--border-strong); }
 .battle-progress i[data-lit] { background: var(--accent-gold); }
 #battle-task { font-size: var(--text-md); color: var(--accent-gold-strong); }
 #battle-prompt { margin: 3px 0 0; line-height: 1.3; }
-#battle-restart { background: transparent; border-color: transparent; color: var(--text-secondary); }
+#battle-restart, #battle-guide-help { display: inline-flex; align-items: center; gap: 6px; }
+#battle-restart {
+  background: transparent; border-color: transparent; color: var(--text-secondary);
+  padding: 3px 1px; margin-top: 3px; min-height: 28px; font-size: var(--text-sm);
+}
+#battle-restart:hover { color: var(--accent-gold-strong); }
+#battle-restart svg { width: 14px; height: 14px; }
 #battle-guide-action { min-width: 100px; border-color: var(--accent-gold); }
-.battle-map [data-guide-target] { outline: 2px solid var(--accent-gold); outline-offset: 2px; box-shadow: var(--shadow-gold-glow); }
+#battle-guide .battle-row { gap: var(--space-2); }
+.battle-map :is([data-guide-target], [data-demo-target]) {
+  outline: 2px solid var(--accent-gold); outline-offset: 2px; box-shadow: var(--shadow-gold-glow);
+}
 .battle-map [data-guide-target]:focus-visible { outline: 3px double var(--accent-gold-strong); }
+#battle-pointer {
+  position: fixed; top: 0; left: 0; z-index: 50; pointer-events: none;
+  width: 0; height: 0; color: #ffda89; filter: drop-shadow(0 2px 3px #080b0e);
+}
+#battle-pointer svg {
+  position: absolute; top: -2px; left: -2px; width: 30px; height: 34px;
+  fill: currentColor; stroke: #080b0e; stroke-width: 2; stroke-linejoin: round; transform-origin: 2px 2px;
+}
+#battle-pointer[data-pressed] svg { transform: scale(.8); }
+#battle-pointer[data-pressed]::before {
+  content: ''; position: absolute; inset: -17px; border-radius: 50%; border: 3px solid;
+  background: rgb(255 218 137 / 24%); animation: battle-tap .35s ease-out;
+}
+@keyframes battle-tap { from { transform: scale(.25); } to { transform: scale(1); } }
 @media (min-width: 841px) {
   #battle-workspace { --board-chrome: 250px; }
   #battle-guide:not([hidden]) ~ #battle-workspace { --board-chrome: 340px; }
@@ -6742,11 +6776,16 @@ body:has(#battle-workspace:not([hidden])) :is(.site-header, .site-footer) { disp
   #battle-fog button { min-height: 39px; }
   #battle-fog:not([hidden]) ~ #battle-hint { margin: 0 var(--space-2) var(--space-2); }
   .battle-notes p { margin-bottom: 0; }
-  #battle-guide { grid-template-columns: 1fr auto; padding: var(--space-3); }
-  #battle-lesson { grid-column: 1 / -1; }
-  #battle-guide .battle-row { grid-area: 1 / 2; gap: 2px; flex-wrap: nowrap; }
+  #battle-guide { grid-template-columns: 1fr; gap: 8px; padding: var(--space-3); }
+  .battle-progress { display: flex; gap: 8px; align-items: center; }
+  .battle-progress div { margin-top: 0; }
+  #battle-restart { margin: 0 0 0 auto; }
+  #battle-guide .battle-row { justify-content: end; gap: 5px; }
+  #battle-guide .battle-row button { font-size: var(--text-sm); padding-inline: 8px; }
+  #battle-guide-help { margin-right: auto; }
+  #battle-guide-help svg { display: none; }
   #battle-guide-action { min-width: 0; }
-  .battle-progress i { width: 13px; }
+  .battle-progress i { width: 10px; }
   .battle-progress .kicker { font-size: 11px; }
   #battle-home-actions { gap: 6px; }
   #battle-live { line-height: 1.2; }
