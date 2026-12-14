@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test:map": "node --experimental-strip-types --test tests/map-publication.test.mjs",
+    "test:map": "node --experimental-strip-types --test tests/map-publication.test.mjs tests/battle-camera.test.mjs tests/battle-fog.test.mjs tests/battle-token-size.test.mjs tests/battle-turns.test.mjs tests/battle-distance.test.mjs tests/battle-backup.test.mjs tests/battle-group.test.mjs tests/battle-spell-area.test.mjs",
     "test:ask": "node --experimental-strip-types --test tests/ask-context.test.mjs tests/ask-request.test.mjs tests/ask-scenes.test.mjs tests/search-rank.test.mjs",
     "test:publication": "node --test tests/publication-build.test.mjs",
     "test:browser": "playwright test",
@@ -20,6 +20,7 @@
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.1.0",
+    "fflate": "^0.8.4",
     "satori": "^0.64.3",
     "sharp": "^0.35.6"
   },

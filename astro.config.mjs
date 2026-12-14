@@ -22,6 +22,8 @@ export default defineConfig({
       filter: (page) => {
         const path = new URL(page).pathname;
         if (path.startsWith('/og/')) return false;
+        if (path.startsWith('/battle-map/display')) return false;
+        if (path.startsWith('/battle-map/official/')) return false;
         if (path.startsWith('/portraits/')) return false;
         if (path.startsWith('/session-covers/')) return false;
         if (path.startsWith('/lore-illustrations/')) return false;

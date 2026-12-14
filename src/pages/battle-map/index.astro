@@ -1,0 +1,388 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BattleCheckpoints from '../../components/BattleCheckpoints.astro';
+import BattleFocus from '../../components/BattleFocus.astro';
+import BattleSpells from '../../components/BattleSpells.astro';
+import BattleVitals from '../../components/BattleVitals.astro';
+import { portraitThumbnail } from '../../lib/portraits';
+import { officialSheets } from '../../lib/battle-sheets';
+import { url } from '../../utils/url';
+
+// Recognize the same DM originals even when opened locally from the old ZIP.
+const sheets = await officialSheets;
+const dmHashes = sheets.filter(s => s.edition !== 'Player edition').map(s => s.hash);
+const replacements = Object.fromEntries(sheets.filter(s => s.maskedOriginal).map(s => [s.maskedOriginal, s.image]));
+const party = await Promise.all((await getCollection('characters', c => c.data.status === 'active'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name))
+  .map(async ({ id, data }) => ({
+    id, name: data.name, portrait: data.portrait && await portraitThumbnail(data.portrait),
+  })));
+---
+
+<Base title="Battle map" description="Choose an official campaign map, move the party and reveal rooms on a second screen.">
+  <section class="battle-map">
+    <header>
+      <div>
+        <div class="kicker" id="battle-role">Dungeon master</div>
+        <h1 class="page-title" id="battle-title">Battle map</h1>
+      </div>
+      <div class="battle-row" id="battle-home-actions">
+        <button id="battle-return" hidden>Return to map</button>
+        <button id="battle-copy" aria-live="polite">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 12l4-4m-2 6-2 2a4.25 4.25 0 0 1-6-6l3-3a4.25 4.25 0 0 1 5 0m0-1 2-2a4.25 4.25 0 0 1 6 6l-3 3a4.25 4.25 0 0 1-5 0"/></svg>
+          <span>Copy tutorial link</span>
+        </button>
+        <input hidden id="battle-url" readonly aria-label="Tutorial link" />
+      </div>
+      <div id="battle-actions" hidden>
+        <button id="battle-library">Map library</button>
+        <button id="battle-help" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="17" height="12" rx="1.5"/><path d="M6 18h8M10 15v3"/></svg>
+          TV setup
+        </button>
+        <button id="battle-preview">Player preview</button>
+        <button id="battle-freeze" aria-pressed="false" hidden>Freeze TV</button>
+        <button id="battle-blackout" aria-pressed="false">Blackout</button>
+        <button class="battle-primary" id="battle-project">Open player view</button>
+      </div>
+    </header>
+    <BattleCheckpoints />
+    <BattleVitals />
+    <dialog id="battle-tv" aria-labelledby="battle-tv-title">
+      <div class="kicker">Presenter guide</div>
+      <h2 id="battle-tv-title">Show the party their map</h2>
+      <ol>
+        <li><strong>Check the view.</strong> Use Player preview on your laptop. Every official map has a separate player edition. Check custom images for spoilers before sharing.</li>
+        <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
+        <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
+        <li><strong>Return to the DM tab.</strong> Press X for more space on a laptop. Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
+        <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen. Follow party keeps visible heroes together. Use Frame TV here to hold your current framing, or Follow DM to link both cameras.</li>
+        <li><strong>Set up in private.</strong> Freeze TV keeps the last image on screen while you edit. Check Player preview, then choose Go live to share everything at once. Blackout blanks the TV.</li>
+      </ol>
+      <p>Mirroring the desktop shows your DM controls and hidden rooms. If the player tab disconnects, open player view again and cast the new tab.</p>
+      <form method="dialog">
+        <button value="close" autofocus>Close</button>
+        <button value="open" class="battle-primary" id="battle-tv-open">Open player view</button>
+      </form>
+    </dialog>
+    <dialog id="battle-keys" aria-labelledby="battle-keys-title">
+      <div class="kicker">Dungeon master</div>
+      <h2 id="battle-keys-title">Map shortcuts</h2>
+      <dl>
+        <div><dt>Zoom at the pointer</dt><dd>Scroll over the map</dd></div>
+        <div><dt>Pan with any tool</dt><dd><kbd>Space</kbd> + drag</dd></div>
+        <div><dt>Move tokens</dt><dd><kbd>M</kbd></dd></div>
+        <div><dt>Group tokens</dt><dd><kbd>Shift</kbd> + click with Move</dd></div>
+        <div><dt>Focus mode on laptop</dt><dd><kbd>X</kbd></dd></div>
+        <div><dt>Reveal / Cover</dt><dd><kbd>R</kbd> <kbd>C</kbd></dd></div>
+        <div><dt>Reverse one stroke</dt><dd><kbd>Shift</kbd> + drag</dd></div>
+        <div><dt>Measure distance</dt><dd><kbd>D</kbd></dd></div>
+        <div><dt>Plan a route</dt><dd><kbd>G</kbd> then click each turn</dd></div>
+        <div><dt>Spell area in feet</dt><dd><kbd>A</kbd></dd></div>
+        <div><dt>Remove the last point</dt><dd><kbd>Backspace</kbd></dd></div>
+        <div><dt>Ping a revealed spot</dt><dd><kbd>P</kbd> then click</dd></div>
+        <div><dt>Keep placing enemies</dt><dd><kbd>Shift</kbd> + click</dd></div>
+        <div><dt>Initiative</dt><dd><kbd>I</kbd></dd></div>
+        <div><dt>Checkpoints and backups</dt><dd><kbd>S</kbd></dd></div>
+        <div><dt>Fit the whole map</dt><dd><kbd>F</kbd></dd></div>
+        <div><dt>Undo / Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
+        <div><dt>Cancel or return to Move</dt><dd><kbd>Esc</kbd></dd></div>
+        <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
+      </dl>
+      <form method="dialog"><span>On Mac, use ⌘ in place of Ctrl.</span><button autofocus>Close</button></form>
+    </dialog>
+    <dialog id="battle-order" aria-labelledby="battle-order-title">
+      <form id="battle-order-form" autocomplete="off">
+        <div>
+          <div class="kicker">Dungeon master only</div>
+          <h2 id="battle-order-title">Initiative</h2>
+          <p id="battle-order-note">Enter rolls from the table. Highest goes first. Leave a roll blank to skip that token.</p>
+        </div>
+        <div id="battle-order-scroll">
+          <div class="battle-initiative-row battle-column-headings" aria-hidden="true">
+            <span>Combatant</span><span>Roll</span><span>Private note</span><span>Turn</span>
+          </div>
+          <div id="battle-order-fields"></div>
+        </div>
+        <div id="battle-order-tip" role="status"></div>
+        <div class="battle-row">
+          <button type="button" id="battle-end" hidden>End encounter</button>
+          <button type="button" id="battle-cancel-order">Cancel</button>
+          <button type="submit" class="battle-primary" id="battle-start-order">Start encounter</button>
+        </div>
+      </form>
+    </dialog>
+    <template id="battle-initiative-row">
+      <div class="battle-initiative-row">
+        <div class="battle-fighter">
+          <span class="battle-piece"></span>
+          <div><button type="button" class="battle-locate"></button><small></small></div>
+        </div>
+        <input type="number" step="1" placeholder="—" />
+        <input type="text" maxlength="64" placeholder="Optional" />
+        <button type="button" class="battle-rank" disabled></button>
+      </div>
+    </template>
+    <input hidden type="file" id="battle-file" data-dm-hashes={dmHashes.join(' ')} data-replacements={JSON.stringify(replacements)} accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
+    <input hidden type="file" id="battle-player-file" accept="image/jpeg,image/png,image/webp" aria-label="Matching player map" />
+    <p id="battle-alert" role="alert"></p>
+    <noscript>Enable JavaScript to choose a map and move tokens.</noscript>
+
+    <input id="battle-import" type="file" multiple hidden accept=".zip,image/png,image/webp,image/jpeg" aria-label="Save map files" />
+    <div id="battle-guide" hidden>
+      <div class="battle-progress">
+        <span class="kicker" id="battle-step"></span>
+        <div aria-hidden="true">{Array.from({ length: 5 }, () => <i></i>)}</div>
+      </div>
+      <div id="battle-lesson" aria-live="polite" aria-atomic="true">
+        <h2 id="battle-task"></h2>
+        <p id="battle-prompt"></p>
+      </div>
+      <div class="battle-row">
+        <button id="battle-restart">Restart</button>
+        <button id="battle-guide-action">Show me</button>
+      </div>
+    </div>
+    <div class="battle-bar" id="battle-feedback" hidden>
+      <span id="battle-live" role="status"></span>
+      <div id="battle-pair" hidden>
+        <span id="battle-pair-status" role="status"></span>
+        <button id="battle-pair-retry" hidden>Retry player map</button>
+        <button id="battle-pair-add">Add player map</button>
+      </div>
+      <div id="battle-storage">
+        <span id="battle-save" role="status"></span>
+        <button id="battle-checkpoints" hidden title="Save or restore this encounter (S)" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17zM7.5 8h5M10 5.5v5"/></svg>
+          Checkpoints
+        </button>
+      </div>
+    </div>
+    <div id="battle-start">
+      <div class="battle-start">
+        <div class="battle-squad" aria-hidden="true">
+          {party.filter(c => c.portrait).slice(0, 3).map(c => <img src={c.portrait} alt="" />)}
+        </div>
+        <h2>Choose a battlefield</h2>
+        <p>Pick an official campaign map. The party sees only the rooms you reveal on the player screen.</p>
+        <div class="battle-row">
+          <button id="battle-resume" hidden>Resume last map</button>
+          <button class="battle-primary" id="battle-official" aria-controls="battle-official-shelf" aria-expanded="false">Choose official map</button>
+          <a class="battle-tutorial-link" id="battle-tutorial-link" href={url('/battle-map/?tutorial=1')}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4q4-2 8 0 4-2 8 0v13q-4-2-8 0-4-2-8 0zM10 4v13"/></svg>
+            Start tutorial
+          </a>
+        </div>
+        <p class="battle-file-note">DM only · The map picker shows undiscovered locations.</p>
+      </div>
+      <div class="battle-bar battle-catalog">
+        <button id="battle-back" hidden>← Back</button>
+        <h2 id="battle-category">My maps</h2>
+        <input type="search" id="battle-search" placeholder="Find a map…" aria-label="Find a map" />
+      </div>
+      <p id="battle-import-status" role="status"></p>
+      <p id="battle-official-note" hidden>Pick a location to open both editions. You’ll see the DM map. Players see only what you reveal on their copy.</p>
+      <div class="battle-shelf" id="battle-official-shelf" hidden></div>
+      <div class="battle-shelf" id="battle-shelf"></div>
+      <div class="battle-row battle-shortcuts">
+        <button id="battle-demo">Try a practice board</button>
+        <button data-import>Import maps</button>
+        <button data-open-map>Open one image</button>
+        <span>or paste an image · Use player-safe artwork for custom maps.</span>
+      </div>
+    </div>
+
+    <div id="battle-workspace" hidden>
+      <div class="battle-stage">
+        <div id="battle-turns" hidden>
+          <strong id="battle-round"></strong>
+          <div class="battle-turn-info" aria-live="polite">
+            <button class="battle-locate" id="battle-active"></button>
+            <span id="battle-active-note"></span>
+          </div>
+          <button class="battle-locate" id="battle-upcoming"></button>
+          <div class="battle-turn-actions">
+            <button id="battle-edit-turns" aria-haspopup="dialog">Edit order</button>
+            <button id="battle-previous" title="Previous turn" aria-label="Previous turn">←</button>
+            <button id="battle-next" class="battle-primary">Next turn <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="battle-bar" id="battle-toolbar">
+          <div role="group" aria-label="Map tools">
+            <button data-tool="move" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3"/></svg>Move</button>
+            <button data-tool="reveal" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q10 -2 19 10Q10 22 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>Reveal</button>
+            <button data-tool="cover" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q10 -2 19 10Q10 22 1 10Z M2 2L18 18"/></svg>Cover</button>
+            <button id="battle-ping" data-tool="ping" aria-pressed="false" title="Point out a revealed spot to the party (P)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 0v5m0 10v5M0 10h5m10 0h5"/><circle cx="10" cy="10" r="1"/></svg>Ping</button>
+            <button id="battle-undo" disabled aria-label="Undo" title="Undo (Ctrl or Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2L2 7l5 5M2 7h10a5 5 0 0 1 0 10H9"/></svg><span>Undo</span></button>
+            <button id="battle-redo" disabled aria-label="Redo" title="Redo (Ctrl or Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 2l5 5-5 5M18 7H8a5 5 0 0 0 0 10h3"/></svg><span>Redo</span></button>
+          </div>
+          <div role="group" aria-label="Map distances">
+            <button data-tool="scale" aria-pressed="false">Set scale</button>
+            <button data-tool="measure" id="battle-measure" aria-pressed="false" title="Measure a line or plan a route" disabled>Measure</button>
+          </div>
+          <div role="group" aria-label="DM zoom">
+            <button id="battle-room" disabled aria-label="Zoom to room" title="Frame the last reveal on your map"><span>Zoom to </span>room</button>
+            <button id="battle-out" aria-label="Zoom out">−</button>
+            <button id="battle-fit">Fit</button>
+            <button id="battle-in" aria-label="Zoom in">+</button>
+            <BattleFocus />
+            <button id="battle-shortcuts" aria-label="Map shortcuts" aria-haspopup="dialog" title="Map shortcuts (?)">?</button>
+          </div>
+        </div>
+        <div class="battle-context">
+          <div id="battle-measuring" class="battle-bar" hidden>
+            <div role="group" aria-label="Measurement tools">
+              <button id="battle-line" aria-pressed="true">Line</button>
+              <button id="battle-route" aria-pressed="false" title="Plan a route around corners (G)">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="15" r="2"/><circle cx="16" cy="5" r="2"/><path d="M6 15h7a2.5 2.5 0 0 0 0-5H7a2.5 2.5 0 0 1 0-5h7"/></svg>
+                Route
+              </button>
+              <button id="battle-spell" aria-pressed="false" title="Check a spell area in feet (A)">Spell</button>
+            </div>
+            <span id="battle-line-note">Drag for distance. Use Route for corners or Spell for an area.</span>
+            <BattleSpells />
+            <div id="battle-route-options" hidden>
+              <span id="battle-route-note" role="status"></span>
+              <label id="battle-budget" title="Optional movement allowance for this route">
+                Limit <input id="battle-allowance" aria-label="Movement limit" type="number" inputmode="decimal" min="0" step="any" placeholder="—" />
+                <span id="battle-allowance-unit"></span>
+              </label>
+              <button id="battle-route-back" title="Remove last point (Backspace)" aria-label="Remove last point">↶ Back</button>
+              <button id="battle-route-clear" title="Start another route">Clear</button>
+              <button id="battle-route-apply" class="battle-primary" hidden>Move here</button>
+            </div>
+          </div>
+          <div class="battle-bar" id="battle-fog" hidden>
+            <div role="group" aria-label="Fog tools">
+              <button data-fog="tiles" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M2 10h16M10 2v16"/></svg>Tiles</button>
+              <button data-fog="brush" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10 15 2a2 2 0 0 1 3 3l-8 8zM6 11q-3 0-3 4 0 2-2 3 8 1 8-4z"/></svg>Brush</button>
+              <button data-fog="box" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" stroke-dasharray="4 2" rx="1"/></svg>Box</button>
+            </div>
+            <div role="group" aria-label="Tile size" id="battle-tiles">
+              {[1, 3, 5].map(n => <button data-tiles={n} aria-pressed={n === 1}>{n} × {n}</button>)}
+            </div>
+            <label id="battle-brush" hidden>Brush size <input id="battle-diameter" type="range" /></label>
+            <span id="battle-fog-note"></span>
+          </div>
+          <p id="battle-hint" role="status"></p>
+          <div id="battle-group-tools" class="battle-bar" hidden>
+            <strong id="battle-group-count" role="status"></strong>
+            <span>Tap tokens to add or remove. Drag a selected token to move the group.</span>
+            <div>
+              <button id="battle-group-party" title="Add all party members on this map">Add party</button>
+              <button id="battle-group-done">Done</button>
+            </div>
+          </div>
+          <div id="battle-repeat" hidden>
+            <label><input type="checkbox" id="battle-keep" /> Keep placing</label>
+            <button id="battle-done">Done</button>
+          </div>
+          <div class="battle-bar" id="battle-selection" hidden>
+            <strong id="battle-name"></strong>
+            <div>
+              <label>Size
+                <select id="battle-footprint" aria-label="Token size preset">
+                  <option value="default">Default</option>
+                  {['Medium', 'Large', 'Huge', 'Gargantuan'].map((label, index) =>
+                    <option value={index + 1}>{index + 1} × {index + 1} · {label}</option>
+                  )}
+                  <option value="custom" disabled>Custom</option>
+                </select>
+              </label>
+              <button id="battle-vitals" aria-haspopup="dialog">HP &amp; conditions</button>
+              <button id="battle-group" title="Move multiple tokens together">Group</button>
+              <button id="battle-plan" title="Plan a private route for this token (G)">Plan move</button>
+              <button id="battle-copy-enemy" title="Place another enemy with this size and visibility">Copy enemy</button>
+              <button id="battle-visibility">Hide token</button>
+              <button id="battle-remove">Remove</button>
+            </div>
+          </div>
+        </div>
+        <div class="battle-bar" id="battle-calibration" hidden>
+          <label>Reference
+            <select id="battle-reference">
+              <option value="grid">Square grid</option>
+              <option value="bar">Scale bar</option>
+            </select>
+          </label>
+          <label id="battle-count-label">Squares <input id="battle-count" type="number" required min="1" max="500" value="5" /></label>
+          <label><span id="battle-unit-label">Feet per square</span>
+            <input id="battle-length" type="number" required min="0.01" step="any" max="100000" value="5" />
+          </label>
+          <select id="battle-units" hidden aria-label="Distance units">
+            <option value="ft">Feet</option>
+            <option value="mi">Miles</option>
+          </select>
+          <button id="battle-preset" hidden>Use 66 × 42 grid</button>
+          <div id="battle-instructions"></div>
+        </div>
+        <div class="battle-surface">
+          <canvas id="battle-board" tabindex="-1" aria-label="Dungeon master map" aria-describedby="battle-hint battle-lesson"></canvas>
+          <canvas id="battle-ink" hidden aria-hidden="true"></canvas>
+          <output id="battle-distance"></output>
+          <p id="battle-wait" hidden></p>
+        </div>
+      </div>
+
+      <aside aria-label="Player view and tokens">
+        <button id="battle-monitor" title="Enlarge player preview" aria-label="Enlarge player preview">
+          <canvas aria-hidden="true"></canvas>
+          <span id="battle-monitor-note"></span>
+        </button>
+        <label class="battle-camera">TV zoom
+          <select id="battle-camera">
+            <option value="auto">Auto-fit reveals</option>
+              <option value="party">Follow party</option>
+            <option value="hold">Hold position</option>
+            <option value="follow">Follow DM</option>
+          </select>
+        </label>
+        <div class="battle-quick-actions">
+          <button id="battle-frame" title="Use your current zoom and position on the TV, then hold them. Fog stays in place.">Frame TV here</button>
+          <button id="battle-initiative" aria-haspopup="dialog" title="Set up turn order (I)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/></svg>Initiative</button>
+        </div>
+        <label class="battle-sizing" for="battle-size">
+          <span id="battle-size-label">Default size</span>
+          <span id="battle-dimensions" aria-hidden="true"></span>
+        </label>
+        <input id="battle-size" type="range" />
+        <div class="battle-icon-picker">
+          <h2>Party</h2>
+          <select id="battle-icons" aria-label="Party icons">
+            <option value="portrait">Portraits</option>
+            <option value="name">Names</option>
+            <option value="initials">Initials</option>
+          </select>
+        </div>
+        <p>Pick a hero, then tap the map.</p>
+        <div class="battle-party">
+          {party.map(c => (
+            <button data-party={c.id} aria-label={c.name.split(' ')[0]} aria-pressed="false">
+              {c.portrait && <img src={c.portrait} alt="" width="32" height="32" />}
+              <span title={c.name}>{c.name.split(' ')[0]}</span>
+            </button>
+          ))}
+        </div>
+        <div class="battle-hostiles">
+          <button id="battle-enemy" aria-pressed="false">Add enemy</button>
+          <label><input type="checkbox" id="battle-ambush" /> Place enemies hidden</label>
+        </div>
+        <div id="battle-scale-note"></div>
+        <label id="battle-snap-label" hidden><input type="checkbox" id="battle-snap" /> Snap to squares</label>
+        <details><summary>Map options</summary>
+          <button id="battle-reset">Reset this map</button>
+        </details>
+      </aside>
+    </div>
+    <div class="battle-notes" id="battle-notes">
+      <p><strong>New to the table?</strong> Start the tutorial to rehearse a short encounter. You can follow along on one screen. Practice leaves your saved maps alone.</p>
+      <p><strong>Ready to play?</strong> Choose Reveal, then tap a tile or paint a path. Only you decide what opens. Fog, tokens and scale stay saved in this browser.</p>
+      <p><strong>Playing on a TV?</strong> Check Player preview, then select Open player view. Cast just that tab or move it to an extended display.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../../lib/battle-map';
+</script>

@@ -26,6 +26,7 @@ This README stays the reference manual for the collections and subsystems below.
 | Recaps | `/sessions/` | `src/content/sessions/` |
 | Campaign history | `/campaign/` | `src/pages/campaign.md` (single running page, edit in place) |
 | Map | `/map/` | `src/content/locations/` + `src/content/journey/` |
+| Battle map | `/battle-map/` | Official campaign maps, optional local art and party portraits |
 | Party | `/characters/` | `src/content/characters/` |
 | NPCs | `/npcs/` | `src/content/npcs/` |
 | Relationships | `/graph/` | derived from `src/content/npcs/` + `factions/` + `characters/` |
@@ -115,8 +116,8 @@ that explicit `faction` reference.
 (`src/components/map/MapTerrain.astro` — terrain only; markers, route, and
 event pins are generated from the content collections by
 `src/pages/map/index.astro`). The geography follows the official Sword Coast
-map in `offical-assets/Maps/` (reference only — the scans are never shipped
-to the built site). The full reference sheet uses a 1344×1872 coordinate space
+map in `offical-assets/Maps/`. The atlas uses a tracing. Only the separate
+[DM battle map](#battle-map-for-the-dm) serves original scans. The full reference sheet uses a 1344×1872 coordinate space
 and five-mile hexes. Only visited places are labelled; all other terrain is unnamed.
 Ordinary scrolling over the map moves the page. On phones and narrow windows,
 **Explore map** opens a viewport-sized native dialog: drag/pinch or use the
@@ -168,7 +169,7 @@ an ellipsis separates visible stops when the route between them is withheld.
 The published recaps remain the record of
 what the party heard or saw; the map does not label those places early.
 
-Every published map here is a measured tracing of its official scan, redrawn in
+Every published atlas map is a measured tracing of its official scan, redrawn in
 the site's palette. The coordinate spaces, working order, publication gates,
 pre-publish audit, and list of placeholder maps still to redraw are in
 [`docs/MAP-STYLE.md`](docs/MAP-STYLE.md). Read it before drawing or editing one.
@@ -448,10 +449,237 @@ The design is implemented from the **Icespire Peak Campaign Design System**
   Font License notices are documented there; public notices live under
   `/licenses/fonts/`. The original font tokens remain unchanged.
 
+## Battle map for the DM
+
+For a first session, use **Start tutorial** or share the link from **Copy
+tutorial link**. The address `/battle-map/?tutorial=1` opens a practice
+dungeon on the current site. Try each of the five tasks on the board or
+select **Show me** for a demonstration. **Restart** resets the exercise.
+**Exit tutorial** returns to the library. Choosing an official map at the
+end opens the full catalog, including undiscovered locations.
+
+The tutorial works on one screen. Look for the gold S in the first room.
+That secret door only appears on the DM sheet. Practice leaves saved
+encounters untouched. **TV setup** explains how to present during practice
+or play.
+
+On the DM laptop, go to **Tools → Battle map → Choose official map**.
+Search the 16 locations and choose one thumbnail. The DM always sees the
+full reference sheet, with its original grid and scale. **Map library**
+returns to the picker. **Resume last map** reopens the most recent official
+or imported map on this browser, including your laptop’s zoom and position.
+The shortcut shows no location name or thumbnail. The TV starts on Auto-fit.
+Practice and one-off images leave this shortcut alone.
+
+- **DM + player** opens both editions automatically at all 16 locations.
+  Fog, zoom, scale and tokens use the DM sheet’s coordinates. The build
+  aligns the two overview maps and covers stray secret-door markings on
+  the affected player sheets. The DM sheets and original files stay intact.
+  The player preview and TV both use the prepared player edition.
+  If the player sheet fails to load, the DM can still use the map.
+  Players get the blank board or grid with fog and visible tokens.
+  **Retry player map** keeps your edits and pauses an open TV when
+  the player artwork arrives. Check **Player preview** before resuming.
+- **Add player map** is available for local DM images without a bundled
+  companion. Players see a blank board with fog, tokens and any calibrated
+  grid until you attach a player image. The tool rejects known DM originals
+  and size mismatches. Check the crop and content of custom files in
+  **Player preview** before ending blackout.
+
+The picker includes unexplored locations. Anyone with access to the site
+can open it. Its spoiler warning and indexing exclusions do not restrict
+access. Share only the player tab.
+
+- **Try a practice board** opens a temporary encounter with portraits and enemies.
+- **Import maps** optionally saves custom images or a ZIP to this browser.
+  Other people using the same browser profile can see those local maps.
+- **Open one image** or paste to play without keeping a local copy of the art.
+  Use player-safe custom art. Exact copies of official DM sheets are
+  recognized by their file hashes. Exact copies of the two player files
+  with stray markings also load their protected version from the site.
+  Other custom images are shared, including
+  any printed labels. Files are limited to 32 MiB, 16 million pixels and 8,192 pixels
+  per side. A ZIP can include up to 100 images and 96 MiB total.
+- **Player preview** checks the party’s view on the laptop. **Back to DM**
+  returns to editing. The small player preview also updates while you play.
+
+1. Choose **Open player view**. Allow the new tab and cast just that tab
+   from the browser, or drag it into its own window on an extended TV display.
+   Double-click the player map for full screen. Return to the DM tab on
+   the laptop. Leave both open. Sharing the desktop or mirroring the laptop
+   would show the DM controls. A separate device cannot join by pasting the
+   URL. A fresh map waits for the first reveal.
+   If the player tab leaves the display page or cannot connect, use
+   **Open player view** again. A failed connection times out after eight
+   seconds. Cast the new tab. Freeze and blackout survive reconnection.
+2. Choose **Set scale** and check the distance printed on the sheet.
+   New 2888 × 1838 images default to a 66 × 42 grid of five-foot squares. For another
+   square grid, enter the feet per square and drag from a grid intersection
+   across the chosen number of squares in a single row or column. Calibrating
+   over several squares reduces rounding error. For a printed **Scale bar**,
+   enter the distance in feet or miles and trace that length.
+3. Choose **Reveal** or **Cover**. On a grid, **Tiles** lets you tap a
+   square or drag along a passage. Choose 1 × 1, 3 × 3 or 5 × 5 for the
+   width. Use **Brush** for curved walls or caves and **Box** to drag
+   corner to corner across a room. Brush is the default on maps without
+   a square grid. Only the DM sees the draft. Release to share it or
+   press Esc to cancel. **Undo** reverses a whole stroke. **Redo** brings
+   it back until you make a different edit. Hold Shift when starting a
+   stroke to swap Reveal and Cover for that stroke.
+4. Choose a portrait or **Add enemy**, then click the map. **Move** drags
+   tokens. A token shows when its centre is in a revealed area unless
+   you select **Hide token**. Dashed rings mark tokens hidden from players.
+   Check **Place enemies hidden** before setting up an ambush in an open room.
+   Moving a token never clears fog. A piece that starts in fog stays off
+   the TV until you drop it, even when you pass through a lit room.
+
+   - Select one token with **Move**. Choose **Size → 2 × 2 · Large** above
+     the map to occupy four squares. With snapping on, even widths centre on
+     grid intersections. If this moves a concealed token’s centre into the
+     light, it stays hidden until you choose **Show token**. Maps without
+     a grid offer multiples of the current default size.
+   - Drag the slider labelled with the selected token’s name for a custom
+     size. Both screens update live. **Undo** reverses a whole slider drag.
+     Click empty space or press Esc to adjust **Default size** for all
+     tokens that still use it. Choose **Size → Default** to reset one token.
+   - Beside **Party**, choose **Portraits**, **Names** or **Initials**.
+     When text won’t fit inside a token, a small label points to its square.
+     You can drag the label to move the token.
+   - Select a token and choose **Group**, or Shift-click a token in
+     **Move**. Tap more tokens to include or exclude them. **Add party**
+     adds the heroes already on this map. Drag any selected token to
+     move them together. The TV waits for release. One Undo returns the
+     whole group. A hidden or fogged piece stays concealed if the move
+     takes it into the light. Choose **Done** to leave group selection.
+   - Choose **HP & conditions** on any selected token. Enter maximum HP,
+     then an optional current value. Enter an amount, choose **Damage**
+     or **Heal**, tick any conditions, then **Save changes**. The HP bar
+     and condition count appear only on the laptop. Zero HP and Invisible
+     are reminders. Owen decides when to hide or remove a token.
+   - To place a group, choose **Add enemy** and check **Keep placing**.
+     Click each position, then **Done** or Esc. You can also Shift-click
+     to keep placing and finish with an ordinary click. Each placement
+     has its own Undo.
+   - Select an enemy and choose **Copy enemy** to reuse its size. A copy
+     gets a new number and no initiative or notes. Copying a hidden enemy
+     or one in fog keeps the copy hidden even in a revealed room.
+   - Press **I** for **Initiative**. Enter rolls for the tokens in the
+     encounter, leaving the others blank. Use ↑ to break ties. Add short
+     reminders in **Private note**.
+     **Start encounter** highlights the current token on the DM map.
+     **Next turn** advances the order and counts rounds. Use the back arrow
+     to step back, or **Edit order** to add a late arrival. **End encounter**
+     clears the order and notes while keeping the tokens and fog in place.
+     Changing turns clears unfinished moves and selections. Click a name
+     on the turn strip or in the unedited initiative list to find and
+     select the token on the DM map. If **Follow DM** was active, the TV
+     switches to **Hold position** first. Select **Follow DM** to relink.
+5. Choose **Measure → Line** and drag to check one distance. Dragging a
+   token also measures its move. The grid counts a diagonal as one square.
+   Turn off **Snap to squares** for free placement. Maps with a scale bar
+   use the printed units and straight-line distance for each leg.
+
+   - To measure around corners, choose **Measure → Route**. Tap the start
+     and each turn. The dotted line previews the next leg. **Back** or
+     Backspace removes the last point. While plotting, **Undo** and
+     **Redo** affect only the route. **Clear** starts another route.
+   - To plan for a particular token, select it and choose **Plan move**
+     or press **G**. You can also start a route on a token. Set **Limit**
+     to the movement available to see how much is left. You can still
+     allow a longer move. Apply terrain and movement rules at the table.
+   - Only the DM sees the route. **Move here** puts the token at the last
+     point you clicked. If this brings a token out of fog and into view,
+     the button says **Move & show**. Explicitly hidden tokens stay hidden.
+     The move leaves fog intact and takes one Undo. Esc discards the plan.
+   - For a private spell template choose **Measure → Spell** or press
+     **A**. Use a square grid or a scale bar in feet. Choose **Circle**
+     and tap its centre, or pick **Cone** or **Line**, tap the origin
+     and tap again to aim. Edit the radius, length or line width in feet.
+     The count includes hidden tokens whose centres fall inside the
+     area. The origin of a line or cone is excluded. Adjudicate walls,
+     cover and effects at the table. Esc clears the template.
+6. **Zoom to room** frames the last reveal on your laptop. Scroll over
+   the map to zoom at the pointer. Hold Space and drag to pan with any
+   tool, or drag empty space with **Move**. **Fit** shows the full map.
+   Press **?** for shortcuts. On laptops press **X** for **Focus mode**
+   and **Sidebar** to reach party and TV settings. Press **X** again
+   to return to the full controls. The TV
+   starts on **Auto-fit reveals**. It frames the visible areas together,
+   widening as the party explores. **Follow party** frames visible heroes
+   together after each drop. Enemies and concealed heroes have no effect.
+   With no heroes in sight, it falls back to framing the revealed areas.
+   Choose **Hold position** to keep the
+   current TV frame or **Frame TV here** to hold the view you’ve lined up
+   on your laptop. Tokens and fog still update. **Follow DM** links the
+   two cameras. In every mode the TV uses only the player artwork.
+   To point out a spot, press **P** for **Ping** and click a revealed
+   location within the TV frame. A dashed outline on the DM map marks
+   the TV frame when the cameras differ. Both views mark the spot for
+   three seconds. Esc returns to Move. Pings are off during freeze and blackout.
+7. **Freeze TV** keeps the last player image and scale on screen while
+   you move pieces or reveal a new room. The small monitor matches the TV.
+   Check **Player preview** privately and choose **Go live** when ready.
+   **Blackout** blanks the TV and also activates when you return to the
+   library with a player tab open. **End blackout** restores a frozen
+   frame if one is active. Changing maps discards that frame and keeps
+   the TV blank. Reopening the player tab preserves either pause while
+   the original DM tab stays open.
+8. Before exploring a new room or starting combat, press **S** for
+   **Checkpoints** on the DM map. Give the setup a name and choose
+   **Save checkpoint**. Each save is a separate copy for this map.
+   The tutorial and practice board stay temporary.
+
+   - **Restore** brings back the fog, scale, token positions, sizes,
+     visibility, party icon style, turn order and DM notes. It replaces
+     the working autosave after confirmation. Save the current setup first
+     if you want to keep it. You can also use **Undo** immediately.
+   - Restoring a checkpoint or backup freezes a live TV. Undo and Redo
+     also freeze it when crossing a restore. Check **Player preview** and
+     choose **Go live** when ready. An existing blackout stays in effect.
+   - **Delete** removes only the selected checkpoint. It leaves the
+     working board and the other saved setups alone.
+   - **Download backup** saves the current setup to a private JSON file.
+     The download icon on a saved row exports that checkpoint instead.
+     Both include hidden tokens, HP, conditions and DM notes. Keep the files private.
+     They contain no map images and never go to the server.
+   - To move to another computer, browser or site, open the same official
+     location there, then choose **Checkpoints → Load backup**. Check the
+     details and confirm **Restore backup**. For a custom map, bring the
+     exact original image separately and open it first. The tool checks
+     the image fingerprint and dimensions before accepting a backup.
+     Backup files are limited to 8 MiB.
+
+Select a library thumbnail or reopen the same file in the same browser on
+the same site to resume. Local storage holds scale, painted areas, party
+icon style, token positions, sizes, visibility, turn order, round and notes
+keyed by a SHA-256 digest of the file. The player screen never shows the
+tracker or notes. Anyone using the same browser profile can reopen them
+on the DM map. Editing or re-encoding the
+image changes its key. Paired maps prefer the DM save and can resume an
+older official player save when there is no DM save. If an autosave
+cannot be read, the map opens covered. Check for a saved checkpoint or
+backup before making edits. Imported originals, local player copies,
+thumbnails and named checkpoints live in IndexedDB.
+Removing an image retains progress for reimport. Clearing site data loses
+the local library and progress. Keep your own files. Nothing is uploaded.
+
+The atlas and discovery rules stay separate. The explicit list in
+`src/lib/battle-sheets.ts` is the sole exception for shipping scans. To
+bundle a player edition, compare its crop, landmarks and grid against the DM
+sheet, then add its filename to the same row and update the catalog tests.
+The build verifies dimensions and generates originals, WebP previews and a catalog under
+`/battle-map/official/`. The picker requests the catalog on demand. The
+player window receives a canvas painted
+from revealed pixels and visible tokens. It is for screen sharing from a
+single computer, with the DM controlling movement.
+
 ## Player tools
 
 Choose **Tools → At the table** for game night. The four tabs also work
-as links to sections without JavaScript.
+as links to sections without JavaScript. The menu also links to the
+next-session briefing, session catch-up, table reference and evidence.
+These pages remain readable without JavaScript. Interactive filtering
+and the separate **Battle map** tool require JavaScript.
 
 - `/play/#now` shows where play paused. Portraits open each character’s
   personal notes. The first three reminders come from the briefing in order.

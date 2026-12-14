@@ -115,6 +115,11 @@ function headersFile(scriptSrc) {
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Content-Security-Policy: ${csp}
 
+# Official sheets are available through the DM picker. Keep them out of search.
+/battle-map/official/*
+  X-Robots-Tag: noindex, noimageindex, nofollow
+  Cache-Control: private, no-store
+
 # Astro fingerprints these filenames, so a change ships a new URL — safe to
 # cache forever.
 /_astro/*

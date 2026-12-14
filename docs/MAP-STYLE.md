@@ -93,11 +93,11 @@ outright and it is the rule for all of them:
 If a room looks too small, it is the right size. Do not nudge a wall to improve
 a composition; the composition is the module's.
 
-**Where the module ships a player version** (currently Umbrage Hill's
-`map-13.01-umbrage-hill-player.jpg`), use it as a spoiler check. Trace the `.02`
-reference when it contains terrain facts absent from the player sheet, then
-remove DM keys and unrevealed information yourself. Do not assume future player
-and DM scans differ only by room keys; compare them.
+**Use the matching player version as a spoiler check.** All 16 locations
+have both editions in `offical-assets/Maps/`. Compare their terrain and
+trace the DM reference when the player sheet omits details. Check both
+scans for DM keys, secret-door markings and other unrevealed information
+before publishing a tracing.
 
 ## What gets traced
 
