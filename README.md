@@ -453,15 +453,19 @@ The design is implemented from the **Icespire Peak Campaign Design System**
 
 For a first session, use **Start tutorial** or share the link from **Copy
 tutorial link**. The address `/battle-map/?tutorial=1` opens a practice
-dungeon on the current site. Try each of the five tasks on the board or
-select **Show me** for a demonstration. **Restart** resets the exercise.
+dungeon on the current site. Follow the gold highlights through six tasks
+or select **Show me** to watch a pointer use the controls. With reduced
+motion, the example completes immediately. **Stop** or Esc cancels the
+demonstration. After an edit, **Try it** undoes just that example so you
+can practise the same step yourself. **Restart** resets the exercise.
 **Exit tutorial** returns to the library. Choosing an official map at the
 end opens the full catalog, including undiscovered locations.
 
 The tutorial works on one screen. Look for the gold S in the first room.
 That secret door only appears on the DM sheet. Practice leaves saved
 encounters untouched. **TV setup** explains how to present during practice
-or play.
+or play. Open **Tool guide** to read about the current step or search all
+16 topics. You can also open it from the map library or the **?** menu.
 
 On the DM laptop, go to **Tools → Battle map → Choose official map**.
 Search the 16 locations and choose one thumbnail. The DM always sees the
@@ -547,7 +551,12 @@ access. Share only the player tab.
 
 4. Choose a portrait or **Add enemy**, then click the map. **Move** drags
    tokens. A token shows when its centre is in a revealed area unless
-   you select **Hide token**. Dashed rings mark tokens hidden from players.
+   you select **Hide token**. On the DM board, a dashed ring and a badge
+   mark each concealed token. Three lines on blue mean **In fog**. Reveal
+   the centre square to show the token. A crossed-out eye on gold means
+   **Hidden** even on lit ground. Choose **Show token** to clear that
+   setting. If the centre is still in fog, the blue badge takes over.
+   Click the counts above the board for an illustrated key.
    Check **Place enemies hidden** before setting up an ambush in an open room.
    Moving a token never clears fog. A piece that starts in fog stays off
    the TV until you drop it, even when you pass through a lit room.

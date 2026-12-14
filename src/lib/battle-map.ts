@@ -1,6 +1,7 @@
 import { decodeMap, displayName, mapKey, readMap, savePlayerMap } from './battle-library';
 import { loadSheet, rememberLastMap, setupPicker, sheetKey } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
+import { demonstrate } from './battle-demonstration';
 import { practiceBoard } from './battle-practice';
 import { BattleDisplay } from './battle-display';
 import { closeCheckpoints, openCheckpoints } from './battle-checkpoint-dialog';
@@ -49,7 +50,7 @@ const partyIcons = new Map<string, PartyIcon>();
 let nameplates: Nameplate[] = [];
 const tools = document.querySelectorAll<HTMLButtonElement>('[data-tool]');
 const camera = { x: 0, y: 0, zoom: 1 };
-const fog = new FogControls(camera);
+const fog = new FogControls(camera, () => guide?.update(scene, preview, mode, placing, !!demo));
 const showRoofs = element<HTMLInputElement>('show-roofs');
 let exterior: Exterior | undefined;
 const framing = element<HTMLSelectElement>('camera');
@@ -79,6 +80,8 @@ let preview = false;
 let mapTitle = '';
 let practice = false;
 let guide: BattleGuide | undefined;
+let demo: AbortController | undefined;
+let example: Edit | undefined;
 
 const ping = new BattlePing(board, () => render());
 const route = new RoutePlan(camera, () => scene, tokenName);
@@ -168,6 +171,18 @@ function updatePresentation(gridNote: string) {
   element('wait').textContent = message;
   element('workspace').toggleAttribute('data-preview', preview);
   const inLibrary = !!element('workspace').hidden;
+  let hidden = 0, fogged = 0;
+  if (!inLibrary && !preview) {
+    for (const token of scene.tokens) {
+      if (token.hidden) hidden++;
+      else if (!visible(token, scene.fog)) fogged++;
+    }
+  }
+  element('concealed').hidden = !hidden && !fogged;
+  element('hidden').hidden = !hidden;
+  element('fogged').hidden = !fogged;
+  element('hidden').querySelector('span')!.textContent = hidden + ' hidden';
+  element('fogged').querySelector('span')!.textContent = fogged + ' in fog';
   syncFocus(inLibrary, preview, !!guide);
   element('role').textContent = guide ? 'DM tutorial · Practice only' : preview ? 'Player preview' : 'Dungeon master';
   element('title').textContent = inLibrary ? 'Battle map' : preview ? 'Party view' : mapTitle;
@@ -289,6 +304,10 @@ function refresh() {
     element('name').textContent = label + (selected.hidden ? ' · Hidden' :
       visible(selected, scene.fog) ? ' · Revealed' : ' · In fog');
     element('visibility').textContent = selected.hidden ? 'Show token' : 'Hide token';
+    element('visibility').title = selected.hidden
+      ? (visible({ ...selected, hidden: false }, scene.fog) ? 'Show this token to the party.' :
+        'This token will stay in fog until you also reveal its square.')
+      : 'Keep this token hidden even when its square is revealed.';
     element('copy-enemy').hidden = !selected.enemy;
   }
   const enemy = copy ? (copy.hidden || ambush.checked ? 'a hidden copy of ' : 'a copy of ') + 'Enemy ' + copy.enemy :
@@ -309,7 +328,8 @@ function refresh() {
     mode === 'move' && !hasReveals ? (exterior
       ? 'Choose Reveal → Reveal outside to preview the grounds, or reveal one room at a time.'
       : 'The party sees fog. Choose Reveal, then click or drag on the map.') : hint;
-  guide?.update(scene, preview, mode);
+  guide?.update(scene, preview, mode, placing, !!demo);
+  element('try').hidden = !guide?.done || !example || undo.at(-1) !== example || !!demo;
   render();
 }
 
@@ -396,6 +416,7 @@ function matchedExterior(dmKey?: string, playerKey?: string) {
 }
 
 async function openMap(source: File | 'practice', title?: string, options: MapOptions = {}) {
+  stopDemo();
   const request = ++loading;
   element('alert').textContent = '';
   let next: ImageBitmap;
@@ -454,6 +475,7 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   preview = false;
   practice = source === 'practice';
   guide = options.guided ? new BattleGuide() : undefined;
+  example = undefined;
   mapTitle = title || (source instanceof File ? displayName(source.name) : 'Practice board');
   if (playerImage !== image) playerImage?.close();
   image?.close();
@@ -550,6 +572,9 @@ async function attachPlayer(fileOrSheet: File | string) {
 
 const reloadLibrary = setupPicker(openMap);
 function exitTutorial() {
+  ++loading;
+  stopDemo();
+  example = undefined;
   guide = undefined;
   preview = false;
   ambush.checked = false;
@@ -565,30 +590,99 @@ element('library').onclick = () => guide ? exitTutorial() : showLibrary(true);
 element('return').onclick = () => showLibrary(false);
 element('demo').onclick = () => void openMap('practice');
 function startTutorial() {
+  stopDemo();
   ambush.checked = false;
   void openMap('practice', 'Practice board', { guided: true });
 }
 element('restart').onclick = startTutorial;
-element('guide-action').onclick = () => {
-  if (!guide) return;
-  if (guide.step === 4) {
-    if (!guide.done) togglePreview();
-    else {
-      exitTutorial();
-      element('official').click();
+element('try').onclick = () => {
+  if (!guide || !example || undo.at(-1) !== example || drag) return;
+  example = undefined;
+  preview = ambush.checked = false;
+  choose('move');
+  restore(undo, redo);
+  element('guide-action').focus({ preventScroll: true });
+};
+
+function stopDemo() {
+  demo?.abort();
+}
+
+async function showExample(lesson: BattleGuide) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  demo = controller;
+  example = undefined;
+  const wasHidden = ambush.checked;
+  preview = false;
+  Object.assign(camera, { x: 0, y: 0, zoom: 1 });
+  choose('move');
+  const listen = { signal, capture: true };
+  // Take over any time. Never let a delayed demonstration edit another
+  // lesson, change a live encounter or paint private gestures on the TV.
+  window.addEventListener('pointerdown', event => {
+    if (!element('guide-action').contains(event.target as Node)) stopDemo();
+  }, listen);
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      stopDemo();
+    } else if (event.key !== 'Enter' && event.key !== ' ') stopDemo();
+  }, listen);
+  window.addEventListener('wheel', stopDemo, listen);
+  window.addEventListener('icespire:motion', stopDemo, listen);
+  document.addEventListener('visibilitychange', stopDemo, listen);
+  signal.addEventListener('abort', () => {
+    demo = undefined;
+    ambush.checked = wasHidden;
+    choose('move');
+  }, { once: true });
+
+  let started = false;
+  const cues = lesson.cues(scene, (start, point) => {
+    if (!started) fog.start(start, true);
+    started = true;
+    fog.preview(point, true);
+  }, (hero, point) => {
+    const moving = { ...hero, ...point };
+    const tokens = scene.tokens.map(t => t === hero ? moving : t);
+    const line = { start: hero, end: moving };
+    if (scene.scale) element('distance').textContent = distance(line, scene.scale);
+    drawBoard(board, dmRooms, { ...scene, tokens }, camera, partyIcons,
+      { image, selected: moving, line });
+    lesson.draw(board, camera);
+  });
+  try {
+    await demonstrate(cues, board, signal);
+    if (signal.aborted || guide !== lesson) return;
+    if (!lesson.last) {
+      remember();
+      example = undo.at(-1);
+      lesson.commit(scene, [...party.keys()][0]);
+      repaint();
     }
+    element('guide').scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  } catch (error) {
+    if (!signal.aborted) throw error;
+  } finally {
+    controller.abort();
+  }
+}
+
+element('guide-action').onclick = () => {
+  if (!guide || drag) return;
+  if (demo) return stopDemo();
+  if (!guide.done) return void showExample(guide);
+  if (guide.last) {
+    exitTutorial();
+    element('official').click();
     return;
   }
-  preview = false;
-  if (guide.done) {
-    guide.next(scene);
-    // Each lesson's target must be in frame, even after practicing the zoom controls.
-    Object.assign(camera, { x: 0, y: 0, zoom: 1 });
-  } else {
-    remember();
-    guide.demonstrate(scene, [...party.keys()][0]);
-    repaint();
-  }
+  preview = ambush.checked = false;
+  example = undefined;
+  guide.next(scene);
+  // Each lesson's target must be in frame, even after practicing the zoom controls.
+  Object.assign(camera, { x: 0, y: 0, zoom: 1 });
   choose('move');
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>('[data-open-map]')) {
@@ -1014,6 +1108,7 @@ function updateDrag(event: PointerEvent) {
   render();
 }
 board.onpointermove = event => {
+  if (demo) return;
   if ((mode === 'route' || mode === 'spell') && !drag?.pan && !space && (!drag || drag.id === event.pointerId)) {
     (mode === 'route' ? route : spells).preview(point(event));
   } else if (editingFog() && !drag?.pan && (!drag || drag.id === event.pointerId) && (!space || drag)) {
@@ -1021,6 +1116,7 @@ board.onpointermove = event => {
   } else updateDrag(event);
 };
 board.onpointerleave = () => {
+  if (demo) return;
   if (!drag && editingFog()) fog.clear();
   if (mode === 'route') route.preview();
   if (mode === 'spell') spells.preview();

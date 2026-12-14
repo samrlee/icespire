@@ -32,11 +32,12 @@ export class FogControls {
   private hover?: Point;
   private reveal = true;
 
-  constructor(private camera: Camera) {
+  constructor(private camera: Camera, onShapeChange: () => void) {
     for (const button of shapes) button.onclick = () => {
       this.clear();
       this.tool = button.dataset.fog as FogTool;
       this.updateTools();
+      onShapeChange();
     };
     for (const button of widths) button.onclick = () => {
       this.clear();

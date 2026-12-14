@@ -222,3 +222,77 @@ test('Return cancels a pending map and a slow, progressing download can finish o
   const last = await page.evaluate(() => JSON.parse(localStorage.getItem('battle-map:last')!));
   expect(last.key).toBe('battle-map:v1:' + createHash('sha256').update(dm).digest('hex'));
 });
+
+test('only the DM sees separate badges and counts for manually hidden and fogged enemies', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await click(page, 'demo');
+  const tv = await startTV(page);
+  const board = control(page, 'board');
+  const concealed = control(page, 'concealed');
+  // At Fit the two practice enemies sit on the same row. Sample the upper
+  // left outside the token rim so the dashed outline alone cannot pass.
+  const markers = (canvas: typeof tv) => canvas.evaluate((c: HTMLCanvasElement) => {
+    const ctx = c.getContext('2d')!;
+    return [750, 990].map(x => {
+      const pixels = ctx.getImageData(x - 34, 330 - 34, 12, 12).data;
+      let blue = 0, gold = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        const rgb = (pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2];
+        if (rgb === 0xbceaff) blue++;
+        if (rgb === 0xffda89) gold++;
+      }
+      if (blue > 8) return 'fog';
+      if (gold > 8) return 'hidden';
+      const [r, g, b] = ctx.getImageData(x - 16, 330, 1, 1).data;
+      return r === 122 && g === 42 && b === 31 ? 'enemy' : 'empty';
+    });
+  });
+  await tap(page, 750/1200, 330/720);
+  await click(page, 'visibility');
+  await expect(concealed).toBeVisible();
+  await expect(concealed).toContainText(/1 hidden/i);
+  await expect(concealed).toContainText(/1 in fog/i);
+  expect(await markers(board)).toEqual(['hidden', 'fog']);
+  await tap(page, 990/1200, 330/720);
+  await expect(control(page, 'name')).toContainText('Enemy 2');
+  expect(await markers(board)).toEqual(['hidden', 'fog']);
+  // Both rims should alternate between light and dark, even when selected.
+  // The badge sits on the top half, so only sample the bottom semicircle.
+  const segments = await board.evaluate((canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext('2d')!;
+    return [750, 990].map(x => {
+      const runs = Array.from({ length: 90 }, (_, i) => {
+        const angle = Math.PI * i / 90;
+        const [, green] = ctx.getImageData(x + Math.cos(angle) * 27, 330 + Math.sin(angle) * 27, 1, 1).data;
+        return green > 140 ? '1' : '0';
+      }).join('');
+      return runs.match(/1+/g)?.length ?? 0;
+    });
+  });
+  for (const count of segments) expect(count).toBeGreaterThan(3);
+  await click(page, 'visibility');
+  await expect(concealed).toContainText('2 hidden');
+  await expect(control(page, 'fogged')).toBeHidden();
+  expect(await markers(board)).toEqual(['hidden', 'hidden']);
+  await click(page, 'visibility');
+  expect(await markers(board)).toEqual(['hidden', 'fog']);
+  await expect(control(tv.page(), 'concealed')).toHaveCount(0);
+  expect(await markers(tv)).toEqual(['empty', 'empty']);
+  await click(page, 'preview');
+  await expect(concealed).toBeHidden();
+  expect(await markers(board)).toEqual(['empty', 'empty']);
+  await click(page, 'preview');
+
+  await page.locator('[data-tool=reveal]').click();
+  await tap(page, 990/1200, 330/720);
+  await expect(concealed).toContainText(/1 hidden/i);
+  await expect(concealed).not.toContainText(/1 in fog/i);
+  expect(await markers(tv)).toEqual(['empty', 'enemy']);
+  await page.locator('[data-tool=move]').click();
+  await tap(page, 750/1200, 330/720);
+  await click(page, 'visibility');
+  await expect(concealed).toBeHidden();
+  expect(await markers(board)).toEqual(['enemy', 'enemy']);
+  expect(await markers(tv)).toEqual(['enemy', 'enemy']);
+});

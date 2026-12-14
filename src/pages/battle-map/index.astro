@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import BattleCheckpoints from '../../components/BattleCheckpoints.astro';
 import BattleFocus from '../../components/BattleFocus.astro';
 import BattleSpells from '../../components/BattleSpells.astro';
+import BattleToolGuide from '../../components/BattleToolGuide.astro';
 import BattleVitals from '../../components/BattleVitals.astro';
 import { portraitThumbnail } from '../../lib/portraits';
 import { officialSheets } from '../../lib/battle-sheets';
@@ -29,6 +30,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       </div>
       <div class="battle-row" id="battle-home-actions">
         <button id="battle-return" hidden>Return to map</button>
+        <button data-tool-guide="" aria-haspopup="dialog">Tool guide</button>
         <button id="battle-copy" aria-live="polite">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 12l4-4m-2 6-2 2a4.25 4.25 0 0 1-6-6l3-3a4.25 4.25 0 0 1 5 0m0-1 2-2a4.25 4.25 0 0 1 6 6l-3 3a4.25 4.25 0 0 1-5 0"/></svg>
           <span>Copy tutorial link</span>
@@ -53,6 +55,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       </div>
     </header>
     <BattleCheckpoints />
+    <BattleToolGuide />
     <BattleVitals />
     <dialog id="battle-outside-dialog" aria-labelledby="battle-outside-title" aria-describedby="battle-outside-note battle-outside-tokens">
       <div class="kicker">Private preview · Player map</div>
@@ -111,7 +114,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div><dt>Cancel or return to Move</dt><dd><kbd>Esc</kbd></dd></div>
         <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
       </dl>
-      <form method="dialog"><span>On Mac, use ⌘ in place of Ctrl.</span><button autofocus>Close</button></form>
+      <form method="dialog"><span>On Mac, use ⌘ in place of Ctrl.</span><button type="button" data-tool-guide="" aria-haspopup="dialog">Tool guide</button><button autofocus>Close</button></form>
     </dialog>
     <dialog id="battle-order" aria-labelledby="battle-order-title">
       <form id="battle-order-form" autocomplete="off">
@@ -151,22 +154,45 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
     <noscript>Enable JavaScript to choose a map and move tokens.</noscript>
 
     <input id="battle-import" type="file" multiple hidden accept=".zip,image/png,image/webp,image/jpeg" aria-label="Save map files" />
+    <div id="battle-pointer" aria-hidden="true" hidden>
+      <svg viewBox="0 0 32 36"><path d="M2 2 28 19 17 20 23 31 17 34 11 23 3 31Z"/></svg>
+    </div>
     <div id="battle-guide" hidden>
       <div class="battle-progress">
         <span class="kicker" id="battle-step"></span>
-        <div aria-hidden="true">{Array.from({ length: 5 }, () => <i></i>)}</div>
+        <div aria-hidden="true">{Array.from({ length: 6 }, () => <i></i>)}</div>
+        <button id="battle-restart" title="Restart the tutorial">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 2 6M3 3v6h6"/></svg>Restart
+        </button>
       </div>
       <div id="battle-lesson" aria-live="polite" aria-atomic="true">
         <h2 id="battle-task"></h2>
         <p id="battle-prompt"></p>
       </div>
       <div class="battle-row">
-        <button id="battle-restart">Restart</button>
+        <button id="battle-guide-help" data-tool-guide="fog" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4q4-2 8 0 4-2 8 0v13q-4-2-8 0-4-2-8 0zM10 4v13"/></svg>
+          Tool guide
+        </button>
+        <button id="battle-try" hidden>Try it</button>
         <button id="battle-guide-action">Show me</button>
       </div>
     </div>
     <div class="battle-bar" id="battle-feedback" hidden>
       <span id="battle-live" role="status"></span>
+      <button id="battle-concealed" data-tool-guide="visibility" aria-haspopup="dialog" hidden
+        title="Why can’t players see these tokens?">
+        <span id="battle-fogged">
+          <svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="9"/><path d="M-4 -3.4H2M-5 0H5M-2 3.4H4"/></svg>
+          <span></span>
+        </span>
+        <span id="battle-hidden">
+          <svg viewBox="-10 -10 20 20" aria-hidden="true">
+            <circle r="9"/><path d="M-6 0Q0 -8 6 0Q0 8 -6 0Z"/><circle r="2" fill="#080b0e"/><path d="M-5 -5L5 5"/>
+          </svg>
+          <span></span>
+        </span>
+      </button>
       <div id="battle-pair" hidden>
         <span id="battle-pair-status" role="status"></span>
         <button id="battle-pair-retry" hidden>Retry player map</button>

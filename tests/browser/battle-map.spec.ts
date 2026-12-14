@@ -61,18 +61,27 @@ function trackOfficialMapRequests(page: Page) {
 }
 
 test('the shared tutorial rehearses a session without opening the catalog or changing saves', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const requests = trackOfficialMapRequests(page);
   const key = 'battle-map:v1:' + '0'.repeat(64);
   await page.addInitScript(key => localStorage.setItem(key, 'existing save'), key);
   await page.goto('/battle-map/?tutorial=1');
   await expect(page.locator('#battle-guide')).toBeVisible();
   const action = page.locator('#battle-guide-action');
-  for (let step = 1; step <= 5; step++) {
-    await expect(page.locator('#battle-step')).toHaveText(`Step ${step} of 5`);
+  for (let step = 1; step <= 6; step++) {
+    await expect(page.locator('#battle-step')).toHaveText(`Step ${step} of 6`);
     await expect(action).toContainText('Show me');
     await action.click();
-    if (step < 5) {
+    await expect(page.locator('#battle-pointer')).toBeHidden();
+    if (step < 6) {
       await expect(action).toContainText('Next');
+      if (step === 5) {
+        await expect(page.locator('#battle-concealed')).toContainText('1 in fog');
+        await expect(page.locator('#battle-concealed')).toContainText('1 hidden');
+        await page.locator('#battle-concealed').click();
+        await expect(page.locator('[data-topic=visibility][open]')).toContainText('Show token');
+        await page.locator('#battle-tool-guide button').click();
+      }
       await action.click();
     }
   }
@@ -88,11 +97,62 @@ test('the shared tutorial rehearses a session without opening the catalog or cha
   await expect(page.locator('#battle-official-shelf article')).toHaveCount(16);
 });
 
+test('a demonstration can be stopped, replayed and practised by hand', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/battle-map/?tutorial=1');
+  const action = page.locator('#battle-guide-action');
+  const pointer = page.locator('#battle-pointer svg');
+  await action.click();
+  await expect(action).toHaveText('Stop');
+  await expect(pointer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(action).toHaveText('Show me');
+  await expect(pointer).toBeHidden();
+  await expect(page.locator('[data-demo-target]')).toHaveCount(0);
+  await expect(page.locator('#battle-undo')).toBeDisabled();
+  await action.click();
+  await expect(action).toHaveText('Next', { timeout: 10_000 });
+  await expect(pointer).toBeHidden();
+  await page.locator('#battle-try').click();
+  await expect(action).toHaveText('Show me');
+  await expect(page.locator('#battle-undo')).toBeDisabled();
+  await page.locator('[data-tool=reveal]').click();
+  await page.locator('[data-fog=tiles]').click();
+  await expect(page.locator('[data-fog=area]')).toHaveAttribute('data-guide-target', '');
+  await page.locator('[data-fog=area]').click();
+  await expect(page.locator('#battle-prompt')).toContainText('two gold dots');
+});
+
+test('the tool guide opens on the current lesson and searches without changing the board', async ({ page }) => {
+  const requests = trackOfficialMapRequests(page);
+  await page.goto('/battle-map/?tutorial=1');
+  const guide = page.locator('#battle-tool-guide');
+  await page.locator('#battle-guide-help').click();
+  await expect(guide.locator('[data-topic=fog][open]')).toContainText('Tile area');
+  const search = guide.getByRole('searchbox');
+  await search.fill('roof');
+  await expect(guide.locator('details[open]')).toHaveCount(1);
+  await expect(guide.locator('[data-topic=outside]')).toBeVisible();
+  await search.fill('no such tool');
+  await expect(guide.getByRole('status')).toContainText('No matching tools');
+  await search.press('Escape');
+  await expect(guide).toBeHidden();
+  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 6');
+  await expect(page.locator('#battle-undo')).toBeDisabled();
+  await page.keyboard.press('?');
+  await page.locator('#battle-keys [data-tool-guide]').click();
+  await expect(search).toHaveValue('');
+  await expect(guide.locator('details:visible')).toHaveCount(16);
+  await guide.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('#battle-keys')).toBeVisible();
+  expect(requests).toEqual([]);
+});
+
 test('the tutorial link starts a fresh lesson and allows an early exit', async ({ page }) => {
   await page.goto('/battle-map/');
   await page.locator('#battle-tutorial-link').click();
   await expect(page).toHaveURL('/battle-map/?tutorial=1');
-  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 5');
+  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 6');
   await page.getByRole('button', { name: 'Exit tutorial' }).click();
   await expect(page).toHaveURL('/battle-map/');
   await expect(page.locator('#battle-guide')).toBeHidden();
@@ -133,10 +193,18 @@ test('the guide recognizes real moves and keeps prompts off the TV', async ({ pa
   await drag(page, 0.725, 0.725, row, row);
   expect(await pixel(0.725, row)).toEqual(fog);
   await next();
+  await expect(page.locator('#battle-guide-action')).toHaveText('Show me');
+  const litRoom = await pixel(0.275, 7.5 / 12);
+  await page.locator('#battle-ambush').check();
+  await button('Add enemy').click();
+  await drag(page, 0.275, 0.275, 7.5 / 12, 7.5 / 12);
+  await expect(page.locator('#battle-prompt')).toContainText('crossed-out eye');
+  expect(await pixel(0.275, 7.5 / 12)).toEqual(litRoom);
+  await next();
   await button('Player preview').click();
   await expect(page.locator('#battle-guide-action')).toHaveText('Choose official map');
   await button('Restart').click();
-  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 5');
+  await expect(page.locator('#battle-step')).toHaveText('Step 1 of 6');
   await expect.poll(() => pixel(0.3)).toEqual(fog);
   await expect(button('End blackout')).toBeVisible();
 });
