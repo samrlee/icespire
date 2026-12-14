@@ -9,6 +9,11 @@ test('the note unfolds on the chest and the original passage links back to the C
   const figure = page.locator('.offering');
   const button = figure.getByRole('button');
   const words = figure.locator('blockquote');
+  await expect(figure.locator('img')).toHaveAttribute('src', '/images/artifacts/final-offering.webp');
+  const study = page.locator('.prose ~ .lore-illustration-gallery');
+  await expect(study.locator('.lore-illustration-full')).toHaveAttribute('href', '/images/artifacts/final-offering-note.webp');
+  await expect(study.locator('img')).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('blockquote').filter({ hasText: inscription })).toHaveCount(1);
   await expect(figure.locator('img')).toHaveAttribute('alt', /folded note/);
   await expect(figure).toContainText('AI-generated illustration');
   await expect(button).toHaveAccessibleName('Unfold the note');
@@ -63,6 +68,20 @@ test('a narrow screen can show the inscription without motion or horizontal scro
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  test('the gallery links only the loose-sheet study to its painting page and cited passage', async ({ page }) => {
+    await page.goto('/gallery/');
+    const original = '/images/artifacts/final-offering-note.webp';
+    const entry = page.locator('section[aria-labelledby="artifacts"] figure')
+      .filter({ has: page.locator(`.gallery-full[href="${original}"]`) });
+    await expect(entry).toHaveCount(1);
+    await expect(entry.locator('.gallery-links a')).toHaveAttribute('href', scene);
+    await expect(page.locator('a[href="/images/artifacts/final-offering.webp"]')).toHaveCount(0);
+    await entry.locator('.gallery-title a').click();
+    await expect(page).toHaveURL('/gallery/final-offering-note/');
+    await expect(page.locator('.gallery-full')).toHaveAttribute('href', original);
+    await expect(page.getByRole('link', { name: 'Read scene' })).toHaveAttribute('href', scene);
+  });
+
   test('both documents keep the complete text and ordinary source links', async ({ page }) => {
     for (const [path, target] of [[lore, scene], [scene, lore]]) {
       await page.goto(path);

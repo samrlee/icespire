@@ -80,10 +80,10 @@ test('phone cast is compact, expands with the keyboard, and remains complete whe
 });
 
 test('the complete recap cast remains available without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.route('https://**', route => route.abort());
-  await page.goto(new URL('/sessions/session-9/', baseURL!).href);
+  await page.goto('/sessions/session-9/');
   await expect(page.locator('.dramatis-list')).toBeVisible();
   await expect(page.locator('.dramatis-list a')).toHaveCount(14);
   await expect(page.locator('.dramatis-toggle')).toBeHidden();
@@ -241,11 +241,11 @@ test('recap comics keep ordered responsive panels and native source links at 320
     { selector: '#recap-comic-window', titleId: 'recap-comic-window-title', folder: '/images/comics/session-8-window/', panels: ['seated', 'straining', 'retreat'], sources: ['scene-s8d4edca676'] },
   ];
   for (const javaScriptEnabled of [true, false]) {
-    const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 320, height: 800 } });
+    const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport: { width: 320, height: 800 } });
     try {
       const page = await context.newPage();
       await page.route('https://**', route => route.abort());
-      await page.goto(new URL('/sessions/session-8/', baseURL!).href);
+      await page.goto('/sessions/session-8/');
       await expect(page.locator('[data-recap-comic]')).toHaveCount(2);
       for (const { selector, titleId, folder, panels, sources } of strips) {
         const comic = page.locator(selector);
@@ -271,7 +271,7 @@ test('recap comics keep ordered responsive panels and native source links at 320
           await expect(panel.locator('figcaption')).toContainText(/\S/);
           const full = panel.locator(`a[href="${folder}${name}.webp"]`);
           await expect(full).toHaveCount(1);
-          const response = await page.request.get(new URL((await full.getAttribute('href'))!, baseURL!).href);
+          const response = await page.request.get((await full.getAttribute('href'))!);
           expect(response.ok()).toBe(true);
           expect(response.headers()['content-type']).toContain('image/webp');
         }
@@ -284,7 +284,7 @@ test('recap comics keep ordered responsive panels and native source links at 320
         if (!javaScriptEnabled) {
           const master = `${folder}${panels[0]}.webp`;
           await comic.locator(`a[href="${master}"]`).click();
-          await expect(page).toHaveURL(new URL(master, baseURL!).href);
+          await expect(page).toHaveURL(master);
           await page.goBack();
           await expect(page.locator('[data-recap-comic]')).toHaveCount(2);
         }
@@ -301,12 +301,13 @@ test('illustrated lore has responsive static artwork, full images and cited reca
   for (const [route, count, sourceSession] of [
     ['/lore/magic-item-haul/', 3, undefined], ['/lore/abbathor-ledger/', 1, undefined],
     ['/lore/umbrage-hill/', 1, 7], ['/lore/temple-of-abbathor/', 1, 5],
-    ['/lore/phandalin/', 1, 1],
+    ['/lore/phandalin/', 1, 1], ['/lore/final-offering-note/', 1, 7],
   ] as const) {
     await page.goto(route);
     const gallery = page.locator('.lore-illustration-gallery');
     await expect(gallery.locator('.lore-illustration')).toHaveCount(count);
-    if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
+    if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label',
+      route === '/lore/final-offering-note/' ? 'Artifact illustration' : 'Illustrated place');
     await expect(gallery.locator('video, canvas, .living-session-cover, button')).toHaveCount(0);
     for (const figure of await gallery.locator('.lore-illustration').all()) {
       const image = figure.locator('.lore-illustration-image');
@@ -326,6 +327,7 @@ test('illustrated lore has responsive static artwork, full images and cited reca
       await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', /\/sessions\/session-\d+\/#scene-/);
       if (sourceSession !== undefined) await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', new RegExp(`^/sessions/session-${sourceSession}/#scene-`));
       if (route === '/lore/phandalin/') await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', '/sessions/session-1/#scene-sbb71839c09');
+      if (route === '/lore/final-offering-note/') await expect(figure.locator('.lore-illustration-source')).toHaveAttribute('href', '/sessions/session-7/#scene-s5100d73fb7');
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const source = gallery.locator('.lore-illustration-source').first();
@@ -336,20 +338,21 @@ test('illustrated lore has responsive static artwork, full images and cited reca
   }
 });
 
-test('illustrated lore remains usable without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+test('illustrated lore remains usable without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
     await page.route('https://**', route => route.abort());
     for (const [route, count, sourceSession] of [
       ['/lore/magic-item-haul/', 3, undefined], ['/lore/umbrage-hill/', 1, 7], ['/lore/temple-of-abbathor/', 1, 5],
-      ['/lore/phandalin/', 1, 1],
+      ['/lore/phandalin/', 1, 1], ['/lore/final-offering-note/', 1, 7],
     ] as const) {
-      await page.goto(`http://127.0.0.1:4322${route}`);
+      await page.goto(route);
       const gallery = page.locator('.lore-illustration-gallery');
       await expect(gallery).toBeVisible();
       await expect(gallery.locator('.lore-illustration')).toHaveCount(count);
-      if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label', 'Illustrated place');
+      if (sourceSession !== undefined) await expect(gallery).toHaveAttribute('aria-label',
+        route === '/lore/final-offering-note/' ? 'Artifact illustration' : 'Illustrated place');
       for (const image of await gallery.locator('.lore-illustration-image').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
@@ -358,6 +361,7 @@ test('illustrated lore remains usable without JavaScript', async ({ browser }) =
       const href = (await source.getAttribute('href'))!;
       if (sourceSession !== undefined) expect(href).toMatch(new RegExp(`^/sessions/session-${sourceSession}/#scene-`));
       if (route === '/lore/phandalin/') expect(href).toBe('/sessions/session-1/#scene-sbb71839c09');
+      if (route === '/lore/final-offering-note/') expect(href).toBe('/sessions/session-7/#scene-s5100d73fb7');
       await source.click();
       await expect(page).toHaveURL(new RegExp(`${href}$`));
       await expect(page.locator(`[id="${new URL(href, page.url()).hash.slice(1)}"]`)).toHaveCount(1);
@@ -404,13 +408,13 @@ test('character moments follow profile prose with landscape art and native sourc
   }
 });
 
-test('character moment illustrations and citations work without JavaScript', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+test('character moment illustrations and citations work without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
   try {
     const page = await context.newPage();
     await page.route('https://**', route => route.abort());
     for (const [character, sourceSession] of [['sage', 7], ['thom', 7], ['rut', 9], ['dax', 7], ['hamish', 8], ['bean-hootwhistle', 7], ['barnaby', 6]] as const) {
-      await page.goto(`http://127.0.0.1:4322/characters/${character}/`);
+      await page.goto(`/characters/${character}/`);
       const gallery = page.locator('.character-moments .lore-illustration-gallery');
       const image = gallery.locator('.lore-illustration-image');
       await image.scrollIntoViewIfNeeded();
@@ -477,11 +481,11 @@ test('the party panorama preserves its full composition and every individual por
 });
 
 test('the party panorama and original profile links work without JavaScript at 320px', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 320, height: 800 } });
   try {
     const page = await context.newPage();
     await page.route('https://**', route => route.abort());
-    const roster = new URL('/characters/', baseURL!).href;
+    const roster = '/characters/';
     await page.goto(roster);
     const image = page.locator('.party-panorama-image');
     await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.complete && element.naturalWidth > 0)).toBe(true);
@@ -498,11 +502,11 @@ test('the party panorama and original profile links work without JavaScript at 3
     await page.goto(roster);
     const full = page.locator('.party-panorama-full');
     const href = (await full.getAttribute('href'))!;
-    const master = await page.request.get(new URL(href, baseURL!).href);
+    const master = await page.request.get(href);
     expect(master.ok()).toBe(true);
     expect(master.headers()['content-type']).toContain('image/webp');
     await full.focus();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(new URL(href, baseURL!).href);
+    await expect(page).toHaveURL(href);
   } finally { await context.close(); }
 });

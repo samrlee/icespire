@@ -8,9 +8,12 @@ test('the painting viewer follows recap scene order and excludes the cover', asy
   await page.goto('/sessions/session-7/');
   await expect(page.locator('.session-paintings h2')).toHaveText('Session paintings');
   const figures = page.locator(cards);
-  await expect(figures).toHaveCount(6);
+  await expect(figures).toHaveCount(7);
+  await expect(figures.nth(1).locator('.painting-full')).toHaveAttribute('href', '/images/artifacts/final-offering-note.webp');
   const scenes = await page.locator('.recap-scene-anchor').evaluateAll(nodes => nodes.map(el => el.id));
   const sources = await figures.locator('.painting-source').evaluateAll(links => links.map(a => (a as HTMLAnchorElement).href));
+  expect(sources[1]).toBe(sources[0]);
+  expect(sources[1]).toContain('/sessions/session-7/#scene-s5100d73fb7');
   const order = sources.map(source => scenes.indexOf(new URL(source).hash.slice(1)));
   expect(order).not.toContain(-1);
   expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -18,7 +21,7 @@ test('the painting viewer follows recap scene order and excludes the cover', asy
   const opener = figures.first().locator('.painting-full');
   const viewer = page.locator('#art-viewer');
   await opener.press('Enter');
-  await expect(viewer.locator('.art-track img')).toHaveCount(6);
+  await expect(viewer.locator('.art-track img')).toHaveCount(sources.length);
   for (const [i, source] of sources.entries()) {
     if (i) await page.keyboard.press('ArrowRight');
     const figure = figures.nth(i);
@@ -31,7 +34,7 @@ test('the painting viewer follows recap scene order and excludes the cover', asy
   }
   await viewer.locator('.art-scene').click();
   await expect(viewer).toBeHidden();
-  await expect(page).toHaveURL(sources[5]);
+  await expect(page).toHaveURL(sources.at(-1)!);
 });
 
 test('the thumbnail row follows keyboard selection on a narrow screen and stays off paper', async ({ page }) => {
@@ -40,7 +43,7 @@ test('the thumbnail row follows keyboard selection on a narrow screen and stays 
   const section = page.locator('.session-paintings');
   const picks = section.locator('[data-shortcut]');
   const paintings = section.locator('.painting-full');
-  await expect(picks).toHaveCount(6);
+  await expect(picks).toHaveCount(7);
   await expect(picks.first()).toHaveAttribute('aria-current', 'step');
   expect(await settledScroll(page)).toBe(0);
   await expect(section.locator('.brush')).toHaveCSS('animation-name', 'none');
@@ -48,11 +51,12 @@ test('the thumbnail row follows keyboard selection on a narrow screen and stays 
   await expect(picks.last()).toHaveAttribute('aria-current', 'step');
   await expect(paintings.last()).toHaveAttribute('tabindex', '0');
   await page.keyboard.press('ArrowLeft');
-  await expect(picks.nth(4)).toBeFocused();
-  await expect(picks.nth(4)).toHaveAttribute('aria-current', 'step');
-  await expect(paintings.nth(4)).toHaveAttribute('tabindex', '0');
+  const penultimate = await picks.count() - 2;
+  await expect(picks.nth(penultimate)).toBeFocused();
+  await expect(picks.nth(penultimate)).toHaveAttribute('aria-current', 'step');
+  await expect(paintings.nth(penultimate)).toHaveAttribute('tabindex', '0');
   const citations = section.locator('.painting-source');
-  await citations.nth(4).press('ArrowRight');
+  await citations.nth(penultimate).press('ArrowRight');
   await expect(citations.last()).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL((await citations.last().getAttribute('href'))!);
@@ -81,7 +85,7 @@ test('a tap immediately after a native swipe selects and opens the requested pai
   await expect(page.locator('#art-viewer')).toBeHidden();
   expect(Math.abs(await settledScroll(page) - before)).toBeLessThan(2);
   await links.last().tap();
-  await expect(page.locator('#art-viewer .art-counter')).toHaveText('6 / 6');
+  await expect(page.locator('#art-viewer .art-counter')).toHaveText('7 / 7');
   await page.keyboard.press('Escape');
   await expect(links.last()).toBeFocused();
 });
