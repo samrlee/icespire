@@ -810,14 +810,23 @@ Lore entries can add `illustrations`, each with `title`, `image`, optional
 `sourceScene`. Source IDs must identify a published recap and its stable scene
 anchor; missing master/detail images fail the shared content validation.
 
-`SceneIllustrations.astro` displays a single landscape figure before the article
-or multiple square detail cards after it. Captions link directly to the source
+`SceneIllustrations.astro` normally displays a single landscape figure before
+the article. Multiple studies follow the text as square detail cards. On the
+ledger and Final Offering Note pages, a single landscape follows the text
+to leave room for the interactive document. The note’s inscription stays
+in the original Markdown blockquote. Captions link directly to the source
 scene and offer an ordinary full-illustration link. The responsive
 `/lore-illustrations/<hash>-<width>.webp` endpoint emits only registered images
 at 320, 640, 960, 1440 and 1920px, capped at source width. These variants have
 immutable caching and stay out of the sitemap. Art direction, sources and
 generation provenance are in
 [`docs/ARTIFACT-ART.md`](docs/ARTIFACT-ART.md).
+
+The Codex index shows the complete first painting on each illustrated lore
+card. The image, category, heading and summary share one native link named by
+the heading. Index artwork is decorative and loads lazily through the same
+endpoint, capped at 1440px for the stacked tablet layout. The printed Codex
+keeps the text and omits the paintings. Cards without art remain text-only.
 
 Character and NPC profiles accept the same `illustrations` metadata. Their
 scenes load lazily below the prose. Each scene shares a viewer with the

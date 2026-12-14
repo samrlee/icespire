@@ -2,6 +2,14 @@
 title: 'The Final Offering Note'
 category: 'history'
 summary: 'A note from the Temple of Abbathor: an instruction to stop paying the god, and permission for whoever survived the room to take what was left. Its author is unknown.'
+illustrations:
+  - title: The final offering note
+    image: /images/artifacts/final-offering-note.webp
+    alt: A partly unfolded sheet with soft lines of ink rests on dark slate.
+    caption: The note in the last offering chest called for offerings to Abbathor to cease. Its author is unknown.
+    credit: AI-generated artifact study · Interpretive appearance and arrangement
+    sourceSession: session-7
+    sourceScene: scene-s5100d73fb7
 ---
 
 Found in Session 7, folded in with the coin in the locked chest in the hidden

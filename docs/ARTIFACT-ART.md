@@ -1,7 +1,7 @@
 # Illustrated artifacts
 
 Created December 7, 2026 as the second phase of
-[VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). These four generated object studies
+[VISUAL-ROADMAP.md](VISUAL-ROADMAP.md). These five generated object studies
 extend the painterly recap series. They illustrate established items, with
 imagined appearance and studio arrangement; they add no discoveries or powers.
 
@@ -11,6 +11,7 @@ imagined appearance and studio arrangement; they add no discoveries or powers.
 | Temple ledger | Ledger lore page, landscape illustration | Session 6, The ledger (`scene-s340036aba3`) |
 | Temple longsword | Item haul, hilt/guard detail with full illustration link | Session 6, What was behind the doors (`scene-sf8d77b5714`) |
 | Great emerald | Item haul, complete-gem square detail with full illustration link | Session 9, The mine job and the gem sale (`scene-s9ba2a11016`) |
+| Final offering note | Its existing lore page, complete landscape | Session 7, The emerald and the offering (`scene-s5100d73fb7`) |
 
 ## Art direction and source limits
 
@@ -35,6 +36,10 @@ and translations in HTML rather than generated lettering.
   weight. The existing cover supplies its broad green faceting; the isolated
   arrangement adds no owner, transaction scene, glow or newly identified
   property. Keep the complete gem inside both the master and square detail.
+- The final offering note is one loose sheet, partly unfolded on neutral
+  slate. Soft brushwork suggests ordinary handwriting. Keep the exact words
+  in Common in the original HTML. The paper, creases and light are
+  interpretive. The author and date remain unknown.
 
 ## Assets and provenance
 
@@ -53,13 +58,21 @@ The emerald extends the first three studies in December 2026. Its caption
 records the completed sale, so the gallery does not imply that the party still
 carries it. The object study does not locate it after Barthen bought it.
 
+The fifth master is `public/images/artifacts/final-offering-note.webp`.
+The painting page and Codex card both use the complete landscape.
+
 ## Website use
 
 Optional `lore.illustrations` metadata owns the title, master image, optional
 detail image, displayed-image alt text, caption, credit and exact source recap
-scene. The component uses a single landscape figure before the article or a
-multiple-image detail gallery after it. Full illustrations and source passages
-open through ordinary links and work without JavaScript.
+scene. A single landscape normally precedes the article. The ledger, the
+Final Offering Note and galleries of multiple studies follow the article.
+Full illustrations and source passages open through ordinary links and
+work without JavaScript.
+
+The Codex's lore cards reuse each entry's first full master. Each painting
+has empty alt text beside the linked heading and summary. Unillustrated
+entries retain text-only cards. Printing keeps the card text without artwork.
 
 The source validator requires a published recap and an existing stable scene
 anchor, and checks master/detail assets. The responsive endpoint registers
@@ -81,12 +94,17 @@ painting of Bean opening the chest supplied the wood, metalwork and light.
 The fold, wear and arrangement of the coins are illustrative. The author
 remains unknown.
 
-`FinalOffering.astro` keeps this painting outside the gallery. The image
+`FinalOffering.astro` keeps the chest painting outside the gallery. The image
 stays still while three CSS panels unfold. Each page supplies the inscription
 from its own Markdown, with the recap’s attribution below the painting. Keep
 the two blockquotes in sync. Print and readers without JavaScript get the
 full quote, and reduced motion skips the unfolding. See `finalOffering` in
 [artifact-art.json](artifact-art.json) for the prompt and file details.
+
+The separate loose-sheet painting follows the lore article. Its gallery
+page, Codex card and Session 7 painting carousel use the same full master.
+In the recap and storybook it follows the painting of Bean at the chest.
+The inscription appears only in the interactive document on each page.
 
 ## Interactive studies
 

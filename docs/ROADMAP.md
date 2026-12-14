@@ -78,6 +78,11 @@ issue stays open through final review; its older recommendations are historical.
   pages of Abbathor’s ledger, rotate the emerald in candlelight and draw
   back Thornton’s cloak to see the dragon pin. _(Dec 2026)_
 
+- **Illustrated Codex** — each lore card links its full landscape, category,
+  heading and summary together. Cards without paintings and printed copies
+  keep the text. A new study of the loose Final Offering Note follows the
+  article and joins the Session 7 paintings. _(Dec 2026)_
+
 - **The Final Offering Note** — tap the folded note among the coins in
   Session 7 or the Codex to unfold it. The original words stay legible
   in print and without JavaScript. _(Dec 2026)_
@@ -241,9 +246,10 @@ issue stays open through final review; its older recommendations are historical.
   [CHARACTER-MOMENTS.md](CHARACTER-MOMENTS.md). _(Dec 2026)_
 
 - **Illustrated artifacts** — source-cited studies of the sending stones,
-  temple ledger, Barnaby's longsword and the great emerald on their existing
-  lore/item pages, with square details, full illustration links, responsive WebPs and generated
-  art credits. Validate each published source scene and master/detail image;
+  temple ledger, Barnaby's longsword, the great emerald and final offering note
+  on their existing lore/item pages, with full illustration links, responsive
+  WebPs and generated art credits. The first four studies also have square
+  details. Validate each published source scene and master/detail image;
   keep the imagined appearance separate from recorded properties. The emerald
   caption records its completed Session 9 sale to Barthen. See
   [ARTIFACT-ART.md](ARTIFACT-ART.md). _(Dec 2026)_

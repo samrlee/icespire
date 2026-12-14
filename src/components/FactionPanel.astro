@@ -1,21 +1,18 @@
 ---
 import FactionEmblem from './FactionEmblem.astro';
-import LoreIllustrationImage from './LoreIllustrationImage.astro';
 
 interface Props {
   title: string;
   kicker: string;
   href: string;
-  factionId?: string;
-  illustration?: string;
+  factionId: string;
 }
 
-const { title, kicker, href, factionId, illustration } = Astro.props;
+const { title, kicker, href, factionId } = Astro.props;
 ---
 
-<article class:list={['faction-panel', { sidebar: !factionId }]}>
-  {factionId && <FactionEmblem factionId={factionId} />}
-  {illustration && <LoreIllustrationImage src={illustration} alt="" sizes="112px" maximum={320} />}
+<article class="faction-panel">
+  <FactionEmblem factionId={factionId} />
   <div class="kicker">{kicker}</div>
   <h2><a href={href}>{title}</a></h2>
   <div class="panel-body"><slot /></div>

@@ -117,7 +117,7 @@ test('chapter paintings pause the chosen range, follow scene order and restore f
   const originals: string[] = [];
   page.on('request', request => {
     const path = new URL(request.url()).pathname;
-    if (path.startsWith('/images/moments/')) originals.push(path);
+    if (path.startsWith('/images/moments/') || path.startsWith('/images/artifacts/')) originals.push(path);
   });
   await page.goto('/catch-up/session-9/?from=7');
   await expect(page.locator('template[data-story-paintings="10"]')).toHaveCount(0);
@@ -126,16 +126,21 @@ test('chapter paintings pause the chosen range, follow scene order and restore f
   const viewer = page.locator('#art-viewer');
   await expect(book.locator('[data-paintings]')).toHaveCount(3);
   await expectChapter(book, 7);
-  const opener = book.getByRole('link', { name: 'View 6 paintings' });
+  const opener = book.getByRole('link', { name: 'View 7 paintings' });
   await book.getByRole('button', { name: 'Play storybook' }).click();
   await expect(book.getByRole('button', { name: 'Pause storybook' })).toBeVisible();
   expect(originals).toEqual([]);
   await opener.click();
-  await expect(viewer.locator('.art-counter')).toHaveText('1 / 6');
+  await expect(viewer.locator('.art-counter')).toHaveText('1 / 7');
   await expect(viewer.locator('.art-caption')).toHaveText('The last locked chest');
   await expect(viewer.locator('.art-credit')).toContainText('AI-generated');
   await expect(viewer.locator('.art-scene')).toHaveAttribute('href', '/sessions/session-7/#scene-s5100d73fb7');
-  await expect.poll(() => originals.length).toBe(2);
+  await expect.poll(() => [...originals].sort()).toEqual([
+    '/images/artifacts/final-offering-note.webp', '/images/moments/bean-opens-the-offering.webp',
+  ]);
+  await page.keyboard.press('ArrowRight');
+  await expect(viewer.locator('.art-caption')).toHaveText('The final offering note');
+  await expect(viewer.locator('.art-scene')).toHaveAttribute('href', '/sessions/session-7/#scene-s5100d73fb7');
   await page.keyboard.press('ArrowRight');
   await expect(viewer.locator('.art-caption')).toHaveText('Thom’s burden');
   await expect(viewer.locator('.art-scene')).toHaveAttribute('href', '/sessions/session-7/#scene-s9647e4181d');
