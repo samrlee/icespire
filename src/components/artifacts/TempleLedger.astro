@@ -1,0 +1,115 @@
+---
+import ArtifactStudy from './ArtifactStudy.astro';
+import { sourceScene } from './source';
+
+const source = await sourceScene('session-6', 'scene-s340036aba3');
+const readings = [
+  'Sage reads the accounts. Generation after generation, the priests recorded the gold, gems and offerings laid before Abbathor.',
+  'The offerings dwindle over the years. The priests grow defensive about the shrinking entries.',
+  '“Abbathor will be pleased with our investments.” The ledger never says where the wealth went.',
+];
+// Abstract pen strokes. Their span decreases across the spreads, without
+// introducing legible figures, dates, a transcription or an ending balance.
+const strokes = [
+  'M1 0q16-10 13-4l-7 6 18-5-2 3 14-2m6 1 8-5-2 5q10 1 14-8l-5 9 19-4-5 5 24-5',
+  'M2-1l8-3-4 5 9-5q-5 7 14 1l4 2 11-8-5 9 10-5-2 4 8-2m6 2 13-8-5 10 16-3 9-4',
+  'M1-2l6 2 13-9-8 9 22-4m6 1q5 6 14-7l-5 11 10-7q-2 7 7 3l8-4-4 6 17-4 4 3',
+];
+---
+{source && (
+  <ArtifactStudy id="abbathor-ledger" title="The thinning offerings" source={source}>
+    <Fragment slot="picture">
+      <svg viewBox="0 0 840 480" role="img" aria-label="An open ledger with worn leather covers and rows of indistinct ink marks.">
+        <defs>
+          <radialGradient id="desk" cx=".42" cy=".32" r=".75">
+            <stop stop-color="#574c40" /><stop offset=".69" stop-color="#262627" /><stop offset="1" stop-color="#0d1114" />
+          </radialGradient>
+          <linearGradient id="paper">
+            <stop stop-color="#684329"/><stop offset=".065" stop-color="#cda874" /><stop offset=".21" stop-color="#ecd49e"/>
+            <stop offset=".63" stop-color="#e1c793" /><stop offset=".95" stop-color="#bd9160"/><stop offset="1" stop-color="#88623a"/>
+          </linearGradient>
+          <radialGradient id="old"><stop stop-color="#ffdfa1" stop-opacity=".07"/><stop offset="1" stop-color="#67380e" stop-opacity=".36"/></radialGradient>
+          <path id="sheet" d="M420 70Q477 40 557 50L604 54L615 51L664 57L673 61L700 58L743 59L748 97L746 101L752 113L762 189L764 200L761 216L775 302L773 308L784 368L767 380L744 375L697 374L682 378Q493 346 420 395Z" />
+          <g id="paper-side">
+            <path d="M420 98Q511 44 758 77L806 394Q783 410 716 400Q493 386 420 427Z" fill="#372016" stroke="#795139" stroke-width="8" />
+            {[22,16,11,6,2].map((y,i) => <use href="#sheet" transform={`translate(${y / 2} ${y})`} fill={i % 2 ? '#7e532b' : '#a48456'} stroke="#463121" />)}
+            <use href="#sheet" fill="url(#paper)" stroke="#6e4628" stroke-width="2"/>
+            <use href="#sheet" fill="url(#old)" />
+            <path d="M461 91Q573 69 714 91L746 337Q580 311 461 345ZM622 80L638 326M652 86L669 328" fill="none" stroke="#8d4f33" opacity=".42" stroke-width="2"/>
+            <path d="M737 121L696 162L709 146L706 138ZM745 276L679 347L711 320L724 298ZM457 315L462 243L471 289Z" fill="#875927" opacity=".16" />
+            {Array.from({length: 11}, (_,i) => <path d="M463 0Q566 -21 709 0" transform={`translate(0 ${112 + 21 * i}) scale(${1 + i / 300} 1)`} fill="none" stroke="#77411a" stroke-opacity=".53" />)}
+          </g>
+          {strokes.map((d,i) => <path id={'ink-' + i} d={d} fill="none" stroke="#382517" stroke-width="2.2" stroke-linecap="round" />)}
+          {readings.flatMap((_,i) => [0, 1].map(side => (
+            <g id={`marks-${i}-${side}`}>
+              {Array.from({length: 10}, (_,j) => (
+                <g transform={`translate(${477 + (j % 3) * 4} ${111 + j * 21})`} opacity={.8 - ((j+side) % 5) * .07}>
+                  <use href={'#ink-' + ((i+j+side)%3)} transform={`rotate(-3) scale(${1.41 - i * .38 - ((j*3 + side) % 5) * .09} .88)`} />
+                  <use href={'#ink-' + ((i+j+2-side)%3)} transform={`translate(${188 + j} -4) scale(${.53 - .16 * i} .82)`} />
+                </g>
+              ))}
+            </g>
+          )))}
+        </defs>
+        <path fill="url(#desk)" d="M0 0h840v480H0z"/>
+        <ellipse cx="420" cy="409" rx="382" ry="31" opacity=".29"/>
+        <use href="#paper-side" transform="translate(840) scale(-1 1)"/>
+        <use href="#paper-side" />
+        {readings.map((_,i) => (
+          <g class:list={['spread', { active: i === 0 }]}>
+            <use href={`#marks-${i}-0`} transform="translate(840) scale(-1 1)"/>
+            <use href={`#marks-${i}-1`} />
+          </g>
+        ))}
+        {[98,215,331].map(y => <path d={`M398 ${y}q22 13 44 1m-45 8q24 15 46 1`} stroke="#59432b" stroke-width="5" fill="none" stroke-linecap="round" />)}
+      </svg>
+      <svg class="turn" viewBox="0 0 840 480" aria-hidden="true">
+        <use href="#sheet" fill="url(#paper)" /><use class="ink" href="#marks-0-1"/>
+      </svg>
+    </Fragment>
+    <div role="status" aria-atomic="true">
+      {readings.map((reading,i) => <p hidden={i !== 0}>{reading}</p>)}
+    </div>
+    <button type="button" slot="controls">Turn the page</button>
+    <Fragment slot="caption">The marks illustrate how the offerings dwindled. Page layouts and handwriting are imagined.</Fragment>
+  </ArtifactStudy>
+)}
+<script>
+  import { motion, finishOnChange } from './motion';
+
+  const study = document.querySelector<HTMLElement>('#abbathor-ledger');
+  if (study) {
+    const button = study.querySelector('button')!;
+    const spreads = study.querySelectorAll('.spread');
+    const readings = study.querySelectorAll<HTMLParagraphElement>('[role=status] p');
+    const leaf = study.querySelector('.turn')!;
+    let page = 0;
+    let turn: Animation | undefined;
+    const next = () => {
+      turn?.cancel();
+      const back = page === readings.length - 1;
+      leaf.querySelector('.ink')!.setAttribute('href', '#marks-' + page + (back ? '-0' : '-1'));
+      readings[page].hidden = true;
+      spreads[page].classList.remove('active');
+      page = (page + 1) % readings.length;
+      readings[page].hidden = false;
+      spreads[page].classList.add('active');
+      button.textContent = page === readings.length - 1 ? 'Return to the start' : 'Turn the page';
+      if (motion() !== 'full') return;
+      turn = leaf.animate([0, 85, 180].map((degrees, i) => ({
+        transform: 'perspective(950px) rotateY(' + (back ? degrees - 180 : -degrees) + 'deg)',
+        opacity: 1, filter: i === 1 ? 'brightness(.6)' : 'brightness(1)',
+      })), { duration: 680, easing: 'ease-in-out' });
+    };
+    finishOnChange(() => turn?.cancel());
+    button.addEventListener('click', next);
+    study.querySelector('.picture')!.addEventListener('click', next);
+    study.dataset.ready = '';
+  }
+</script>
+
+<style>
+  .turn { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .spread:not(.active) { display: none; }
+  [role=status] { min-height: 6em; }
+</style>

@@ -92,13 +92,21 @@ process for adding a session.
 
 ### NPC directory
 
-The alphabetical directory uses the existing responsive portrait generator for
-64px thumbnails. Disposition and faction filters combine, show a live result
-count, and reset to the complete list. Faction options use explicit `faction`
-references, not free-text `affiliation` or inferred allegiance; **No faction
-recorded** means only that the reference is absent. All entries and profile
-links remain available without JavaScript; inactive filter controls stay hidden.
-No extra authoring fields are required.
+Select a portrait to swipe through the visible NPCs in alphabetical order.
+The viewer shows the role and artwork credit and links to the current profile.
+Profiles also open the original at full size. The directory requests responsive
+thumbnails up to 256 pixels wide. Disposition and faction filters combine,
+show a live result count, and reset to the complete list. Faction options
+use explicit `faction` references. **No faction recorded** means only that the
+reference is absent. Without JavaScript, the filters stay hidden, all profiles
+remain available and portrait links open the original artwork directly.
+
+The Codex uses the first illustration on each illustrated lore entry. Factions
+have decorative emblems in `FactionEmblem.astro` keyed by faction ID. Their
+details move briefly on hover, keyboard focus or arrival at the faction page.
+They also appear with affiliated NPCs in the portrait viewer on tall screens.
+The animations respect reduced motion. Faction pages link back to NPCs with
+that explicit `faction` reference.
 
 ### The maps
 
@@ -125,7 +133,13 @@ The viewer also follows the visual viewport after browser pinch zoom; at very
 large zoom, its keyboard-focusable zoom toolbar scrolls horizontally.
 Markers and the visited-place picker's **View place** button open
 a detail panel with links to recaps and codex entries, and
-`/map/#location-slug` deep-links to a location. Terrain colors live in the
+`/map/#location-slug` deep-links to a location. A recap links to
+`/map/?session=N` to replay its published journey step. Opening a later
+place advances the route to its first appearance. Play follows each session’s
+published curves, pausing at discoveries. The controls let readers pause,
+resume or restart. Reduced motion advances the same steps with a fixed overview.
+The place notes always
+show current information. Terrain colors live in the
 Campaign Map section of `src/styles/global.css` and follow both themes.
 
 **Local sub-maps** live in `src/components/map/submaps/` (one SVG component
@@ -181,11 +195,16 @@ the existing `npcs`, `factions`, and `characters` collections at build time.
   the same four buckets.
 - **Dashed lines are membership** — an NPC's `faction` slug draws a quiet grey
   tie to that faction's hub.
-- Choosing any node lights up its ties and opens a focused detail panel (with
-  links to the full NPC/faction/roster pages); closing returns focus to the
-  opening control. The graph uses the maps' explicit Explore mode and zoom
-  buttons (`src/scripts/map-viewer.ts`). On phones the readable "By allegiance"
-  roll-call comes first, with an explicit button to show the graph.
+- The party has a seven-star campfire seal. Factions use their Codex emblems.
+  NPCs use 128px portrait thumbnails where available and a question mark
+  otherwise. Selecting a node traces the connections once and opens its
+  detail panel. Reduced motion keeps the highlight static.
+- On phones the party seal opens the roster. Swipe the faction cards or use
+  the arrows to browse allegiances. **Show connections** opens a faction's
+  details without expanding the drawing. Closing returns focus to the opening
+  control. Ordinary profile links work without JavaScript.
+- The drawing uses the maps' explicit Explore mode and zoom buttons
+  (`src/scripts/map-viewer.ts`). On phones **Show relationship graph** expands it.
 
 To grow the web, just add NPCs and factions as normal — set an NPC's `faction`
 to cluster it, and its `status` to colour its line.
@@ -243,12 +262,13 @@ the candidates, source proportions, original bytes, and reduced thumbnail size.
 ## Current campaign state
 
 `src/content/current-state/current.yaml` supplies **Where we left off** on the
-homepage and campaign page, and its own search/Ask document. Edit it once after
-publishing a recap; do not duplicate the snapshot in campaign prose.
+homepage, campaign summary and briefing, plus a search/Ask document. Update it
+once after publishing a recap. Keep the historical prose separate.
 
 | Field | Meaning |
 | --- | --- |
 | `sourceSession` | Published recap ID, such as `session-9`; supplies the as-of number and date |
+| `illustration` | Optional `{ npc: phantom, location: shrine-of-savras }`. Selects that NPC's first illustration from the source session when a group is at that visited location. Remove or replace the selection when the party moves on. |
 | `groups` | One or more groups at the continuation point; separate them when the party splits |
 | `groups[].label` | Short heading shown on the homepage and in the full update. When the party splits, identify who is where. |
 | `groups[].characters` | Nonempty list of character IDs; no character may repeat across groups |
@@ -261,8 +281,12 @@ and repeated members. A newer published recap produces a visible freshness
 notice; the old snapshot never silently claims to describe that newer session.
 Do not infer present spell slots, health or resources from an earlier rest.
 
-`CurrentState.astro` renders both copies through `getCurrentState()`; search uses
-the same helper. The campaign Markdown retains its history and open threads,
+`CurrentState.astro` renders the compact homepage and both full updates through
+`getCurrentState()`. Open the painting or a portrait and swipe through the
+party in group order. Groups without eligible artwork keep their labels and
+portraits. The print view keeps names and details. Search uses the same
+snapshot text without adding any illustration captions or credits.
+The campaign Markdown retains its history and open threads,
 with open threads first. Its `showCurrentState: true` frontmatter makes
 `MarkdownPage.astro` render the page title and snapshot ahead of the contents rail.
 Existing campaign routes and heading anchors remain available.
@@ -275,6 +299,13 @@ into one static JSON file at `/search-index.json` during the build, and
 `src/scripts/search.ts` fetches it the first time someone opens the palette and
 does the ranking, snippets, and highlighting in the browser. Nothing to run,
 nothing to pay for, nothing to rate-limit.
+
+The first matching profile, place or recap result loads a separate
+`/search-art.json` lookup. Portraits use 64 and 128 pixel versions.
+Visited places and published recap covers use images up to 160 pixels wide.
+Recap parts reuse their chapter cover. A missing image leaves a small
+initial or session number beside the result. This visual lookup stays
+outside the text index, Ask citations and saved answer versions.
 
 **The index publishes only what the site publishes**, and that is the rule to
 keep when editing it. Each collection is filtered exactly as its page filters:
@@ -293,6 +324,11 @@ markup into the palette.
 Nothing about this changes the CSP — the palette's script bundles to an
 external file under `/_astro/` (already covered by `script-src 'self'`), and
 the index fetch is same-origin, which `connect-src 'self'` already allows.
+
+An exact **Session N** lookup puts the published recap first, then its parts
+in reading order and explicit references to that session. Exact menu labels
+and **Open threads** can also go straight to a page. These shortcuts live in
+the palette only. On phones, scroll up within a long recap to reach Search.
 
 Search initially shows eight ranked matches, with **Show more results** adding
 eight at a time until all matches are accessible. Type buttons use the kinds in
@@ -420,16 +456,23 @@ fallbacks. Interactive filtering requires JavaScript.
 - `/table/` reads standing rules from `docs/TABLE-FACTS.md` and player mappings
   from the roster. Sourced reminders use published recap scenes; recording and
   transcription instructions are excluded.
-- `/briefing/` reuses the shared continuation point and curated source-linked
+- The homepage and latest recap link to `/briefing/`. It reuses the shared continuation point and curated source-linked
   reminders in `src/data/player-reference.ts`. `/evidence/` uses the same data
-  for the temple/Exchange pilot. `src/lib/provenance.ts` validates published
+  for the temple, Exchange and Shrine of Savras. A link to a hidden claim
+  relaxes conflicting filters and offers **Restore filters**. The **How they
+  learned it** filter distinguishes witnesses and readers from recipients.
+  `src/lib/provenance.ts` validates published
   scenes, explicit witnesses, tellings and review chronology. Character filters
   select recorded witnessing/telling; they do not establish complete knowledge.
   Advance `referenceReview` and review the curated claims as play progresses;
   newer recaps produce a stale-reference notice rather than inferred updates.
 - `/catch-up/` starts at the earliest published recap. Each
-  `/catch-up/<session-id>/` route includes only summaries and passages through
-  that cutoff. Current entity previews are disabled on these pages; the rest
+  `/catch-up/<session-id>/` route includes only summaries, covers and passages through
+  that cutoff. **Start at** optionally hides earlier sessions. For example,
+  `/catch-up/session-10/?from=9` shows Sessions 9 and 10. Without JavaScript,
+  all entries through the selected cutoff remain readable. Catch-up and
+  search omit the illustrated strips that repeat the adjacent prose.
+  Current entity previews are disabled on these pages. The rest
   of the site and global search remain current. Drafts have no cutoff route.
 - Ask sources can include optional `excerpt` text: exactly the passage admitted
   by `buildAskContext`, including omission markers. The client renders it as
@@ -450,7 +493,7 @@ in the required integrity/Ask suites.
 ## Recap artwork
 
 Sessions 0–10 have individual painterly covers. They appear on the recap page,
-archive cards, the homepage's latest recap, and session social previews.
+archive cards, the homepage recap rows, and session social previews.
 `docs/SESSION-ART.md` records the subjects and art direction;
 `docs/session-cover-art.json` retains generation prompts/briefs and review notes.
 These are illustrative interpretations of published play, not additional canon.
@@ -526,23 +569,105 @@ or multiple square detail cards after it. Captions link directly to the source
 scene and offer an ordinary full-illustration link. The responsive
 `/lore-illustrations/<hash>-<width>.webp` endpoint emits only registered images
 at 320, 640, 960, 1440 and 1920px, capped at source width. These variants have
-immutable caching and stay out of the sitemap. There is no JavaScript gallery
-or new inventory page. Art direction, sources and generation provenance are in
+immutable caching and stay out of the sitemap. Art direction, sources and
+generation provenance are in
 [`docs/ARTIFACT-ART.md`](docs/ARTIFACT-ART.md).
 
-Character profiles accept the same `illustrations` metadata. Their scenes render
-after prose and load lazily, while the existing identity portrait stays in the
-profile card. The shared source validator and asset registry cover both lore and
-characters; `/lore-illustrations/` keeps its existing URL for compatibility.
-The first two scenes and portrait reference sheet are recorded in
+Character and NPC profiles accept the same `illustrations` metadata. Their
+scenes load lazily below the prose. Each scene shares a viewer with the
+portrait and links to its published source. The shared validator and
+`/lore-illustrations/` image registry cover all three collections.
+The sources and portrait reference sheet are recorded in
 [`docs/CHARACTER-MOMENTS.md`](docs/CHARACTER-MOMENTS.md).
+
+## Campaign storybook
+
+Choose **Open storybook** on the homepage or Timeline to read the published
+summaries in chronological order. On Catch Up, choose **Start at** and
+**Stop after**, then **Show catch-up** before opening the book. A range such
+as `/catch-up/session-9/?from=7` opens with Session 7 and ends at Session 9.
+The build excludes later chapters and their illustrations from that page.
+
+Swipe or use the arrows to turn a page. Home and End jump to the first and
+last chapters. Play advances at a pace based on the length of the summary.
+Moving manually or leaving the tab pauses playback. Escape closes the book.
+Reduced motion keeps changes instant. The paintings themselves stay still.
+
+`Storybook.astro` keeps the chapter markup in a template until the reader
+opens the dialog. A chapter without a cover keeps its title, summary and
+recap link. `ChapterEmblem.astro` supplies a small drawing for each of the
+first eleven sessions and a compass for later chapters. Without JavaScript
+the ordinary recaps, timeline and Catch Up text remain available.
+
+## Campaign gallery
+
+The World → Gallery (`/gallery/`) collects landscapes, character scenes,
+artifact illustrations, recap covers and comics. Each entry links to the published
+recap or scene it illustrates. Landscapes also require a visited location.
+Choose Map beneath a landscape or View on map in the viewer to open the
+corresponding location. Open a painting in the map notes to browse the visited
+places in alphabetical order. Closing the viewer preserves the selected place.
+View in gallery links to that painting’s permanent `/gallery/#place-<slug>`
+anchor. See [Illustrated places](docs/PLACE-ART.md) for sources and export details.
+
+Open a painting to browse the artwork on that page. Swipe horizontally, use
+the buttons or press the arrow keys. Pinch to zoom with the browser. Close
+the viewer with Escape, the close button or a downward swipe at normal scale.
+The same viewer works on individual recaps (including their comics), profiles,
+the roster and illustrated lore pages. Full-image links work without JavaScript.
+
+Choose a painting’s title for a permanent page with the original, credit
+and published source. **Share** in the viewer or on that page opens the
+device’s share sheet. **Copy link** works on other browsers and offers a
+selectable URL when clipboard access is unavailable.
+
+Each published painting and recap cover has a `/gallery/<id>/` page and
+a matching social preview. Keep the original filename stem stable for
+public images. Imported landscapes use `place-<location>` so a build’s
+image hash can change without breaking shared links. The same publication
+checks apply to the gallery, the painting pages and their previews.
+
+### Session paintings
+
+After the recap and before the next-session links, **Session paintings**
+shows the gallery works that cite that recap. Swipe, choose a thumbnail or
+use the arrow keys to move between them. Open any painting to browse the
+same set full screen. **Read scene** returns to the cited passage.
+
+`src/lib/campaign-paintings.ts` groups published studies by their source URL
+and follows the recap’s authored scene order. Paintings tied to the same
+scene keep their gallery order. Item captions stay on the lore pages because
+they can include later discoveries. The cover and inline comics keep their
+own viewing order. Recaps without eligible paintings omit the section.
+Print, search, Ask and reading times keep using the original recap text.
+
+### Comics
+
+The homepage features the latest published strip after the party portraits.
+The Comics section at `/gallery/#comics` groups strips by session, newest first,
+and keeps their reading order within each recap. On phones you can swipe
+through a strip, then tap any panel to enlarge it. In the gallery, the viewer
+moves between strips. On a recap it shows that session's cover and panels.
+**Read scene** follows the current panel’s citation, including when the
+panels in one strip draw from different scenes.
+
+Author a strip once in the recap, following [the comic pattern](docs/COMIC-ART.md).
+`src/lib/recap-comics.ts` reads the marked figures at build time and checks
+each panel's link against the recap's scene IDs. Search and Ask use the
+surrounding prose and omit the illustrated retelling.
 
 ## Party artwork
 
-The Party Roster (`/characters/`) includes a static camp panorama above its
-seven unchanged character cards. Its caption identifies an imagined campaign
-ensemble. The complete composition stays visible on phones, and native
-full-illustration links provide a closer view.
+On the Party Roster (`/characters/`), select a gold crest in the imagined
+camp scene to open a portrait. Phantom has a paw print. Swipe through the
+portraits in seating order or use the arrows, then choose **View profile**.
+On a character’s page, open their portrait to see it alongside their
+illustrated scenes. The links open the original images without JavaScript.
+
+**Show crests** switches the markers on and off. The painting stays still
+and retains its complete composition on phones. The individual emblems
+animate once on keyboard focus, hover or profile entry. Reduced motion
+keeps the emblems and the campfire divider still.
 
 `PartyPanorama.astro` imports `src/assets/party/camp-panorama.webp` through
 `astro:assets`; `Image` supplies hashed responsive WebPs capped at the 1774px
@@ -593,9 +718,29 @@ they do not replace physical iPhone or screen-reader testing.
 Each recap opens with its cast: the party who were at the table, then the NPCs
 and factions the session involves, as chips linking to their pages.
 On phones, a Show cast button expands the complete list. Desktop, printing and
-the no-JavaScript fallback retain the full cast. The homepage features the latest
-published recap, a short continuation point linked to the full campaign update,
-and the two preceding recaps.
+the no-JavaScript fallback retain the full cast. The homepage opens with the latest
+published recap. Swipe left on the feature to browse older summaries or right
+to return to newer ones. The gallery below the continuation point links to all
+earlier recaps. Both rows use native horizontal scrolling and snap to cards.
+JavaScript adds Newer and Older buttons, arrow keys and a position indicator.
+The briefing and campaign update always follow the current state, regardless
+of which recap is showing.
+
+The dragon crosses the homepage skyline once on arrival. Browsers with native
+cross-document transitions can carry a recap painting or portrait into its
+detail page and back. Links to scenes skip this animation. On browsers with CSS view
+timelines, a gold line tracks the reader through the timeline chapters.
+Reduced motion skips page transitions, decorative animations and smooth scrolling.
+The paintings themselves stay static.
+
+The journey in a recap presents the visited stops in travel order. Swipe the
+landscapes, use the arrows or follow a painting to its place on the map. The
+map link retains the session number. The small route drawing and ordered list
+follow the selected stop. A one-stop visit has a single painting. If a stop
+lacks a published illustration, the written itinerary remains available and
+the whole drawing is omitted to avoid implying a shortcut. Printed copies
+keep the list and event notes. Previous and next recap links include cover
+previews when available.
 
 Party membership uses optional `charactersPresent` character IDs when supplied.
 An explicit empty array selects no party characters. Otherwise `playersPresent`
@@ -822,6 +967,21 @@ Two invariants the policy leans on, so change them together:
 To check a change locally, `npm run build` and read `dist/_headers`; `npm run
 preview` does **not** apply it.
 
+## Offline library
+
+The footer links to `/library/`, the Home Screen app’s start page. In iPhone
+Safari, use Share → Add to Home Screen. Open the app once online and save
+pages there, since app storage can be separate from Safari.
+
+At build time, `integrations/offline-library.mjs` follows only the library’s
+published recap and reference entries. It lists the linked styles, fonts,
+scripts and one responsive size per image in `library-files.json`. Each Save
+or Update downloads the library and the selected page into Cache Storage
+without credentials. Remove deletes that page’s copy. The service worker
+registers on first save and uses local copies only on network failure.
+It leaves queries, search data, Ask and other APIs alone. Test with a built
+site on localhost or HTTPS. The development server skips the build hook.
+
 ## One-time Cloudflare Pages setup
 
 Deploys are handled by Cloudflare Pages (not GitHub Actions). Connect the repo
@@ -870,8 +1030,11 @@ in”; neither matching a part nor attending a session proves character knowledg
 
 Search keeps whole recap results and adds Recap part results. The index includes
 authored summaries, session numbers, dated scene labels and the current snapshot.
-Ask uses summaries for session overviews, the snapshot for current whereabouts,
-and scene prose with adjacent context for detailed questions. Source links come
+Ask resolves “last session” to the highest published session number and treats
+“DM” and “Dungeon Master” as one phrase. It uses summaries for overviews,
+the snapshot for current whereabouts and scene prose for detailed questions.
+For an ending, Ask uses the matching snapshot or the recap’s closing scene
+when the snapshot covers a different session. Source links come
 from those supplied records, never model-authored URLs. Sources are labelled
 “Sources consulted,” not a claim that every answer sentence has been verified.
 

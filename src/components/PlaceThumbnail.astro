@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import LoreIllustrationImage from './LoreIllustrationImage.astro';
+import type { Study } from '../lib/place-studies';
+
+interface Props {
+  study: Pick<Study, 'image' | 'alt'>;
+  sizes: string;
+  loading?: 'eager' | 'lazy';
+}
+const { study, sizes, loading = 'lazy' } = Astro.props;
+---
+{typeof study.image === 'string'
+  ? <LoreIllustrationImage src={study.image} alt={study.alt} sizes={sizes} loading={loading} maximum={1200} />
+  : <Image src={study.image} alt={study.alt} sizes={sizes} loading={loading}
+      widths={[400, 800, 1200]} width={1200} quality={82} format="webp" />}

@@ -465,3 +465,42 @@ test('phone journey selection shows its details before the journey and returns f
   await expect(stop).toBeFocused();
   await expect(stop).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('recap links replay the chosen journey and keep it while viewing earlier places', async ({ page }) => {
+  await page.goto('/sessions/session-2/');
+  await page.locator('.journey-map-link').click();
+  await expect(page).toHaveURL('/map/?session=2');
+  await expect(page.locator('.scrub-session')).toHaveText('Session 2');
+  await expect(page.locator('.mj-leg.is-current')).toHaveAttribute('data-session', '2');
+  await page.locator('#map-location').selectOption('phandalin');
+  await page.locator('#map-location-open').click();
+  await expect(page.locator('.scrub-session')).toHaveText('Session 2');
+  await expect(page).toHaveURL('/map/?session=2#phandalin');
+  await page.reload();
+  await expect(page.locator('#map-detail-title')).toHaveText('Phandalin');
+  await expect(page.locator('#scrub-range')).toHaveAttribute('aria-valuetext', 'Session 2');
+  await page.locator('header [data-search-open]').click();
+  await page.locator('#search-input').fill('Umbrage Hill');
+  await page.locator('.search-hit').first().click();
+  await expect(page.locator('#map-detail-title')).toHaveText('Umbrage Hill');
+  // The first visit to this place was in Session 4, so reveal only that far.
+  await expect(page).toHaveURL('/map/?session=4#umbrage-hill');
+  await expect(page.locator('.scrub-session')).toHaveText('Session 4');
+  await page.goto('/map/?session=2999');
+  const slider = page.locator('#scrub-range');
+  await expect(slider).toHaveValue((await slider.getAttribute('max'))!);
+});
+
+test('switching locations resets the scroll position inside desktop notes', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Small screens scroll the document.');
+  await page.goto('/map/#phandalin');
+  const panel = page.locator('#map-panel');
+  await expectDetailFocus(page.locator('#map-panel-detail'));
+  expect(await panel.evaluate(node => { node.scrollTop = 700; return node.scrollTop; })).toBeGreaterThan(0);
+  await page.locator('#map-location').selectOption('dwarven-excavation');
+  await page.locator('#map-location-open').click();
+  await expect(page.locator('#map-detail-title')).toHaveText('Dwarven Excavation');
+  await expect(page.locator('#map-detail-title')).toBeFocused();
+  await expect(page.locator('#map-detail-title')).toBeInViewport();
+  expect(await panel.evaluate(node => node.scrollTop)).toBe(0);
+});

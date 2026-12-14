@@ -2,8 +2,13 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import StatusPill from '../../components/StatusPill.astro';
+import NpcPortrait from '../../components/NpcPortrait.astro';
+import SceneIllustrations from '../../components/SceneIllustrations.astro';
+import ArtViewer from '../../components/ArtViewer.astro';
+import FactionEmblem from '../../components/FactionEmblem.astro';
 import RecapMentions from '../../components/RecapMentions.astro';
 import ProfileReview from '../../components/ProfileReview.astro';
+import DragonPin from '../../components/artifacts/DragonPin.astro';
 import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
@@ -37,10 +42,14 @@ const faction = npc.data.faction
   {
     faction && (
       <p class="session-meta">
-        Faction: <a href={url(`/factions/${faction.id}/`)}>{faction.data.name}</a>
+        <a class="npc-faction-link" href={url(`/factions/${faction.id}/`)}>
+          <FactionEmblem factionId={faction.id} />
+          Faction: {faction.data.name}
+        </a>
       </p>
     )
   }
+  {npc.id === 'holia-thornton' && <DragonPin />}
   <div class={`npc-layout${npc.data.portrait ? '' : ' no-aside'}`}>
     <div class="prose">
       <Content />
@@ -49,7 +58,7 @@ const faction = npc.data.faction
       npc.data.portrait && (
         <figure class="creature-card npc-portrait-card">
           <div class="creature-art">
-            <img src={url(npc.data.portrait)} alt={`Portrait of ${npc.data.name}`} />
+            <NpcPortrait src={npc.data.portrait} name={npc.data.name} role={npc.data.role} credit={npc.data.portraitCredit} />
           </div>
           {npc.data.portraitCredit && (
             <figcaption class="creature-note">{npc.data.portraitCredit}</figcaption>
@@ -58,6 +67,15 @@ const faction = npc.data.faction
       )
     }
   </div>
+  {npc.data.illustrations.length > 0 ? (
+    <div class="character-moments">
+      <SceneIllustrations
+        illustrations={npc.data.illustrations}
+        label={npc.data.illustrations.length === 1 ? 'Illustrated NPC moment' : 'Illustrated NPC moments'}
+        loading="lazy"
+      />
+    </div>
+  ) : npc.data.portrait && <ArtViewer />}
   <RecapMentions href={url(`/npcs/${npc.id}/`)} />
   <ProfileReview sessionId={npc.data.reviewedThrough} />
 </Base>

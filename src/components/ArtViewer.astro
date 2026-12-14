@@ -1,0 +1,192 @@
+---
+import { url } from '../utils/url';
+import PaintingShare from './PaintingShare.astro';
+---
+
+<dialog id="art-viewer" data-map={url('/map/')} data-gallery={url('/gallery/')} aria-label="Artwork viewer">
+  <header>
+    <a class="art-original">Open original</a>
+    <a class="art-place" hidden></a>
+    <a class="art-profile" hidden>View profile</a>
+    <a class="art-scene" hidden>Read scene</a>
+    <PaintingShare />
+    <button type="button" aria-label="Close viewer" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+    </button>
+  </header>
+  <div class="art-track"></div>
+  <div class="art-panels" role="group" aria-label="Comic panels" hidden></div>
+  <footer>
+    <button type="button" aria-label="Previous artwork">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" /></svg>
+    </button>
+    <div role="status" aria-atomic="true">
+      <div class="art-crest char-crest" aria-hidden="true"></div>
+      <span class="art-counter"></span>
+      <div class="art-series" hidden></div>
+      <div class="art-caption"></div>
+      <div class="art-role" hidden></div>
+      <div class="art-credit" hidden></div>
+    </div>
+    <button type="button" aria-label="Next artwork">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+    </button>
+  </footer>
+</dialog>
+
+<script>
+  import '../scripts/art-viewer';
+</script>
+
+<style>
+  :global(html:has(#art-viewer[open])) { overflow: hidden; }
+  dialog {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    margin: 0;
+    border: 0;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  dialog[open] { display: grid; }
+  dialog::backdrop { background: rgb(8 6 10 / 55%); }
+  header, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+  header a { font-size: var(--text-sm); padding: var(--space-3) var(--space-1); }
+  .art-place, .art-profile, .art-scene { margin-left: auto; }
+  footer { justify-content: center; text-align: center; line-height: var(--leading-snug); }
+  [role="status"] { width: min(100%, 65ch); min-width: 0; overflow-wrap: anywhere; }
+  .art-counter { font: var(--text-xs) var(--font-mono); color: var(--text-muted); }
+  .art-series {
+    color: var(--accent-gold-strong);
+    font: var(--weight-semibold) var(--text-md)/var(--leading-tight) var(--font-display);
+    text-wrap: balance;
+    margin-block: var(--space-1);
+  }
+  .art-caption { max-height: 16vh; overflow-y: auto; text-wrap: balance; }
+  .art-role { color: var(--text-secondary); font-size: var(--text-sm); text-wrap: balance; }
+  .art-credit { color: var(--text-muted); font-size: var(--text-xs); text-wrap: balance; margin-top: var(--space-1); }
+  .art-crest { display: none; }
+  .art-panels { display: none; }
+  @media (min-height: 580px) and (max-aspect-ratio: 3/4) {
+    .art-panels:not([hidden], .art-positions) {
+      display: flex;
+      justify-content: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+    .art-panels:not(.art-positions) :global(button) {
+      cursor: pointer;
+      background: transparent;
+      width: clamp(60px, 21vw, 100px);
+      flex-shrink: 0;
+      padding: 2px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      opacity: .65;
+    }
+    .art-panels :global(button:is([aria-current], :focus-visible, :hover)) {
+      opacity: 1;
+      border-color: var(--accent-gold-strong);
+    }
+    .art-panels:not(.art-positions) :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4/3; }
+  }
+  @media (min-height: 680px) and (max-aspect-ratio: 3/4) {
+    .art-positions:not([hidden]) {
+      display: flex;
+      gap: clamp(2px, 1vw, 8px);
+      min-width: 0;
+      max-width: 100%;
+      justify-self: center;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      padding: 5px;
+    }
+    .art-positions :global(button) {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      padding: 2px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      opacity: .7;
+    }
+    .art-positions :global(button:is([aria-current], :focus-visible, :hover)) {
+      opacity: 1;
+      border-color: var(--accent-gold-strong);
+    }
+    .art-positions :global(.position-head),
+    .art-positions :global(button > img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+  }
+  @media (min-height: 600px) {
+    .art-crest:not(:empty) ~ .art-caption, .art-caption:has(~ .art-role:not([hidden])) {
+      font: var(--weight-semibold) var(--text-lg)/var(--leading-tight) var(--font-display);
+      margin-block: var(--space-1);
+    }
+  }
+  /* A tall screen leaves space above the caption of a square portrait. */
+  @media (min-height: 640px) and (max-aspect-ratio: 3/4) {
+    .art-crest:not(:empty) { display: flex; width: min(100%, 224px); margin-inline: auto; }
+    .art-crest :global(svg) { width: 48px; }
+  }
+  button {
+    color: var(--link);
+    flex: none;
+    width: 48px;
+    height: 48px;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  button:not([aria-disabled="true"]):is(:hover, :focus-visible) { background: var(--accent-gold-wash); }
+  button[aria-disabled="true"] { color: var(--border-strong); cursor: default; }
+  svg { width: 22px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  .art-track {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .art-track :global(img) {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    object-fit: contain;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  @media (max-height: 510px) {
+    header, footer { padding-block: 0; }
+    .art-series { font-size: var(--text-sm); }
+    .art-caption { font-size: var(--text-sm); max-height: 12vh; }
+  }
+  @media (max-width: 400px) {
+    header { padding-inline: var(--space-2); gap: var(--space-1); }
+  }
+  @media print { dialog[open] { display: none; } }
+</style>

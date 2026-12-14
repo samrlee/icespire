@@ -113,7 +113,7 @@ export function createAsk(container: HTMLElement, endpoint: string, restoreQuery
   async function run(query: string) {
     inFlight?.abort();
     const controller = new AbortController(); inFlight = controller;
-    container.replaceChildren(say('ask-status', 'Consulting the chronicle…'), button('Cancel question', () => {
+    container.replaceChildren(say('ask-status ask-writing', 'Consulting the chronicle…'), button('Cancel question', () => {
       controller.abort(); inFlight = null; current = ''; offer(query);
       container.querySelector('button')?.focus();
     }));

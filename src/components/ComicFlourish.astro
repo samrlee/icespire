@@ -1,0 +1,118 @@
+---
+interface Props { kind: string }
+const { kind } = Astro.props;
+---
+<svg class="comic-flourish" width="100" height="54" viewBox="0 0 100 54"
+  aria-hidden="true" focusable="false" color="var(--accent-gold)"
+  fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  {kind === 'kitchen' && (
+    <g>
+      <path stroke-width="1.3" d="M6 45h14m3 0h60m3 0h9M25 49h12m20 0h11" />
+      <path fill="var(--gold-500)" stroke="var(--accent-gold-strong)"
+        d="M23 39C16 29 31 18 51 18C70 18 82 30 76 40C72 46 27 46 23 39Z" />
+      <path fill="var(--gold-700)" stroke="none" d="M23 38Q49 43 77 37L74 41Q45 47 23 40Z" />
+      <path fill="var(--gold-200)" stroke="var(--gold-700)" stroke-width="1.1"
+        d="M30 33Q29 25 42 19Q35 26 30 33ZM43 33Q43 23 54 18Q48 26 43 33ZM57 33Q56 25 64 21Q60 26 57 33Z" />
+      <path d="M69 31l1 1m-5 3h1m-28 2h1" stroke="var(--gold-700)" />
+      <g class="bread-steam" stroke-width="1.5">
+        <path d="M39 13C44 10 34 8 40 5M50 12C56 9 44 6 51 2M61 14C66 10 56 9 62 6" />
+      </g>
+      <g fill="var(--bg-inset)">
+        <path d="M74 43q8-10 6-18l6-1q-1 11 2 18q-6 5-14 1Z" />
+        <path d="M69 25c3-14 15-18 25-6q4 5-2 6l-18 4q-6 1-5-4Z" />
+        <path d="M14 42q4-6 3-10l5 1 1 11q-7 2-9-2ZM8 32q10-13 20 2q2 4-3 3l-16-2q-3 0-1-3Z" />
+      </g>
+      <path stroke-width="1.4" d="M76 22l2-2m6-2h1m5 3h1M14 31h1m5 1h1" />
+    </g>
+  )}
+  {kind === 'goodberries' && (
+    <g>
+      <path stroke-width="2.6" d="M6 42Q37 13 79 16" />
+      <path fill="var(--accent-gold-wash)"
+        d="M30 26Q16 28 9 10Q29 11 30 26ZM16 34Q26 32 32 43Q21 46 16 34ZM39 21C43 9 51 9 61 3Q58 18 39 21ZM69 16Q77 3 95 8Q86 22 69 16Z" />
+      <path stroke-width="1.3" d="M17 16l13 10m-7-11 3 8M17 35l9 5M40 21l13-12m-5 5 5-1M70 16l17-6m-7 3 5 1" />
+      <path d="M50 17q-6 3-7 10M76 45q12 0 15-7m-13 1 7-4M33 49h6m17 1h15" />
+      <path fill="currentColor" stroke="none" d="M33 24Q25 14 34 5Q41 15 33 24ZM78 43Q78 31 96 26Q92 41 78 43Z" />
+      {['translate(43 35)', 'translate(65 38)'].map((position, i) => (
+        <g transform={position}>
+          <g class:list={[i === 1 && 'loose-berry']}>
+            <circle r="9" fill="var(--gold-500)" stroke="var(--accent-gold-strong)" />
+            <path fill="var(--gold-700)" stroke="none" d="M-7 2Q0 9 7-2Q7 7 0 8Q-5 8-7 2ZM0-5l-6-5 5 1 1-4 2 4 5-1Z" />
+            <path d="M-5 0q0-2 2-3" stroke="var(--gold-200)" stroke-width="2.5" />
+          </g>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {kind === 'window' && (
+    <g>
+      <path stroke="var(--text-muted)" stroke-width="1.4"
+        d="M5 26h10m-4 0v8H7m80-7h8m-6 0v9h4M12 14h12m-6 0v-5m57 6h11m-6 0V9M15 46h12m48 0h11M37 49h6m15 0h5" />
+      <path fill="var(--accent-gold-wash)" d="M32 42V22a18 18 0 0 1 36 0v20Z" />
+      <path fill="var(--gold-500)" stroke="var(--accent-gold-strong)" d="M37 42V22a13 13 0 0 1 26 0v20Z" />
+      <path stroke="var(--gold-200)" stroke-width="2.5" d="M40 33l5-6m-3 10 4-5m9 0 4-5" />
+      <path stroke="var(--slate-850)" stroke-width="2.7" d="M37 22h26M50 9v33M41 13l9 9 9-9" />
+      <path d="M30 42h40v4H30ZM46 4l1 5m7-5-1 5M34 14l4 2m28-2-4 2" fill="var(--bg-inset)" />
+      <g fill="var(--bg-inset)">
+        <path d="M32 21 19 18v20l13 3ZM20 23l11 2m-11 9 11 2m-10-2 9-9" />
+        <path class="shutter" d="M68 21l13-3v20l-13 3ZM80 23l-11 2m11 9-11 2m10-2-9-9" />
+      </g>
+    </g>
+  )}
+
+  {kind === 'hatch' && (
+    <g>
+      <path stroke="var(--text-muted)" stroke-width="1.4"
+        d="M5 32h15m-10 6h4m2-12h7m54 3h16m-24 6h18M65 41h14l7-6M29 49h38m-4-3h9m-60-2 7-7" />
+      <path fill="var(--slate-950)" d="M32 27H76L57 45H13Z" />
+      <path fill="var(--gold-600)" stroke="none" d="M32 28h41L61 39l4-8H32L19 43H17Z" />
+      <path stroke="var(--gold-400)" stroke-width="2.3" d="M39 29l-4 15m21-15-4 15M38 33h17M36 39h17" />
+      <path stroke-width="1.3" d="M30 35l-5 6m6-2-2 3M70 47l11-10" />
+      <g class="lid">
+        <path fill="var(--bg-inset)" d="M32 27 26 6H70L76 27Z" />
+        <path fill="var(--accent-gold-wash)" d="M28 11H71L74 22H31Z" />
+        <path stroke-width="1.4" d="M38 11l3 11m8-11 3 11m8-11 3 11M29 8h3m32 0h3M34 25h4m29 0h4" />
+        <path fill="var(--bg-inset)" d="M31 22 60 11H71L42 22Z" />
+      </g>
+      <path stroke-width="3" d="M34 27h7m22 0h7" />
+    </g>
+  )}
+</svg>
+
+<style>
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.comic-strip.in-view) .bread-steam {
+      animation: fresh-bread 1500ms ease-out;
+    }
+    @keyframes fresh-bread {
+      0% { opacity: 0; transform: translateY(6px); }
+      45% { opacity: 1; transform: translate(-1px, 1px); }
+      70% { transform: translate(1px, 0); }
+    }
+    :global(.comic-strip.in-view) .loose-berry {
+      transform-origin: 0 9px;
+      animation: berry-hop 740ms ease-in-out 120ms;
+    }
+    @keyframes berry-hop {
+      12%, 84% { transform: scale(1.08, .87); animation-timing-function: ease-out; }
+      48% { transform: translate(3px, -9px) rotate(13deg); animation-timing-function: ease-in; }
+    }
+    :global(.comic-strip.in-view) .shutter {
+      transform-origin: 68px 21px;
+      animation: shutter-swing 940ms ease-in-out;
+    }
+    @keyframes shutter-swing {
+      40% { transform: skewY(17deg) scaleX(.44); }
+      76% { transform: skewY(-4deg) scaleX(1.05); }
+    }
+    :global(.comic-strip.in-view) .lid {
+      transform-origin: 54px 27px;
+      animation: hatch-tip 980ms ease-in-out;
+    }
+    @keyframes hatch-tip {
+      38% { transform: skewX(22deg) scaleY(.68); }
+      75% { transform: skewX(-5deg) scaleY(1.04); }
+    }
+  }
+</style>

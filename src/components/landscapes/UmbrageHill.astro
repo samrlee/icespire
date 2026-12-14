@@ -1,0 +1,92 @@
+---
+import Woodland from './Woodland.astro';
+---
+<Woodland />
+<defs>
+  <linearGradient id="wind-sky" x2="0" y2="1">
+    <stop stop-color="#426582"/><stop offset=".42" stop-color="#a2c6c4"/>
+    <stop offset=".68" stop-color="#ffe4a5"/><stop offset="1" stop-color="#f9af6a"/>
+  </linearGradient>
+  <linearGradient id="wind-field" x2=".21" y2="1">
+    <stop stop-color="#ffdb82"/><stop offset=".33" stop-color="#cea557"/>
+    <stop offset=".64" stop-color="#987742"/><stop offset="1" stop-color="#443e37"/>
+  </linearGradient>
+  <linearGradient id="wind-stone" x2=".8" y2="1">
+    <stop stop-color="#6c5147"/><stop offset=".5" stop-color="#b08c6b"/>
+    <stop offset="1" stop-color="#614746"/>
+  </linearGradient>
+  <pattern id="masonry" width="44" height="26" patternUnits="userSpaceOnUse">
+    <path fill="#523840" opacity=".62" d="M0 0h44v1H0ZM4 0h2v11H4Zm-4 12 20-1 7 2H0Zm18 0h1v14h-2ZM28 1h1v13h-2ZM27 13h17v1H28Zm12 0h1v13h-2Z"/>
+    <path fill="#ffda8d" opacity=".45" d="M7 2h19L8 4ZM20 14h14l-14 2Zm10-12h14L31 4ZM0 14h16L0 16Z"/>
+  </pattern>
+  <g id="sail">
+    <path d="M-3 2V-109H2L4 2Z" fill="#352837" stroke="#fac473" stroke-width=".9"/>
+    <path d="M1-44v-61h19v61ZM10-105v62M1-94h19M1-84h19M1-74h19M1-64h19M1-54h19" fill="none" stroke="#492f2e" stroke-width="2.8"/>
+    <path d="M19-104v59M10-103v59M1-33v-72h19M2-94h17M2-84h17M2-74h17M2-64h17M2-54h17" stroke="#d89555" fill="none"/>
+    <path d="M3-44 20-105M19-44 3-105" stroke="#643d2b" fill="none"/>
+  </g>
+</defs>
+
+<path d="M0 0h960v320H0z" fill="url(#wind-sky)"/>
+<g class="clouds">
+  <path fill="#fff2c9" d="M-60 128q60-1 116-22 49-30 94-11 26-34 67-27 31-36 103-30 42-19 104-18l-71 16 92-2-95 16 39 4-119 21 77-3-79 16 27 3-131 27 76-4-71 16Zm410 7 116-17-42-1q47-22 111-19 50-27 87-29 44-31 67-19 42-41 100-34l61-16h175v83l-196 41 56-22-146 24 49-19-93 17 35-19-140 22 30-11Z"/>
+  <path fill="#bbc8c1" d="M-60 133V55l95 6 146-20-65 23 93-4-42 20 96-9-37 15 73-8-83 23 88-7-146 22 53 5Zm536-7 171-40-46-5 90-11-41-3 95-24 44-2 70-19L973 6v92l-170 22 72-25-115 9 41-18-121 22 33-16-127 28 44-17Z"/>
+  <path fill="#648399" opacity=".56" d="M-30 74V0h318L132 36l43-1L53 60l64-1Zm624 16 131-41-22-5 129-24-26-8 76-12h146v64L865 85l47-18-152 22 27-17Z"/>
+</g>
+<path d="M0 159 89 135l26 6 36-9 68 18 24-5 74 28 40-11 75 19 58-11 48 8 69-27 43 5 53-25 28 4 61-24 51 13 15-6 102 23V242H0Z" fill="#738583"/>
+<path d="m0 159 89-24-30 17 55-6-40 17 41 3-115 16Zm614 17 89-45-19 18 44-9-35 25Zm108-9 70-56-13 29 68-9-46 19Z" fill="#d9c897"/>
+<path d="M0 167q131-27 280 13t352 4q192-48 328-39v98H0Z" fill="#415f62"/>
+<g fill="#304a4d">
+  <path d="M0 212q116-9 245 7l151 10 217 2 167-20h180v52H0Z"/>
+  <use href="#ridge" transform="translate(0 231) scale(1 .8)"/>
+  <use href="#ridge" transform="translate(244 233) scale(1 .5)"/>
+  <use href="#ridge" transform="translate(495 233) scale(1 .6)"/>
+  <use href="#ridge" transform="translate(742 228) scale(1 .86)"/>
+</g>
+<path fill="url(#wind-field)" d="M0 246q137 6 284-14 251-42 474-1l202 19v70H0Z"/>
+<path fill="#76553a" d="m262 248 176-32 116 2-58 16-77-3Z"/>
+<path fill="#e9bc71" d="M248 320q64-33 173-47t40-46l13-2q88 34-8 54t-102 41Z"/>
+<path d="m431 124 91-4 33 15 4 88-44 5-92-1Z" fill="url(#wind-stone)"/>
+<path d="m520 126 35 9 4 88-43 5Z" fill="#e2b87d"/>
+<path d="m431 124 91-4 33 15 4 88-44 5-92-1Z" fill="url(#masonry)"/>
+<path d="M429 139h87l38-3-35 19-7-8-82 5Z" fill="#352b39" opacity=".75"/>
+<path d="m415 140 65-55 28 1 58 52-48 4Z" fill="#403444"/>
+<path d="M480 85h28l58 53-48 4Z" fill="#aa6943"/>
+<path d="m431 128 78 1 42-1-47-4-67 1Zm14-12 58 1 34-1-37-3-51 1Zm16-13h63l-28-3-32 1Z" fill="#df9c55"/>
+<path fill="#322835" d="m476 85 5-14 5 15ZM448 228v-48h40v48ZM460 171v-16h14v16Z"/>
+<path d="M454 228v-42h29v42Z" fill="#77503a"/>
+<path d="M454 225l29-36m-29 30h29m-29-27h29" fill="none" stroke="#c58043" stroke-width="3"/>
+<path d="M412 138h105l49-3" fill="none" stroke="#321f24" stroke-width="5"/>
+<g transform="translate(480 122)">
+  <g class="sails">
+    {[0, 90, 180, 270].map(turn => <use href="#sail" transform={`rotate(${turn + 40})`}/>)}
+  </g>
+  <circle r="10" fill="#593434" stroke="#e9a157" stroke-width="3"/>
+  <circle r="3" fill="#ffdc9f"/>
+</g>
+<g fill="#91703c">
+  <use href="#bank" transform="translate(305 240) scale(.78 .6)"/>
+  <use href="#bank" transform="translate(509 234) scale(1 .65)"/>
+</g>
+<path d="m746 255 144-8-243 27 13-5-100 1 73-7-45-4Z" fill="#f0bf66"/>
+<path d="m0 233 171 17 74 20 106 12-90 38H0Zm960-9-154 34-150 17-154 45h458Z" fill="#4e4936"/>
+<path d="m0 233 171 17 74 20 106 12-90 38H0Zm960-9-154 34-150 17-154 45h458Z" fill="url(#engraving)"/>
+<g fill="#262d30" color="#262d30">
+  <path d="m0 249 239 38 62 33H0Zm960-7-263 51-71 27h334Z"/>
+  {[0, 121, 689, 836].map(x => <use href="#bank" transform={`translate(${x} 293) scale(1.2 1.45)`}/>)}
+  {[202,239,262,306,680,711,763,822].map((x,i) => <use href="#seed" transform={`translate(${x} 314) scale(${1 + i%3 / 3})`}/>)}
+</g>
+<g fill="#f2c270" color="#e5ac5c">
+  <use href="#seed" transform="translate(631 322) rotate(12) scale(.95)"/>
+  <use href="#seed" transform="translate(648 320) rotate(24) scale(1.4)"/>
+  <use href="#seed" transform="translate(273 303) rotate(8) scale(1.1)"/>
+</g>
+
+<style>
+  :global([data-playing]) .sails { animation: turn 4.8s ease-in-out; }
+  :global([data-playing]) .clouds { animation: blow 4.8s ease-in-out; }
+  @keyframes turn { to { transform: rotate(90deg); } }
+  @keyframes blow {
+    60% { transform: translateX(20px); opacity: .86; }
+  }
+</style>

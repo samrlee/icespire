@@ -1,7 +1,14 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import AllegianceList from '../../components/AllegianceList.astro';
+import FactionEmblem from '../../components/FactionEmblem.astro';
+import PartySeal from '../../components/PartySeal.astro';
+import Portrait from '../../components/Portrait.astro';
+import RecapRail from '../../components/RecapRail.astro';
 import StatusPill from '../../components/StatusPill.astro';
+import WebOrnaments from '../../components/WebOrnaments.astro';
+import { portraitThumbnail } from '../../lib/portraits';
 import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
 import { url } from '../../utils/url';
@@ -75,7 +82,8 @@ const groups: Group[] = [
   ...factions.map((f) => ({ faction: f, members: membersByFaction.get(f.id)! })),
   ...(unaffiliated.length ? [{ members: unaffiliated }] : []),
 ];
-const weights = groups.map((g) => Math.max(g.members.length, 1));
+// Reserve two places for each hub so that its emblem and name have room.
+const weights = groups.map((g) => Math.max(g.members.length, g.faction ? 2 : 1));
 const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
 
 const pos = new Map<string, { x: number; y: number }>();
@@ -87,8 +95,9 @@ interface FactionNode {
   disp: Disposition;
   x: number;
   y: number;
-  labelDown: boolean;
-  members: { id: string; name: string; status: Disposition }[];
+  lx: number;
+  ly: number;
+  members: typeof npcs;
 }
 interface NpcNode {
   id: string;
@@ -97,13 +106,15 @@ interface NpcNode {
   y: number;
   lx: number;
   ly: number;
-  anchor: 'start' | 'middle' | 'end';
+  anchor: 'start' | 'end';
+  thumbnail?: string;
 }
 const factionNodes: FactionNode[] = [];
 const npcNodes: NpcNode[] = [];
 
 let acc = 0;
-const START = -Math.PI / 2; // first wedge opens at the top
+// Centre the factions on the right and unaffiliated figures on the left.
+const START = -Math.PI * (1 - unaffiliated.length / totalWeight);
 for (let gi = 0; gi < groups.length; gi++) {
   const g = groups[gi];
   const span = 2 * Math.PI * (weights[gi] / totalWeight);
@@ -121,16 +132,18 @@ for (let gi = 0; gi < groups.length; gi++) {
       disp: factionDisposition(g.faction.data.alignment),
       x: fx,
       y: fy,
-      labelDown: Math.sin(center) >= -0.15,
-      members: g.members.map((m) => ({ id: m.id, name: m.data.name, status: m.data.status })),
+      // Bring the polar labels toward the centre, clear of the next hub.
+      lx: fx - (Math.abs(Math.sin(center)) > .7 ? Math.cos(center) * 80 : 0),
+      ly: fy + (Math.sin(center) < 0 ? 54 : -54),
+      members: g.members,
     });
   }
 
   const m = g.members.length;
-  // Spread members across ~72% of the wedge so gaps separate the groups.
-  const usable = m > 1 ? span * 0.72 : 0;
+  // Keep a lone member off the hub's axis, so the two lines stay distinct.
+  const usable = g.faction ? span * .6 : span * (m - 1) / m;
   for (let i = 0; i < m; i++) {
-    const t = m === 1 ? center : center - usable / 2 + usable * (i / (m - 1));
+    const t = center - usable / 2 + (m > 1 ? usable * i / (m - 1) : 0);
     const nx = CX + Math.cos(t) * R_NPC;
     const ny = CY + Math.sin(t) * R_NPC;
     const c = Math.cos(t);
@@ -142,12 +155,15 @@ for (let gi = 0; gi < groups.length; gi++) {
       y: ny,
       // Labels ride further out along the same spoke, anchored so text always
       // leans away from the hub.
-      lx: CX + Math.cos(t) * (R_NPC + 20),
-      ly: CY + Math.sin(t) * (R_NPC + 20),
-      anchor: c > 0.25 ? 'start' : c < -0.25 ? 'end' : 'middle',
+      lx: nx + (c >= 0 ? 42 : -42),
+      ly: ny + Math.sin(t) * (Math.abs(c) < .18 ? 32 : 16),
+      anchor: c >= 0 ? 'start' : 'end',
     });
   }
 }
+await Promise.all(npcNodes.map(async n => {
+  if (n.data.portrait) n.thumbnail = await portraitThumbnail(n.data.portrait);
+}));
 
 // ---- Edges. Stance edges (party ↔ figure) carry disposition colour;
 // membership edges (NPC ↔ faction) are the quiet dashed connective tissue.
@@ -194,8 +210,15 @@ const roleLine = (role?: string, affiliation?: string) =>
   title="The Political Web"
   description="How the party, the NPCs, and the factions all connect — allies, enemies, and unresolved threads."
 >
-  <div class="kicker">Who owes whom</div>
-  <h1 class="page-title">The Political Web</h1>
+  <div class="graph-heading">
+    <div>
+      <div class="kicker">Who owes whom</div>
+      <h1 class="page-title">The Political Web</h1>
+    </div>
+    <button type="button" data-view-ties="party" aria-label="Show party connections" aria-controls="graph-panel-detail" hidden>
+      <PartySeal size={84} />
+    </button>
+  </div>
 
   <div class="graph-picker map-interaction" id="graph-picker" hidden>
     <label for="graph-person">Find a person or faction</label>
@@ -213,52 +236,47 @@ const roleLine = (role?: string, affiliation?: string) =>
           faction — the reliable path on a phone, no tiny targets required. */}
       <section class="graph-rollcall" aria-label="Roll call by allegiance">
         <div class="kicker">By allegiance</div>
-        <div class="rollcall-grid">
+        <RecapRail id="faction-cards" variant="faction">
           {
             factionNodes.map((f) => (
-              <div class="rollcall-group">
+              <article class="rollcall-group" data-session={f.data.name}>
                 <h2 class="rollcall-head">
-                  <a href={url(`/factions/${f.id}/`)}>{f.data.name}</a>
-                  <span class={`rollcall-tag ${f.disp}`}>{dispositionLabel[f.disp]}</span>
+                  <a href={url(`/factions/${f.id}/`)} aria-label={f.data.name}>
+                    <FactionEmblem factionId={f.id} size={72} />
+                    <span>{f.data.name}<span class={`rollcall-tag ${f.disp}`}>{dispositionLabel[f.disp]}</span></span>
+                  </a>
                 </h2>
                 {f.members.length ? (
-                  <ul class="rollcall-list">
-                    {f.members.map((m) => (
-                      <li>
-                        <a href={url(`/npcs/${m.id}/`)}>{m.name}</a>
-                        <StatusPill status={m.status} />
-                      </li>
-                    ))}
-                  </ul>
+                  <AllegianceList entries={f.members} />
                 ) : (
-                  <p class="rollcall-empty">No known members yet.</p>
+                  <>
+                    {f.data.summary && <p class="rollcall-summary">{f.data.summary}</p>}
+                    <p class="rollcall-empty">No known members yet.</p>
+                  </>
                 )}
-              </div>
+                <button type="button" data-view-ties={`faction:${f.id}`} aria-label={`Show connections for ${f.data.name}`} aria-controls="graph-panel-detail" hidden>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M8 11l7-5M8 13l7 5" /><circle cx="5" cy="12" r="3" /><circle cx="18" cy="5" r="3" /><circle cx="18" cy="19" r="3" />
+                  </svg>
+                  Show connections
+                </button>
+              </article>
             ))
           }
-          {
-            unaffiliated.length > 0 && (
-              <div class="rollcall-group">
-                <h2 class="rollcall-head">Unaffiliated</h2>
-                <ul class="rollcall-list">
-                  {unaffiliated.map((n) => (
-                    <li>
-                      <a href={url(`/npcs/${n.id}/`)}>{n.data.name}</a>
-                      <StatusPill status={n.data.status} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          }
-        </div>
+        </RecapRail>
+        {unaffiliated.length > 0 && (
+          <div class="rollcall-free">
+            <h2 class="rollcall-head">No faction recorded</h2>
+            <AllegianceList entries={unaffiliated} />
+          </div>
+        )}
       </section>
     <div class="graph-main">
       <button type="button" class="btn-ghost graph-expand" id="graph-expand" aria-expanded="false" aria-controls="graph-frame" hidden>Show relationship graph</button>
       <div id="graph-canvas">
       <div class="map-interaction" data-map-interaction hidden>
         <button type="button" class="btn-ghost" id="graph-explore" aria-pressed="false" aria-controls="graph-svg" hidden>Explore graph</button>
-        <p id="graph-interaction-hint"><span class="map-hint-desktop">Scroll the page normally. Choose Explore graph to drag or pinch, or hold Ctrl/⌘ while scrolling to zoom. Arrow keys pan while exploring. The allegiance list links every entry.</span><span class="map-hint-mobile">Explore graph opens a larger view to drag and zoom. Use the selector to read an entry without opening the drawing.</span></p>
+        <p id="graph-interaction-hint"><span class="map-hint-desktop">Explore to pan with a drag or arrow keys. Pinch or hold Ctrl/⌘ and scroll to zoom.</span><span class="map-hint-mobile">Explore graph opens a larger view to drag and zoom.</span></p>
       </div>
       <div class="graph-frame" id="graph-frame">
         <svg
@@ -270,6 +288,12 @@ const roleLine = (role?: string, affiliation?: string) =>
           aria-describedby="graph-interaction-hint"
           aria-label="Relationship graph of the party, NPCs, and factions"
         >
+          <defs>
+            <clipPath id="graph-portrait" clipPathUnits="objectBoundingBox">
+              <circle cx=".5" cy=".5" r=".5" />
+            </clipPath>
+          </defs>
+          <WebOrnaments />
           <g class="g-edges" aria-hidden="true">
             {
               memberEdges.map((e) => (
@@ -288,6 +312,7 @@ const roleLine = (role?: string, affiliation?: string) =>
               stanceEdges.map((e) => (
                 <line
                   class:list={['g-edge', e.disp]}
+                  pathLength="1"
                   data-a={e.a}
                   data-b={e.b}
                   x1={e.x1.toFixed(1)}
@@ -314,12 +339,13 @@ const roleLine = (role?: string, affiliation?: string) =>
                   aria-pressed="false"
                   aria-label={`Faction: ${f.data.name}`}
                 >
-                  <circle class="g-hit" cx={f.x} cy={f.y} r="30" />
-                  <polygon class="g-hex" points={hexPoints(f.x, f.y, 21)} />
+                  <circle class="g-hit" cx={f.x} cy={f.y} r="41" />
+                  <polygon class="g-hex" points={hexPoints(f.x, f.y, 40)} />
+                  <FactionEmblem factionId={f.id} size={60} x={f.x - 30} y={f.y - 30} />
                   <text
                     class="g-label g-flabel"
-                    x={f.x}
-                    y={f.labelDown ? f.y + 36 : f.y - 30}
+                    x={f.lx}
+                    y={f.ly}
                     text-anchor="middle"
                   >
                     {f.data.name}
@@ -342,8 +368,14 @@ const roleLine = (role?: string, affiliation?: string) =>
                   aria-pressed="false"
                   aria-label={`NPC: ${n.data.name}`}
                 >
-                  <circle class="g-hit" cx={n.x} cy={n.y} r="24" />
-                  <circle class="g-ring" cx={n.x} cy={n.y} r="12.5" />
+                  <circle class="g-hit" cx={n.x} cy={n.y} r="36" />
+                  <circle class="g-ring" cx={n.x} cy={n.y} r="32" />
+                  {n.thumbnail ? (
+                    <image href={n.thumbnail} x={n.x - 29} y={n.y - 29} width="58" height="58"
+                      preserveAspectRatio="xMidYMin slice" clip-path="url(#graph-portrait)" />
+                  ) : (
+                    <text class="g-unknown" x={n.x} y={n.y} text-anchor="middle" dominant-baseline="central">?</text>
+                  )}
                   <text class="g-label" x={n.lx.toFixed(1)} y={n.ly.toFixed(1)} text-anchor={n.anchor}>
                     {n.data.name}
                   </text>
@@ -363,10 +395,10 @@ const roleLine = (role?: string, affiliation?: string) =>
               aria-pressed="false"
               aria-label="The Party"
             >
-              <circle class="g-hit" cx={CX} cy={CY} r="40" />
-              <circle class="g-party-halo" cx={CX} cy={CY} r="30" />
-              <circle class="g-party-dot" cx={CX} cy={CY} r="26" />
-              <text class="g-label g-party-label" x={CX} y={CY + 1} text-anchor="middle">
+              <circle class="g-hit" cx={CX} cy={CY} r="59" />
+              <circle class="g-party-halo" cx={CX} cy={CY} r="59" />
+              <PartySeal size={108} x={CX - 54} y={CY - 54} />
+              <text class="g-label g-party-label" x={CX} y={CY + 77} text-anchor="middle">
                 Party
               </text>
             </g>
@@ -386,21 +418,20 @@ const roleLine = (role?: string, affiliation?: string) =>
       <div id="graph-panel-home">
         <div class="kicker">Legend</div>
         <ul class="graph-legend">
-          <li><span class="glg-shape party"></span> The party — everyone connects here</li>
-          <li><span class="glg-shape faction"></span> A faction</li>
-          <li><span class="glg-shape npc"></span> An NPC</li>
+          <li><span class="glg-shape party"></span> The party at the centre</li>
+          <li><span class="glg-shape faction"></span> Faction</li>
+          <li><span class="glg-shape npc"></span> NPC</li>
           <li><span class="glg-line ally"></span> Ally</li>
           <li><span class="glg-line hostile"></span> Hostile</li>
-          <li><span class="glg-line unresolved"></span> Unresolved thread</li>
+          <li><span class="glg-line unresolved"></span> Unresolved</li>
           <li><span class="glg-line at-large"></span> At large</li>
           <li><span class="glg-line neutral"></span> Neutral</li>
           <li><span class="glg-line deceased"></span> Deceased</li>
           <li><span class="glg-line member"></span> Belongs to a faction</li>
         </ul>
         <p class="graph-panel-hint">
-          Choose anyone to light up their ties and read their entry. Line colour
-          is disposition toward the party; the dashed lines mark who answers to
-          which faction. The allegiance list links every entry; choose Explore graph to pan and zoom the drawing.
+          Select a portrait or emblem to trace its connections. Each solid line
+          shows how that person or faction regards the party.
         </p>
       </div>
       <div id="graph-panel-detail" role="region" aria-labelledby="graph-detail-title" hidden></div>
@@ -411,6 +442,7 @@ const roleLine = (role?: string, affiliation?: string) =>
             <button class="graph-panel-close" type="button" aria-label="Back to legend">
               ×
             </button>
+            <div class="graph-detail-art"><FactionEmblem factionId={f.id} size={96} /></div>
             <div class="kicker">Faction</div>
             <h2 class="graph-panel-title" id="graph-detail-title" tabindex="-1">{f.data.name}</h2>
             <p class="graph-panel-meta">
@@ -420,14 +452,7 @@ const roleLine = (role?: string, affiliation?: string) =>
             {f.members.length > 0 && (
               <>
                 <h3 class="graph-panel-sub">Answers to this faction</h3>
-                <ul class="graph-panel-members">
-                  {f.members.map((m) => (
-                    <li>
-                      <a href={url(`/npcs/${m.id}/`)}>{m.name}</a>
-                      <StatusPill status={m.status} />
-                    </li>
-                  ))}
-                </ul>
+                <AllegianceList entries={f.members} />
               </>
             )}
             <p class="graph-panel-links">
@@ -443,6 +468,11 @@ const roleLine = (role?: string, affiliation?: string) =>
             <button class="graph-panel-close" type="button" aria-label="Back to legend">
               ×
             </button>
+            {n.data.portrait && (
+              <div class="graph-detail-art">
+                <Portrait src={n.data.portrait} alt="" width={96} height={96} sizes="96px" maximum={256} />
+              </div>
+            )}
             <div class="kicker">NPC</div>
             <h2 class="graph-panel-title" id="graph-detail-title" tabindex="-1">{n.data.name}</h2>
             <p class="graph-panel-meta graph-panel-metarow">
@@ -467,6 +497,7 @@ const roleLine = (role?: string, affiliation?: string) =>
 
       <template data-node="party">
         <button class="graph-panel-close" type="button" aria-label="Back to legend">×</button>
+        <div class="graph-detail-art"><PartySeal /></div>
         <div class="kicker">The Party</div>
         <h2 class="graph-panel-title" id="graph-detail-title" tabindex="-1">The Party</h2>
         <p class="graph-panel-body">
@@ -477,7 +508,10 @@ const roleLine = (role?: string, affiliation?: string) =>
         <ul class="graph-panel-members">
           {party.map((c) => (
             <li>
-              <a href={url(`/characters/${c.id}/`)}>{c.data.name}</a>
+              <a href={url(`/characters/${c.id}/`)}>
+                {c.data.portrait && <Portrait src={c.data.portrait} alt="" width={44} height={44} sizes="44px" maximum={128} />}
+                {c.data.name}
+              </a>
               <span class="graph-member-sub">{[c.data.ancestry, c.data.class].filter(Boolean).join(' ')}</span>
             </li>
           ))}
@@ -489,6 +523,11 @@ const roleLine = (role?: string, affiliation?: string) =>
       {party.map(c => (
         <template data-node={`character:${c.id}`}>
           <button class="graph-panel-close" type="button" aria-label="Back to legend">×</button>
+          {c.data.portrait && (
+            <div class="graph-detail-art">
+              <Portrait src={c.data.portrait} alt="" width={96} height={96} sizes="96px" maximum={256} />
+            </div>
+          )}
           <div class="kicker">Party member</div>
           <h2 class="graph-panel-title" id="graph-detail-title" tabindex="-1">{c.data.name}</h2>
           <p class="graph-panel-meta">{c.data.ancestry} · {c.data.class} · Played by {c.data.player}</p>
@@ -503,6 +542,7 @@ const roleLine = (role?: string, affiliation?: string) =>
 
 <script>
   import { initMapViewer } from '../../scripts/map-viewer';
+  import { minimizeMotion } from '../../scripts/motion';
 
   const svg = document.getElementById('graph-svg') as unknown as SVGSVGElement;
   const frame = document.getElementById('graph-frame')!;
@@ -583,6 +623,7 @@ const roleLine = (role?: string, affiliation?: string) =>
     panelDetail.appendChild(tpl.content.cloneNode(true));
     panelDetail.hidden = false;
     panelHome.hidden = true;
+    panel.scrollTop = 0;
     selectionSource = source;
     picker.value = id;
     viewPerson.disabled = false;
@@ -590,8 +631,8 @@ const roleLine = (role?: string, affiliation?: string) =>
     for (const el of nodeEls) el.setAttribute('aria-pressed', String(el.dataset.node === diagramId));
     focusNode(diagramId);
     panelDetail.querySelector<HTMLElement>('.graph-panel-title')!.focus({ preventScroll: true });
-    if (narrow.matches) {
-      panel.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
+    if (narrow.matches || panel.getBoundingClientRect().top >= window.innerHeight) {
+      panel.scrollIntoView({ behavior: minimizeMotion() ? 'instant' : 'smooth', block: 'start' });
     }
   }
 
@@ -601,7 +642,9 @@ const roleLine = (role?: string, affiliation?: string) =>
     panelHome.hidden = false;
     clearFocus();
     if (returnFocus && selectionSource) {
-      (selectionSource === picker ? picker : canvas.hidden ? expandButton : selectionSource).focus();
+      if (canvas.hidden && selectionSource instanceof SVGElement) expandButton.focus();
+      else if (selectionSource.getClientRects().length) selectionSource.focus();
+      else picker.focus();
     }
     selectionSource = null;
   }
@@ -617,6 +660,10 @@ const roleLine = (role?: string, affiliation?: string) =>
   });
   picker.addEventListener('change', () => { viewPerson.disabled = !picker.value; });
   viewPerson.addEventListener('click', () => openNode(picker.value, picker));
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-view-ties]')) {
+    button.hidden = false;
+    button.addEventListener('click', () => openNode(button.dataset.viewTies!, button));
+  }
 
   for (const el of nodeEls) {
     el.addEventListener('click', () => {

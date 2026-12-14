@@ -4,11 +4,11 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://**', route => route.abort());
 });
 
-test('homepage leads with the latest published recap and two earlier entries', async ({ page, isMobile }) => {
+test('homepage leads with the latest published recap and lists every earlier entry', async ({ page, isMobile }) => {
   await page.goto('/sessions/');
   const newest = (await page.locator('.recap-card h2 a').evaluateAll(links =>
     links.map(link => ({ title: link.textContent!.trim(), href: link.getAttribute('href')! }))
-  )).slice(0, 3);
+  ));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(newest[0].title);
   const read = page.getByRole('link', { name: 'Read the latest recap' });
@@ -19,7 +19,7 @@ test('homepage leads with the latest published recap and two earlier entries', a
     const link = earlier.locator('a').filter({ hasText: entry.title });
     await expect(link).toHaveAttribute('href', entry.href);
   }
-  const art = page.locator('.journal-art');
+  const art = page.locator('.journal-art').first();
   await expect(art).toHaveAttribute('loading', 'eager');
   await expect(art).toHaveAttribute('alt', /\S/);
   if (isMobile) {
@@ -460,7 +460,9 @@ test('the party panorama preserves its full composition and every individual por
   await expect(caption).toContainText(/Phantom|panther/i);
   await expect(figure.locator('.party-panorama-credit')).toBeVisible();
   await expect(figure.locator('.party-panorama-credit')).toContainText(/AI-generated/i);
-  await expect(figure.locator('button, canvas, video, svg')).toHaveCount(0);
+  await expect(figure.locator('button, canvas, video')).toHaveCount(0);
+  await expect(full.locator('svg')).toHaveCount(0);
+  await expect(figure.locator('svg:not(.camp-portrait-link svg)')).toHaveCount(0);
   expect(await figure.evaluate(element => Boolean(element.compareDocumentPosition(document.querySelector('.roster-grid')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
   for (const id of partyProfiles) {
     const card = page.locator('.roster-grid .character-card').filter({ has: page.locator(`h2 a[href="/characters/${id}/"]`) });

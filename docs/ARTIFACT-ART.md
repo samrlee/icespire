@@ -71,3 +71,39 @@ an illustration. See the README for metadata fields.
 Review full-size art, detail crop, phone layout, alt text and source citation
 together. Keep art credits separate from narrative claims. Future illustrations
 should enrich existing entries rather than introduce a treasury dashboard.
+
+## The Final Offering Note
+
+The December 2026 chest painting appears at the original blockquote in
+[Session 7](../src/content/sessions/session-7.md) (`scene-s5100d73fb7`) and
+[the Codex](../src/content/lore/final-offering-note.md). The reference
+painting of Bean opening the chest supplied the wood, metalwork and light.
+The fold, wear and arrangement of the coins are illustrative. The author
+remains unknown.
+
+`FinalOffering.astro` keeps this painting outside the gallery. The image
+stays still while three CSS panels unfold. Each page supplies the inscription
+from its own Markdown, with the recap’s attribution below the painting. Keep
+the two blockquotes in sync. Print and readers without JavaScript get the
+full quote, and reduced motion skips the unfolding. See `finalOffering` in
+[artifact-art.json](artifact-art.json) for the prompt and file details.
+
+## Interactive studies
+
+The studies in `src/components/artifacts/` link to published recap scenes.
+The illustrated gallery and its captions remain available independently.
+
+- On the item haul, `#sending-stones` uses the complete landscape painting.
+  The SVG follows its six carved marks. It traces Thom’s message for the
+  reader. Session 7 (`scene-s177f7214f4`) supplies the twenty-five words and
+  the spoken ending. Replay uses local timers and sends nothing.
+- On the ledger page, `#abbathor-ledger` illustrates the decline Sage read
+  about in Session 6 (`scene-s340036aba3`). Shorter pen strokes suggest
+  smaller entries. They encode no dates, sums or translations.
+- On the item haul, drag `#great-emerald` or use the turn button to see
+  light reflected on the facets. The cut is modeled after the painting.
+  The candle is illustrative. The sale and price come from Session 9
+  (`scene-s9ba2a11016`).
+- On Holia Thornton’s profile, `#dragon-pin` illustrates the moment in
+  Session 4 (`scene-s24c3e47fe8`) when Hamish recognized the dragon symbol.
+  The design follows the curled dragon in her campaign portrait.

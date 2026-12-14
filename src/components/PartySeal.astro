@@ -1,0 +1,51 @@
+---
+interface Props {
+  size?: number;
+  x?: number;
+  y?: number;
+}
+const { size = 96, x, y } = Astro.props;
+const stars = [[18, 42], [24, 30], [36, 21], [50, 18], [64, 21], [76, 30], [82, 42]];
+---
+<svg class="party-seal" x={x} y={y} width={size} height={size} viewBox="0 0 100 100"
+  aria-hidden="true" focusable="false" fill="var(--gold-400)" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="50" cy="50" r="48" fill="var(--slate-850)" stroke="var(--accent-gold)" stroke-width="3" />
+  <circle cx="50" cy="50" r="44" fill="none" stroke="var(--gold-500)" stroke-width="1.8"
+    pathLength="144" stroke-dasharray="1 3" />
+  <circle cx="50" cy="50" r="40.5" fill="var(--slate-950)" stroke="var(--gold-400)" stroke-width="1.5" />
+  <path d="M50 1l4 5-4 6-4-6ZM50 99l4-5-4-6-4 6ZM1 50l5-4 6 4-6 4ZM99 50l-5 4-6-4 6 4Z" />
+
+  <g fill="var(--gold-200)">
+    {stars.map(([cx, cy]) => (
+      <path transform={`translate(${cx} ${cy})`} d="M0-5.5 1.6-1.6 5 0 1.6 1.6 0 5.5-1.6 1.6-5 0-1.6-1.6Z" />
+    ))}
+  </g>
+
+  <path fill="var(--gold-600)" d="M14 56 30 37 36 43 50 26 64 43 70 37 86 56 68 53 60 56 50 42 40 56 31 54Z" />
+  <path fill="var(--slate-850)" d="M30 42 24 55 36 43ZM70 42 76 55 64 43ZM50 30 53 40 50 42 40 56 31 54Z" />
+  <path fill="var(--gold-200)" d="M50 26 33 48 43 42 42 47 50 38 57 44 56 40 67 48ZM30 37 22 47 30 43 34 45ZM70 37 66 45 71 43 78 47Z" />
+  <path fill="none" stroke="var(--gold-500)" stroke-width="2" d="M18 61h14m-9 5h8m51-5H68m9 5h-8" />
+
+  <g class="flame">
+    <path stroke="var(--slate-950)" stroke-width="5" paint-order="stroke fill"
+      d="M50 71C38 71 32 61 38 51Q38 57 43 57C42 51 50 49 49 44Q57 48 55 58Q60 56 61 51C68 61 61 71 50 71Z" />
+    <path fill="var(--slate-950)" d="M49 72Q40 70 43 61L47 65Q47 59 51 55Q51 61 56 63Q59 70 51 72Z" />
+  </g>
+  <path fill="none" stroke="var(--gold-400)" stroke-width="4" d="M37 72l26 10M37 82l26-10" />
+</svg>
+
+<style>
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.g-node.party:is(:hover, :focus-visible, [aria-pressed='true'])) .flame,
+    :global(.graph-heading button:is(:hover, :focus-visible)) .flame,
+    :global(.graph-detail-art) .flame {
+      transform-origin: 50px 71px;
+      animation: party-fire 920ms ease-in-out;
+    }
+    @keyframes party-fire {
+      25% { transform: skewX(-5deg) scale(.95, 1.08); fill: var(--gold-200); }
+      58% { transform: skewX(5deg) scale(1.04, .92); }
+      82% { transform: skewX(-2deg) scale(.98, 1.03); }
+    }
+  }
+</style>

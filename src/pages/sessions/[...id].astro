@@ -1,14 +1,20 @@
 ---
+import '../../styles/scene-arrivals.css';
+import RecapJourney from '../../components/RecapJourney.astro';
+import RecapSurprises from '../../components/RecapSurprises.astro';
+import ArtViewer from '../../components/ArtViewer.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CreatureCard from '../../components/CreatureCard.astro';
 import DramatisPersonae from '../../components/DramatisPersonae.astro';
 import { url } from '../../utils/url';
 import { isSessionPublished } from '../../lib/session-publication';
-import { isMapLocationPublished, isMapLinkPublished } from '../../lib/map-publication';
+import { isMapLinkPublished } from '../../lib/map-publication';
 import { submaps } from '../../components/map/submaps/registry';
 import { readingMinutes } from '../../lib/reading-time';
 import SessionCover from '../../components/SessionCover.astro';
+import SessionPaintings from '../../components/SessionPaintings.astro';
+import FinalOffering from '../../components/FinalOffering.astro';
 
 export async function getStaticPaths() {
   const published = (await getCollection('sessions', isSessionPublished)).sort(
@@ -42,15 +48,16 @@ const journey = (await getCollection('journey')).find(
 );
 const locations = await getCollection('locations');
 const locationName = (slug: string) => locations.find((l) => l.id === slug)?.data.name ?? slug;
-const mapLocations = new Set(locations.filter(isMapLocationPublished).map((l) => l.id));
 
 const hasEncounters = session.data.encounters.length > 0;
 const hasJourney = journey && (journey.data.route.length > 0 || journey.data.events.length > 0);
 const hasAside = hasEncounters || hasJourney;
+const journeyMap = url('/map/?session=' + session.data.sessionNumber);
 ---
 
 <Base
   printable
+  transitionTarget={session.data.cover && 'session-cover'}
   title={`Session ${session.data.sessionNumber}: ${session.data.title}`}
   description={session.data.summary}
   ogImage={`/og/sessions/${session.id}.png`}
@@ -63,14 +70,16 @@ const hasAside = hasEncounters || hasJourney;
   </div>
   <h1 class="session-title">{session.data.title}</h1>
   {session.data.cover && (
-    <figure class="session-cover">
-      <SessionCover
-        src={session.data.cover.image}
-        alt={session.data.cover.alt}
-        sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
-        loading="eager"
-        fetchpriority="high"
-      />
+    <figure class="session-cover" id="session-cover">
+      <a class="session-cover-full" href={url(session.data.cover.image)} aria-label={`View full illustration: ${session.data.title}`}>
+        <SessionCover
+          src={session.data.cover.image}
+          alt={session.data.cover.alt}
+          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </a>
       {(session.data.cover.caption || session.data.cover.credit) && (
         <figcaption>
           {session.data.cover.caption && <span>{session.data.cover.caption}</span>}
@@ -84,10 +93,11 @@ const hasAside = hasEncounters || hasJourney;
       <p class="session-meta">At the table: {session.data.playersPresent.join(', ')}</p>
     )
   }
+  {session.id === 'session-10' && <RecapSurprises />}
   <DramatisPersonae session={session} />
   <div class={`session-layout${hasAside ? '' : ' no-aside'}`}>
     <div class="prose">
-      <Content />
+      {session.id === 'session-7' ? <FinalOffering recap><Content /></FinalOffering> : <Content />}
     </div>
     {
       hasAside && (
@@ -109,18 +119,10 @@ const hasAside = hasEncounters || hasJourney;
             </section>
           )}
           {hasJourney && (
-            <section class="aside-block card journey-card">
+            <section id="the-journey" class="aside-block card journey-card">
               <div class="kicker">The journey</div>
               {journey.data.route.length > 0 && (
-                <ol class="journey-route" aria-label="Route this session">
-                  {journey.data.route.map((slug) => (
-                    <li>
-                      {mapLocations.has(slug)
-                        ? <a href={url(`/map/#${slug}`)}>{locationName(slug)}</a>
-                        : <span>{locationName(slug)}</span>}
-                    </li>
-                  ))}
-                </ol>
+                <RecapJourney route={journey.data.route} locations={locations} journeyMap={journeyMap} />
               )}
               {journey.data.events.length > 0 && (
                 <ul class="journey-events">
@@ -132,17 +134,22 @@ const hasAside = hasEncounters || hasJourney;
                   ))}
                 </ul>
               )}
-              <a class="journey-map-link" href={url('/map/')}>Trace it on the map →</a>
+              <a class="journey-map-link" href={journeyMap}>Trace it on the map →</a>
             </section>
           )}
         </aside>
       )
     }
   </div>
+  <SessionPaintings session={session} />
   <nav class="session-pager" aria-label="Session navigation">
     {
       prev ? (
         <a class="pager-link prev" href={url(`/sessions/${prev.id}/`)}>
+          {prev.data.cover && (
+            <SessionCover class="pager-cover" src={prev.data.cover.image} alt=""
+              sizes="(max-width: 800px) min(32vw, 152px), min(15vw, 152px)" maximum={800} />
+          )}
           <span class="pager-dir">← Session {prev.data.sessionNumber}</span>
           <span class="pager-title">{prev.data.title}</span>
         </a>
@@ -154,12 +161,21 @@ const hasAside = hasEncounters || hasJourney;
     {
       next ? (
         <a class="pager-link next" href={url(`/sessions/${next.id}/`)}>
+          {next.data.cover && (
+            <SessionCover class="pager-cover" src={next.data.cover.image} alt=""
+              sizes="(max-width: 800px) min(32vw, 152px), min(15vw, 152px)" maximum={800} />
+          )}
           <span class="pager-dir">Session {next.data.sessionNumber} →</span>
           <span class="pager-title">{next.data.title}</span>
         </a>
       ) : (
-        <span />
+        <a class="pager-link pager-briefing" href={url('/briefing/')}>
+          <span class="pager-dir">Next session →</span>
+          <span class="pager-title">Briefing</span>
+        </a>
       )
     }
   </nav>
+  <button class="recap-search search-trigger" type="button" data-search-open aria-haspopup="dialog" hidden>Search</button>
+  <ArtViewer />
 </Base>

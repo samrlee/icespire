@@ -1,0 +1,101 @@
+---
+import { url } from '../utils/url';
+// Chromium checks @view-transition as it finishes the head. Load the opt-in
+// before the script so first visits can participate with an empty cache.
+import transitionStyles from '../styles/illustrated-transitions.css?url&no-inline';
+---
+
+<link rel="stylesheet" href={transitionStyles} />
+<script is:inline data-base={url('/')}>
+  (() => {
+    if (!('onpageswap' in window)) return;
+    const base = document.currentScript.dataset.base;
+    // A painting can appear in both homepage rails. Remember the exact link
+    // through a back-forward cache visit without intercepting navigation.
+    let selected;
+    document.addEventListener('click', event => {
+      selected = event.target.closest?.('a');
+    }, true);
+
+    // Back may start several screens below a recap's painting. Keep it out
+    // of the transition instead of moving it through the entire viewport.
+    function inView(art) {
+      if (!art) return false;
+      const rect = art.getBoundingClientRect();
+      return rect.right > 0 && rect.left < innerWidth && rect.bottom > 0 && rect.top < innerHeight;
+    }
+
+    function picture(other, useThumbnail) {
+      const path = other.pathname.slice(base.length);
+      // On a long recap the browser can reveal the header before it has
+      // parsed the pager. Only the thumbnail side needs to find a link.
+      const fromRecap = !useThumbnail && path.startsWith('sessions/');
+      if (path === '' || path === 'sessions/' || path === 'timeline/' || path.startsWith('catch-up/') || fromRecap) {
+        const cover = document.querySelector('.session-cover img');
+        if (cover) return inView(cover) ? cover : undefined;
+      }
+      if (path === '' || path === 'characters/' || path === 'briefing/' || path === 'campaign/') {
+        const portrait = document.querySelector('.character-card.page .portrait[style]');
+        if (inView(portrait)) return portrait;
+      }
+
+      if (path === 'npcs/' || path === 'characters/' || path.startsWith('factions/')) {
+        const portrait = document.querySelector('.npc-portrait-card img');
+        if (inView(portrait)) return portrait;
+      }
+      if (path === 'codex/') {
+        const emblem = document.querySelector('.faction-heading .faction-emblem');
+        if (inView(emblem)) return emblem;
+      }
+
+      // On a fresh history load pick one visible card for the previous URL.
+      if (!/^(sessions|characters|npcs|factions)\//.test(path)) return;
+      const chapter = document.querySelector('#storybook[open] [aria-current="step"]');
+      if (chapter?.querySelector('a')?.href === other.href) {
+        const cover = chapter.querySelector('img');
+        return inView(cover) ? cover : undefined;
+      }
+      // The active portrait may have changed after a swipe.
+      const viewer = document.querySelector('#art-viewer[open]');
+      if (viewer?.querySelector('.art-profile')?.href === other.href) {
+        const current = viewer.querySelector('.art-track img:not([aria-hidden])');
+        if (inView(current)) return current;
+      }
+      const links = selected?.href === other.href ? [selected] : document.links;
+      for (const link of links) {
+        if (link.href !== other.href) continue;
+        const art = link.closest('.journal-lead')?.querySelector('.journal-art')
+          ?? link.closest('.recap-card')?.querySelector('.recap-card-cover img')
+          ?? link.closest('.roster-grid .character-card')?.querySelector('.portrait:has(img)')
+          ?? link.closest('.npc-entry')?.querySelector('.npc-directory-portrait')
+          ?? link.closest('.faction-panel')?.querySelector('.faction-emblem')
+          ?? link.querySelector('.pager-cover, .tl-chapter-cover, .journal-entry img, img.party-portrait, .faction-people img');
+        if (inView(art)) return art;
+      }
+    }
+
+    function share(transition, activation, leaving) {
+      if (transition && document.documentElement.dataset.motion !== 'full') {
+        transition.skipTransition();
+        return;
+      }
+      const href = leaving ? activation?.entry?.url : activation?.from?.url;
+      if (!transition || !href) return;
+      const other = new URL(href);
+      if (location.hash || other.hash) {
+        transition.skipTransition();
+        return;
+      }
+      // Either pager link opens a new entry. Back reverses the same pair,
+      // from the large cover to its thumbnail on the restored page.
+      const back = activation.navigationType === 'traverse' && activation.entry.index < activation.from?.index;
+      const art = picture(other, leaving !== back);
+      if (!art) return;
+      art.style.viewTransitionName = 'chronicle-art';
+      transition.finished.then(() => art.style.removeProperty('view-transition-name'));
+    }
+
+    window.addEventListener('pageswap', event => share(event.viewTransition, event.activation, true));
+    window.addEventListener('pagereveal', event => share(event.viewTransition, window.navigation?.activation, false));
+  })();
+</script>

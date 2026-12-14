@@ -1,5 +1,8 @@
 ---
 import EntityLinks from '../components/EntityLinks.astro';
+import IllustratedTransitions from '../components/IllustratedTransitions.astro';
+import MotionChoice from '../components/MotionChoice.astro';
+import '../styles/motion.css';
 import SearchPalette from '../components/SearchPalette.astro';
 import { url } from '../utils/url';
 import '../styles/global.css';
@@ -17,6 +20,8 @@ interface Props {
   canonicalPath?: string;
   printable?: boolean;
   linkEntities?: boolean;
+  // Let a native transition find its destination before the first snapshot.
+  transitionTarget?: string;
 }
 
 const {
@@ -26,6 +31,7 @@ const {
   canonicalPath = Astro.url.pathname,
   printable = false,
   linkEntities = true,
+  transitionTarget,
 } = Astro.props;
 
 const fullTitle = `${title} · Dragon of Icespire Peak`;
@@ -63,6 +69,7 @@ const navGroups: NavGroup[] = [
       { href: '/npcs/', label: 'NPCs', match: ['/npcs/'] },
       { href: '/graph/', label: 'Relationships', match: ['/graph/'] },
       { href: '/codex/', label: 'Codex', match: ['/codex/', '/factions/', '/lore/'] },
+      { href: '/gallery/', label: 'Gallery', match: ['/gallery/'] },
     ],
   },
   {
@@ -90,11 +97,15 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <IllustratedTransitions />
+    {transitionTarget && <link rel="expect" href={'#' + transitionTarget} blocking="render" />}
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="icon" href={url('/favicon-96.png')} type="image/png" sizes="96x96" />
     <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('/manifest.webmanifest')} />
+    <meta name="theme-color" content="#141a20" />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:site_name" content="Dragon of Icespire Peak" />
     <meta property="og:type" content="website" />
@@ -116,6 +127,15 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
           document.documentElement.setAttribute('data-theme', 'light');
         }
       } catch { /* Storage may be unavailable; keep the default theme. */ }
+      (() => {
+        let choice = 'full';
+        try {
+          const saved = localStorage.getItem('icespire-motion');
+          if (saved === 'subtle' || saved === 'off') choice = saved;
+        } catch { /* Device preferences still apply without storage. */ }
+        document.documentElement.dataset.motion =
+          matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : choice;
+      })();
     </script>
   </head>
   <body class:list={{ 'print-document': printable }}>
@@ -162,29 +182,28 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
           <span class="search-trigger-label">Search<span class="search-trigger-detail"> or ask</span></span>
           <kbd class="search-trigger-key">⌘K</kbd>
         </button>
-        <button class="theme-toggle" id="theme-toggle" type="button" hidden>Light mode</button>
+        <button class="theme-toggle" id="theme-toggle" type="button" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <g class="theme-sun">
+              <circle cx="12" cy="12" r="5" />
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+            </g>
+            <path class="theme-moon" d="M20.5 15A9 9 0 0 1 9 3.5 9 9 0 1 0 20.5 15ZM17 3v6m-3-3h6" />
+          </svg>
+          <span>Light mode</span>
+        </button>
         <button class="site-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>Menu</button>
       </div>
     </header>
-    <main class="page" id="main-content" tabindex="-1">
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <nav class="footer-nav" aria-label="Footer">
-        {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
-      </nav>
-      A chronicle kept by the party. Updated between sessions.
-    </footer>
-    {linkEntities && <EntityLinks />}
-    <SearchPalette />
     <script is:inline>
       (() => {
         const root = document.documentElement;
         const button = document.getElementById('theme-toggle');
+        const text = button.querySelector('span');
         // The button names the theme it switches TO.
         const label = () =>
           root.getAttribute('data-theme') === 'light' ? 'Dark mode' : 'Light mode';
-        button.textContent = label();
+        text.textContent = label();
         button.hidden = false;
         button.addEventListener('click', () => {
           const toLight = root.getAttribute('data-theme') !== 'light';
@@ -193,7 +212,7 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
           } else {
             root.removeAttribute('data-theme');
           }
-          button.textContent = label();
+          text.textContent = label();
           try {
             localStorage.setItem('icespire-theme', toLight ? 'light' : 'dark');
           } catch { /* Switching still works for this page without storage. */ }
@@ -201,6 +220,8 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
       })();
     </script>
     <script is:inline>
+      // Set up the header before the page body streams in. Otherwise a
+      // transition can capture the expanded, script-free phone menu.
       // Grouped nav: each "The Story" / "The World" trigger toggles its menu.
       // Click-based (not hover) so it behaves the same for touch, mouse, and
       // keyboard; a click anywhere else, or Escape, closes any open menu.
@@ -326,5 +347,37 @@ const groupActive = (group: NavGroup) => group.items.some(isActive);
         });
       })();
     </script>
+    <main class="page" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <MotionChoice />
+      <nav class="footer-nav" aria-label="Footer">
+        {allItems.map((item) => <a href={url(item.href)}>{item.label}</a>)}
+        <a href={url('/library/')}>Offline library</a>
+      </nav>
+      A chronicle kept by the party. Updated between sessions.
+    </footer>
+    {printable && (
+      <script is:inline>
+        // A standalone Home Screen window may have no browser Back button.
+        if (navigator.serviceWorker?.controller) {
+          const library = document.createElement('a');
+          library.href = '/library/';
+          library.textContent = '← Offline library';
+          library.className = 'backlink';
+          library.style.display = 'block';
+          const sync = () => {
+            if (navigator.onLine) library.remove();
+            else document.querySelector('main').prepend(library);
+          };
+          sync();
+          window.addEventListener('offline', sync);
+          window.addEventListener('online', sync);
+        }
+      </script>
+    )}
+    {linkEntities && <EntityLinks />}
+    <SearchPalette />
   </body>
 </html>

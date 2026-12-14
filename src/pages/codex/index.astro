@@ -2,8 +2,10 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import FactionPanel from '../../components/FactionPanel.astro';
+import { getBestiary } from '../../lib/bestiary';
 import { url } from '../../utils/url';
 
+const plates = await getBestiary();
 const factions = (await getCollection('factions')).sort((a, b) =>
   a.data.name.localeCompare(b.data.name)
 );
@@ -14,8 +16,22 @@ const lore = (await getCollection('lore')).sort((a, b) =>
 
 <Base title="Faction & Lore Codex" description="The powers, places, and mysteries of the campaign.">
   <h1 class="page-title">Faction &amp; Lore Codex</h1>
+  {plates.length > 0 && (
+    <a class="journal-link" href={url('/codex/bestiary/')}>
+      <span class="portraits">
+        {plates.slice(0, 3).map(plate => <img alt="" width="72" height="72" src={url(plate.image)} />)}
+      </span>
+      <span>
+        <strong>Bestiary</strong>
+        <span>Field notes from the recaps</span>
+      </span>
+      <svg aria-hidden="true" fill="none" stroke="currentColor" width="48" viewBox="0 0 48 24">
+        <path d="M2 12h43l-9-7 3 7-3 7 9-7M2 8l5 4-5 4m5-8 5 4-5 4" />
+      </svg>
+    </a>
+  )}
   {
-    factions.length === 0 && lore.length === 0 ? (
+    factions.length === 0 && lore.length === 0 && !plates.length ? (
       <p class="prose">The codex is empty. Nothing is known. Yet.</p>
     ) : (
       <div class="codex-grid">
@@ -23,6 +39,7 @@ const lore = (await getCollection('lore')).sort((a, b) =>
           {factions.map((faction) => (
             <FactionPanel
               title={faction.data.name}
+              factionId={faction.id}
               kicker="Faction"
               href={url(`/factions/${faction.id}/`)}
             >
@@ -38,7 +55,7 @@ const lore = (await getCollection('lore')).sort((a, b) =>
             <FactionPanel
               title={entry.data.title}
               kicker={entry.data.category}
-              variant="sidebar"
+              illustration={entry.data.illustrations[0]?.image}
               href={url(`/lore/${entry.id}/`)}
             >
               {entry.data.summary && <p>{entry.data.summary}</p>}
@@ -49,3 +66,33 @@ const lore = (await getCollection('lore')).sort((a, b) =>
     )
   }
 </Base>
+
+<style>
+  .journal-link {
+    display: flex;
+    align-items: center;
+    gap: clamp(var(--space-3), 4vw, var(--space-6));
+    margin-bottom: var(--space-5);
+    padding: var(--space-3) clamp(var(--space-3), 4vw, var(--space-6));
+    background: radial-gradient(ellipse at 14% 82%, var(--accent-gold-wash), transparent 46%), var(--bg-surface);
+    border-block: 1px solid var(--accent-gold-muted);
+    color: var(--text-secondary);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+  }
+  .journal-link strong {
+    display: block;
+    color: var(--accent-gold-strong);
+    font: var(--weight-semibold) var(--text-lg) var(--font-display);
+  }
+  .portraits { display: flex; }
+  .portraits img { object-fit: contain; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 30%)); }
+  .portraits img + img { margin-left: -12px; }
+  .journal-link svg { color: var(--accent-gold); margin-left: auto; flex-shrink: 0; }
+  .journal-link:is(:hover,:focus-visible) strong { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .portraits img + img { display: none; }
+    .journal-link svg { width: 28px; }
+    .journal-link { font-size: var(--text-sm); }
+  }
+</style>

@@ -24,6 +24,7 @@ const { source: snapshotSource } = await getCurrentState();
         <h3>{item.title}</h3>
         <p>{item.text}</p>
         <ReferenceSources citations={item.citations} label={`Sources for ${item.title}`} />
+        {item.evidenceId && <a class="reference-more" href={url('/evidence/#' + item.evidenceId)}>Who witnessed it and who was told →</a>}
       </article>)}
     </div>
   </section>

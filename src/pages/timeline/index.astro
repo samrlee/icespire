@@ -6,6 +6,7 @@ import { isSessionPublished } from '../../lib/session-publication';
 import { isMapLocationPublished } from '../../lib/map-publication';
 import { recapScenes } from '../../lib/recap-scenes';
 import SessionCover from '../../components/SessionCover.astro';
+import Storybook from '../../components/Storybook.astro';
 
 // The timeline threads every session — and every event pinned to a location —
 // into a single chronological spine. The map paints where the story went; this
@@ -86,7 +87,10 @@ const firstNumber = nodes[0]?.number;
   description="The whole story so far, in order: every session and every notable moment along the way."
 >
   <div class="kicker">The story so far</div>
-  <h1 class="page-title">Timeline</h1>
+  <div class="section-head timeline-head">
+    <h1 class="page-title">Timeline</h1>
+    <Storybook sessions={sessions} includeViewer />
+  </div>
   <p class="prose timeline-intro">
     Every session in order, with the moments that mattered pinned where they
     happened. {eventCount} recorded {eventCount === 1 ? 'moment' : 'moments'} across{' '}

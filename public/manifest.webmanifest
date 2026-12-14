@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Dragon of Icespire Peak",
+  "short_name": "Icespire",
+  "description": "Read selected recaps and campaign references from your offline library.",
+  "lang": "en",
+  "start_url": "/library/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1114",
+  "theme_color": "#141a20",
+  "icons": [
+    { "src": "/icespire-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icespire-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

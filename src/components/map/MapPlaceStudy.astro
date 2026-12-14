@@ -1,0 +1,68 @@
+---
+import PlaceThumbnail from '../PlaceThumbnail.astro';
+import type { PlaceStudy } from '../../lib/place-studies';
+import { url } from '../../utils/url';
+
+interface Props {
+  study: PlaceStudy;
+}
+
+const { study } = Astro.props;
+const original = typeof study.image === 'string' ? url(study.image) : study.image.src;
+// Allow for the page gutters and panel padding when the sidebar stacks.
+const sizes = '(max-width: 640px) calc(100vw - 82px), (max-width: 900px) calc(100vw - 114px), 290px';
+---
+
+<figure class="map-study">
+  <a
+    class="gallery-full map-study-full"
+    data-place={study.location}
+    aria-haspopup="dialog"
+    href={original}
+    aria-label={`View full illustration of ${study.title}`}
+  >
+    <PlaceThumbnail study={study} sizes={sizes} />
+  </a>
+  <figcaption>
+    <span>
+      <strong class="gallery-title">{study.title}</strong>
+      {study.credit && <small>{study.credit}</small>}
+    </span>
+    <a href={study.source} aria-label={`Session ${study.number} · Read the scene for ${study.title}`}>
+      Session {study.number} <span aria-hidden="true">→</span>
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  .map-study { margin: var(--space-3) 0 var(--space-4); }
+  .map-study-full :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+  }
+  figcaption > span { flex: 1 1 9rem; }
+  small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+  figcaption a {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    min-height: 44px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .map-study { animation: study-enter var(--duration-normal) var(--ease-standard); }
+    @keyframes study-enter { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>

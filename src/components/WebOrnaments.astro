@@ -1,0 +1,51 @@
+---
+// Keep the dial outside the web and its graduations short. The only spokes
+// on this chart are the actual relationships drawn above it.
+const corners = [
+  'translate(28 28)',
+  'translate(1172 28) scale(-1 1)',
+  'translate(28 752) scale(1 -1)',
+  'translate(1172 752) scale(-1 -1)',
+];
+const star = 'M0-10 Q1-1 7 0 Q1 1 0 10 Q-1 1-7 0 Q-1-1 0-10Z';
+const stars = [
+  [91, 175, .6], [163, 87, .85], [208, 145, .4], [292, 51, .55],
+  [1020, 120, .65], [1094, 209, .45], [921, 84, .35],
+  [112, 562, .45], [179, 646, .75], [260, 699, .4],
+  [941, 708, .7], [1047, 647, .4], [1091, 583, .85],
+];
+---
+
+<g class="web-ornaments" pointer-events="none" aria-hidden="true">
+  <g transform="translate(600 390)" fill="none" stroke="var(--accent-gold)">
+    <circle r="366" stroke-width="1.5" opacity=".25" />
+    <circle r="351" opacity=".18" />
+    <circle r="359" pathLength="144" stroke-dasharray=".09 .91" stroke-width="6" opacity=".24" />
+    <circle r="357" pathLength="24" stroke-dasharray=".021 .979" stroke-width="12" opacity=".38" />
+    {[0, 90, 180, 270].map(angle => (
+      <g transform={`rotate(${angle}) translate(0 -366)`}>
+        <path d="M-23 0 L-10-3 0-12 10-3 23 0 10 3 0 12-10 3Z" fill="var(--bg-surface)" stroke-opacity=".4" />
+        <path d={star} stroke="none" fill="var(--accent-gold)" opacity=".65" />
+      </g>
+    ))}
+    <circle r="74" pathLength="48" stroke-dasharray=".14 .86" stroke-width="5" opacity=".28" />
+  </g>
+
+  {corners.map(transform => (
+    <g transform={transform} fill="none" stroke="var(--accent-gold)" stroke-width="1.5">
+      <path d="M0 116V19L19 0H116 M0 70A70 70 0 0 0 70 0" opacity=".42" />
+      <path d="M0 94Q11 61 28 58A64 64 0 0 0 58 28Q61 11 94 0 M0 48A48 48 0 0 0 48 0" opacity=".23" />
+      <path d="M8 24L24 8 40 24 24 40Z M0 108l4 8-4 8-4-8Z M108 0l8-4 8 4-8 4Z" opacity=".44" />
+      <path d={star} transform="translate(24 24) scale(1.4)" fill="var(--accent-gold)" stroke="none" opacity=".75" />
+    </g>
+  ))}
+  <g fill="var(--text-secondary)" opacity=".44">
+    {stars.map(([x, y, size]) => (
+      <path d={star} transform={`translate(${x} ${y}) scale(${size})`} />
+    ))}
+  </g>
+</g>
+
+<style>
+  :global(.graph-svg.has-focus) .web-ornaments { opacity: .45; }
+</style>

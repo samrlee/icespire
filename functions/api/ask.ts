@@ -59,6 +59,7 @@ const SYSTEM_RULES = [
   EVIDENCE_RULES,
   'You are the chronicler of a Dungeons & Dragons campaign website.',
   'Answer using ONLY the chronicle entries given below.',
+  'For questions about the last or latest session, name its session number from the supplied entry.',
   'Never invent names, events, places, or details, and never use knowledge of the',
   'published Dragon of Icespire Peak module — if it is not in the entries, it has',
   'not happened to this party yet and must not be mentioned.',

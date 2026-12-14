@@ -139,6 +139,25 @@ test('character moments require a published source and a scene in that exact rec
   assert.match(contentReferenceErrors(content).join('\n'), /characters\/hero: illustrations\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
 });
 
+test('NPC moments register both images and cite a scene from the specified published recap', () => {
+  const content = fixture();
+  const moment = {
+    image: '/images/moments/witness.webp', detailImage: '/images/moments/witness-detail.webp',
+    sourceSession: 'nested/session-zero', sourceScene: 'scene-witness',
+  };
+  content.npcs[0].data.illustrations = [moment];
+  assert.deepEqual(contentImages(content).filter(image => image.source.startsWith('npcs/witness:')), [
+    { source: 'npcs/witness: illustrations[0].image', path: moment.image },
+    { source: 'npcs/witness: illustrations[0].detailImage', path: moment.detailImage },
+  ]);
+  content.sessions[0].body = '<span id="scene-witness" data-scene-label="A witness" class="recap-scene-anchor" tabindex="-1"></span>\n\nA witness arrived.';
+  assert.match(contentReferenceErrors(content).join('\n'), /npcs\/witness: illustrations\[0\]\.sourceSession must reference a published session ID/);
+  content.sessions[0].data.draft = false;
+  assert.deepEqual(contentReferenceErrors(content), []);
+  moment.sourceScene = 'scene-elsewhere';
+  assert.match(contentReferenceErrors(content).join('\n'), /npcs\/witness: illustrations\[0\]\.sourceScene must reference a scene in nested\/session-zero/);
+});
+
 test('replacement characters require explicit selection even for retired originals and draft recaps', () => {
   const content = fixture();
   content.characters[0].data.status = 'retired';

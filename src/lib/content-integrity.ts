@@ -43,7 +43,7 @@ export function contentReferenceErrors(content: CampaignCollections): string[] {
     for (const player of entry.data.playersPresent) reference(players, player, source, 'playersPresent');
     errors.push(...resolveSessionParty(entry, content.characters).errors.map(error => `${source}: ${error}`));
   }
-  for (const collection of ['lore', 'characters'] as const) {
+  for (const collection of ['lore', 'characters', 'npcs'] as const) {
     for (const entry of content[collection]) {
       for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
         const source = `${collection}/${entry.id}: illustrations[${index}]`;
@@ -87,7 +87,7 @@ export function contentImages(content: CampaignCollections): { source: string; p
       images.push({ source: `sessions/${entry.id}: encounters.image (${encounter.name})`, path: encounter.image });
     }
   }
-  for (const collection of ['lore', 'characters'] as const) {
+  for (const collection of ['lore', 'characters', 'npcs'] as const) {
     for (const entry of content[collection]) {
       for (const [index, illustration] of (entry.data.illustrations ?? []).entries()) {
         images.push({ source: `${collection}/${entry.id}: illustrations[${index}].image`, path: illustration.image });

@@ -1,0 +1,119 @@
+---
+import type { sourceScene } from './source';
+
+interface Props {
+  id: string;
+  title: string;
+  source: NonNullable<Awaited<ReturnType<typeof sourceScene>>>;
+}
+const { id, title, source } = Astro.props;
+---
+
+<section class="study" id={id} aria-labelledby={id + '-title'}>
+  <header>
+    <p>Session {source.sessionNumber} · {source.label}</p>
+    <h2 id={id + '-title'}>{title}</h2>
+  </header>
+  <div class="picture">
+    <slot name="picture" />
+  </div>
+  <div class="reading">
+    <slot />
+    <div class="actions">
+      <div class="controls"><slot name="controls" /></div>
+      <a href={source.href}>Read the scene
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M2 14L14 2M4 2h10v10" />
+        </svg>
+      </a>
+    </div>
+    <div class="caption"><slot name="caption" /></div>
+  </div>
+</section>
+
+<style>
+  .study {
+    display: grid;
+    grid-template-columns: minmax(0,1.21fr) minmax(0,1fr);
+    column-gap: 5.5%;
+    margin: var(--space-6) 0 var(--space-7);
+    padding-block: var(--space-6);
+    border-block: 1px solid var(--border-default);
+    scroll-margin-top: var(--space-5);
+  }
+  header { grid-column: 2; align-self: end; margin-bottom: var(--space-3); }
+  header p {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font: var(--weight-semibold) var(--text-xs)/1.4 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--accent-gold-strong);
+  }
+  header p::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--accent-gold), transparent); }
+  .study h2 {
+    color: var(--text-primary);
+    font: var(--weight-semibold) clamp(1.6rem, 3vw, 2.15rem)/1.2 var(--font-display);
+    margin: var(--space-2) 0 0;
+    text-wrap: balance;
+  }
+  .picture {
+    position: relative;
+    isolation: isolate;
+    grid-area: 1/1/3/2;
+    align-self: center;
+    background: var(--slate-900);
+    border: 1px solid var(--gold-700);
+    box-shadow: 0 12px 32px #0003;
+  }
+  .picture::before, .picture::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset: -3px;
+    background:
+      linear-gradient(var(--gold-500) 0 0) 0 0 / 22px 2px,
+      linear-gradient(var(--gold-500) 0 0) 0 0 / 2px 22px,
+      linear-gradient(var(--gold-500) 0 0) 100% 0 / 22px 2px,
+      linear-gradient(var(--gold-500) 0 0) 100% 0 / 2px 22px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  .picture::after { transform: rotate(180deg); }
+  .picture :global(svg), .picture :global(img) { display: block; width: 100%; height: auto; }
+  .reading { grid-column: 2; }
+  .reading :global(p) {
+    margin: 0;
+    text-wrap: pretty;
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+  .actions, .controls { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
+  .actions { justify-content: space-between; margin-block: var(--space-4) var(--space-2); }
+  .actions a { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; }
+  .study:not([data-ready]) .controls { display: none; }
+  .controls :global(button) {
+    color: var(--accent-gold-strong);
+    background: var(--accent-gold-wash);
+    border: 1px solid var(--accent-gold);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-4);
+    min-height: 46px;
+    font: var(--weight-semibold) var(--text-base)/1.15 var(--font-body);
+    cursor: pointer;
+  }
+  .controls :global(button:focus-visible) { outline: 2px solid var(--accent-gold-strong); outline-offset: 3px; }
+  .controls :global(button:hover) { border-color: var(--accent-gold-strong); color: var(--text-primary); }
+  .caption { font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.35; text-wrap: pretty; }
+  .study[data-ready] .picture { cursor: pointer; }
+  @media (max-width: 800px) {
+    .study { display: block; margin: var(--space-5) 0; padding-block: var(--space-5); }
+    .picture { margin: var(--space-4) 0 var(--space-5); }
+  }
+  @media print {
+    .study { display: block; break-inside: avoid; }
+    .study .controls, .picture, .caption { display: none; }
+  }
+</style>

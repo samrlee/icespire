@@ -5,8 +5,18 @@ affiliation: The wererats at Mountain’s Toe
 faction: wererats
 status: unresolved
 firstAppearance: 10
+portrait: /images/npcs/zeleen-varnaster.webp
+portraitCredit: 'AI-generated campaign portrait · Artistic interpretation'
 reviewedThrough: session-10
 note: Promised to leave Don-Jon unharmed and take her people home if the orcs are driven from the shrine.
+illustrations:
+  - title: A mark on Thom’s map
+    image: /images/moments/zeleen-marks-the-map.webp
+    alt: By lantern light, Zeleen bends over a sheet of parchment. Thom leans in to see where she points.
+    caption: Zeleen marked the shrine on Thom’s map. Her people would leave the mine if the party drove the orcs out.
+    credit: AI-generated scene based on the campaign portraits
+    sourceSession: session-10
+    sourceScene: scene-the-price-of-leaving
 ---
 
 The two guards brought Don-Jon and his escort to Zeleen. Seven armed men
