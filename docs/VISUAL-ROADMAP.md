@@ -26,7 +26,7 @@ illustration establishes no new campaign event or current location.
 | 1 — withdrawn; deferred | Cover animation | Current covers, Sessions 0–10 | Revisit only with a new agreed concept and a convincing source-faithful pilot reviewed at normal phone and desktop sizes. |
 | 2 — merged in PR #112 | Illustrated artifacts | Sending stones, temple ledger, Barnaby's temple sword | Each image has a cited source, clear provenance and an inspected full-size and thumbnail crop. |
 | 3 — complete in PRs #113, #123 and #124 | Character moments | One scene for each of the seven party profiles | Named figures match their portraits and the selected session's appearance, cast and knowledge. |
-| 4 — merged in PRs #114 and #125 | Two comic strips | The concealed hatch; the third window boost | A source-checked three-panel storyboard works before finished panels are generated. |
+| 4 — extended after PRs #114 and #125 | Three comic strips | The concealed hatch, the third window boost and two goodberries | A source-checked three-panel storyboard works before finished panels are generated. |
 | 5 — merged in PR #121 | One party panorama | A campaign ensemble at camp | A seven-character reference lineup is consistent before the wide scene is composed. |
 | 6 — PR #122 rejected; deferred | Session trailer | The silent Session 7 proposal did not ship | Agree on a deliberate audiovisual concept and review a short prototype before resuming production. |
 
@@ -82,11 +82,13 @@ glow, identified property or claim that Thom still carries it. Both the
 landscape and square detail retain the complete stone.
 
 The Final Offering Note's study shows one loose, partly unfolded sheet on
-neutral slate. Its soft ink impressions remain indistinct in the painting;
-the exact Common wording stays readable in the original page text. No seal,
+neutral slate. Its soft ink impressions remain indistinct in the painting.
+The exact Common wording stays readable in the original page text. No seal,
 signature, date, rune or other invented clue identifies its unknown author.
-The cited source is Session 7, `scene-s5100d73fb7`; the studio arrangement
-adds no location, owner or historical scene.
+The cited source is Session 7, `scene-s5100d73fb7`. The studio arrangement
+adds no location, owner or historical scene. The folded note in the chest
+still opens at the blockquote. The loose-sheet study appears after the
+article and in the gallery, recap paintings and storybook.
 
 **Website placement:** add illustrations to the existing item/lore entries or
 source recap at useful reading points. This is not a new treasury or ownership
@@ -160,16 +162,18 @@ and open ladder are shown without revealing the invisible people or their carrie
 tools. The second shows Hamish seated on Barnaby's shoulders, straining at the
 high ledge and retreating after their noisy third attempt.
 
-[COMIC-ART.md](COMIC-ART.md) records both checked storyboards, source boundaries
+Session 10 adds a third strip, drawn from Rut and Barnaby’s supper by the
+road. [COMIC-ART.md](COMIC-ART.md) records the checked storyboards, source boundaries
 and exported panels. [window-comic-art.json](window-comic-art.json) records the
 second strip's portrait references and production provenance. Each sequence
 uses one location, a small cast and the recorded action. Captions and the
 equivalent short descriptions remain real HTML text; the only spoken line in
 the window strip is the recap's “Go, go, go.”
 
-Both use the same authored figure pattern and static responsive assets: three
-columns on desktop, ordered panels on phones, and ordinary full-image links.
-There is no carousel, runtime component or new schema. The window strip sits
+All three use the same authored figures and responsive stills. In a recap,
+readers see three columns on desktop and ordered panels on phones. The
+homepage and gallery also let readers swipe the strips directly. Each strip
+has a small animated drawing above it. The window strip sits
 after the original scene's last paragraph; every original prose paragraph,
 stable anchor and the original hatch figure remain intact.
 
@@ -222,13 +226,11 @@ HTML transcript. Keep the recap's still cover and readable prose available.
 
 ## Shared production checklist
 
-The Codex index uses each lore entry's first full master as a decorative
-landscape beside its existing text. One heading-named native link contains
-the image, category, title and summary. Factions, card order and destinations
-stay intact; entries without art remain text-only. Index art loads lazily,
-uses responsive variants capped at 1440px for stacked tablets and disappears
-in print while all text remains. No new facts, schema or runtime are added
-for this presentation.
+The Codex index places each entry's first full landscape above its text.
+The heading names the link around the image, category, title and summary.
+Entries without art keep their text. Index art loads lazily, uses responsive
+variants capped at 1440px for stacked tablets and disappears in print while
+all text remains. The Bestiary and faction emblems keep their own links.
 
 The timeline uses the existing cover assets in chronological order, with a
 full landscape beside each session's linked heading and summary on desktop,

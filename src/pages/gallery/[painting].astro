@@ -1,0 +1,95 @@
+---
+import ArtViewer from '../../components/ArtViewer.astro';
+import LivingLandscape from '../../components/landscapes/LivingLandscape.astro';
+import PaintingShare from '../../components/PaintingShare.astro';
+import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
+import SessionCover from '../../components/SessionCover.astro';
+import Base from '../../layouts/Base.astro';
+import { getCampaignPaintings } from '../../lib/campaign-paintings';
+import { landscapeFor } from '../../lib/living-landscapes';
+import { url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const { byId } = await getCampaignPaintings();
+  return Array.from(byId, ([painting, props]) => ({ params: { painting }, props }));
+}
+
+const { work, group, original } = Astro.props;
+const landscape = group === 'places' && landscapeFor(Astro.params.painting, work);
+const cover = group === 'covers';
+const back = work.location ? `place-${work.location}` : group;
+const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 900px) calc(100vw - 64px), (max-width: 1120px) 57vw, 644px';
+---
+
+<Base title={work.title} description={work.alt} ogImage={`/og/gallery/${Astro.params.painting}.jpg`} linkEntities={false}>
+  <nav aria-label="Painting">
+    <a href={url(`/gallery/#${back}`)}>← Campaign gallery</a>
+    <PaintingShare />
+  </nav>
+  <figure>
+    <a class="gallery-full" href={original} data-credit={work.credit} data-share={Astro.url.pathname}
+      data-scene={work.sourceScene ? work.source : undefined} data-title={work.title}
+      aria-label={`View full illustration: ${work.title}`}>
+      {cover && typeof work.image === 'string'
+        ? <SessionCover src={work.image} alt={work.alt} sizes={sizes} loading="eager" fetchpriority="high" />
+        : <PlaceThumbnail study={work} sizes={sizes} loading="eager" />}
+    </a>
+    <figcaption>
+      <div class="kicker">Session {work.number}{cover && ' · Recap cover'}</div>
+      <h1 class="gallery-title">{work.title}</h1>
+      <div class="sources">
+        <a href={work.source}>{work.sourceScene ? 'Read scene' : 'Read recap'} →</a>
+        {work.location && <a href={url(`/map/#${work.location}`)}>View on map →</a>}
+      </div>
+      {work.credit && <small>{work.credit}</small>}
+    </figcaption>
+  </figure>
+  {landscape && <LivingLandscape view={landscape} session={work.number} />}
+  <ArtViewer />
+</Base>
+
+<script>
+  import { paintingShare } from '../../scripts/painting-share';
+  const widget = document.querySelector<HTMLElement>('nav[aria-label="Painting"] .painting-share')!;
+  const original = document.querySelector<HTMLAnchorElement>('figure .gallery-full')!;
+  paintingShare(widget)(original.dataset.share, original.dataset.title);
+</script>
+
+<style>
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-bottom: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  nav a, .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+  figure {
+    display: grid;
+    grid-template-columns: 61% minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6);
+    margin: var(--space-6) 0;
+  }
+  .gallery-full { position: relative; display: block; }
+  .gallery-full :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: var(--radius-md);
+  }
+  .gallery-title {
+    font: var(--weight-semibold) clamp(1.5rem, 3vw, 2rem)/var(--leading-tight) var(--font-display);
+    color: var(--text-primary);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    margin: var(--space-2) 0;
+  }
+  .sources { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  small { display: block; color: var(--text-muted); margin-top: var(--space-2); }
+  @media (max-width: 900px) {
+    figure { grid-template-columns: 100%; margin-top: var(--space-4); gap: var(--space-5); }
+  }
+</style>

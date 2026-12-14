@@ -1,8 +1,25 @@
-# Session 8 comic strips
+# Campaign comic strips
 
-Two static three-panel strips accompany their source scenes in Session 8.
-Both retain the original recap prose and scene anchors, with selectable HTML
+Four three-panel strips accompany their source scenes in Sessions 2, 8 and 10.
+All retain the original recap prose and scene anchors, with selectable HTML
 captions, source citations and a short text equivalent.
+
+## Too many questions
+
+The [Gnomengarde kitchen](../src/content/sessions/session-2.md#scene-s079c229890)
+comes just before the encounter with Facktoré. In the first panel, the baker
+kneads dough among the mushrooms, oil and wine. In the second, Rut steals
+a slice. In the third, the baker kicks Thom in the shins for asking too many
+questions. His uniform is still intact. The strip keeps Hamish’s lesson and
+the directions to the king in the original paragraph.
+
+The baker’s appearance, the kitchen and the food are illustrative. The first
+painting supplied the reference for the other two. The portraits of Rut and
+Thom supplied their likenesses, allowing for Thom’s later change in age.
+The [art record](kitchen-comic-art.json) lists the prompts, references,
+captions and file hashes. The 4:3 paintings retain the full frame at 1448,
+960 and 480 pixels wide. A small drawing of a steaming loaf and mushrooms
+marks the strip in the gallery.
 
 ## Three moments at the hatch
 
@@ -91,12 +108,48 @@ divider and the next scene marker. Its outer ID is `recap-comic-window`; its
 title ID is `recap-comic-window-title`. The original hatch figure, its IDs and
 all original prose remain unchanged.
 
+## Two goodberries
+
+The Session 10 strip follows the last paragraph of
+[`scene-goodberries`](../src/content/sessions/session-10.md#scene-goodberries),
+“Supper by the road.” The storyboard was checked against that scene before
+painting. Rut makes fresh berries. Dax had already spat out an older one.
+
+| Panel | Painting | Caption |
+| --- | --- | --- |
+| 1 | Rut peers from a bush as the first berry bounces away from Barnaby’s tabard. | The first berry bounced off Barnaby’s chest and into his lap. |
+| 2 | A close view of a burst of golden fruit against a closed eyelid. | Rut threw the second one harder. It burst against Barnaby’s eye. |
+| 3 | Barnaby tastes the pulp from his glove as Rut glowers at him. | Barnaby wiped it off his face and ate it. Rut scowled. |
+
+The original character portraits supplied the likenesses for the opening
+panel. Each later painting used the preceding art for continuity. The skin
+of the fruit, the light and the road are artistic interpretations. The
+reactions share one frame in the last panel. The other campers stay outside
+the frame.
+
+The 1448 × 1086 original WebPs and their 960px and 480px variants live in
+`public/images/comics/session-10-goodberries/`. The [art record](goodberries-comic-art.json)
+includes prompts, references, inspection notes, dimensions and hashes. The
+generated PNGs stay outside the repository.
+
 ## Shared HTML pattern
 
-Both strips use the same small authored HTML pattern and existing CSS. They
-need no gallery, schema, component, Markdown insertion system or JavaScript.
+Each strip lives in an outer `figure[data-recap-comic]` in the recap Markdown.
+Keep the title in an `h3`, the introduction in `.recap-comic-intro` and the
+panels in the existing numbered list. Each `.recap-comic-panel` needs the
+original link, responsive image, descriptive alt text, caption and a
+`.recap-comic-source` link to a scene in that recap. Use an image folder
+named `session-<number>-<kind>`. The kind selects a title drawing from
+`ComicFlourish.astro`.
 Each ordered list forms three equal columns on desktop and stacks in reading
 order on phones. Full images open through ordinary links. Generated HTML
 validation checks image, master and source links, including image/source
 `srcset` candidates. Draft sessions retain the existing route, search and
-social-card publication gates. Animation and video remain deferred.
+social-card publication gates.
+
+The homepage and gallery read these figures from published recaps. Their
+strips use the same native scrolling as the homepage recap rows. The loaf,
+berry, window and hatch drawings move once on entering view, unless the reader
+prefers reduced motion. All panel paintings stay still. The full-screen
+reader links to the exact scene for each panel and offers thumbnail buttons
+on tall phones. The original image and recap links work without scripts.

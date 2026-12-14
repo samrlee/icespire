@@ -1,0 +1,22 @@
+<!-- Reusable silhouettes for the ridges and close foreground. -->
+<defs>
+  <g id="pine">
+    <path d="M-2 0v-22l-19 7 9-9-15 5 17-16-11 3 15-15-11 4 6-9-4 1 11-15-8 4 9-15-5 1 6-10-3 1 5-19 4 19-2-2 7 12-6-3 10 17-7-3 12 13-7-1 9 12-12-7 15 20-11-4 16 15-11-4 5 6-19-8L3 0Z"/>
+    <path d="M-1-73-12-56l8-6-9 15 9-5-8 14 9-6-12 16 13-9-3 8 6-7z" fill="#f8dda2" opacity=".15"/>
+  </g>
+  <g id="ridge">
+    {Array.from({length: 19}, (_, i) => (
+      <use href="#pine" transform={`translate(${i * 14} 0) scale(${(.32 + ((i * i + 5) % 13) / 25).toFixed(2)})`}/>
+    ))}
+  </g>
+  <path id="grass" d="M-12 0q-4-10-14-15l14 8-5-16 12 16q3-12-3-24 9 8 8 27l12-18-4 14 12-5-9 10 12-4-5 7Z"/>
+  <g id="bank">
+    {Array.from({length: 12}, (_, i) => (
+      <use href="#grass" transform={`translate(${i * 16} 0) scale(${(.3 + ((i * 7) % 12) / 14).toFixed(2)})`}/>
+    ))}
+  </g>
+  <g id="seed">
+    <path d="M0 0Q-5-32-20-50M-2-9Q-2-24 6-32" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M-24-55q10 7 9 13-9-3-9-13M-15-49l1 10-6-3-4-6 8 6M8-37q-8 5-5 11 7-5 5-11M-2-7q5-14 19-12Q4-15-2-7M-2-4Q-17-19-21-20q15 3 19 16"/>
+  </g>
+</defs>

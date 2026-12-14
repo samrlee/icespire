@@ -1,13 +1,17 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import ArtViewer from '../../components/ArtViewer.astro';
 import MapTerrain from '../../components/map/MapTerrain.astro';
+import DragonShadow from '../../components/DragonShadow.astro';
+import MapPlaceStudy from '../../components/map/MapPlaceStudy.astro';
 import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
 import MapExplorer from '../../components/map/MapExplorer.astro';
 import { hasSubmapPage } from '../../components/map/submaps/registry';
 import { url } from '../../utils/url';
 
 import { publishedMapData } from '../../lib/map-publication';
+import { getPlaceStudies } from '../../lib/place-studies';
 import { isSessionPublished } from '../../lib/session-publication';
 
 const sessions = await getCollection('sessions', isSessionPublished);
@@ -18,6 +22,7 @@ const { locations, journey } = publishedMapData(
 );
 const loreEntries = await getCollection('lore');
 const factionEntries = await getCollection('factions');
+const studies = getPlaceStudies(locations, sessions, loreEntries);
 
 const locBySlug = new Map(locations.map((loc) => [loc.id, loc]));
 const sessionIdByNumber = new Map(sessions.map((s) => [s.data.sessionNumber, s.id]));
@@ -33,6 +38,7 @@ function requireLoc(slug: string, context: string) {
 // curves with opposing chevrons — the journey reads in story order.
 // Later sessions draw brighter; the newest leg is the boldest.
 interface Traversal {
+  end: string;
   d: string;
   midX: number;
   midY: number;
@@ -82,6 +88,7 @@ for (const leg of journey) {
 
     const rank = routeSessions.indexOf(leg.data.session);
     traversals.push({
+      end: to,
       d: `M ${a.data.x} ${a.data.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.data.x} ${b.data.y}`,
       midX,
       midY,
@@ -183,7 +190,8 @@ const entries = await Promise.all(
       };
     });
     const { Content } = await render(loc);
-    return { loc, Content, events, pins, faction, hasLocalMap };
+    const study = studies.find(study => study.location === loc.id);
+    return { loc, Content, events, pins, faction, hasLocalMap, study };
   })
 );
 
@@ -282,10 +290,23 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
 
   <div class="map-layout">
     <div class="map-main">
+    <div class="map-interaction" data-map-interaction hidden>
+      <button type="button" class="btn-ghost" id="map-explore" aria-pressed="false" aria-controls="map-svg" hidden>Explore map</button>
+      <p id="map-interaction-hint"><span class="map-hint-desktop">Explore to drag, pinch or pan with arrow keys. Zoom buttons and Ctrl/⌘ + scroll work anytime.</span><span class="map-hint-mobile">Swipe to scroll the page. Explore map opens a larger view to drag and zoom.</span></p>
+      <label for="map-location">Find a visited place</label>
+      <select id="map-location" aria-controls="map-panel-detail">
+        <option value="">Choose a place…</option>
+        {entries.map(({ loc }) => <option value={loc.id}>{loc.data.name}</option>)}
+      </select>
+      <button type="button" class="btn-ghost" id="map-location-open" aria-controls="map-panel-detail" disabled>View place</button>
+    </div>
     {scrubSessions.length > 1 && (
       <div class="map-scrubber" id="map-scrubber" hidden>
-        <button type="button" class="scrub-play" id="scrub-play" aria-label="Play the journey" aria-pressed="false">
+        <button type="button" class="scrub-play" id="scrub-play" title="Play the journey" aria-label="Play the journey" aria-pressed="false">
           <svg class="scrub-play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3 L13 8 L5 13 Z" /></svg>
+        </button>
+        <button type="button" class="scrub-restart" id="scrub-restart" title="Restart the journey" aria-label="Restart the journey">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1.5 7" /></svg>
         </button>
         <div class="scrub-body">
           <input
@@ -303,16 +324,6 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       </div>
       <script is:inline type="application/json" id="scrub-data" set:html={scrubJson} />
     )}
-    <div class="map-interaction" data-map-interaction hidden>
-      <button type="button" class="btn-ghost" id="map-explore" aria-pressed="false" aria-controls="map-svg" hidden>Explore map</button>
-      <p id="map-interaction-hint"><span class="map-hint-desktop">Explore to drag, pinch or pan with arrow keys. Zoom buttons and Ctrl/⌘ + scroll work anytime.</span><span class="map-hint-mobile">Swipe to scroll the page. Explore map opens a larger view to drag and zoom.</span></p>
-      <label for="map-location">Find a visited place</label>
-      <select id="map-location" aria-controls="map-panel-detail">
-        <option value="">Choose a place…</option>
-        {entries.map(({ loc }) => <option value={loc.id}>{loc.data.name}</option>)}
-      </select>
-      <button type="button" class="btn-ghost" id="map-location-open" aria-controls="map-panel-detail" disabled>View place</button>
-    </div>
     <div class="map-frame" id="map-frame">
       <svg
         class="map-svg"
@@ -324,6 +335,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
         aria-label="Sword Coast map with only locations visited by the party labelled"
       >
         <MapTerrain />
+        <DragonShadow />
 
         <g class="map-route" aria-hidden="true">
           {traversals.map((t) => (
@@ -331,6 +343,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
               class:list={['map-route-leg', { latest: t.latest }]}
               style={`opacity:${t.opacity.toFixed(2)}`}
               data-session={t.session}
+              data-end={t.end}
             >
               <path class="leg" d={t.d} />
               <path
@@ -361,6 +374,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
               aria-hidden="true"
             >
               <g class="map-here map-cscale">
+                <path class="here-traveller" d="M0 -9 7 0 0 9 -7 0Z" />
                 <circle class="here-pulse" r="13" />
                 <circle class="here-ring" r="11" />
               </g>
@@ -500,7 +514,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       <div id="map-panel-detail" role="region" aria-labelledby="map-detail-title" hidden></div>
 
       {
-        entries.map(({ loc, Content, events, faction, hasLocalMap }) => (
+        entries.map(({ loc, Content, events, faction, hasLocalMap, study }) => (
           <template data-loc={loc.id}>
             <button class="map-panel-close" type="button" aria-label="Back to legend">
               ×
@@ -521,6 +535,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
                 )}
               </p>
             )}
+            {study && <MapPlaceStudy study={study} />}
             <div class="prose map-panel-prose">
               <Content />
             </div>
@@ -607,12 +622,17 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       </ol>
     </section>
   </div>
+  <ArtViewer />
 </Base>
 
 <script>
+  import { firstSight } from '../../scripts/first-sight';
   import { initMapViewer } from '../../scripts/map-viewer';
+  import { initJourneyReplay } from '../../scripts/journey-replay';
+  import { minimizeMotion } from '../../scripts/motion';
 
   const svg = document.getElementById('map-svg') as unknown as SVGSVGElement;
+  firstSight(svg.querySelector('.dragon-shadow')!);
   const frame = document.getElementById('map-frame')!;
   const tooltip = document.getElementById('map-tooltip')!;
   const panelHome = document.getElementById('map-panel-home')!;
@@ -623,7 +643,6 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
   let selectedSlug: string | null = null;
   let selectionSource: HTMLElement | SVGElement | null = null;
   let ensureLocationVisible: (slug: string) => void = () => {};
-  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function syncMapAccessibility() {
     for (const el of svg.querySelectorAll<SVGGraphicsElement>('[data-open]')) {
@@ -649,12 +668,15 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
   for (const el of cscaleEls) el.dataset.base = el.getAttribute('transform') ?? '';
 
   let lastScale = 1;
+  let lastCounterScale: string | undefined;
   function applyCounterScale(scale: number) {
     lastScale = scale;
     // The bounded preview and expanded viewer can letterbox the drawing.
     // Its CTM measures the painted scale, not the surrounding SVG viewport.
     const pxPerUnit = svg.getScreenCTM()?.a || 1;
     const k = Math.min(2.8, Math.max(0.14, TARGET_PX_PER_UNIT / pxPerUnit)).toFixed(3);
+    if (k === lastCounterScale) return;
+    lastCounterScale = k;
     for (const el of cscaleEls) {
       el.setAttribute('transform', `${el.dataset.base} scale(${k})`);
     }
@@ -674,9 +696,12 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
     // Session pins only fade in once the reader is actually looking closely —
     // at the resting zoom they'd bury the markers.
     onZoom: (scale) => {
-      svg.dataset.zoom = scale >= 1.6 ? 'in' : 'out';
+      const zoom = scale >= 1.6 && !svg.hasAttribute('data-replay') ? 'in' : 'out';
+      if (svg.dataset.zoom !== zoom) {
+        svg.dataset.zoom = zoom;
+        syncMapAccessibility();
+      }
       applyCounterScale(scale);
-      syncMapAccessibility();
     },
   });
 
@@ -700,6 +725,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
     panelDetail.hidden = true;
     panelDetail.innerHTML = '';
     panelHome.hidden = false;
+    panel.scrollTop = 0;
     selectedSlug = null;
     picker.value = '';
     viewPlace.disabled = true;
@@ -732,6 +758,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
     panelDetail.appendChild(tpl.content.cloneNode(true));
     panelDetail.hidden = false;
     panelHome.hidden = true;
+    panel.scrollTop = 0;
     clearSelection();
     selectedSlug = slug;
     picker.value = slug;
@@ -747,7 +774,7 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       const heading = panelDetail.querySelector<HTMLElement>('.map-panel-title')!;
       heading.focus({ preventScroll: true });
       if (window.matchMedia('(max-width: 900px)').matches) {
-        panel.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block: 'nearest' });
+        panel.scrollIntoView({ behavior: minimizeMotion() ? 'instant' : 'smooth', block: 'nearest' });
       }
     }
   }
@@ -830,12 +857,21 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
     const markers = [...svg.querySelectorAll<SVGGElement>('.map-marker[data-reveal]')];
     const journeyLegs = [...document.querySelectorAll<HTMLElement>('.mj-leg[data-session]')];
     const lastIndex = rungs.length - 1;
+    const requested = new URLSearchParams(location.search).get('session');
+    const initial = rungs.findIndex(rung => String(rung.session) === requested);
 
-    function applyScrub(index: number) {
+    function applyScrub(index: number, replay = false) {
       const rung = rungs[index];
       if (!rung) return;
       const current = rung.session;
       const isPresent = index === lastIndex;
+      range!.setAttribute('aria-valuetext', 'Session ' + current);
+      // Keep shared recap links accurate when a later place advances replay.
+      if (initial >= 0) {
+        const address = new URL(location.href);
+        address.searchParams.set('session', String(current));
+        if (address.href !== location.href) history.replaceState(null, '', address);
+      }
 
       // Fade away anything that belongs to a session still ahead of this rung.
       const hideAfter = (els: Element[]) => {
@@ -864,8 +900,10 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       }
 
       // Walk the "here" beacon to where the party stands at this rung.
-      if (hereAnchor && rung.hereX != null && rung.hereY != null) {
-        hereAnchor.setAttribute('transform', `translate(${rung.hereX} ${rung.hereY})`);
+      if (hereAnchor) {
+        const hasStop = rung.hereX != null && rung.hereY != null;
+        hereAnchor.style.display = hasStop ? '' : 'none';
+        if (hasStop) hereAnchor.setAttribute('transform', `translate(${rung.hereX} ${rung.hereY})`);
       }
 
       // Sync the read-out list highlight.
@@ -879,63 +917,33 @@ const scrubJson = JSON.stringify(scrubSessions).replaceAll('<', '\\u003c');
       s.textContent = `Session ${current}`;
       const sub = document.createElement('span');
       sub.className = 'scrub-sub';
-      sub.textContent = isPresent
-        ? rung.title ?? rung.route ?? 'The present day'
-        : rung.title ?? rung.route ?? '';
+      sub.textContent = replay && rung.route ? rung.route : rung.title ?? rung.route;
       readout!.append(s, sub);
       svg.classList.toggle('is-scrubbing', !isPresent);
+      return rung;
     }
 
+    const endReplay = initJourneyReplay({ svg, viewer, range, playBtn, legs, hereAnchor, applyScrub });
+
     range.addEventListener('input', () => {
-      stopPlay();
+      endReplay();
       applyScrub(Number(range.value));
     });
 
-    // ---- Replay: step through the rungs on a timer, revealing the journey.
-    let playTimer = 0;
-    let playing = false;
-    const playSymbol = playBtn.querySelector('path')!;
-    function stopPlay() {
-      if (!playing) return;
-      playing = false;
-      window.clearInterval(playTimer);
-      playBtn!.classList.remove('playing');
-      playBtn!.setAttribute('aria-pressed', 'false');
-      playBtn!.setAttribute('aria-label', 'Play the journey');
-      playSymbol.setAttribute('d', 'M5 3 L13 8 L5 13 Z');
-    }
-    function startPlay() {
-      playing = true;
-      playBtn!.classList.add('playing');
-      playBtn!.setAttribute('aria-pressed', 'true');
-      playBtn!.setAttribute('aria-label', 'Pause the journey');
-      playSymbol.setAttribute('d', 'M4 3 H7 V13 H4 Z M10 3 H13 V13 H10 Z');
-      // Replaying from the end restarts at the beginning.
-      if (Number(range!.value) >= lastIndex) {
-        range!.value = '0';
-        applyScrub(0);
-      }
-      playTimer = window.setInterval(() => {
-        const next = Number(range!.value) + 1;
-        range!.value = String(next);
-        applyScrub(next);
-        if (next >= lastIndex) stopPlay();
-      }, 1300);
-    }
-    playBtn.addEventListener('click', () => (playing ? stopPlay() : startPlay()));
-
     ensureLocationVisible = (slug) => {
+      endReplay();
       const marker = svg.querySelector<SVGElement>(`.map-marker[data-slug="${slug}"]`);
       if (!marker?.classList.contains('scrub-off')) return;
-      stopPlay();
       const reveal = Number(marker.dataset.reveal);
       const index = rungs.findIndex(rung => rung.session >= reveal);
       range.value = String(index < 0 ? lastIndex : index);
       applyScrub(Number(range.value));
     };
 
-    // Start fully revealed — the present-day map, identical to the static view.
-    applyScrub(lastIndex);
+    // Use only published journey steps. Direct visits and unknown numbers
+    // retain the present-day view, even when session numbers have gaps.
+    range.value = String(initial < 0 ? lastIndex : initial);
+    applyScrub(Number(range.value));
   }
   readHash(true);
 </script>

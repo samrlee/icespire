@@ -3,14 +3,16 @@ import { readFile } from 'node:fs/promises';
 
 test('Codex cards preserve narrow panels, native links and complete artwork with or without JavaScript', async ({ browser, baseURL, isMobile }) => {
   for (const javaScriptEnabled of [true, false]) {
-    const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 320, height: 800 } });
+    const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport: { width: 320, height: 800 } });
     try {
       const page = await context.newPage();
       await page.route('https://**', route => route.abort());
-      await page.goto(new URL('/codex/', baseURL!).href);
+      await page.goto('/codex/');
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await expect(page.locator('a.journal-link[href="/codex/bestiary/"]')).toBeVisible();
+      await expect(page.locator('.faction-panel .faction-emblem').first()).toBeVisible();
       expect(await page.locator('.faction-panel h2').count()).toBeGreaterThan(0);
       for (const panel of await page.locator('.faction-panel').all()) {
         const box = await panel.boundingBox();
@@ -61,6 +63,7 @@ test('Codex cards preserve narrow panels, native links and complete artwork with
           expect(Math.abs(art.height - art.width / art.ratio)).toBeLessThan(2);
           const imageBox = (await image.boundingBox())!;
           const copyBox = (await link.locator('.codex-lore-copy').boundingBox())!;
+          expect(Math.abs(imageBox.width - copyBox.width)).toBeLessThan(1);
           expect(imageBox.y + imageBox.height).toBeLessThanOrEqual(copyBox.y + 1);
         }
       }
@@ -87,7 +90,7 @@ test('Codex cards preserve narrow panels, native links and complete artwork with
         await destination.focus();
         await page.keyboard.press('Enter');
       }
-      await expect(page).toHaveURL(new URL(href, baseURL!).href);
+      await expect(page).toHaveURL(href);
     } finally { await context.close(); }
   }
 });
@@ -105,7 +108,7 @@ test('character profiles have a main heading and entity descriptions', async ({ 
   }
 });
 
-test('all font subsets load under the production CSP without external font hosts', async ({ page }) => {
+test('all font subsets load under the production CSP without external font hosts', async ({ page, baseURL }) => {
   const externalRequests: string[] = [];
   page.on('request', request => {
     if (/fonts\.(googleapis|gstatic)\.com/.test(request.url())) externalRequests.push(request.url());
@@ -118,7 +121,7 @@ test('all font subsets load under the production CSP without external font hosts
   await page.route('https://**', route => route.abort());
   await page.route('https://chronicle.test/**', async route => {
     const target = new URL(route.request().url());
-    const response = await route.fetch({ url: `http://127.0.0.1:4322${target.pathname}${target.search}` });
+    const response = await route.fetch({ url: new URL(target.pathname + target.search, baseURL).href });
     await route.fulfill({ response, headers: {
       ...response.headers(),
       ...(route.request().resourceType() === 'document' ? { 'content-security-policy': csp } : {}),
@@ -211,11 +214,11 @@ test('the region overview keeps neighboring place names legible on phones', asyn
 test('timeline chapters keep ordered, accessible recap links and full paintings on screen and in print', async ({ browser, baseURL, isMobile }) => {
   const viewport = { width: isMobile ? 320 : 1280, height: 800 };
   for (const javaScriptEnabled of [true, false]) {
-    const context = await browser.newContext({ javaScriptEnabled, viewport });
+    const context = await browser.newContext({ baseURL, javaScriptEnabled, viewport });
     try {
       const page = await context.newPage();
       await page.route('https://**', route => route.abort());
-      await page.goto(new URL('/timeline/', baseURL!).href);
+      await page.goto('/timeline/');
       await page.evaluate(() => document.fonts.ready);
       const timeline = page.locator('ol.timeline');
       const chapters = timeline.locator(':scope > .tl-node');
@@ -279,7 +282,51 @@ test('timeline chapters keep ordered, accessible recap links and full paintings 
       const firstHeader = chapters.first().locator('a.tl-chapter');
       const destination = (await firstHeader.getAttribute('href'))!;
       await firstHeader.locator('img').click();
-      await expect(page).toHaveURL(new URL(destination, baseURL!).href);
+      await expect(page).toHaveURL(destination);
     } finally { await context.close(); }
   }
+});
+
+test('roster details and relationship labels fit inside narrow components', async ({ page }) => {
+  for (const width of [320, 390, 528, 816, 844]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/table/');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.locator('.table-roster-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const row = page.getByRole('row', { name: /Nolan/ });
+    expect(await row.innerText()).toMatch(/Forest Gnome Druid.*Active/);
+    await page.goto('/graph/');
+    await page.evaluate(() => document.fonts.ready);
+    const badges = page.locator('.rollcall-list .status-pill');
+    expect(await badges.count()).toBeGreaterThan(0);
+    expect(await badges.evaluateAll(nodes => nodes.every(el => {
+      const badge = el.getBoundingClientRect();
+      const row = el.parentElement!.getBoundingClientRect();
+      return badge.left >= row.left - 1 && badge.right <= row.right + 1;
+    }))).toBe(true);
+  }
+});
+
+test('mobile recap search returns to the same passage and stays out of print', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch shortcut for narrow screens.');
+  await page.goto('/sessions/session-8/');
+  await page.evaluate(() => document.fonts.ready);
+  const quick = page.locator('.recap-search');
+  await page.evaluate(() => window.scrollTo(0, 3800));
+  await expect(quick).toBeHidden();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => window.scrollBy(0, -150));
+  await expect(quick).toBeVisible();
+  const y = await page.evaluate(() => window.scrollY);
+  await quick.tap();
+  await expect(page.locator('#search-input')).toBeFocused();
+  await page.locator('[data-search-close]').tap();
+  await expect(quick).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  await page.evaluate(() => window.scrollBy(0, 150));
+  await expect(quick).toBeHidden();
+  await page.evaluate(() => window.scrollBy(0, -150));
+  await expect(quick).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(quick).toBeHidden();
 });

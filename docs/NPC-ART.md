@@ -1,6 +1,7 @@
 # NPC artwork inventory
 
-Reviewed September 19, 2026. This is an asset inventory, not campaign canon.
+Reviewed September 19, 2026. Updated December 12, 2026 for Zeleen Varnaster.
+This inventory documents the artwork. Campaign facts come from play.
 “No verified portrait found” means none in the local official-art collection or
 confirmed in the source search; it is not proof that none exists anywhere.
 
@@ -18,6 +19,7 @@ confirmed in the source search; it is not proof that none exists anywhere.
 | King Korboz | Generated campaign portrait assigned; no verified official individual portrait found. |
 | Queen Gnerkli | Generated campaign portrait assigned; no verified official individual portrait found. |
 | The Zhentarim Guard | Generated campaign portrait assigned; no verified official individual portrait found. |
+| Zeleen Varnaster | Generated campaign portrait assigned in December 2026. Shown in human form in the mine during Session 10. Her features, clothing and lighting are artistic choices. |
 | The White Dragon | Official young-white-dragon illustration already exists locally. Left unassigned: the party has not seen the dragon. |
 
 ## Sources and next choices
@@ -30,8 +32,9 @@ confirmed in the source search; it is not proof that none exists anywhere.
 - Local references: `offical-assets/Creatures/`; existing optimized assets:
   `public/images/creatures/`. No reference scans were copied for this change.
 
-All ten humanoid NPCs now have generated portraits. These are artistic
-interpretations where play has not established appearance, not new canon.
+The generated portraits interpret details of appearance left open in play.
+Zeleen’s new portrait uses the [Session 10 audience](../src/content/sessions/session-10.md)
+and an original face. Its [prompt](npc-portrait-prompts.json) uses no reference image.
 Dazlyn is depicted alive; the guard's face stays concealed; Gnerkli follows
 this campaign's Queen. The white dragon remains deferred until discovery or
 an explicit editorial decision.
@@ -68,11 +71,12 @@ No new module story facts were imported into campaign prose.
 
 ## Humanoid portrait generation provenance
 
-Generated with the built-in image tool, using Sage's portrait as a visual-style
-reference. Exact prompts are in [npc-portrait-prompts.json](npc-portrait-prompts.json).
+The built-in image tool used Sage's portrait as a style reference for the
+first ten humanoid portraits. Zeleen's portrait used a written description alone.
+Exact prompts are in [npc-portrait-prompts.json](npc-portrait-prompts.json).
 Each final asset is `public/images/npcs/<npc-slug>.webp`, 800 × 800 pixels.
-The source portrait is unchanged. All eleven generated images are credited as
-AI-generated campaign portraits; Don-Jon's official-art credit stays separate.
+Sage’s source portrait is unchanged. All eleven generated humanoid portraits
+carry an AI credit. Don-Jon’s portrait credits Olga Drebas.
 
 ## Phantom generation provenance
 

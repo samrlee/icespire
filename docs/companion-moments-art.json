@@ -1,0 +1,75 @@
+{
+  "created": "2026-12-12",
+  "generator": "OpenAI image generation",
+  "credit": "AI-generated campaign illustration",
+  "format": "1672 × 941 WebP, quality 90. PNG originals retained outside the repository.",
+  "promptPrefix": "An original, exceptionally composed 16:9 horizontal widescreen narrative fantasy oil painting, for a premium illustrated adventure chronicle. Match the two supplied portrait identities with care, but construct a new scene through body language, lighting, and environment. Rich naturalistic classical portraiture, finely observed eyes and natural hands, tactile layered paint strokes, glowing warm ochre highlights against muted deep slate blue shadows. Painterly edges and a clear silhouette, no plastic surfaces. Keep the action legible as a mobile thumbnail, fill the entire frame. No border, logo, text or caption.",
+  "illustrations": [
+    {
+      "id": "facktore-takes-flight",
+      "title": "Facktoré takes flight",
+      "alt": "The red-haired gnome bolts for the tunnel. Rut stands beside the workbench with a length of loose rope.",
+      "caption": "Rut freed Facktoré in the middle of the argument. She screeched and ran.",
+      "sourceSession": "session-2",
+      "sourceScene": "scene-s079c229890",
+      "sourceFiles": [
+        "src/content/npcs/facktore.md",
+        "src/content/characters/rut.md",
+        "src/content/sessions/session-2.md"
+      ],
+      "note": "The image stops before the tunnel. Her destination is unknown.",
+      "referencePortraits": [
+        "public/images/npcs/facktore.webp",
+        "public/images/characters/rut.webp"
+      ],
+      "prompt": "Comic timing in the lantern-lit stone entrance hall inside a gnomish cave workshop at Gnomengarde. Facktoré, the small adult female gnome red-haired tinkerer from reference one, has just been FREED and is bolting for the right-hand tunnel in a furious screech, mouth open, eyes wide, auburn curls flying back, apron, cream sleeves, tools. She is the brightest figure in dynamic mid-stride running toward the right of the composition glancing back. In the left middle ground Rut, a similarly sized tiny adult male forest gnome with bald domed head, big brown eyes and leaf cloak exactly as in reference two, stands with a disarmingly innocent deadpan expression and a single drooping loose length of rope in his hand, clearly separate from her. Their expressive faces and the relative stillness tell the joke. No ropes on people, no bindings. A few clustered blue and russet mushrooms, simple workbench with brass fittings, timber arch, light shafts. ONLY the two gnomes, both short adults. No other people, no lettering or SFX.",
+      "original": "exec-4ac8c464-905a-4a92-887f-e4806ceea108.png",
+      "webp": "public/images/moments/facktore-takes-flight.webp",
+      "sha256": "3709ac2de1c76f6ed78f17cd82469d96fed5e2ecaf5c13a19b8926f503086a17"
+    },
+    {
+      "id": "adabras-note",
+      "title": "A note for Harbin",
+      "alt": "Adabra passes a folded note to Sage in a shaft of light among the jars and hanging herbs of the windmill.",
+      "caption": "Adabra sent Sage back with a note for Harbin. She meant to stay at the windmill.",
+      "sourceSession": "session-5",
+      "sourceScene": "scene-s3b523e72cc",
+      "sourceFiles": [
+        "src/content/npcs/adabra-gwynn.md",
+        "src/content/characters/sage.md",
+        "src/content/sessions/session-5.md"
+      ],
+      "note": "Before the evacuation and before Sage met Phantom. The note is folded and its wording is unknown.",
+      "referencePortraits": [
+        "public/images/npcs/adabra-gwynn.webp",
+        "public/images/characters/sage.webp"
+      ],
+      "prompt": "Quiet moment before departure, framed inside a modest stone windmill apothecary. On the left, Adabra Gwynn, a strong older human midwife with gray hair loosely pinned up and brown woven shawl from the first reference, is handing a small folded cream paper note to the adult wood elf ranger Sage on the right, same face as second reference with a pointed ear visible, narrow braids, olive and fur shoulder cloak with tree brooch. Look of firm determination from Adabra, intent listening from Sage. Compose two readable faces in 3/4 view at eye level, a natural little gap between them. One holds one end of the paper and the other begins to take the other end, two clear anatomically correct hands visible in profile, the others out of frame. The folded paper is unmarked, NO seal, no lettering or legible text. Delicate amber apothecary bottles and bundles of drying herbs, foreground earthenware and slant of warm daylight from high leaded window. ONLY these two figures. NO panther, no pets, no weapons visible. This is earlier than the panther in Sage's portrait.",
+      "original": "exec-8ba690a4-353c-428d-a648-ac1bbf061df8.png",
+      "webp": "public/images/moments/adabras-note.webp",
+      "sha256": "a6297bc42a7a93c2f45f0fe124f21f002fbe17b536730563e30d33d1d11d02a8"
+    },
+    {
+      "id": "zeleen-marks-the-map",
+      "title": "A mark on Thom’s map",
+      "alt": "By lantern light, Zeleen bends over a sheet of parchment. Thom leans in to see where she points.",
+      "caption": "Zeleen marked the shrine on Thom’s map. Her people would leave the mine if the party drove the orcs out.",
+      "sourceSession": "session-10",
+      "sourceScene": "scene-the-price-of-leaving",
+      "sourceFiles": [
+        "src/content/npcs/zeleen-varnaster.md",
+        "src/content/characters/thom.md",
+        "src/content/sessions/session-10.md"
+      ],
+      "note": "The bargain is conditional. The sketch establishes no exact route or additional locations.",
+      "referencePortraits": [
+        "public/images/npcs/zeleen-varnaster.webp",
+        "public/images/characters/thom.webp"
+      ],
+      "prompt": "A tense, very human negotiation over an unrolled parchment in a dim gold mine. Zeleen Varnaster, the canny dark curly haired woman with brown skin in a rough dark teal cloak from the first reference, marks a spot on Thom’s map with a charcoal stub. On the right Thom, a young adult male half-elf of 22 years with tousled brown hair, pointed ear, stubble and frayed navy and gold school uniform from second reference, leans close to look at that spot. Zeleen has a slight wry smile and eyes lowered. Mid-close composition with two distinct faces seen at a slight angle from above, Zeleen on left with the strong warm sidelight, Thom on right intently listening, one naturally posed hand flat on the map's edge. Map is on a dark wooden crate with indistinct illegible faint irregular marks in lower foreground, no legible text or discernible geography. Mine props, suspended oil lanterns fading into cool dark tunnel, faint warm flecks of ore. Both are in their natural humanoid forms and are the ONLY figures. No transformation, no rats, no magic glow, no lightning, no visible weapons.",
+      "original": "exec-524d4691-0827-4e3c-9e08-313541f9a719.png",
+      "webp": "public/images/moments/zeleen-marks-the-map.webp",
+      "sha256": "5ff8cbc4ba8798e5637cad4f74a39225932acdd1cc7ec544225cc793d8800ee4"
+    }
+  ]
+}

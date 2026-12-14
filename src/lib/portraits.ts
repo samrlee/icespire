@@ -27,13 +27,23 @@ export function getPortraits() {
   return import.meta.env.PROD ? (buildPortraits ??= collectPortraits()) : collectPortraits();
 }
 
-export async function portraitSources(source: string, maximum = 768) {
+async function portraitCandidates(source: string, maximum: number) {
   const portrait = (await getPortraits()).find(item => item.source === source || url(item.source) === source);
   if (!portrait) throw new Error(`Unregistered portrait ${source}`);
-  const candidates = portrait.widths.filter(width => width <= maximum);
-  const href = (width: number) => url(`/portraits/${portrait.key}-${width}.webp`);
+  return portrait.widths.filter(width => width <= maximum).map(width => ({
+    width, href: url(`/portraits/${portrait.key}-${width}.webp`),
+  }));
+}
+
+// Embedded SVG images take a single href, without HTML's srcset selection.
+export async function portraitThumbnail(source: string) {
+  return (await portraitCandidates(source, 128)).at(-1)!.href;
+}
+
+export async function portraitSources(source: string, maximum = 768) {
+  const candidates = await portraitCandidates(source, maximum);
   return {
-    src: href(candidates[0]),
-    srcset: candidates.map(width => `${href(width)} ${width}w`).join(', '),
+    src: candidates[0].href,
+    srcset: candidates.map(({ href, width }) => `${href} ${width}w`).join(', '),
   };
 }

@@ -1,32 +1,208 @@
 ---
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import ArtViewer from './ArtViewer.astro';
+import CharacterCrest from './CharacterCrest.astro';
 import campPanorama from '../assets/party/camp-panorama.webp';
+import { url } from '../utils/url';
 
+interface Props { characters: CollectionEntry<'characters'>[] }
+const { characters } = Astro.props;
+const phantom = await getEntry('npcs', 'phantom');
 const widths = [...new Set([640, 960, 1440, 1920].map(width => Math.min(width, campPanorama.width)))];
+
+// Follow the painting from left to right, independent of roster sorting.
+// Position shields on clothing, clear of faces. At 320px the alternate
+// centres leave 44px for each target on the 288px-wide painting.
+const seats = [
+  { id: 'hamish', x: 12, y: 45, narrow: 9.5 },
+  { id: 'bean-hootwhistle', x: 24, y: 69, narrow: 25.5 },
+  { id: 'barnaby', x: 31, y: 35, narrow: 30 },
+  { id: 'rut', x: 48, y: 55, narrow: 45.5 },
+  { id: 'thom', x: 60, y: 47, narrow: 60.8 },
+  { id: 'sage', x: 72.5, y: 47, narrow: 76.1 },
+  { id: 'phantom', x: 84, y: 84, narrow: 83 },
+  { id: 'dax', x: 88, y: 30, narrow: 91.4 },
+];
+const portraits = seats.flatMap(seat => {
+  const entry = seat.id === 'phantom' ? phantom : characters.find(c => c.id === seat.id);
+  if (!entry?.data.portrait) return [];
+  const role = entry.collection === 'npcs'
+    ? entry.data.role : entry.data.ancestry + ' ' + entry.data.class;
+  return [{
+    ...seat, role, name: entry.data.name, src: url(entry.data.portrait),
+    profile: url('/' + entry.collection + '/' + entry.id + '/'),
+  }];
+});
 ---
 
+<div class="camp-heading">
+  <h1 class="page-title">Party Roster</h1>
+  {portraits.length > 0 && (
+    <label class="camp-toggle">
+      <input type="checkbox" checked aria-controls="camp-portraits" />
+      Show crests
+    </label>
+  )}
+</div>
 <figure class="party-panorama">
-  <a
-    class="party-panorama-full"
-    href={campPanorama.src}
-    aria-label="View full illustration: the party at camp"
-  >
-    <Image
-      class="party-panorama-image"
-      src={campPanorama}
-      alt="Seven adventurers gather round a woodland campfire with a black panther resting beside Sage."
-      width={Math.min(1920, campPanorama.width)}
-      widths={widths}
-      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
-      format="webp"
-      quality={82}
-      loading="eager"
-      decoding="async"
-    />
-  </a>
+  <div class="camp-scene">
+    <a class="party-panorama-full" href={campPanorama.src} aria-label="View full illustration: the party at camp">
+      <Image
+        class="party-panorama-image"
+        src={campPanorama}
+        alt="Seven adventurers gather round a woodland campfire with a black panther resting beside Sage."
+        width={Math.min(1920, campPanorama.width)}
+        widths={widths}
+        sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc(100vw - 64px), 1056px"
+        format="webp"
+        quality={82}
+        loading="eager"
+        decoding="async"
+      />
+    </a>
+    <div id="camp-portraits" role="group" aria-label="Portraits around the campfire">
+      {portraits.map(({ id, x, y, narrow, name, src, profile, role }) => (
+        <a class="camp-portrait-link" style={`--x:${x}%; --y:${y}%; --narrow:${narrow}%`}
+          href={src} data-name={name} data-role={role} data-profile={profile}
+          aria-label={`View portrait of ${name}`}>
+          {id === 'phantom' ? (
+            <svg class="paw" viewBox="0 0 96 108" aria-hidden="true">
+              <circle cx="48" cy="54" r="44" fill="var(--slate-900)" stroke="var(--gold-500)" stroke-width="3" />
+              <circle cx="48" cy="54" r="37" fill="none" stroke="var(--gold-600)" stroke-width="2" stroke-dasharray="3 4" />
+              <g fill="currentColor">
+                <ellipse cx="26" cy="49" rx="6" ry="9" transform="rotate(-25 26 49)" />
+                <ellipse cx="70" cy="49" rx="6" ry="9" transform="rotate(25 70 49)" />
+                <ellipse cx="40" cy="36" rx="6.5" ry="10" transform="rotate(-10 40 36)" />
+                <ellipse cx="56" cy="36" rx="6.5" ry="10" transform="rotate(10 56 36)" />
+                <path d="M48 50C40 50 36 57 31 63C22 76 34 82 43 77Q48 74 53 77C62 82 74 76 65 63C60 57 56 50 48 50Z" />
+              </g>
+            </svg>
+          ) : <CharacterCrest characterId={id} />}
+          <span class:list={['camp-name', { above: y > 75 }]} aria-hidden="true">{name}</span>
+        </a>
+      ))}
+    </div>
+  </div>
   <figcaption>
     <span class="party-panorama-caption">Campaign ensemble illustration: seven adventurers and Phantom around an imagined campfire.</span>
-    <a class="party-panorama-view" href={campPanorama.src}>View full illustration</a>
+    <div class="camp-actions">
+      <a class="party-panorama-view" href={campPanorama.src}>View full illustration</a>
+      {portraits.length > 0 && <span>Select a crest for a portrait</span>}
+    </div>
     <span class="party-panorama-credit">AI-generated campaign ensemble · Based on existing portraits</span>
   </figcaption>
 </figure>
+
+<ArtViewer />
+
+<style>
+  .camp-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    flex-wrap: wrap;
+  }
+  .camp-heading h1 { margin: 0; font-size: clamp(1.4rem, 6.8vw, var(--text-3xl)); }
+  .camp-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    font-size: var(--text-sm);
+    color: var(--link);
+    cursor: pointer;
+  }
+  .camp-toggle input {
+    appearance: none;
+    margin: 0;
+    width: 34px;
+    height: 20px;
+    border-radius: var(--radius-pill);
+    padding: 3px;
+    color: var(--text-muted);
+    border: 1px solid currentColor;
+    background: var(--bg-inset);
+    cursor: pointer;
+  }
+  .camp-toggle input::before {
+    content: '';
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .camp-toggle input:checked { color: var(--accent-gold-strong); background: var(--accent-gold-wash); }
+  .camp-toggle input:checked::before { transform: translateX(14px); }
+  @media (forced-colors: active) { .camp-toggle input { appearance: auto; } }
+  .party-panorama { margin-bottom: var(--space-4); }
+  .camp-heading:has(input:not(:checked)) + .party-panorama #camp-portraits { display: none; }
+  .camp-heading:has(input:not(:checked)) + .party-panorama .camp-actions span { visibility: hidden; }
+  .party-panorama-caption { flex-basis: 100%; }
+  .camp-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+  .camp-scene { position: relative; }
+  .camp-portrait-link {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: clamp(44px, 6vw, 64px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    border-radius: 50%;
+  }
+  .camp-portrait-link :global(.char-crest) { display: block; margin: 0; }
+  .camp-portrait-link :global(svg) {
+    display: block;
+    width: clamp(24px, 6.8vw, 44px);
+    height: auto;
+    color: var(--gold-300);
+    filter: drop-shadow(0 1px 2px black) drop-shadow(0 2px 6px #0009);
+  }
+  .camp-name {
+    position: absolute;
+    top: 100%;
+    width: max-content;
+    max-width: 142px;
+    padding: var(--space-1) var(--space-3);
+    background: var(--slate-950);
+    border: 1px solid var(--gold-600);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    line-height: var(--leading-tight);
+    color: var(--gold-200);
+    text-align: center;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .camp-name.above { top: auto; bottom: 100%; }
+  .camp-portrait-link:is(:focus-visible, :hover) { z-index: 1; }
+  .camp-portrait-link:focus-visible .camp-name { visibility: visible; }
+  @media (hover: hover) {
+    .camp-portrait-link:hover .camp-name { visibility: visible; }
+  }
+  .camp-portrait-link:is(:focus-visible, :hover) :global(svg) {
+    transform: scale(1.16);
+    filter: drop-shadow(0 2px 4px black) drop-shadow(0 0 8px var(--gold-400));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .camp-toggle input::before { transition: transform var(--duration-fast) var(--ease-standard); }
+    .camp-portrait-link :global(svg) { transition: transform var(--duration-normal) var(--ease-standard); }
+  }
+  @media (max-width: 410px) {
+    .camp-portrait-link { left: var(--narrow); }
+    .camp-portrait-link:first-child .camp-name { left: 0; }
+    .camp-portrait-link:last-child .camp-name { right: 0; }
+  }
+  @media print { .camp-toggle, #camp-portraits { display: none; } }
+</style>

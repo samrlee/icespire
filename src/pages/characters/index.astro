@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
 import PartyPanorama from '../../components/PartyPanorama.astro';
+import CampfireDivider from '../../components/CampfireDivider.astro';
 import { url } from '../../utils/url';
 
 const characters = (await getCollection('characters')).sort((a, b) =>
@@ -11,8 +12,8 @@ const characters = (await getCollection('characters')).sort((a, b) =>
 ---
 
 <Base title="Party Roster" description="The player characters of the campaign.">
-  <h1 class="page-title">Party Roster</h1>
-  <PartyPanorama />
+  <PartyPanorama characters={characters} />
+  <CampfireDivider />
   {
     characters.length === 0 ? (
       <p class="prose">No characters yet.</p>
@@ -20,6 +21,7 @@ const characters = (await getCollection('characters')).sort((a, b) =>
       <div class="roster-grid">
         {characters.map((character) => (
           <CharacterCard
+            characterId={character.id}
             name={character.data.name}
             player={character.data.player}
             classRace={`${character.data.ancestry} ${character.data.class}`}

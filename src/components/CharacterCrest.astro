@@ -1,0 +1,176 @@
+---
+interface Props {
+  characterId: string;
+}
+
+// Decorative emblems for the journal, drawn from each published profile.
+// Unknown characters keep a plain heading until they have their own design.
+const { characterId } = Astro.props;
+const motifs = new Map([
+  ['barnaby', 'a lightning bolt between two dragon wings'],
+  ['bean-hootwhistle', 'a lock with a diamond-shaped escutcheon'],
+  ['dax', 'a gold coin between laurel branches'],
+  ['hamish', 'a pair of woodland mushrooms'],
+  ['rut', 'two bells hanging from a leafy sprig'],
+  ['sage', 'a watchful panther'],
+  ['thom', 'an hourglass surrounded by sparks'],
+]);
+const motif = motifs.get(characterId);
+---
+{motif && (
+  <div class="char-crest">
+    <svg viewBox="0 0 96 108" role="img" aria-label={`Emblem of ${motif}`}
+      stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="2.5">
+      <path fill="var(--slate-900)" stroke="var(--gold-500)"
+        d="M48 3Q29 15 5 10V42Q5 81 48 104Q91 81 91 42V10Q67 15 48 3Z" />
+      <path stroke="var(--gold-600)" stroke-width="1.6"
+        d="M39 13Q26 18 11 17V42Q11 74 42 93M57 13Q70 18 85 17V42Q85 74 54 93" />
+      <path fill="currentColor" stroke="none" d="M48 9l4 5-4 5-4-5ZM48 88l4 5-4 5-4-5Z" />
+      {characterId === 'barnaby' && (
+        <g>
+          <path fill="var(--gold-700)" d="M37 43 26 29 16 25Q23 39 19 54Q29 53 36 66L34 51ZM59 43 70 29 80 25Q73 39 77 54Q67 53 60 66L62 51Z" />
+          <path d="M21 32 30 45 35 60M75 32 66 45 61 60M23 41 32 50M73 41 64 50" />
+          <path fill="currentColor" stroke="none" d="M59 21 50 46H61L38 81 45 55H35Z" />
+          <path class="crest-detail bolt" d="M55 30 43 51H55L42 72" stroke="var(--snow-050)" stroke-width="4" opacity="0" />
+        </g>
+      )}
+      {characterId === 'bean-hootwhistle' && (
+        <g>
+          <path class="crest-detail shackle" fill="var(--gold-700)" d="M33 46V37a15 15 0 0 1 30 0v9h-6v-9a9 9 0 0 0-18 0v9Z" />
+          <path fill="var(--slate-700)" d="M24 44H72V58L48 81 24 58Z" />
+          <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M48 40 63 55 48 73 33 55ZM45 57a5 5 0 1 1 6 0l2 7H43Z" />
+          <path d="M29 50v5m38-5v5" />
+        </g>
+      )}
+      {characterId === 'dax' && (
+        <g>
+          <circle cx="48" cy="45" r="19" fill="var(--gold-700)" />
+          <circle cx="48" cy="45" r="14" stroke-width="1.8" />
+          <path class="crest-detail coin-star" fill="currentColor" stroke="none" d="M48 33 52 42 59 45 52 48 48 57 44 48 37 45 44 42Z" />
+          <path d="M54 82Q23 70 20 45M42 82Q73 70 76 45" />
+          <path fill="currentColor" stroke="none" d="M22 55Q14 48 19 32Q26 42 22 55M30 68Q18 64 16 53Q26 56 30 68M43 77Q30 79 25 70Q36 69 43 77M74 55Q82 48 77 32Q70 42 74 55M66 68Q78 64 80 53Q70 56 66 68M53 77Q66 79 71 70Q60 69 53 77" />
+        </g>
+      )}
+      {characterId === 'hamish' && (
+        <g>
+          <g class="crest-detail mushroom">
+            <path d="M37 48Q39 60 31 69M46 48Q52 61 44 74M27 65Q31 64 34 67M37 58Q42 60 48 58" />
+            <path fill="var(--gold-700)" d="M18 46Q23 22 42 22Q59 22 65 46Q43 54 18 46Z" />
+            <path d="M19 46Q42 38 64 46" />
+            <g fill="currentColor" stroke="none">
+              <circle cx="40" cy="30" r="4" /><circle cx="29" cy="37" r="2.5" />
+              <circle cx="52" cy="35" r="3" />
+            </g>
+          </g>
+          <g class="crest-detail mushroom small">
+            <path d="M58 64Q60 72 53 79M65 63Q70 73 60 78" />
+            <path fill="var(--gold-700)" d="M50 62Q53 50 63 50Q74 50 76 62Q64 68 50 62Z" />
+            <circle cx="64" cy="57" r="2.8" fill="currentColor" stroke="none" />
+          </g>
+        </g>
+      )}
+      {characterId === 'rut' && (
+        <g>
+          <path fill="var(--gold-700)" d="M47 34Q44 21 25 23Q29 38 47 34ZM48 34Q55 19 73 24Q64 37 48 34Z" />
+          <path d="M34 29 48 34 61 28M48 34 33 42M48 34 61 40" />
+          <g transform="rotate(18 33 42)">
+            <g class="crest-detail bell">
+              <path d="M25 51a8 8 0 1 1 16 0L45 63H21ZM24 57H42" />
+              <circle cx="33" cy="67" r="2" fill="currentColor" />
+            </g>
+          </g>
+          <g transform="rotate(-12 61 40)">
+            <g class="crest-detail bell right">
+              <path fill="var(--gold-700)" d="M52 49a9 9 0 1 1 18 0L74 61H48ZM51 55H71" />
+              <circle cx="61" cy="65" r="2" fill="currentColor" />
+            </g>
+          </g>
+        </g>
+      )}
+      {characterId === 'sage' && (
+        <g>
+          <path fill="var(--slate-950)" d="M23 44C9 23 24 17 34 28Q48 22 62 28C72 17 87 23 73 44L75 53 61 69 55 77H41L35 69 21 53Z" />
+          <path stroke="var(--gold-600)" d="M23 33 25 38 30 31M73 33 71 38 66 31M42 33 48 43 54 33M27 54 35 57M69 54 61 57" />
+          <path class="crest-detail eyes" fill="currentColor" stroke="none" d="M28 42Q37 42 43 51Q33 52 28 42M68 42Q59 42 53 51Q63 52 68 42" />
+          <path fill="currentColor" stroke="none" d="M41 59Q48 57 55 59L48 66Z" />
+          <path d="M48 65Q44 70 39 68M48 65Q52 70 57 68" />
+        </g>
+      )}
+      {characterId === 'thom' && (
+        <g>
+          <path stroke-width="4" d="M31 26H65M31 74H65" />
+          <path d="M35 27C35 45 46 44 46 50S35 55 35 73M61 27C61 45 50 44 50 50S61 55 61 73" />
+          <g fill="currentColor" stroke="none">
+            <path d="M39 35H57L48 45ZM38 69 48 61 58 69Z" />
+            <path class="crest-detail spark" d="M24 31 26 41 32 44 26 46 24 56 22 46 16 44 22 41Z" />
+            <path class="crest-detail spark right" d="M71 43 73 53 79 56 73 58 71 68 69 58 63 56 69 53Z" />
+          </g>
+          <path stroke-dasharray="1 4" d="M48 53v8M72 30v6M26 60v6" />
+        </g>
+      )}
+    </svg>
+  </div>
+)}
+
+<style>
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* The triggers belong to the parent cards. Only the inner details move. */
+    :global(.character-card.page) .char-crest { --crest-lead: 220ms; }
+    :global(.character-card.page) .crest-detail,
+    :global(.art-crest) .crest-detail,
+    :global(.camp-portrait-link:hover) .crest-detail,
+    :global(.camp-portrait-link:focus-visible) .crest-detail {
+      animation: var(--crest-action) 800ms ease-in-out;
+      animation-delay: calc(var(--crest-lead, 0ms) + var(--crest-offset, 0ms));
+    }
+
+    .bolt { --crest-action: crest-strike; stroke-dasharray: 60; }
+    @keyframes crest-strike {
+      0% { stroke-dashoffset: 60; }
+      15% { opacity: 1; }
+      42% { stroke-dashoffset: 0; opacity: 1; }
+      85%, 100% { stroke-dashoffset: -60; opacity: 0; }
+    }
+
+    .shackle { --crest-action: crest-unlock; transform-origin: 33px 44px; }
+    @keyframes crest-unlock {
+      24%, 54% { transform: rotate(-12deg); }
+      76% { transform: rotate(2deg); }
+    }
+
+    .coin-star { --crest-action: crest-polish; transform-origin: 48px 45px; }
+    @keyframes crest-polish {
+      45% { transform: rotate(90deg) scale(1.14); fill: var(--snow-050); }
+      100% { transform: rotate(180deg); }
+    }
+
+    .mushroom { --crest-action: crest-sprout; transform-origin: 38px 72px; }
+    .mushroom.small { --crest-offset: 140ms; transform-origin: 58px 79px; }
+    @keyframes crest-sprout {
+      24% { transform: scale(.9); }
+      58% { transform: scale(1.04); }
+    }
+
+    .bell { --crest-action: crest-chime; --swing: -16deg; transform-origin: 33px 42px; }
+    .bell.right { --crest-offset: 80ms; --swing: 15deg; transform-origin: 61px 40px; }
+    @keyframes crest-chime {
+      22% { transform: rotate(var(--swing)); }
+      50% { transform: rotate(calc(var(--swing) * -.22)); }
+      75% { transform: rotate(calc(var(--swing) * .25)); }
+    }
+
+    .eyes { --crest-action: crest-blink; transform-origin: 48px 47px; }
+    @keyframes crest-blink {
+      18% { transform: scaleY(1); }
+      34%, 40% { transform: scaleY(.1); }
+      61% { transform: scaleY(1); fill: var(--gold-200); }
+    }
+
+    .spark { --crest-action: crest-twinkle; transform-origin: 24px 44px; }
+    .spark.right { --crest-offset: 170ms; transform-origin: 71px 56px; }
+    @keyframes crest-twinkle {
+      20% { transform: scale(.55); }
+      46% { transform: translateY(-3px) scale(1.12); fill: var(--snow-050); }
+    }
+  }
+</style>

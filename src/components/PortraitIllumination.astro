@@ -1,0 +1,275 @@
+---
+interface Props { character: string; description: string }
+const { character, description } = Astro.props;
+const leaves = character === 'sage' || character === 'dax' || character === 'rut';
+const glyphs = [
+  'M-4 4 0-4 4 4ZM0 4V7', 'M-3 5V-5L3 0-3 3', 'M0-5V5M-4-1 0 3 4-1',
+  'M-4-3 4 3M4-3-4 3M0-5V5', 'M-3 4 0-5 3 4M-4 1H4', 'M-4 5V-4L4 4V-5',
+];
+---
+<!-- An independent engraving over the portrait. The image and its full-size
+     link keep their dimensions and remain usable under every effect. -->
+<div id="portrait-illumination" hidden role="img" aria-label={description}>
+  <svg viewBox="0 0 240 320" preserveAspectRatio="none" aria-hidden="true" fill="none"
+    stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+    <defs>
+      <linearGradient id="leaf-gold" x1=".1" y1="0" x2=".84" y2="1">
+        <stop stop-color="#b47c30" />
+        <stop offset=".3" stop-color="#ffedc3" />
+        <stop offset=".62" stop-color="#c28b3a" />
+        <stop offset=".8" stop-color="#f9d78e" />
+        <stop offset="1" stop-color="#ad702d" />
+      </linearGradient>
+      <linearGradient id="lower-shade" x2="0" y2="1">
+        <stop offset=".54" stop-color="#0d1114" stop-opacity="0" />
+        <stop offset="1" stop-color="#0d1114" stop-opacity=".64" />
+      </linearGradient>
+      <path id="gleam" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10Z" fill="#fff4cb" stroke="none" />
+      {leaves && (
+        <g id="sprig">
+          <path d="M0 0Q-9-14 4-27Q11-9 0 0Z" fill="url(#leaf-gold)" stroke="#704418" stroke-width=".8" />
+          <path d="M0 1Q0-12 3-22" stroke="#774b20" stroke-width="1" />
+        </g>
+      )}
+    </defs>
+    <rect width="240" height="320" fill="url(#lower-shade)" stroke="none" />
+    <g class="edge">
+      <path d="M8 177V8H232V177M8 187V312H190" stroke-width="1" opacity=".7" />
+      <path d="M30 13H13V31M210 13H227V31M13 290V307H30" />
+      <path d="M8 1 14 8 8 15 2 8ZM232 1 238 8 232 15 226 8ZM8 305 14 312 8 319 2 312Z" stroke="none" fill="url(#leaf-gold)" />
+    </g>
+    {character === 'barnaby' && (
+      <g class="storm">
+        <g class="bolt">
+          <path class="draw" pathLength="1" d="M52 9 21 68 47 57 20 125 34 118 16 171 47 140 40 152 59 145 27 222" />
+          <path class="draw" pathLength="1" d="M178 8 218 47 190 42 227 110 213 94 231 162M21 68 16 53 7 47M20 125 42 103 60 104" />
+        </g>
+        <g transform="translate(89 257)">
+          {[-1, 1].map(side => (
+            <g transform={`scale(${side} 1)`}>
+              <g class="wing">
+                <path fill="#182431" d="M9-4Q23-32 66-37Q53-17 64 4Q36-3 31 23L19 9Z" />
+                <path d="M13-2Q32-25 66-37M32 16Q36-8 59-30M61 0Q43-13 23 2M26 8 48-24" />
+              </g>
+            </g>
+          ))}
+          <path class="flash" d="M15-39-17 6H-5L-13 39 20-9H6Z" fill="url(#leaf-gold)" stroke="#fff4cb" />
+        </g>
+      </g>
+    )}
+    {character === 'bean-hootwhistle' && (
+      <g transform="translate(58 246)">
+        <g class="lock">
+          <g class="shackle">
+            <path d="M-20-14V-31a20 20 0 0 1 40 0V-14" stroke="#5f3e19" stroke-width="9" />
+            <path d="M-20-14V-31a20 20 0 0 1 40 0V-14" stroke="url(#leaf-gold)" stroke-width="6" />
+          </g>
+          <path fill="#221b17" d="M-34-23H34V9L0 40-34 9Z" />
+          <path fill="url(#leaf-gold)" stroke="none" fill-rule="evenodd"
+            d="M0-29 28-1 0 30-28-1ZM-3 1a6 6 0 1 1 6 0L6 12H-6Z" />
+          <path d="M-29-17H-22M29-17H22M-29 5 0 32 29 5" />
+        </g>
+        {[[48, -26], [21, -74], [63, -66], [-20, -93], [84, -108]].map(([x,y], i) => (
+          <g transform={`translate(${x} ${y}) scale(${i % 2 ? 1 : .7})`}>
+            <use class="spark" href="#gleam" style={`--delay:${750 + 110 * i}ms`} />
+          </g>
+        ))}
+      </g>
+    )}
+    {character === 'dax' && (
+      <g transform="translate(72 248)">
+        {[-1, 1].map(side => (
+          <g transform={`scale(${side} 1)`}>
+            <path class="draw" pathLength="1" d="M-10 48Q47 33 46-18" />
+            {[[16, 38, 104], [30, 25, 86], [40, 11, 65], [45, -4, 38], [45, -16, -17]].map(([x,y,r], i) => (
+              <g transform={`translate(${x} ${y}) rotate(${r}) scale(.72)`}>
+                <use class="grow" href="#sprig" style={`--delay:${280 + 120 * i}ms`} />
+              </g>
+            ))}
+          </g>
+        ))}
+        <g class="coin">
+          <circle r="30" cy="2" fill="#7b491b" stroke-width="2" />
+          <circle r="30" fill="url(#leaf-gold)" />
+          <circle r="26" stroke="#754e18" stroke-dasharray=".75 3.3" stroke-width="2" />
+          <circle r="22" stroke="#835518" />
+          <path d="M0-19 6-5 18 0 6 5 0 19-6 5-18 0-6-5Z" fill="#774819" />
+          <use href="#gleam" />
+        </g>
+      </g>
+    )}
+    {character === 'hamish' && (
+      <g transform="translate(58 294)">
+        {[[0, 0, -8, 1], [39, 2, 19, .68], [-24, 6, -28, .45]].map(([x,y,r,s], i) => (
+          <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+            <g class="grow" style={`--delay:${220 + i * 240}ms`}>
+              <path fill="#2b251a" d="M-4-49Q5-24-9-4Q1 3 14-2Q18-21 7-51Z" />
+              <path d="M5-39Q10-20 5-5M-1-30Q9-26 14-33" />
+              <path fill="#2e1f12" d="M-35-49C-26-93 18-98 36-49Q0-30-35-49Z" />
+              <path fill="url(#leaf-gold)" d="M-35-49C-26-93 18-98 36-49Q0-65-35-49Z" />
+              <path d="M-24-49-9-45M-13-52-6-46M-3-53 0-47M10-53 6-47M21-51 12-45" stroke-width="1.2" />
+              <g stroke="none" fill="#6d4120">
+                <ellipse cx="-12" cy="-68" rx="5" ry="3.5" />
+                <circle cx="4" cy="-73" r="3" /><ellipse cx="13" cy="-64" rx="4" ry="2.8" />
+                <circle cx="-22" cy="-60" r="2" />
+              </g>
+            </g>
+          </g>
+        ))}
+        {[[-33,-89], [25,-85], [-17,-103], [49,-71], [3,-119], [-24,-130], [36,-111],
+          [64,-89], [11,-97], [-6,-148]].map(([x,y],i) => (
+          <circle class="spore" cx={x} cy={y} r={1.4 + (i % 3) * .5}
+            style={`--delay:${650 + i * 85}ms`} fill="currentColor" stroke="none" />
+        ))}
+      </g>
+    )}
+    {character === 'rut' && (
+      <>
+        <defs>
+          <g id="print" fill="url(#leaf-gold)" stroke="#502e0b" stroke-width=".65">
+            <path d="M-8 5Q-6-2-1-2Q4-3 8 5Q11 12 4 10Q0 8-4 10Q-12 12-8 5Z" />
+            {[-2,-1,0,1,2].map(i => <ellipse cx={i*4.4} cy={-8+i*i} rx="2.1" ry="3.2" />)}
+          </g>
+        </defs>
+        {[[28, 276, 37], [59, 288, 68], [84, 259, 48], [125, 263, 94], [151, 228, 36], [188, 223, 40], [191, 182, -5]].map(([x,y,a], i) => (
+          <g transform={`translate(${x} ${y}) rotate(${a})`}>
+            <use class="step" href="#print" style={`--delay:${190 + i * 170}ms`} />
+          </g>
+        ))}
+        <g transform="translate(197 102)">
+          <g class="chime">
+            <path d="M26-66Q24-23 0 1M-15 14 0 1 13 13" />
+            <use href="#sprig" transform="rotate(-50)" /><use href="#sprig" transform="rotate(38)" />
+            {[-1,1].map(side => (
+              <g transform={`translate(${side*13} 14) rotate(${side*-14})`}>
+                <path d="M-8 7a8 8 0 1 1 16 0L12 22H-12Z" fill="url(#leaf-gold)" />
+                <path d="M-10 17H10" stroke="#764518" />
+                <circle cy="26" r="2" fill="currentColor" />
+              </g>
+            ))}
+          </g>
+        </g>
+      </>
+    )}
+    {character === 'sage' && (
+      <>
+        <g class="cat">
+          <path class="tail" fill="#0d1114" d="M53 252C32 256 22 241 32 217
+            C44 190 28 181 21 190Q17 196 25 196C33 194 28 205 24 214C11 245 25 265 54 260Z" />
+          <path fill="#0d1114" d="M44 254C53 236 62 234 82 238Q98 242 114 236Q126 231 136 235
+            C131 225 141 223 145 230Q158 230 161 239L168 244Q166 254 154 251
+            C148 250 141 259 136 264L146 284 160 289Q167 290 164 296H153
+            L138 291Q131 283 123 269L108 287Q117 289 114 294H99Q96 290 101 281L108 265
+            Q98 266 84 260L73 272Q74 280 82 290Q90 291 87 297H74L59 280 59 273
+            L43 281 37 291Q45 291 43 297H30Q27 294 30 289L35 273Q44 264 44 254Z" />
+          <path d="M147 237 154 238 151 240Z" fill="#ffe8aa" stroke="none" />
+          <path d="M57 274Q76 259 70 248M122 269 128 254M138 233Q135 226 142 232" stroke-width="1" />
+        </g>
+        {[[22, 280, -18], [26, 296, 28], [14, 213, -22], [20, 177, 49], [26, 155, -10],
+          [204, 8, 199], [222, 11, 158], [195, 18, 225], [225, 46, 227]].map(([x,y,r],i) => (
+          <g transform={`translate(${x} ${y}) rotate(${r}) scale(${i%3 ? .8 : 1})`}>
+            <use class="leaf" href="#sprig" style={`--delay:${190+i*90}ms`} />
+          </g>
+        ))}
+      </>
+    )}
+    {character === 'thom' && (
+      <g transform="translate(74 246)">
+        <circle r="56" fill="#141520" fill-opacity=".74" />
+        <g class="dial">
+          <circle r="60" stroke-dasharray="1 5.28" />
+          <circle r="37" /><circle r="34" stroke-width=".8" />
+          {Array.from({ length: 12 }, (_, i) => (
+            <path transform={`rotate(${30*i}) translate(0 -46)`} d={glyphs[i % glyphs.length]} />
+          ))}
+        </g>
+        <g class="glass">
+          <path d="M-14-21C-14-4-2-6-2 0S-14 5-14 21M14-21C14-4 2-6 2 0S14 5 14 21" />
+          <path d="M-17-22H17M-17 22H17" stroke-width="3" />
+          <path d="M-9-14H9L0-4ZM-10 18 0 11 10 18Z" fill="url(#leaf-gold)" stroke="none" />
+          <path d="M0-1V10" stroke-dasharray="1 3" />
+        </g>
+        <use class="spark" href="#gleam" x="44" y="-35" />
+        <use class="spark" href="#gleam" x="-44" y="35" style="--delay: 840ms" />
+      </g>
+    )}
+  </svg>
+</div>
+
+<style>
+  #portrait-illumination {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    border-radius: inherit;
+    color: var(--gold-300);
+  }
+  svg { width: 100%; height: 100%; }
+  svg > g { filter: drop-shadow(0 1px 1.2px #170e05); }
+  .bolt, .flash, .spark, .spore { filter: drop-shadow(0 0 3px #f2bd57); }
+  .shackle { transform-origin: -20px -21px; transform: rotate(-25deg); }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global([data-impress]) svg { animation: reveal .35s ease-out .12s backwards; }
+    :global([data-impress]) .draw { stroke-dasharray: 1; animation: trace .6s ease-out .22s backwards; }
+    :global([data-impress]) .wing { animation: spread .85s ease-out .4s backwards; }
+    :global([data-impress]) .flash { animation: shine .75s ease-out .32s backwards; }
+    :global([data-impress]) .spark { animation: shine .7s ease-out var(--delay, .45s) backwards; }
+    :global([data-impress]) .shackle { animation: unlock .8s ease-out .38s backwards; }
+    :global([data-impress]) .coin { animation: toss 1.18s ease-in-out .16s backwards; }
+    :global([data-impress]) .grow { animation: grow .7s ease-out var(--delay) backwards; }
+    :global([data-impress]) .spore { animation: scatter .86s ease-out var(--delay) backwards; }
+    :global([data-impress]) .step { animation: step .45s ease-out var(--delay) backwards; }
+    :global([data-impress]) .chime { animation: ring 1s ease-in-out 1.1s backwards; }
+    :global([data-impress]) .cat { animation: emerge 1.1s ease-out .25s backwards; }
+    :global([data-impress]) .tail { transform-origin: 49px 255px; animation: sweep 1.45s ease-in-out .3s; }
+    :global([data-impress]) .leaf { animation: rustle .84s ease-out var(--delay) backwards; }
+    :global([data-impress]) .dial { animation: orbit 1.65s ease-out .15s backwards; }
+    :global([data-impress]) .glass { animation: turn 1s ease-in-out .38s backwards; }
+    @keyframes reveal { from { opacity: 0; } }
+    @keyframes trace { from { stroke-dashoffset: 1; } }
+    @keyframes spread {
+      from { opacity: 0; transform: rotate(32deg) scaleX(.2); }
+      68% { transform: rotate(-6deg); }
+    }
+    @keyframes shine {
+      from { opacity: 0; transform: scale(.1); }
+      56% { opacity: 1; transform: scale(1.22); }
+    }
+    @keyframes unlock {
+      from { transform: rotate(0); }
+      50% { transform: rotate(-34deg); }
+    }
+    @keyframes toss {
+      from { transform: translateY(45px) scaleX(.12); opacity: 0; }
+      20% { transform: translateY(-30px) scaleX(1); opacity: 1; }
+      40% { transform: translateY(-68px) scaleX(.08); }
+      56% { transform: translateY(-76px) scaleX(1); }
+      76% { transform: translateY(-38px) scaleX(.08); }
+    }
+    @keyframes grow {
+      from { transform: scale(.14, 0); }
+      65% { transform: scale(1, 1.09); }
+    }
+    @keyframes scatter { from { transform: translate(-9px, 32px); opacity: 0; } }
+    @keyframes step {
+      from { opacity: 0; transform: translateY(6px) scale(1.4); }
+      62% { transform: scale(.86); }
+    }
+    .chime { transform-origin: 26px -66px; }
+    @keyframes ring {
+      25% { transform: rotate(-11deg); }
+      57% { transform: rotate(7deg); }
+      80% { transform: rotate(-3deg); }
+    }
+    @keyframes emerge { from { opacity: 0; transform: translateX(-29px); } }
+    @keyframes sweep { 35% { transform: rotate(13deg); } 75% { transform: rotate(-4deg); } }
+    @keyframes rustle {
+      from { opacity: 0; transform: translateX(12px) rotate(54deg); }
+      64% { transform: rotate(-20deg); }
+    }
+    @keyframes orbit { from { transform: rotate(-160deg) scale(.52); } }
+    @keyframes turn { from { transform: rotate(-180deg); } }
+  }
+  @media print { #portrait-illumination { display: none; } }
+</style>

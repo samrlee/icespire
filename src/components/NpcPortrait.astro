@@ -1,0 +1,28 @@
+---
+import Portrait from './Portrait.astro';
+import { url } from '../utils/url';
+
+interface Props {
+  src: string;
+  name: string;
+  role?: string;
+  credit?: string;
+  profile?: string;
+}
+
+const { src, name, role, credit, profile } = Astro.props;
+---
+
+<a class="npc-portrait-full" href={url(src)} aria-label={`View portrait of ${name}`}
+  data-name={name} data-role={role} data-credit={credit} data-profile={profile}>
+  {profile ? (
+    <Portrait src={src} alt="" class="npc-directory-portrait" width={128} height={128}
+      sizes="(max-width: 520px) 88px, 128px" maximum={256} />
+  ) : (
+    <img src={url(src)} alt={`Portrait of ${name}`} width="260" height="260" />
+  )}
+  <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+    <rect width="28" height="28" rx="4" fill="var(--slate-950)" fill-opacity=".84" />
+    <path d="M7 12V7h5m4 0h5v5m0 4v5h-5m-4 0H7v-5" fill="none" stroke="currentColor" stroke-width="1.5" />
+  </svg>
+</a>

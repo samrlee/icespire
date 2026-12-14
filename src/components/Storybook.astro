@@ -1,0 +1,389 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getSessionPaintings } from '../lib/campaign-paintings';
+import { isSessionPublished } from '../lib/session-publication';
+import { url } from '../utils/url';
+import ArtViewer from './ArtViewer.astro';
+import ChapterEmblem from './ChapterEmblem.astro';
+import SessionCover from './SessionCover.astro';
+
+interface Props {
+  sessions: readonly CollectionEntry<'sessions'>[];
+  /** The homepage already has a viewer for the party and comics. */
+  includeViewer?: boolean;
+}
+const { sessions, includeViewer = false } = Astro.props;
+const chapters = sessions.filter(isSessionPublished).sort((a, b) => a.data.sessionNumber - b.data.sessionNumber);
+const paintings = await Promise.all(chapters.map(getSessionPaintings));
+const date = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+{chapters.length > 0 && (
+  <>
+    <button type="button" class="story-open" aria-haspopup="dialog" aria-controls="storybook" hidden>
+      <svg viewBox="0 0 32 28" width="24" height="21" stroke="currentColor" stroke-width="1.5"
+        fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M16 8C13 5 8 4 4 4v17c5 0 9 1 12 4 3-3 7-4 12-4V4c-4 0-9 1-12 4v17"/>
+        <path d="M1 8v16q9-1 15 2 6-3 15-2V8M8 10l4 1.5M8 15l4 1.5M20 11.5l4-1.5m-4 6.5 4-1.5"/>
+      </svg>
+      Open storybook
+    </button>
+    <dialog id="storybook" aria-label="Campaign storybook">
+      <header>
+        <span class="story-heading">Campaign storybook</span>
+        <span class="story-position"></span>
+        <button type="button" class="story-close" aria-label="Close storybook" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+        </button>
+      </header>
+      <div class="story-progress" aria-hidden="true"></div>
+      <div class="story-track"></div>
+      <footer>
+        <button type="button" class="story-prev" aria-label="Previous chapter">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M26 12H2l8-8m-8 8 8 8"/></svg>
+        </button>
+        <button type="button" class="story-play" aria-label="Play storybook">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="play" d="M6 4l13 8-13 8Z"/>
+            <path class="pause" d="M8 5v14m8-14v14"/>
+            <path class="replay" d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+          </svg>
+          <span>Play</span>
+        </button>
+        <button type="button" class="story-next" aria-label="Next chapter">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 12h24l-8-8m8 8-8 8"/></svg>
+        </button>
+      </footer>
+      <span class="visually-hidden" role="status"></span>
+    </dialog>
+    <!-- Keep the artwork inert until the reader opens the book. No extra
+         image requests, heading landmarks or links on the host page. -->
+    <template id="story-pages">
+      {chapters.map(({ data, id }, i) => (
+        <article data-chapter={data.sessionNumber} class:list={['story-page', { illustrated: data.cover }]}>
+          <div class="story-spread">
+            {data.cover && (
+              <div class="story-frame">
+                <SessionCover src={data.cover.image} alt={data.cover.alt}
+                  sizes="(min-width: 900px) min(56vw, 856px), (min-width: 680px) 640px, 100vw" />
+                {data.cover.credit && <small>{data.cover.credit}</small>}
+              </div>
+            )}
+            <div class="story-copy">
+              <div class="story-ornament"><ChapterEmblem number={data.sessionNumber} /></div>
+              <div class="story-date">Session {data.sessionNumber} · {date.format(data.date)}</div>
+              <h2>{data.title}</h2>
+              {data.summary && <p>{data.summary}</p>}
+              <div class="story-actions">
+                <a class="story-read" href={url(`/sessions/${id}/`)}>Read the full recap <span aria-hidden="true">→</span></a>
+                {paintings[i].length > 0 && (
+                  <a class="story-paintings" href={url(`/sessions/${id}/#session-paintings`)}
+                    data-paintings={data.sessionNumber} aria-controls="art-viewer">
+                    <svg aria-hidden="true" viewBox="0 0 32 28" width="28" height="24"
+                      stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none">
+                      <path d="M4 21 1 6 24 1l1 4" />
+                      <rect x="6" y="7" width="24" height="18" rx="1.5" />
+                      <path d="m6 23 8-10 5 7 4-4 7 7" />
+                      <circle cx="23" cy="12" r="1.4" fill="currentColor" stroke="none" />
+                    </svg>
+                    View {paintings[i].length} {paintings[i].length === 1 ? 'painting' : 'paintings'}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </article>
+      ))}
+    </template>
+    {/* Keep the originals inert even after opening the book. Each set is
+        isolated from the host page's art and the other chapters. */}
+    {paintings.map((works, i) => works.length > 0 && (
+      <template data-story-paintings={chapters[i].data.sessionNumber}>
+        <div class="session-paintings">
+          {works.map(work => {
+            const src = typeof work.image === 'string' ? url(work.image) : work.image.src;
+            return (
+              <figure>
+                <a class="painting-full" href={src} data-scene={work.source} data-credit={work.credit}
+                  data-title={work.title} data-location={work.location}>
+                  <img src={src} alt={work.alt} />
+                </a>
+                <figcaption class="painting-title">{work.title}</figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      </template>
+    ))}
+    {includeViewer && paintings.some(works => works.length) && <ArtViewer />}
+  </>
+)}
+<script>
+  import '../scripts/storybook';
+</script>
+
+<style>
+  .story-open:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--accent-gold-muted);
+    border-radius: var(--radius-md);
+    background: var(--accent-gold-wash);
+    color: var(--link);
+    font: var(--weight-semibold) var(--text-base)/1.2 var(--font-body);
+    cursor: pointer;
+  }
+  .story-open:is(:hover, :focus-visible) { color: var(--link-hover); border-color: currentColor; }
+  :global(.journal-note-links) .story-open:not([hidden]) {
+    background: transparent;
+    padding-inline: 0;
+    border: 0;
+    font-size: var(--text-sm);
+  }
+  :global(html:has(#storybook[open])) { overflow: hidden; }
+  dialog {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: var(--bg-page) var(--gradient-frost-edge) no-repeat;
+    color: var(--text-primary);
+    font: var(--text-base)/var(--leading-normal) var(--font-body);
+    text-align: center;
+  }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: var(--bg-page); }
+  header, footer:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-4);
+  }
+  .story-heading {
+    font: var(--weight-semibold) var(--text-sm)/1.2 var(--font-display);
+    color: var(--text-secondary);
+    text-align: left;
+  }
+  .story-position {
+    margin-left: auto;
+    white-space: nowrap;
+    color: var(--text-muted);
+    font: var(--text-xs) var(--font-mono);
+  }
+  dialog button {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    cursor: pointer;
+    font: inherit;
+    border-radius: var(--radius-md);
+  }
+  dialog button:hover { background: var(--accent-gold-wash); }
+  dialog button[aria-disabled="true"] { cursor: default; color: var(--border-strong); background: transparent; }
+  dialog button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    stroke-width: 1.6;
+  }
+  .story-close { margin-left: auto; }
+  .story-position:not([hidden]) + .story-close { margin-left: 0; }
+  .story-progress:not([hidden]) { display: flex; gap: 4px; margin-inline: var(--space-4); }
+  .story-progress :global(div) { flex: 1; height: 3px; background: var(--border-default); }
+  .story-progress :global(.read) { background: var(--accent-gold-muted); }
+  .story-progress :global(.current span) { display: block; height: 100%; background: var(--accent-gold-strong); transform-origin: left; }
+  .story-progress :global(.current) { background: var(--border-strong); }
+  .story-track {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+  .story-page {
+    display: flex;
+    flex: none;
+    width: 100%;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .story-spread {
+    margin: auto;
+    width: min(100%, 680px);
+    padding: var(--space-4);
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    gap: var(--space-4);
+  }
+  .story-frame {
+    width: 100%;
+    min-width: 0;
+    padding: 5px;
+    border: 1px solid var(--accent-gold-muted);
+    position: relative;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+  }
+  .story-frame::before, .story-frame::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    color: var(--accent-gold-strong);
+    background:
+      linear-gradient(currentColor 0 0) left top / 22px 2px no-repeat,
+      linear-gradient(currentColor 0 0) left top / 2px 22px no-repeat,
+      linear-gradient(currentColor 0 0) right top / 22px 2px no-repeat,
+      linear-gradient(currentColor 0 0) right top / 2px 22px no-repeat;
+  }
+  .story-frame::after { transform: rotate(180deg); }
+  .story-frame :global(img) { display: block; width: 100%; height: auto; }
+  .story-frame small {
+    display: block;
+    padding-top: 5px;
+    font-size: var(--text-xs);
+    line-height: var(--leading-tight);
+    color: var(--text-muted);
+  }
+  .story-copy { width: min(100%, 46ch); overflow-wrap: anywhere; }
+  .story-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    width: min(100%, 260px);
+    margin: auto auto var(--space-2);
+  }
+  .story-ornament::before, .story-ornament::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent-gold-muted));
+  }
+  .story-ornament::after { transform: rotate(180deg); }
+  .story-date {
+    color: var(--accent-gold-strong);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+  }
+  .story-page h2 {
+    margin: var(--space-2) 0 0;
+    font: var(--weight-semibold) clamp(1.5rem, 4.5vw, 2.3rem)/var(--leading-tight) var(--font-display);
+    text-wrap: balance;
+  }
+  .story-copy p { margin: var(--space-3) 0 0; color: var(--text-secondary); text-wrap: pretty; }
+  .story-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-3);
+  }
+  .story-actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: var(--space-2);
+    font-size: var(--text-base);
+    text-decoration: none;
+  }
+  .story-read:hover { text-decoration: underline; }
+  .story-paintings {
+    padding-inline: var(--space-3);
+    background: var(--accent-gold-wash);
+    border: 1px solid var(--accent-gold-muted);
+    border-radius: var(--radius-md);
+    font-weight: var(--weight-semibold);
+  }
+  .story-paintings:is(:hover, :focus-visible) { border-color: currentColor; }
+  @media (max-width: 440px), (min-width: 650px) and (max-width: 930px) {
+    .story-actions { column-gap: var(--space-3); }
+    .story-actions a { font-size: var(--text-sm); }
+    .story-paintings { padding-inline: var(--space-2); }
+    .story-paintings svg { width: 22px; }
+  }
+  @media (max-width: 350px) {
+    .story-actions { column-gap: var(--space-2); }
+    .story-actions a { gap: var(--space-1); }
+  }
+  footer:not([hidden]) {
+    justify-content: space-between;
+    width: min(100%, 420px);
+    margin-inline: auto;
+    border-top: 1px solid var(--border-default);
+  }
+  button.story-play { min-width: 108px; }
+  .story-play svg { width: 18px; }
+  .story-play path { display: none; }
+  [data-action="Play"] .play, [data-action="Pause"] .pause, [data-action="Replay"] .replay { display: block; }
+  .story-play .play { fill: currentColor; }
+  .story-play .pause { stroke-width: 3; }
+  @media (min-width: 900px), (min-width: 650px) and (orientation: landscape) {
+    .illustrated .story-spread {
+      width: min(100%, 1500px);
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 4vw;
+      padding: 2vw 4vw;
+    }
+    .story-copy p { font-size: clamp(1.0625rem, 1.65vw, 1.375rem); }
+    .story-page h2 { font-size: clamp(1.5rem, 2.7vw, 2.75rem); }
+    .story-ornament :global(svg) { width: 66px; height: 66px; }
+  }
+  @media (max-height: 740px) {
+    header, footer:not([hidden]) { padding-block: 2px; }
+    .story-spread { padding-block: var(--space-3); }
+    .story-ornament :global(svg) { width: 40px; height: 40px; }
+    .story-copy p { line-height: var(--leading-snug); }
+  }
+  @media (max-height: 640px) {
+    .story-spread { padding-block: var(--space-2); gap: var(--space-2); }
+    .story-heading { font-size: var(--text-xs); }
+    .story-page h2 { font-size: 1.25rem; margin-top: var(--space-1); }
+    .story-copy p { margin-top: var(--space-2); font-size: 1rem; }
+    .story-ornament { margin-bottom: 0; }
+    .story-actions { margin-top: var(--space-1); }
+    .story-frame { max-width: min(100%, 44vh); }
+  }
+  @media (max-height: 510px) and (min-width: 650px) {
+    .illustrated .story-spread { grid-template-columns: 1fr 1fr; gap: 3vw; padding-inline: 3vw; }
+    .story-frame { max-width: 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .story-page[aria-current] .story-ornament::before,
+    .story-page[aria-current] .story-ornament::after { animation: ink-line 540ms ease-out; }
+    @keyframes ink-line {
+      from { clip-path: inset(0 0 0 100%); }
+      to { clip-path: inset(0); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-progress :global(.current span) { transform: none !important; }
+  }
+  @media print { .story-open:not([hidden]), dialog[open] { display: none; } }
+</style>

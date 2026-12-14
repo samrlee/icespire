@@ -1,0 +1,55 @@
+---
+interface Props { size?: number }
+const { size = 60 } = Astro.props;
+---
+<svg class="painters-mark" width={size} height={size * 92 / 108} viewBox="0 0 108 92"
+  aria-hidden="true" focusable="false" color="var(--accent-gold)" fill="none"
+  stroke-linecap="round" stroke-linejoin="round">
+  <g class="flourish" stroke="currentColor">
+    <path pathLength="1" stroke-width="3.5" d="M61 14C35 17 6 39 9 65C10 76 18 80 28 74" />
+    <path pathLength="1" stroke-width="1.7" d="M41 16Q17 26 8 46M35 31Q12 49 17 65" />
+  </g>
+  <path fill="currentColor" d="M77 58Q77 70 66 70Q77 70 77 82Q77 70 88 70Q77 70 77 58Z" />
+  <circle cx="92" cy="60" r="2.5" fill="currentColor" />
+
+  <g class="brush">
+    <g transform="translate(28 74) rotate(-46)">
+      <path d="M45-6Q61-8 94-2Q101 0 94 2Q61 8 45 6Z"
+        fill="var(--slate-850)" stroke="currentColor" stroke-width="2.5" />
+      <path d="M50-3Q66-4 88 0Q66-1 50 2Z" fill="var(--gold-400)" />
+      <path d="M0 0C13 1 12-16 31-9V9C13 17 10 5 0 0Z"
+        fill="var(--gold-500)" stroke="var(--accent-gold-strong)" stroke-width="2" />
+      <path d="M0 0Q13 11 29 4V9Q16 15 0 0Z" fill="var(--gold-700)" />
+      <path d="M10 1Q20-9 28-6Q17-1 10 1Z" fill="var(--gold-200)" />
+
+      <path d="M29-10L50-7V7L29 10Z" fill="var(--gold-400)" stroke="var(--gold-700)" stroke-width="2" />
+      <path d="M33-9L46-7V7L33 9Z" fill="var(--slate-850)" />
+      <path d="M33 0Q38-1 40-7Q41-1 46 0Q41 1 40 7Q38 1 33 0Z" fill="var(--gold-200)" />
+      <path d="M29-11V11M50-8V8" stroke="var(--gold-500)" stroke-width="3" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .painters-mark { display: block; flex: none; }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.paintings-visible) .flourish path {
+      animation: paint-arc 1150ms ease-in-out;
+    }
+    :global(.paintings-visible) .brush {
+      transform-origin: 28px 74px;
+      animation: brush-sweep 1150ms ease-in-out;
+    }
+    @keyframes paint-arc {
+      from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+      to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+    }
+    @keyframes brush-sweep {
+      0% { transform: translate(-12px, -33px) rotate(24deg); }
+      52% { transform: translate(-18px, -18px) rotate(16deg); }
+      68% { transform: translate(-18px, -4px) rotate(9deg); }
+      82% { transform: translate(-10px, 3px) rotate(3deg); }
+      100% { transform: none; }
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseFragment } from 'parse5';
 import { getCollection } from 'astro:content';
 import { isSessionPublished } from './session-publication';
 import { isMapLocationPublished } from './map-publication';
@@ -24,6 +25,22 @@ import type { SearchDoc } from './search-rank';
 
 export type { SearchDoc } from './search-rank';
 
+// Comic strips illustrate the adjacent prose. Skip the whole outer figure
+// (including nested panel figures), keeping the original Markdown around it.
+export function withoutRecapComics(markdown: string): string {
+  if (!markdown.includes('data-recap-comic')) return markdown;
+  const fragment = parseFragment(markdown, { sourceCodeLocationInfo: true });
+  for (const node of fragment.childNodes.reverse()) {
+    if (!('tagName' in node) || node.tagName !== 'figure' ||
+        !node.attrs.some(attr => attr.name === 'data-recap-comic')) continue;
+    const location = node.sourceCodeLocation;
+    if (location?.endTag) {
+      markdown = markdown.slice(0, location.startOffset) + '\n' + markdown.slice(location.endOffset);
+    }
+  }
+  return markdown;
+}
+
 /**
  * Markdown (and the odd block of callout HTML) to the plain prose a reader
  * actually sees. Nothing here needs to be perfect — it feeds a substring
@@ -32,7 +49,7 @@ export type { SearchDoc } from './search-rank';
  */
 export function toPlainText(markdown: string): string {
   return (
-    markdown
+    withoutRecapComics(markdown)
       // Leading frontmatter, for the raw page files that still carry theirs.
       .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')
       .replace(/<!--[\s\S]*?-->/g, ' ')
@@ -171,6 +188,7 @@ export async function buildSearchIndex(): Promise<SearchDoc[]> {
     sub: asOf,
     href: url('/campaign/#where-we-left-off'),
     currentState: true,
+    sessionNumber: state.source.data.sessionNumber,
     text: [asOf, state.newerRecap ? 'A newer recap is available; this snapshot has not yet been updated.' : '',
       ...state.groups.map(group => `${group.label}. ${group.members.map(member => member.data.name).join(', ')}. ${group.summary} ${group.details.join(' ')}`)].filter(Boolean).join(' '),
   });
@@ -184,6 +202,6 @@ export async function buildSearchIndex(): Promise<SearchDoc[]> {
       ...characters.map(character => `${character.data.player} plays ${character.data.name}, ${character.data.ancestry} ${character.data.class}.`)].filter(Boolean).join(' ') });
   const reference = await getPlayerReference();
   docs.push(...buildReferenceSearchDocs(reference, state.source.id).map(doc => ({ ...doc, href: url(doc.href) })));
-  docs.push({ title: 'Catch up through a session', kind: KIND.page, href: url('/catch-up/'), text: 'Choose where to stop. Read published recap summaries and passages through a selected session.' });
+  docs.push({ title: 'Catch up through a session', kind: KIND.page, href: url('/catch-up/'), text: 'Choose where to start and stop. Read published recap summaries and passages through a selected session.' });
   return docs;
 }

@@ -43,7 +43,7 @@ test('controls have keyboard order and filtered profiles and thumbnails remain u
   await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   expect(await portrait.evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname)).toMatch(/^\/portraits\//);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await row.getByRole('link', { name: 'Holia Thornton' }).click();
+  await row.getByRole('link', { name: 'Guildmaster Holia Thornton', exact: true }).click();
   await expect(page).toHaveURL(/\/npcs\/holia-thornton\/$/);
 });
 

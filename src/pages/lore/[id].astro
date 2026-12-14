@@ -5,6 +5,10 @@ import { hasSubmapPage } from '../../components/map/submaps/registry';
 import { isMapLocationPublished } from '../../lib/map-publication';
 import { url } from '../../utils/url';
 import SceneIllustrations from '../../components/SceneIllustrations.astro';
+import FinalOffering from '../../components/FinalOffering.astro';
+import SendingStones from '../../components/artifacts/SendingStones.astro';
+import TempleLedger from '../../components/artifacts/TempleLedger.astro';
+import GreatEmerald from '../../components/artifacts/GreatEmerald.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('lore');
@@ -19,6 +23,10 @@ const location = (await getCollection('locations')).find(
   (loc) => loc.data.lore === entry.id && isMapLocationPublished(loc)
 );
 const hasLocalMap = location != null && hasSubmapPage(location);
+// Give the interactive documents their original place in the article.
+// Their separate gallery paintings belong below the text.
+const leadIllustration = entry.data.illustrations.length === 1 &&
+  entry.id !== 'abbathor-ledger' && entry.id !== 'final-offering-note';
 const illustrationLabel = entry.data.category === 'places'
   ? (entry.data.illustrations.length === 1 ? 'Illustrated place' : 'Illustrated places')
   : undefined;
@@ -40,9 +48,13 @@ const illustrationLabel = entry.data.category === 'places'
       </p>
     )
   }
-  {entry.data.illustrations.length === 1 && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
+  {entry.id === 'magic-item-haul' && <SendingStones />}
+  {entry.id === 'abbathor-ledger' && <TempleLedger />}
+  {leadIllustration && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
   <div class="prose">
-    <Content />
+    {entry.id === 'final-offering-note' ? <FinalOffering><Content /></FinalOffering> : <Content />}
   </div>
-  {entry.data.illustrations.length > 1 && <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} />}
+  {entry.id === 'magic-item-haul' && <GreatEmerald />}
+  {!leadIllustration && entry.data.illustrations.length > 0 &&
+    <SceneIllustrations illustrations={entry.data.illustrations} label={illustrationLabel} loading="lazy" />}
 </Base>

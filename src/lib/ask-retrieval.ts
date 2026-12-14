@@ -5,6 +5,7 @@ export type AskHit = Hit & { overview?: boolean };
 
 const parentHref = (doc: Indexed) => doc.href.split('#')[0];
 const sessionNumber = (doc: Indexed) => doc.sessionNumber ?? Number(doc.sub?.match(/^Session (\d+)\b/)?.[1] ?? NaN);
+const isSnapshot = (doc: Indexed) => doc.currentState === true || doc.href.endsWith('/campaign/#where-we-left-off');
 const overview = (doc: Indexed): AskHit => ({ doc: index([{ ...doc, text: doc.summary || doc.text }])[0],
   score: 40, at: -1, overview: true });
 const exactTerm = (text: string, term: string) => {
@@ -19,58 +20,70 @@ export function retrieveAsk(docs: Indexed[], question: string, maximum = 5): { h
   const recaps = docs.filter(doc => doc.kind === 'Recap');
   const foldedQuestion = foldSearchTextWithOffsets(question);
   const named = recaps.find(doc => foldedQuestion.text.includes(foldSearchText(doc.title)));
+  const numbered = question.match(/\bsession\s+#?(\d+)\b/i);
+  const latest = !numbered && !named && question.match(/\b(?:last|latest|most recent)\s+session\b/i);
 
   // Bare present-tense questions have no keywords after stop-word removal.
   // Keep them narrow: a named session or historical qualifier needs historical
   // evidence, even when the reader also writes "now" or "left off".
   const currentLocation = /\bcurrent\s+(?:party\s+)?(?:location|position|state)\b/i.test(question);
-  const historicalLocation = (/\bwhere\b/i.test(question) || currentLocation) && (named !== undefined || /\bsession\s+\d+\b|\b(?:before|after|during|when|previously|earlier|yesterday|ago|then)\b|\blast\s+(?:session|time|week|month|night)\b/i.test(question));
+  const historicalLocation = (/\bwhere\b/i.test(question) || currentLocation) && !!(named || numbered || latest || /\b(?:before|after|during|when|previously|earlier|yesterday|ago|then)\b|\blast\s+(?:time|week|month|night)\b/i.test(question));
   const bareLocation = /^\s*(?:please\s+)?where\s+(?:are\s+we|is\s+the\s+party)(?:\s+at)?\s*[?!.]*\s*$/i.test(question);
   // A time/location question needs the explicitly sourced continuation point,
   // rather than whichever old recap happens to contain the word "now".
   if (!historicalLocation && (bareLocation || currentLocation || /\bwhere\b.*\b(?:we|party)\b.*\b(?:now|currently)\b|\bwhere\b.*\b(?:left|leave)\s+off\b/i.test(question))) {
-    const state = docs.find(doc => doc.currentState === true || doc.href.endsWith('/campaign/#where-we-left-off'));
+    const state = docs.find(isSnapshot);
     return { hits: state ? [{ doc: state, score: 40, at: -1 }] : [], terms };
   }
 
-  const numbered = question.match(/\bsession\s+(\d+)\b/i);
   let scoped: Indexed | undefined;
-  if (numbered) {
-    scoped = recaps.find(doc => sessionNumber(doc) === Number(numbered[1]));
+  if (numbered || latest || named) {
+    let scopedQuestion: string;
+    if (numbered) {
+      scoped = recaps.find(doc => sessionNumber(doc) === Number(numbered[1]));
+      scopedQuestion = question.replace(numbered[0], '');
+    } else if (latest) {
+      scoped = recaps.filter(doc => Number.isSafeInteger(sessionNumber(doc)))
+        .sort((a, b) => sessionNumber(b) - sessionNumber(a))[0];
+      scopedQuestion = question.replace(latest[0], '');
+    } else {
+      scoped = named!;
+      const title = foldSearchText(scoped.title);
+      const offset = foldedQuestion.text.indexOf(title);
+      const start = foldedQuestion.starts[offset];
+      const end = foldedQuestion.ends[offset + title.length - 1];
+      scopedQuestion = question.slice(0, start) + question.slice(end);
+    }
     // An unavailable session is not permission to substitute another session.
     if (!scoped) return { hits: [], terms };
-    let scopedQuestion = question.replace(numbered[0], '');
-    // These phrases ask for the recap's continuation point, not prose containing
-    // the words "current location" or "leave off". Preserve named detail terms.
-    if (historicalLocation) scopedQuestion = scopedQuestion.replace(/\bcurrent\s+(?:party\s+)?(?:location|position|state)\b|\b(?:left|leave)\s+off\b/gi, '');
+    // A snapshot can lag behind the latest recap. Match its actual source,
+    // never substitute present-day positions for an earlier session.
+    const ending = historicalLocation && !/\b(?:before|during)\b/i.test(scopedQuestion)
+      && (currentLocation || /\b(?:left|leave)\s+off\b|\bat the end of\b|\bafter\b/i.test(scopedQuestion));
+    if (historicalLocation) scopedQuestion = scopedQuestion.replace(/\bcurrent\s+(?:party\s+)?(?:location|position|state)\b|\b(?:left|leave)\s+off\b|\bat the end of\b/gi, '');
     terms = contentTokens(scopedQuestion, false);
     const details = terms.filter(term => !['summary', 'summarize', 'recap', 'overview', 'played', 'play',
       'describe', 'during', 'date', 'day', 'time', 'title', 'name', 'events', 'main', 'key', 'occurred', "what's"].includes(term));
     if (!details.length) {
+      if (ending) {
+        const number = sessionNumber(scoped);
+        const href = scoped.href;
+        const snapshot = docs.find(doc => isSnapshot(doc) && doc.sessionNumber === number);
+        const doc = snapshot ?? docs.findLast(doc => doc.kind === 'Recap part' && parentHref(doc) === href);
+        if (doc) return { hits: [{ doc, score: 40, at: -1, overview: true }], terms };
+      }
       return { hits: [overview(scoped)], terms };
     }
   } else {
-    if (named) {
-      scoped = named;
-      const title = foldSearchText(named.title);
-      const offset = foldedQuestion.text.indexOf(title);
-      const start = foldedQuestion.starts[offset];
-      const end = foldedQuestion.ends[offset + title.length - 1];
-      let scopedQuestion = question.slice(0, start) + question.slice(end);
-      if (historicalLocation) scopedQuestion = scopedQuestion.replace(/\bcurrent\s+(?:party\s+)?(?:location|position|state)\b|\b(?:left|leave)\s+off\b/gi, '');
-      terms = contentTokens(scopedQuestion, false);
-      if (!terms.length) return { hits: [overview(named)], terms };
-    } else {
-      // Two distinctive title terms can identify a recap, but each scene must
-      // still earn its rank from its own prose instead of a duplicated title.
-      const titleMatches = recaps.filter(doc => terms.length >= 2 && terms.every(term => exactTerm(doc.title, term)));
-      if (titleMatches.length === 1) scoped = titleMatches[0];
-    }
+    // Two distinctive title terms can identify a recap, but each scene must
+    // still earn its rank from its own prose instead of a duplicated title.
+    const titleMatches = recaps.filter(doc => terms.length >= 2 && terms.every(term => exactTerm(doc.title, term)));
+    if (titleMatches.length === 1) scoped = titleMatches[0];
   }
 
   const partParents = new Set(docs.filter(doc => doc.kind === 'Recap part').map(parentHref));
   const eligible = docs.filter(doc => (!scoped || parentHref(doc) === scoped.href)
-    && (!historicalLocation || !(doc.currentState === true || doc.href.endsWith('/campaign/#where-we-left-off')))
+    && (!historicalLocation || !isSnapshot(doc))
     && (doc.kind !== 'Recap' || !partParents.has(doc.href)));
   const rankedDocs = eligible.map(doc => doc.kind === 'Recap part'
     ? { ...doc, titleLc: foldSearchText(doc.sceneLabel ?? doc.title.split(' — ').at(-1) ?? '') }

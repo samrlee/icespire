@@ -1,0 +1,55 @@
+/* Markdown puts each empty fragment inside its own paragraph. Mark the
+   following text block, leaving the native focus and scroll target intact. */
+@media screen {
+  .prose p:has(> .recap-scene-anchor:target) + :is(p, h2) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .prose p:has(> .recap-scene-anchor:target) + :is(p, h2)::before,
+  .prose p:has(> .recap-scene-anchor:target) + :is(p, h2)::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
+    color: var(--accent-gold);
+  }
+
+  /* A small four-point star sits beside the first line of the passage. */
+  .prose p:has(> .recap-scene-anchor:target) + :is(p, h2)::before {
+    width: 12px;
+    height: 16px;
+    left: -15px;
+    top: calc(.5lh - 8px);
+    background: currentColor;
+    clip-path: polygon(50% 0, 64% 37%, 100% 50%, 64% 63%, 50% 100%, 36% 63%, 0 50%, 36% 37%);
+  }
+
+  .prose p:has(> .recap-scene-anchor:target) + :is(p, h2)::after {
+    inset: -.14em 0 -.14em -10px;
+    background:
+      linear-gradient(transparent, currentColor 18%, currentColor 78%, transparent)
+        left calc(.5lh + 11px) / 2px calc(100% - .5lh - 11px) no-repeat,
+      linear-gradient(90deg, color-mix(in srgb, currentColor 11%, transparent), transparent 84%);
+    opacity: .72;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="off"], [data-motion="subtle"]) .prose p:has(> .recap-scene-anchor:target) + :is(p, h2)::after {
+      animation: light-passage 1.6s ease-out both;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .prose p:has(> .recap-scene-anchor:target) + :is(p, h2)::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+  }
+}
+
+@keyframes light-passage {
+  0% { opacity: 0; transform: scaleX(.1); transform-origin: left; }
+  28% { opacity: 1; transform: scaleX(1); transform-origin: left; }
+  100% { opacity: .72; transform: scaleX(1); transform-origin: left; }
+}

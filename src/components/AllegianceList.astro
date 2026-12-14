@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../utils/url';
+import Portrait from './Portrait.astro';
+import StatusPill from './StatusPill.astro';
+
+interface Props { entries: CollectionEntry<'npcs'>[] }
+const { entries } = Astro.props;
+---
+
+<ul class="rollcall-list">
+  {entries.map(({ id, data }) => (
+    <li>
+      <a href={url(`/npcs/${id}/`)}>
+        {data.portrait
+          ? <Portrait src={data.portrait} alt="" width={44} height={44} sizes="44px" maximum={128} />
+          : <span class="rollcall-unknown" aria-hidden="true">?</span>}
+        {data.name}
+      </a>
+      <StatusPill status={data.status} />
+    </li>
+  ))}
+</ul>

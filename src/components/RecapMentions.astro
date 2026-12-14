@@ -1,19 +1,52 @@
 ---
 import { recapMentions } from '../lib/recap-mentions';
+import ChapterEmblem from './ChapterEmblem.astro';
+import SessionCover from './SessionCover.astro';
 interface Props { href: string }
 const recaps = await recapMentions(Astro.props.href);
 ---
 {recaps.length > 0 && (
   <section class="recap-mentions" aria-labelledby="recap-mentions-heading">
     <h2 id="recap-mentions-heading">Mentioned in recaps</h2>
-    <ul>
+    <ul role="list">
       {recaps.map(recap => (
-        <li>
-          <a href={recap.href}>Session {recap.number} — {recap.title}</a>
-          <span class="recap-mention-date">{recap.date}</span>
-          {recap.scenes.length > 0 && <span class="recap-scenes">Mentioned in: {recap.scenes.map(scene => <a href={scene.href}>{scene.label}</a>)}</span>}
+        <li class:list={['mention', { illustrated: recap.cover }]}>
+          <span class="mention-mark" aria-hidden="true">
+            <ChapterEmblem number={recap.number} />
+          </span>
+          <a class="mention-link" href={recap.href}>
+            {recap.cover && (
+              <SessionCover src={recap.cover} alt="" class="mention-cover"
+                sizes="(max-width: 830px) min(26vw, 160px), 192px" maximum={480} />
+            )}
+            <span class="mention-heading">
+              <span class="mention-session">Session {recap.number}</span>
+              <span class="recap-mention-date">{recap.date}</span>
+              <span class="mention-title">{recap.title}</span>
+            </span>
+          </a>
+          {recap.scenes.length > 0 && (
+            <div class="recap-scenes" role="group" aria-label={`Mentions in Session ${recap.number}`}>
+              {recap.scenes.map(scene => <a href={scene.href}>{scene.label}</a>)}
+            </div>
+          )}
         </li>
       ))}
     </ul>
   </section>
 )}
+
+<script>
+  // The gold trace only runs on first sight. Text and artwork never move.
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('traced');
+          observer.unobserve(entry.target);
+        }
+      }
+    });
+    document.querySelectorAll('.mention-mark').forEach(mark => observer.observe(mark));
+  }
+</script>

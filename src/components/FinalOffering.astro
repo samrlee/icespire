@@ -1,0 +1,253 @@
+---
+import { getEntry } from 'astro:content';
+import { parseFragment } from 'parse5';
+import { recapScenes } from '../lib/recap-scenes';
+import { isSessionPublished } from '../lib/session-publication';
+import { url } from '../utils/url';
+
+interface Props { recap?: boolean }
+const { recap = false } = Astro.props;
+
+// Dress the blockquote already in this page's Markdown. Keep the recap's
+// attribution outside the sheet and let the original prose supply every word.
+const html = await Astro.slots.render('default');
+const opening = 'May all offerings to Abbathor';
+const blocks = parseFragment(html, { sourceCodeLocationInfo: true }).childNodes;
+const quote = blocks.find(node => {
+  const loc = node.sourceCodeLocation;
+  return node.nodeName === 'blockquote' && loc && html.slice(loc.startOffset, loc.endOffset).includes(opening);
+});
+const loc = quote && 'tagName' in quote ? quote.sourceCodeLocation : undefined;
+if (!quote || !('tagName' in quote) || !loc?.startTag || !loc.endTag) {
+  throw new Error('The final offering requires its original blockquote');
+}
+const footer = quote.childNodes.find(node => node.nodeName === 'footer')?.sourceCodeLocation;
+const words = html.slice(loc.startTag.endOffset, footer?.startOffset ?? loc.endTag.startOffset);
+const session = await getEntry('sessions', 'session-7');
+const scene = session && isSessionPublished(session) && recapScenes(session.body ?? '').find(s => s.body.includes(opening));
+---
+
+<Fragment set:html={html.slice(0, loc.startOffset)} />
+<figure class="offering">
+  <div class="offering-chest">
+    <img src={url('/images/artifacts/final-offering.webp')} width="1672" height="941" loading="lazy"
+      decoding="async" alt="A folded note lies among gold and tarnished silver coins in a small chest." />
+    <button type="button" class="offering-toggle" hidden aria-expanded="true" aria-controls="offering-note">
+      <span>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+          stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9h16v6H4z" />
+          <path class="fold-arrows" d="M8 5l4-3 4 3M8 19l4 3 4-3" />
+        </svg>
+        <span class="offering-label">Fold the note</span>
+      </span>
+    </button>
+    <div class="offering-sheet" id="offering-note">
+      <span class="leaf middle" aria-hidden="true"></span>
+      <span class="leaf bottom" aria-hidden="true"></span>
+      <span class="leaf top" aria-hidden="true"></span>
+      <blockquote set:html={words} />
+    </div>
+  </div>
+  <figcaption>
+    {footer && <Fragment set:html={html.slice(footer.startOffset, footer.endOffset)} />}
+    <div class="credit">
+      <span>AI-generated illustration</span>
+      {recap ?
+        <a href={url('/lore/final-offering-note/')}>The note in the Codex →</a> :
+        scene && <a href={url(`/sessions/session-7/#${scene.id}`)}>Session 7 · {scene.label} →</a>}
+    </div>
+  </figcaption>
+</figure>
+<Fragment set:html={html.slice(loc.endOffset)} />
+
+<script>
+  // Without script the note remains open. The whole chest is a target
+  // while folded, then just the control so the words can be selected.
+  const toggle = document.querySelector<HTMLButtonElement>('.offering-toggle');
+  if (toggle) {
+    const label = toggle.querySelector('.offering-label')!;
+    const show = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? 'Fold the note' : 'Unfold the note';
+    };
+    toggle.addEventListener('click', () => {
+      toggle.classList.add('handled');
+      show(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    show(false);
+    toggle.hidden = false;
+  }
+</script>
+
+<style>
+  .offering { margin: var(--space-5) 0; break-inside: avoid; }
+  .offering figcaption :global(footer) { margin-block: var(--space-2); font-style: italic; }
+  @media screen {
+    .offering-chest {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 1fr auto;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+      background: var(--slate-900);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    /* Keep the painting still and shade the empty space under the note.
+       The inscription and the control can grow independently at high zoom. */
+    .offering-chest::before {
+      content: '';
+      grid-area: 1 / 1 / 3 / 2;
+      z-index: -1;
+      width: 100%;
+      aspect-ratio: 16/9;
+      align-self: stretch;
+      opacity: 0;
+      background: radial-gradient(ellipse, #1b100a 41%, transparent 75%);
+    }
+    .offering-chest:has([aria-expanded="true"])::before { opacity: 1; }
+    .offering-chest img {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .offering-toggle:not([hidden]) {
+      display: flex;
+      max-width: 100%;
+      justify-content: center;
+      z-index: 2;
+      grid-area: 2 / 1;
+      border: 0;
+      background: transparent;
+      padding: var(--space-3);
+      cursor: pointer;
+      color: var(--gold-200);
+    }
+    .offering-toggle[aria-expanded="false"]::before { content: ''; position: absolute; inset: 0; }
+    .offering-toggle > span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      min-height: 44px;
+      font: var(--weight-semibold) var(--text-base)/var(--leading-tight) var(--font-body);
+      background: var(--slate-950);
+      border: 1px solid var(--gold-500);
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 10px rgb(0 0 0 / 30%);
+    }
+    .offering-toggle:is(:hover,:focus-visible) > span { background: var(--slate-800); }
+    .offering-toggle:focus-visible > span { outline: 3px solid var(--gold-200); outline-offset: 2px; }
+    .offering-toggle[aria-expanded="true"] .fold-arrows { transform-origin: center; transform: scaleY(.78); }
+    .offering-sheet {
+      grid-area: 1/1;
+      position: relative;
+      min-width: 0;
+      width: min(84%, 28rem);
+      margin-top: var(--space-5);
+      perspective: 760px;
+      filter: drop-shadow(1px 6px 10px rgb(0 0 0 / 55%));
+    }
+    .offering-toggle[hidden] ~ .offering-sheet { margin-bottom: var(--space-5); }
+    .offering-sheet blockquote {
+      position: relative;
+      margin: 0;
+      border: 0;
+      color: var(--slate-900);
+      padding: clamp(20px, 4vw, 36px) clamp(16px, 5vw, 40px);
+      font: var(--weight-regular) clamp(1.125rem, 3.5vw, 1.5rem)/1.38 var(--font-body);
+      text-align: center;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .offering-sheet :global(p) { margin: 0; }
+    .offering-sheet :global(p)::first-letter {
+      font: var(--weight-semibold) 1.32em/1 var(--font-display);
+      color: var(--gold-700);
+    }
+    .leaf {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: calc(100% / 3 + 1px);
+      background:
+        linear-gradient(151deg, transparent 39%, #fffcde66 49%, transparent 60%),
+        radial-gradient(ellipse, var(--gold-200) 48%, var(--gold-300) 85%, var(--gold-500));
+      background-size: 100% 300%;
+    }
+    .top {
+      top: 0;
+      transform-origin: bottom;
+      clip-path: polygon(0 1%, 18% 4%, 49% 1%, 65% 2%, 66% 5%, 67% 2%, 100% 0, 100% 100%, 0 100%);
+      box-shadow: inset 0 -6px 13px -10px var(--gold-700);
+    }
+    .middle {
+      top: calc(100% / 3);
+      background-position: center;
+      box-shadow: inset 0 1px 0 #fffa, inset 0 -6px 9px -10px var(--gold-700);
+    }
+    .bottom {
+      bottom: 0;
+      background-position: bottom;
+      transform-origin: top;
+      clip-path: polygon(0 0, 100% 0, 100% 96%, 88% 100%, 57% 97%, 42% 98%, 22% 96%, 21% 94%, 20% 96%, 0 100%);
+      box-shadow: inset 0 1px 0 #fffa;
+    }
+    .offering-toggle[aria-expanded="false"] ~ .offering-sheet {
+      visibility: hidden;
+      opacity: 0;
+    }
+    .credit {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      column-gap: var(--space-3);
+      font-size: var(--text-xs);
+    }
+    .credit a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); }
+  }
+
+  /* Three hinged panels catch the light in sequence. The underlying
+     painting stays still and the words are ordinary selectable HTML. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .offering-chest:has(.handled)::before { transition: opacity .12s; }
+    .offering-chest:has(.handled[aria-expanded="false"])::before { transition-delay: .66s; }
+    .handled ~ .offering-sheet {
+      transition: transform .65s ease-in-out, visibility 0s, opacity .12s;
+    }
+    .handled ~ .offering-sheet .leaf {
+      transition: transform .44s ease-in-out, filter .44s;
+      transition-delay: .09s;
+    }
+    .handled ~ .offering-sheet .bottom { transition-delay: .33s; }
+    .handled ~ .offering-sheet blockquote { transition: opacity .21s .65s; }
+    .offering-toggle[aria-expanded="false"] ~ .offering-sheet {
+      transform: translate(-2%, 22px) scale(.6, 1.5);
+    }
+    .offering-toggle[aria-expanded="false"] ~ .offering-sheet blockquote { opacity: 0; transition-delay: 0s; }
+    .offering-toggle[aria-expanded="false"] ~ .offering-sheet .top {
+      transform: rotateX(-179deg);
+      filter: brightness(.8);
+    }
+    .offering-toggle[aria-expanded="false"] ~ .offering-sheet .bottom {
+      transform: rotateX(179deg);
+      filter: brightness(.75);
+    }
+    .handled[aria-expanded="false"] ~ .offering-sheet { transition-delay: .12s, .78s, .66s; }
+    .handled[aria-expanded="false"] ~ .offering-sheet .top { transition-delay: .27s; }
+    .handled[aria-expanded="false"] ~ .offering-sheet .bottom { transition-delay: .06s; }
+  }
+  @media screen and (forced-colors: active) {
+    .leaf { background: Canvas; }
+  }
+  @media print {
+    .offering img, .offering-toggle, .credit { display: none; }
+    .offering-sheet blockquote { margin-bottom: 0; }
+  }
+</style>

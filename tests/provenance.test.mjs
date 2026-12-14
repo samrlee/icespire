@@ -43,6 +43,13 @@ test('the authored pilot and briefing resolve every real published scene and cha
   const ledger = evidence.find(item => item.id === 'exchange-payment-line');
   assert.deepEqual(ledger.recordedFor, ['bean-hootwhistle']);
   assert.equal(evidence.find(item => item.id === 'temple-earlier-statue').witnesses, null);
+  for (const item of briefing.filter(item => item.evidenceId)) {
+    assert.ok(evidence.some(claim => claim.id === item.evidenceId), item.evidenceId);
+  }
+  const ogres = evidence.find(item => item.id === 'shrine-ogres');
+  assert.deepEqual(ogres.witnesses.map(person => person.id), ['sage']);
+  assert.deepEqual(ogres.recordedFor, ['sage', 'thom', 'bean-hootwhistle']);
+  assert.deepEqual(evidence.find(item => item.id === 'shrine-western-door').recordedFor, ['rut']);
 });
 
 test('a recorded telling adds recipients without inventing earlier witnesses or knowledge from mentions', () => {

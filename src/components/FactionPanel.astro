@@ -1,16 +1,19 @@
 ---
+import FactionEmblem from './FactionEmblem.astro';
+
 interface Props {
   title: string;
-  kicker?: string;
-  variant?: 'panel' | 'sidebar';
-  href?: string;
+  kicker: string;
+  href: string;
+  factionId: string;
 }
 
-const { title, kicker = 'Codex', variant = 'panel', href } = Astro.props;
+const { title, kicker, href, factionId } = Astro.props;
 ---
 
-<article class:list={['faction-panel', { sidebar: variant === 'sidebar' }]}>
+<article class="faction-panel">
+  <FactionEmblem factionId={factionId} />
   <div class="kicker">{kicker}</div>
-  <h2>{href ? <a href={href}>{title}</a> : title}</h2>
+  <h2><a href={href}>{title}</a></h2>
   <div class="panel-body"><slot /></div>
 </article>

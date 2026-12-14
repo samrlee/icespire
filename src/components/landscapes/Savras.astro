@@ -1,0 +1,78 @@
+---
+import Woodland from './Woodland.astro';
+---
+<Woodland />
+<defs>
+  <linearGradient id="savras-sky" x2=".11" y2="1">
+    <stop stop-color="#946d86"/><stop offset=".4" stop-color="#ffae71"/>
+    <stop offset=".62" stop-color="#ffdf92"/><stop offset="1" stop-color="#ac6570"/>
+  </linearGradient>
+  <radialGradient id="morning">
+    <stop stop-color="#fffcc6"/><stop offset=".32" stop-color="#ffed9a" stop-opacity=".86"/>
+    <stop offset="1" stop-color="#ff9d56" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="fog" x2=".72" y2=".45">
+    <stop stop-color="#f19769" stop-opacity="0"/><stop offset=".5" stop-color="#fde6ae"/>
+    <stop offset=".74" stop-color="#ffc892"/><stop offset="1" stop-color="#d9877f" stop-opacity="0"/>
+  </linearGradient>
+  <pattern id="slates" width="51" height="23" patternUnits="userSpaceOnUse" patternTransform="skewY(-11)">
+    <path d="M0 0h51v23H0z" fill="#643e54"/>
+    <path d="M0 1h51M0 12h51M33 1l-4 11M9 12l-4 11" fill="none" stroke="#462f48" stroke-width="3"/>
+    <path d="M0 3h23M12 14h21" stroke="#bc7060" stroke-width="2"/>
+  </pattern>
+  <path id="mist" d="M-20 80Q92 0 194 28q87-40 185 6 94-30 138-5 72-10 101 17 104-4 132 39Q610 51 411 77L282 60l-159 23Z"/>
+</defs>
+<path d="M0 0h960v320H0z" fill="url(#savras-sky)"/>
+<path d="m0 106 102-41 91 15 72 28 136 21 72-48 45 4 79-46 52 5 58-23 86 42 94-26 73 12v175H0Z" fill="#ac6570"/>
+<circle cx="355" cy="113" r="270" fill="url(#morning)"/>
+<circle cx="355" cy="113" r="49" fill="#fff3bb"/>
+<path d="m0 53 207 42 100 9-68 2 146 15-195-4L0 102Zm236 101 79-11 152-13-114 20Zm226-89 124-28 286-24-117 31-207 19Z" fill="#ffe4a6" opacity=".76"/>
+<path d="m0 116 132-9 104 33 147 21 124-23 92-33 54-5 116-44 191 60v130H0Z" fill="#bc7775"/>
+<g fill="#9e6168">
+  <path d="M0 190q128 0 245 23l124 15v66H0Zm610 18q243-68 350-55v42H654Z"/>
+  <use href="#ridge" transform="translate(0 217) scale(1.5 .93)"/>
+  <use href="#ridge" transform="translate(307 238) scale(1 .77)"/>
+  <use href="#ridge" transform="translate(710 184) scale(1.1 1.34)"/>
+</g>
+<use href="#mist" transform="translate(-40 124) scale(1.45)" fill="url(#fog)"/>
+<!-- The arch stays in shadow. Only the outside of the shrine is visible. -->
+<path d="m522 77 51-21 52 14v94H521Z" fill="#583850"/>
+<path d="m522 77 51-21-1 92-51 16Z" fill="#d98255"/>
+<path d="M535 148V95q12-20 22-9v57Z" fill="#62394d"/>
+<path d="M580 151V93q17-25 33 1v65Z" fill="#271f36"/>
+<path d="M515 79 571 37l64 34-63-5Z" fill="url(#slates)"/>
+<path d="m515 79 56-42 2 29Z" fill="#ffc278"/>
+<path d="m514 79 58-13 64 6m-116 15 52-13 54 6m-109 73 55-23 56 16m-59-73v60" fill="none" stroke="#3d2941" stroke-width="5"/>
+<path d="m519 80 4 73m44-82-1 68m-45-31 10-3m-10 16 12-5m26 0 8-2m-46 20 12-4" fill="none" stroke="#ffcd79" stroke-width="3"/>
+<path d="m513 78 59-43 61 34" fill="none" stroke="#ffe395" stroke-width="3"/>
+<path d="m230 295 322-165 58 7 320 143v40H229Z" fill="url(#slates)"/>
+<path fill="#ae6259" d="m552 130 41 6-62 184H230v-25Z"/>
+<path fill="url(#engraving)" d="m552 130 41 6-62 184H230v-25Z"/>
+<path d="m552 130 41 6-100 170 32-74-126 62 134-82 20-44-171 73 156-87-227 103Z" fill="#df8c5e"/>
+<path d="m222 296 332-171 44 5-70 166" stroke="#ffcd74" fill="none" stroke-width="7"/>
+<path d="m590 133-74 165" stroke="#ffe697" stroke-width="4"/>
+<g fill="url(#fog)">
+  <g class="veil">
+    <use href="#mist" transform="translate(-85 146) scale(1.05 .87)"/>
+    <use href="#mist" transform="translate(300 181) scale(1.1 .67)"/>
+  </g>
+  <g class="veil near">
+    <use href="#mist" transform="translate(-140 184) scale(1.65 1.37)"/>
+    <use href="#mist" transform="translate(-60 222) scale(1.6)"/>
+  </g>
+</g>
+<path d="m0 171 144 28 48 39 107 29 14 25 107 28H0Zm960 39-134 47-16 20-73 14-30 29h253Z" fill="#462e48"/>
+<path d="m0 170 144 27 48 39 107 29 14 25 107 30-139-21-39-29-77-3-12-47Z" fill="#924d56"/>
+<g fill="#241e38">
+  <use href="#bank" transform="translate(145 269) rotate(19)"/>
+  <use href="#bank" transform="translate(724 319) rotate(-20)"/>
+  <path d="m0 186 79 40 73 50 109 18 52 26H0Zm960 54-135 30-36 30-88 20h259Z"/>
+</g>
+<style>
+  :global([data-playing]) .veil { animation: part 4.8s ease-in-out; }
+  :global([data-playing]) .near { animation-direction: reverse; }
+  @keyframes part {
+    40% { transform: translate(-32px, -8px); opacity: .72; }
+    75% { transform: translate(15px, 2px); opacity: .93; }
+  }
+</style>
