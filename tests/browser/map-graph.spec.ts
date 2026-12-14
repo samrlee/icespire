@@ -470,7 +470,9 @@ test('phone journey selection shows its details before the journey and returns f
 test('recap links replay the chosen journey and keep it while viewing earlier places', async ({ page }) => {
   await page.goto('/sessions/session-2/');
   await page.locator('.journey-map-link').click();
-  await expect(page).toHaveURL('/map/?session=2');
+  // WebKit can commit the URL before the map module has loaded. Wait for
+  // that document before checking the session label built by the module.
+  await page.waitForURL('/map/?session=2', { waitUntil: 'load' });
   await expect(page.locator('.scrub-session')).toHaveText('Session 2');
   await expect(page.locator('.mj-leg.is-current')).toHaveAttribute('data-session', '2');
   await page.locator('#map-location').selectOption('phandalin');
