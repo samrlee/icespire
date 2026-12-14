@@ -551,23 +551,39 @@ access. Share only the player tab.
      **Next turn** advances the order and counts rounds. Use the back arrow
      to step back, or **Edit order** to add a late arrival. **End encounter**
      clears the order and notes while keeping the tokens and fog in place.
-5. **Measure** checks a move without moving a token. Dragging a token also
-   displays the distance on the DM screen. The grid counts a diagonal as
-   one square. Turn off **Snap to squares** for free placement.
-   The scale bar measures straight-line distance. Measure one leg at a time
-   around obstacles and apply terrain and speed rules at the table.
+5. Choose **Measure → Line** and drag to check one distance. Dragging a
+   token also measures its move. The grid counts a diagonal as one square.
+   Turn off **Snap to squares** for free placement. Maps with a scale bar
+   use the printed units and straight-line distance for each leg.
+
+   - To measure around corners, choose **Measure → Route**. Tap the start
+     and each turn. The dotted line previews the next leg. **Back** or
+     Backspace removes the last point. While plotting, **Undo** and
+     **Redo** affect only the route. **Clear** starts another route.
+   - To plan for a particular token, select it and choose **Plan move**
+     or press **G**. You can also start a route on a token. Set **Limit**
+     to the movement available to see how much is left. You can still
+     allow a longer move. Apply terrain and movement rules at the table.
+   - Only the DM sees the route. **Move here** puts the token at the last
+     point you clicked. If this brings a token out of fog and into view,
+     the button says **Move & show**. Explicitly hidden tokens stay hidden.
+     The move leaves fog intact and takes one Undo. Esc discards the plan.
 6. **Zoom to room** frames the last reveal on your laptop. Scroll over
    the map to zoom at the pointer. Hold Space and drag to pan with any
    tool, or drag empty space with **Move**. **Fit** shows the full map.
    Press **?** for shortcuts. The TV
    starts on **Auto-fit reveals**. It frames the visible areas together,
-   widening as the party explores. Choose **Hold position** to keep the
+   widening as the party explores. **Follow party** frames visible heroes
+   together after each drop. Enemies and concealed heroes have no effect.
+   With no heroes in sight, it falls back to framing the revealed areas.
+   Choose **Hold position** to keep the
    current TV frame or **Frame TV here** to hold the view you’ve lined up
    on your laptop. Tokens and fog still update. **Follow DM** links the
-   two cameras. In all three modes the TV uses only the player artwork.
+   two cameras. In every mode the TV uses only the player artwork.
    To point out a spot, press **P** for **Ping** and click a revealed
-   location within the TV frame. Both views mark the spot for three
-   seconds. Esc returns to Move. Pings are off during freeze and blackout.
+   location within the TV frame. A dashed outline on the DM map marks
+   the TV frame when the cameras differ. Both views mark the spot for
+   three seconds. Esc returns to Move. Pings are off during freeze and blackout.
 7. **Freeze TV** keeps the last player image and scale on screen while
    you move pieces or reveal a new room. The small monitor matches the TV.
    Check **Player preview** privately and choose **Go live** when ready.

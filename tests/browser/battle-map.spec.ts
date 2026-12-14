@@ -1011,6 +1011,115 @@ test('zoom at the cursor and pan without painting or switching tools', async ({ 
   await expect(button('Cover')).toHaveAttribute('aria-pressed', 'true');
 });
 
+async function practiceRoute(page: Page) {
+  await page.goto('/battle-map/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Try a practice board').click();
+  const board = page.locator('#battle-board');
+  await expect(board).toBeVisible();
+  const tap = async (x: number, y: number) => {
+    const rect = (await board.boundingBox())!;
+    await board.click({ position: { x: x * rect.width / 1200, y: y * rect.height / 720 } });
+  };
+  return { button, tap, board, distance: page.locator('#battle-distance') };
+}
+
+test('Plan move measures a private route and commits only the endpoint as one undoable edit', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const { button, tap, distance } = await practiceRoute(page);
+  await followDM(page);
+  const popup = page.waitForEvent('popup');
+  await openPlayerView(page);
+  const tv = (await popup).locator('canvas');
+  const frame = () => tv.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const before = await frame();
+  await tap(750, 330);
+  await button('Plan move').click();
+  await expect(button('Move here')).toBeDisabled();
+  await page.getByLabel('Movement limit').fill('30');
+  await tap(750, 210);
+  await tap(630, 210);
+  await expect(distance).toHaveText('20 ft · 4 squares · 10 ft left');
+  await tap(630, 390);
+  await expect(distance).toHaveText('35 ft · 7 squares · 5 ft over');
+  await page.keyboard.press('Control+z');
+  await expect(distance).toHaveText('20 ft · 4 squares · 10 ft left');
+  await button('Redo').click();
+  await expect(distance).toHaveText('35 ft · 7 squares · 5 ft over');
+  await page.keyboard.press('Backspace');
+  await expect(distance).toHaveText('20 ft · 4 squares · 10 ft left');
+  await tap(630, 390);
+  expect(await frame() === before).toBe(true);
+  await button('Move here').click();
+  await expect(distance).toBeEmpty();
+  const after = await frame();
+  expect(after === before).toBe(false);
+  await button('Undo').click();
+  expect(await frame() === before).toBe(true);
+  await button('Redo').click();
+  expect(await frame() === after).toBe(true);
+  await tap(630, 390);
+  await expect(page.locator('#battle-name')).toContainText('Enemy 1');
+});
+
+test('a waypoint can start anywhere, be removed, or plan a move from fog without exposing hidden enemies', async ({ page }) => {
+  const { button, tap, distance } = await practiceRoute(page);
+  await button('Measure').click();
+  await button('Route').click();
+  await tap(270, 210);
+  await tap(390, 210);
+  await tap(390, 270);
+  await expect(distance).toContainText('15 ft · 3 squares');
+  await expect(button('Move here')).toBeHidden();
+  await button('Remove last point').click();
+  await expect(distance).toContainText('10 ft');
+  await button('Clear').click();
+  await expect(distance).toBeEmpty();
+  await tap(990, 330);
+  await tap(810, 330);
+  await expect(button('Move & show')).toBeVisible();
+  await button('Undo').click();
+  await button('Undo').click();
+  await expect(button('Undo')).toBeDisabled();
+  await button('Redo').click();
+  await button('Redo').click();
+  await expect(button('Move & show')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(distance).toBeEmpty();
+  await tap(990, 330);
+  await expect(page.locator('#battle-name')).toContainText('Enemy 2 · In fog');
+  await button('Hide token').click();
+  await button('Plan move').click();
+  await tap(810, 330);
+  await expect(page.locator('#battle-route-note')).toContainText('Stays hidden');
+  await button('Move here').click();
+  await expect(page.locator('#battle-name')).toContainText('Enemy 2 · Hidden');
+});
+
+test('large token waypoint planning respects its footprint, zoom, cancellation and player preview', async ({ page }) => {
+  const { button, tap, distance } = await practiceRoute(page);
+  await tap(750, 330);
+  await page.locator('#battle-footprint').selectOption('2');
+  await button('Plan move').click();
+  await tap(600, 360);
+  await expect(distance).toContainText('15 ft');
+  await button('Zoom in').click();
+  await expect(distance).toContainText('15 ft');
+  await button('Fit').click();
+  await button('Player preview').click();
+  await expect(page.locator('#battle-ink')).toBeHidden();
+  await expect(distance).toBeEmpty();
+  await button('Back to DM').click();
+  await tap(780, 360);
+  await expect(page.locator('#battle-name')).toContainText('Enemy 1');
+  await page.keyboard.press('g');
+  await tap(600, 360);
+  await button('Move here').click();
+  await expect(page.locator('#battle-footprint')).toHaveValue('2');
+  await tap(600, 360);
+  await expect(page.locator('#battle-name')).toContainText('Enemy 1');
+});
+
 async function pingSession(page: Page) {
   await page.clock.install();
   await page.goto('/battle-map/');
@@ -1097,6 +1206,12 @@ test('fog, a held TV frame, freeze and blackout prevent stray pings', async ({ p
   await button('Frame TV here').click();
   await button('Fit').click();
   const held = await frames();
+  // The private outline and shading show which part of the map can be pinged.
+  await button('Move').click();
+  const plain = await frames();
+  expect(held[0]).not.toEqual(plain[0]);
+  expect(held[1]).toEqual(plain[1]);
+  await button('Ping').click();
   await drag(page, 0.15, 0.15); // Revealed, but outside the held frame.
   expect(await frames()).toEqual(held);
   await followDM(page);
@@ -1269,4 +1384,67 @@ test('undoing Show token while copying an enemy also conceals the copy', async (
   await button('Undo').click();
   await expect(button('Move')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Keep placing')).toBeHidden();
+});
+
+test('Follow party frames visible heroes on drop, keeps the TV steady during a drag and respects freeze', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  // Two different floors separated by fog make the camera position visible.
+  const map = await mapFile('rooms.png', '#ddffee');
+  const east = await mapFile('east.png', '#ffeecc', 300, 400);
+  map.buffer = await sharp(map.buffer).composite([{ input: east.buffer, left: 300, top: 0 }]).png().toBuffer();
+  await page.locator('#battle-file').setInputFiles(map);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const board = page.locator('#battle-board');
+  const tv = await openPlayerView(page);
+  const fog = await tv(0.5);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.15, 0.43, 0.2, 0.8);
+  await drag(page, 0.57, 0.85, 0.2, 0.8);
+  // The outer probes would both be fog at the DM's full-map zoom.
+  const view = () => Promise.all([tv(0.12), tv(0.5), tv(0.88)]);
+  const auto = await view();
+  const [left, , right] = auto;
+  expect(left).not.toEqual(right);
+  expect(auto[1]).toEqual(fog);
+
+  await button('Add enemy').click();
+  await drag(page, 0.7, 0.7, 0.35, 0.35);
+  await button('Sage').click();
+  await drag(page, 0.65, 0.65, 0.65, 0.65);
+  await button('Hide token').click();
+  await button('Thom').click();
+  await drag(page, 0.93, 0.93);
+  await page.locator('#battle-camera').selectOption('party');
+  await expect(page.locator('#battle-camera option:checked')).toHaveText('Follow party');
+  expect(await view()).toEqual(auto);
+
+  await button('Dax').click();
+  await drag(page, 0.35, 0.35);
+  const floorBelowHero = () => tv(0.5, 0.67);
+  expect(await floorBelowHero()).toEqual(left);
+  expect(await tv(0.5)).not.toEqual(left);
+  await drag(page, 0.65, 0.65, 0.65, 0.65);
+  await button('Show token').click();
+  expect(await view()).toEqual([left, fog, right]);
+  await button('Hide token').click();
+  expect(await floorBelowHero()).toEqual(left);
+
+  await board.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await board.boundingBox())!;
+  await page.mouse.move(x + width * 0.35, y + height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.65, y + height / 2, { steps: 5 });
+  expect(await tv(0.5)).toEqual(left);
+  await page.mouse.up();
+  expect(await floorBelowHero()).toEqual(right);
+
+  await button('Freeze TV').click();
+  await drag(page, 0.65, 0.35);
+  expect(await floorBelowHero()).toEqual(right);
+  await button('Player preview').click();
+  expect(await readPixels(board)(0.5, 0.67)).toEqual(left);
+  await button('Back to DM').click();
+  await button('Go live').click();
+  expect(await floorBelowHero()).toEqual(left);
 });

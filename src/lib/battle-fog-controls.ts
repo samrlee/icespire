@@ -60,7 +60,8 @@ export class FogControls {
   }
 
   sync(mode: string, scale?: Scale) {
-    panel.hidden = ink.hidden = mode !== 'reveal' && mode !== 'cover';
+    panel.hidden = mode !== 'reveal' && mode !== 'cover';
+    ink.hidden = panel.hidden && mode !== 'route';
     if (this.scale?.kind !== scale?.kind) {
       this.tool = scale?.kind === 'grid' ? 'tiles' : 'brush';
       this.setScale(scale);

@@ -89,7 +89,7 @@ export class BattleGuide {
     const result = [
       'Only you see the gold S. Try Tiles for a path or Brush for curves. Cover puts fog back. The TV fits what you reveal.',
       'Select the hero to resize just that token. Try Names or Initials beside Party to see who’s who.',
-      move && scene.scale ? distance(move, scene.scale) + '. Measure checks distance privately. Ping points out a lit spot on the TV.' :
+      move && scene.scale ? distance(move, scene.scale) + '. Select a token and try Plan move to measure around corners. Ping marks a lit spot on the TV.' :
         'Use Measure to plan a move without moving a token.',
       'Dashed rings mark hidden tokens. Try 2 × 2 for a large enemy. Initiative tracks turns and notes on your screen only.',
       'Ready to play. Use Open player view and cast just that tab, or move it to an extended display. The official picker contains spoilers.',

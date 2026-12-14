@@ -4,13 +4,14 @@ import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide'
 import { practiceBoard } from './battle-practice';
 import { BattleDisplay } from './battle-display';
 import { BattlePing } from './battle-ping';
+import { RoutePlan } from './battle-route';
 import { setupInitiative } from './battle-initiative';
 import { removeTurn, tokenId } from './battle-turns';
 import { distance, drawBoard, paintRooms, visible,
   type Line, type Point, type Scene, type Token } from './battle-scene';
 import { hitToken, resizeToken, tokenDestination, tokenDiameter } from './battle-token-size';
 import { labelAt, type Nameplate, type PartyIcon } from './battle-token-labels';
-import { anchoredZoom, boundedCamera, compactFog, fittedCamera, revealedBounds } from './battle-camera';
+import { anchoredZoom, boundedCamera, compactFog, fittedCamera, partyCamera, revealedBounds } from './battle-camera';
 import { extent, FogControls } from './battle-fog-controls';
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -43,6 +44,7 @@ const fog = new FogControls(camera);
 const framing = element<HTMLSelectElement>('camera');
 let heldCamera = { ...camera };
 let autoCamera = { ...camera };
+let partyFrame = { ...camera };
 let hasReveals = false;
 const undo: Scene[] = [];
 const redo: Scene[] = [];
@@ -64,6 +66,7 @@ let practice = false;
 let guide: BattleGuide | undefined;
 
 const ping = new BattlePing(board, () => render());
+const route = new RoutePlan(camera, () => scene, tokenName);
 const display = new BattleDisplay(board, refresh, () => render(), () => ping.clear());
 const syncTurns = setupInitiative(partyIcons, () => scene, turns => {
   if (drag) cancelDrag();
@@ -82,6 +85,7 @@ function repaint() {
 
 function playerCamera() {
   if (framing.value === 'follow') return camera;
+  if (framing.value === 'party') return partyFrame;
   return framing.value === 'hold' ? heldCamera : autoCamera;
 }
 
@@ -97,18 +101,24 @@ function render(current = scene, focus = selected) {
   // another dark room. Withhold it until the DM commits the drop.
   const { turns, ...shared } = current;
   if (drag?.privateToken) shared.tokens = current.tokens.filter(token => token !== focus);
+  // Let the token move on a stationary TV image until the DM drops it.
+  if (framing.value === 'party' && !drag) {
+    partyFrame = partyCamera(shared, board.width, board.height, autoCamera);
+  }
   if (preview) drawBoard(board, playerRooms, shared, playerCamera(), partyIcons);
   else {
     const active = turns && current.tokens.find(token => tokenId(token) === turns.current);
     nameplates = drawBoard(board, playerImage === image ? playerRooms : dmRooms, current, camera, partyIcons,
       { image, selected: focus, active, line });
+    if (mode === 'ping' && !display.paused) ping.drawFrame(camera, playerCamera());
     guide?.draw(board, camera);
   }
   ping.draw(board, preview ? playerCamera() : camera);
   const ruler = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
   const warning = drag?.privateToken && focus && visible(focus, current.fog)
     ? 'Drop to reveal token · Esc to cancel' : '';
-  element('distance').textContent = [warning, ruler].filter(Boolean).join(' · ');
+  if (mode === 'route' && !preview) route.draw();
+  else element('distance').textContent = [warning, ruler].filter(Boolean).join(' · ');
   display.draw(target => {
     drawBoard(target, playerRooms, shared, playerCamera(), partyIcons);
     ping.draw(target, playerCamera());
@@ -152,11 +162,25 @@ function name(id: string) {
   return party.get(id)?.textContent?.trim() || 'Enemy';
 }
 
+function tokenName(token: Token) {
+  return token.party ? name(token.party) : 'Enemy ' + token.enemy;
+}
+
 function refresh() {
   const scale = scene.scale;
   if (display.paused) ping.clear();
   syncTurns(scene, preview);
   fog.sync(mode, scale);
+  const planning = mode === 'route';
+  const measuring = mode === 'measure' || planning;
+  board.setAttribute('aria-describedby', planning ? 'battle-route-note' :
+    measuring ? 'battle-line-note' : preview ? 'battle-hint' : 'battle-hint battle-lesson');
+  element('measuring').hidden = !measuring;
+  element('route-options').hidden = !planning;
+  element('line-note').hidden = mode !== 'measure';
+  element('route').setAttribute('aria-pressed', String(planning));
+  element('line').setAttribute('aria-pressed', String(!planning));
+  element('plan').hidden = !scale;
   element('calibration').hidden = mode !== 'scale';
   element<HTMLButtonElement>('measure').disabled = !scale;
   element('snap-label').hidden = scale?.kind !== 'grid';
@@ -165,7 +189,8 @@ function refresh() {
   element('scale-note').textContent = gridNote || (scale?.kind === 'bar'
     ? 'Straight line · ' + scale.units : 'Set scale to measure moves');
   updatePresentation(gridNote);
-  for (const button of tools) button.setAttribute('aria-pressed', String(button.dataset.tool === mode));
+  for (const button of tools) button.setAttribute('aria-pressed',
+    String(button.dataset.tool === (planning ? 'measure' : mode)));
   for (const [id, button] of party) {
     const placed = scene.tokens.some(t => t.party === id);
     button.toggleAttribute('data-placed', placed);
@@ -174,8 +199,11 @@ function refresh() {
   }
   element('enemy').setAttribute('aria-pressed', String(placing === 'enemy'));
   element('repeat').hidden = placing !== 'enemy';
-  element<HTMLButtonElement>('undo').disabled = !undo.length;
-  element<HTMLButtonElement>('redo').disabled = !redo.length;
+  if (planning) route.syncHistory();
+  else {
+    element<HTMLButtonElement>('undo').disabled = !undo.length;
+    element<HTMLButtonElement>('redo').disabled = !redo.length;
+  }
   element<HTMLButtonElement>('room').disabled = !hasReveals;
   element<HTMLButtonElement>('out').disabled = element<HTMLButtonElement>('fit').disabled = camera.zoom === 1;
   element<HTMLButtonElement>('in').disabled = camera.zoom >= 8;
@@ -189,9 +217,9 @@ function refresh() {
   size.title = 'Applies to tokens set to Default. Select a token to resize it individually.';
   board.toggleAttribute('data-target', mode !== 'move');
   element('selection').hidden = !selected;
-  element('hint').hidden = !!selected;
+  element('hint').hidden = !!selected || measuring;
   if (selected) {
-    const label = selected.party ? name(selected.party) : 'Enemy ' + selected.enemy;
+    const label = tokenName(selected);
     element('size-label').textContent = label + ' size';
     size.title = 'Resize only ' + label + '. Choose Default above the map to reset.';
     for (const { option, gridLabel } of presets) {
@@ -210,11 +238,12 @@ function refresh() {
   const hint = placing === 'enemy' ? 'Tap to place ' + enemy + '. ' + (keepPlacing.checked ? 'Choose Done when finished.' : 'Shift-click to repeat.') :
     placing ? 'Tap the map to ' + placement + name(placing) + '. Esc cancels.' :
     mode === 'ping' ? (display.paused ? 'The TV is paused. Pings are off.' :
-      'Click a revealed spot to point it out for 3 seconds. Esc returns to Move.') :
+      'Click a revealed spot to ping it for 3 seconds. Shaded areas are outside the TV frame. Esc returns to Move.') :
     mode === 'move' ? 'Select a token to resize it. Scroll to zoom. Hold Space and drag to pan. ' +
-      (framing.value === 'follow' ? 'The TV follows your view.' : framing.value === 'hold'
+      (framing.value === 'follow' ? 'The TV follows your view.' : framing.value === 'party'
+        ? 'The TV follows visible heroes.' : framing.value === 'hold'
         ? 'TV framing is locked.' : 'The TV fits revealed areas.') :
-    mode === 'measure' ? 'Drag to measure a single move. Only you see the ruler.' :
+    measuring ? '' :
     mode === 'scale' ? 'Release to save the scale for this file. Escape cancels.' :
       'Release to ' + mode + '. Shift to ' + (mode === 'reveal' ? 'cover' : 'reveal') + '. Esc cancels.';
   element('hint').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
@@ -488,7 +517,8 @@ function enemyTemplate(source: Token) {
 function choose(tool: string, id?: string, source?: Token) {
   if (drag) cancelDrag();
   ping.clear();
-  copy = source && enemyTemplate(source);
+  route.reset();
+  copy = tool === 'place' && source ? enemyTemplate(source) : undefined;
   keepPlacing.checked = false;
   mode = tool;
   line = undefined;
@@ -501,8 +531,24 @@ function choose(tool: string, id?: string, source?: Token) {
   placing = id;
   selected = undefined;
   fog.clear();
+  if (tool === 'route') route.start(source);
   refresh();
 }
+
+element('line').onclick = () => choose('measure');
+element('route').onclick = () => { if (mode !== 'route') choose('route'); };
+element('plan').onclick = () => choose('route', undefined, selected);
+element('route-apply').onclick = () => {
+  const move = route.move;
+  if (mode !== 'route' || drag || !move || !scene.tokens.includes(move.token)) return;
+  remember();
+  Object.assign(move.token, move.end);
+  route.reset();
+  mode = 'move';
+  selected = move.token;
+  save();
+};
+
 function updateReference() {
   const grid = reference.value === 'grid';
   element('count-label').hidden = !grid;
@@ -540,6 +586,7 @@ function calibrate({ start, end }: Line, preset = false) {
 element('preset').onclick = () => calibrate({ start: { x: 0, y: 0 }, end: { x: board.width, y: 0 } }, true);
 snapping.onchange = () => {
   if (scene.scale?.kind !== 'grid') return;
+  if (mode === 'route') choose('move');
   remember();
   scene.scale.snap = snapping.checked;
   if (snapping.checked) alignFootprints();
@@ -579,7 +626,9 @@ element('remove').onclick = () => {
   save();
 };
 function restore(from: Scene[], to: Scene[]) {
-  if (!from.length || drag) return;
+  if (drag) return;
+  if (mode === 'route') return from === undo ? route.back() : route.redo();
+  if (!from.length) return;
   ping.clear();
   fog.clear();
   to.push(scene);
@@ -705,7 +754,10 @@ let space = false;
 function panMode(active: boolean) {
   space = active;
   board.toggleAttribute('data-pan', active || !!drag?.pan);
-  if (active && !drag) fog.clear();
+  if (active && !drag) {
+    if (mode === 'route') route.preview();
+    else fog.clear();
+  }
 }
 
 let drag: { id: number; start: Point; origin?: Point; privateToken?: boolean; pan?: typeof camera } | undefined;
@@ -760,11 +812,16 @@ function updateDrag(event: PointerEvent) {
   render();
 }
 board.onpointermove = event => {
-  if (editingFog() && !drag?.pan && (!drag || drag.id === event.pointerId) && (!space || drag)) {
+  if (mode === 'route' && !drag?.pan && !space && (!drag || drag.id === event.pointerId)) {
+    route.preview(point(event));
+  } else if (editingFog() && !drag?.pan && (!drag || drag.id === event.pointerId) && (!space || drag)) {
     fog.preview(point(event), (mode === 'reveal') !== event.shiftKey);
   } else updateDrag(event);
 };
-board.onpointerleave = () => { if (!drag && editingFog()) fog.clear(); };
+board.onpointerleave = () => {
+  if (!drag && editingFog()) fog.clear();
+  if (mode === 'route') route.preview();
+};
 board.onpointerup = event => {
   if (!drag || drag.id !== event.pointerId) return;
   if (!editingFog() || drag.pan) updateDrag(event);
@@ -778,6 +835,11 @@ board.onpointerup = event => {
   }
   if (mode === 'ping') {
     if (!display.paused) element('hint').textContent = ping.show(point(event), scene.fog, playerCamera());
+    return;
+  }
+  if (mode === 'route') {
+    const target = point(event);
+    route.add(target, labelAt(nameplates, target) ?? hitToken(target, scene));
     return;
   }
   if (mode === 'scale' && line) {
@@ -832,6 +894,7 @@ board.onpointerup = event => {
 
 function cancelDrag() {
   line = undefined;
+  if (mode === 'route') route.preview();
   if (selected && drag?.origin) Object.assign(selected, drag.origin);
   if (drag?.pan) Object.assign(camera, drag.pan);
   drag = undefined;
@@ -882,7 +945,11 @@ document.addEventListener('keydown', event => {
   else if (key === 'p') choose('ping');
   else if (key === 'i') element('initiative').click();
   else if (key === 'd' && scene.scale) choose('measure');
-  else if (key === 'f') zoom(0);
+  else if (key === 'g' && scene.scale && mode !== 'route') choose('route', undefined, selected);
+  else if (key === 'backspace' && mode === 'route') {
+    event.preventDefault();
+    route.back();
+  } else if (key === 'f') zoom(0);
 });
 
 setupTutorialLink();

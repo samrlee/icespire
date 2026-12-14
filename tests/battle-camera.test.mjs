@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { anchoredZoom, boundedCamera, compactFog, fittedCamera, revealedBounds } from '../src/lib/battle-camera.ts';
+import { anchoredZoom, boundedCamera, compactFog, fittedCamera, partyCamera, revealedBounds } from '../src/lib/battle-camera.ts';
 import { visible } from '../src/lib/battle-scene.ts';
 
 const area = (x, y, width, height, reveal = true) => ({ x, y, width, height, reveal });
@@ -93,4 +93,46 @@ test('cursor anchoring is reversible after panning and remains stable at the zoo
 test('zooming out near the edge clamps the view even when the cursor cannot stay anchored', () => {
   const camera = { x: 600, y: 0, zoom: 4 };
   assert.deepEqual(anchoredZoom(camera, 0.5, { x: 610, y: 60 }, 800, 480), { x: 400, y: 0, zoom: 2 });
+});
+
+test('follow party ignores enemies and hidden or fogged heroes, falling back when the last hero disappears', () => {
+  const fallback = { x: 20, y: 10, zoom: 2 };
+  const scene = {
+    size: 20, fog: [area(0, 0, 1200, 720), area(0, 0, 100, 100, false)],
+    tokens: [
+      { x: 600, y: 360, party: 'hero', hidden: false },
+      { x: 1100, y: 100, enemy: 1, hidden: false },
+      { x: 100, y: 600, party: 'hidden', hidden: true },
+      { x: 40, y: 40, party: 'covered', hidden: false },
+    ],
+  };
+  assert.deepEqual(partyCamera(scene, 1200, 720, fallback), { x: 450, y: 270, zoom: 4 });
+  scene.fog.push(area(590, 350, 20, 20, false));
+  assert.deepEqual(partyCamera(scene, 1200, 720, fallback), fallback);
+});
+
+test('follow party centers the full token footprints with four grid squares of breathing room', () => {
+  const scene = {
+    size: 10, scale: { kind: 'grid', pixels: 50 }, fog: [area(0, 0, 2400, 1600)],
+    tokens: [
+      { x: 800, y: 800, party: 'left', size: 40, hidden: false },
+      { x: 1500, y: 800, party: 'right', squares: 2, hidden: false },
+    ],
+  };
+  const camera = partyCamera(scene, 2400, 1600, { x: 0, y: 0, zoom: 1 });
+  const viewWidth = 2400 / camera.zoom;
+  assert.ok(Math.abs(camera.x - (800 - 20 - 200)) < 1e-6);
+  assert.ok(Math.abs(camera.x + viewWidth - (1500 + 46.5 + 200)) < 1e-6);
+  assert.equal(camera.y + 800 / camera.zoom, 800);
+});
+
+test('follow party clamps zoom and pan on both edges of ungridded maps', () => {
+  const scene = {
+    size: 8, scale: { kind: 'bar', pixels: 500 }, fog: [area(0, 0, 1600, 800)],
+    tokens: [{ x: 1596, y: 4, party: 'scout', hidden: false }],
+  };
+  const follow = () => partyCamera(scene, 1600, 800, { x: 0, y: 0, zoom: 1 });
+  assert.deepEqual(follow(), { x: 1400, y: 0, zoom: 8 });
+  scene.tokens.push({ x: 4, y: 796, party: 'rear', hidden: false });
+  assert.deepEqual(follow(), { x: 0, y: 0, zoom: 1 });
 });

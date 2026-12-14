@@ -70,6 +70,8 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div><dt>Reveal / Cover</dt><dd><kbd>R</kbd> <kbd>C</kbd></dd></div>
         <div><dt>Reverse one stroke</dt><dd><kbd>Shift</kbd> + drag</dd></div>
         <div><dt>Measure distance</dt><dd><kbd>D</kbd></dd></div>
+        <div><dt>Plan a route</dt><dd><kbd>G</kbd> then click each turn</dd></div>
+        <div><dt>Remove the last point</dt><dd><kbd>Backspace</kbd></dd></div>
         <div><dt>Ping a revealed spot</dt><dd><kbd>P</kbd> then click</dd></div>
         <div><dt>Keep placing enemies</dt><dd><kbd>Shift</kbd> + click</dd></div>
         <div><dt>Initiative</dt><dd><kbd>I</kbd></dd></div>
@@ -200,7 +202,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           </div>
           <div role="group" aria-label="Map distances">
             <button data-tool="scale" aria-pressed="false">Set scale</button>
-            <button data-tool="measure" id="battle-measure" aria-pressed="false" disabled>Measure</button>
+            <button data-tool="measure" id="battle-measure" aria-pressed="false" title="Measure a line or plan a route" disabled>Measure</button>
           </div>
           <div role="group" aria-label="DM zoom">
             <button id="battle-room" disabled aria-label="Zoom to room" title="Frame the last reveal on your map"><span>Zoom to </span>room</button>
@@ -211,6 +213,26 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           </div>
         </div>
         <div class="battle-context">
+          <div id="battle-measuring" class="battle-bar" hidden>
+            <div role="group" aria-label="Measurement tools">
+              <button id="battle-line" aria-pressed="true">Line</button>
+              <button id="battle-route" aria-pressed="false" title="Plan a route around corners (G)">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="15" r="2"/><circle cx="16" cy="5" r="2"/><path d="M6 15h7a2.5 2.5 0 0 0 0-5H7a2.5 2.5 0 0 1 0-5h7"/></svg>
+                Route
+              </button>
+            </div>
+            <span id="battle-line-note">Drag for a straight line. Choose Route to measure around corners.</span>
+            <div id="battle-route-options" hidden>
+              <span id="battle-route-note" role="status"></span>
+              <label id="battle-budget" title="Optional movement allowance for this route">
+                Limit <input id="battle-allowance" aria-label="Movement limit" type="number" inputmode="decimal" min="0" step="any" placeholder="—" />
+                <span id="battle-allowance-unit"></span>
+              </label>
+              <button id="battle-route-back" title="Remove last point (Backspace)" aria-label="Remove last point">↶ Back</button>
+              <button id="battle-route-clear" title="Start another route">Clear</button>
+              <button id="battle-route-apply" class="battle-primary" hidden>Move here</button>
+            </div>
+          </div>
           <div class="battle-bar" id="battle-fog" hidden>
             <div role="group" aria-label="Fog tools">
               <button data-fog="tiles" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M2 10h16M10 2v16"/></svg>Tiles</button>
@@ -240,6 +262,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
                   <option value="custom" disabled>Custom</option>
                 </select>
               </label>
+              <button id="battle-plan" title="Plan a private route for this token (G)">Plan move</button>
               <button id="battle-copy-enemy" title="Place another enemy with this size and visibility">Copy enemy</button>
               <button id="battle-visibility">Hide token</button>
               <button id="battle-remove">Remove</button>
@@ -280,6 +303,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <label class="battle-camera">TV zoom
           <select id="battle-camera">
             <option value="auto">Auto-fit reveals</option>
+              <option value="party">Follow party</option>
             <option value="hold">Hold position</option>
             <option value="follow">Follow DM</option>
           </select>

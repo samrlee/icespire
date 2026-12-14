@@ -18,17 +18,7 @@ export type Scene = {
 export type Camera = Point & { zoom: number };
 export type Line = { start: Point; end: Point };
 
-export function distance({ start, end }: Line, scale: Scale) {
-  const dx = Math.abs(end.x - start.x);
-  const dy = Math.abs(end.y - start.y);
-  if (scale.kind === 'bar') {
-    const value = Math.hypot(dx, dy) / scale.pixels * scale.length;
-    return Number(value.toFixed(2)) + ' ' + scale.units;
-  }
-  // Standard 5e grid movement charges one square for a diagonal step.
-  const count = Math.round(Math.max(dx, dy) / scale.pixels);
-  return Number((count * scale.length).toFixed(2)) + ' ft · ' + count + (count === 1 ? ' square' : ' squares');
-}
+export { distance } from './battle-distance.ts';
 
 export function visible(token: Token, fog: Fog[]) {
   if (token.hidden) return false;

@@ -1,4 +1,5 @@
-import type { Camera, Fog } from './battle-scene.ts';
+import { visible, type Camera, type Fog, type Scene } from './battle-scene.ts';
+import { tokenDiameter } from './battle-token-size.ts';
 
 type Bounds = Omit<Fog, 'reveal'>;
 
@@ -93,6 +94,28 @@ export function anchoredZoom(camera: Camera, factor: number, anchor: { x: number
   return boundedCamera({
     x: camera.x + (anchor.x - camera.x) * shift,
     y: camera.y + (anchor.y - camera.y) * shift,
+    zoom,
+  }, width, height);
+}
+
+export function partyCamera(scene: Scene, width: number, height: number, fallback: Camera): Camera {
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const token of scene.tokens) {
+    if (!token.party || !visible(token, scene.fog)) continue;
+    const radius = tokenDiameter(token, scene) / 2;
+    left = Math.min(left, token.x - radius);
+    right = Math.max(right, token.x + radius);
+    top = Math.min(top, token.y - radius);
+    bottom = Math.max(bottom, token.y + radius);
+  }
+  if (left === Infinity) return fallback;
+
+  // Leave four squares of movement space around the party, even for a lone hero.
+  const margin = 4 * (scene.scale?.kind === 'grid' ? scene.scale.pixels : scene.size);
+  const zoom = limitZoom(Math.min(width / (right - left + 2 * margin), height / (bottom - top + 2 * margin)));
+  return boundedCamera({
+    x: (left + right - width / zoom) / 2,
+    y: (top + bottom - height / zoom) / 2,
     zoom,
   }, width, height);
 }
