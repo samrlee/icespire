@@ -475,6 +475,10 @@ Practice and one-off images leave this shortcut alone.
   aligns the two overview maps and covers stray secret-door markings on
   the affected player sheets. The DM sheets and original files stay intact.
   The player preview and TV both use the prepared player edition.
+  If the player sheet fails to load, the DM can still use the map.
+  Players get the blank board or grid with fog and visible tokens.
+  **Retry player map** keeps your edits and pauses an open TV when
+  the player artwork arrives. Check **Player preview** before resuming.
 - **Add player map** is available for local DM images without a bundled
   companion. Players see a blank board with fog, tokens and any calibrated
   grid until you attach a player image. The tool rejects known DM originals
@@ -504,6 +508,9 @@ access. Share only the player tab.
    the laptop. Leave both open. Sharing the desktop or mirroring the laptop
    would show the DM controls. A separate device cannot join by pasting the
    URL. A fresh map waits for the first reveal.
+   If the player tab leaves the display page or cannot connect, use
+   **Open player view** again. A failed connection times out after eight
+   seconds. Cast the new tab. Freeze and blackout survive reconnection.
 2. Choose **Set scale** and check the distance printed on the sheet.
    New 2888 × 1838 images default to a 66 × 42 grid of five-foot squares. For another
    square grid, enter the feet per square and drag from a grid intersection
@@ -537,6 +544,17 @@ access. Share only the player tab.
    - Beside **Party**, choose **Portraits**, **Names** or **Initials**.
      When text won’t fit inside a token, a small label points to its square.
      You can drag the label to move the token.
+   - Select a token and choose **Group**, or Shift-click a token in
+     **Move**. Tap more tokens to include or exclude them. **Add party**
+     adds the heroes already on this map. Drag any selected token to
+     move them together. The TV waits for release. One Undo returns the
+     whole group. A hidden or fogged piece stays concealed if the move
+     takes it into the light. Choose **Done** to leave group selection.
+   - Choose **HP & conditions** on any selected token. Enter maximum HP,
+     then an optional current value. Enter an amount, choose **Damage**
+     or **Heal**, tick any conditions, then **Save changes**. The HP bar
+     and condition count appear only on the laptop. Zero HP and Invisible
+     are reminders. Owen decides when to hide or remove a token.
    - To place a group, choose **Add enemy** and check **Keep placing**.
      Click each position, then **Done** or Esc. You can also Shift-click
      to keep placing and finish with an ordinary click. Each placement
@@ -546,11 +564,15 @@ access. Share only the player tab.
      or one in fog keeps the copy hidden even in a revealed room.
    - Press **I** for **Initiative**. Enter rolls for the tokens in the
      encounter, leaving the others blank. Use ↑ to break ties. Add short
-     reminders such as hit points or conditions in **Private note**.
+     reminders in **Private note**.
      **Start encounter** highlights the current token on the DM map.
      **Next turn** advances the order and counts rounds. Use the back arrow
      to step back, or **Edit order** to add a late arrival. **End encounter**
      clears the order and notes while keeping the tokens and fog in place.
+     Changing turns clears unfinished moves and selections. Click a name
+     on the turn strip or in the unedited initiative list to find and
+     select the token on the DM map. If **Follow DM** was active, the TV
+     switches to **Hold position** first. Select **Follow DM** to relink.
 5. Choose **Measure → Line** and drag to check one distance. Dragging a
    token also measures its move. The grid counts a diagonal as one square.
    Turn off **Snap to squares** for free placement. Maps with a scale bar
@@ -568,10 +590,19 @@ access. Share only the player tab.
      point you clicked. If this brings a token out of fog and into view,
      the button says **Move & show**. Explicitly hidden tokens stay hidden.
      The move leaves fog intact and takes one Undo. Esc discards the plan.
+   - For a private spell template choose **Measure → Spell** or press
+     **A**. Use a square grid or a scale bar in feet. Choose **Circle**
+     and tap its centre, or pick **Cone** or **Line**, tap the origin
+     and tap again to aim. Edit the radius, length or line width in feet.
+     The count includes hidden tokens whose centres fall inside the
+     area. The origin of a line or cone is excluded. Adjudicate walls,
+     cover and effects at the table. Esc clears the template.
 6. **Zoom to room** frames the last reveal on your laptop. Scroll over
    the map to zoom at the pointer. Hold Space and drag to pan with any
    tool, or drag empty space with **Move**. **Fit** shows the full map.
-   Press **?** for shortcuts. The TV
+   Press **?** for shortcuts. On laptops press **X** for **Focus mode**
+   and **Sidebar** to reach party and TV settings. Press **X** again
+   to return to the full controls. The TV
    starts on **Auto-fit reveals**. It frames the visible areas together,
    widening as the party explores. **Follow party** frames visible heroes
    together after each drop. Enemies and concealed heroes have no effect.
@@ -608,7 +639,7 @@ access. Share only the player tab.
      working board and the other saved setups alone.
    - **Download backup** saves the current setup to a private JSON file.
      The download icon on a saved row exports that checkpoint instead.
-     Both include hidden tokens and DM notes. Keep the files private.
+     Both include hidden tokens, HP, conditions and DM notes. Keep the files private.
      They contain no map images and never go to the server.
    - To move to another computer, browser or site, open the same official
      location there, then choose **Checkpoints → Load backup**. Check the

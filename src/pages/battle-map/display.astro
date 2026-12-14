@@ -36,15 +36,26 @@ import '../../styles/fonts.css';
         };
       }
       if (window.opener) {
-        waiting.textContent = 'Waiting for the DM…';
-        window.opener.postMessage('icespire:display-ready', location.origin);
+        const legend = document.querySelector('#legend')!;
+        function clearDisplay() {
+          canvas.removeAttribute('data-display-ready');
+          canvas.hidden = true;
+          canvas.width = 1;
+          legend.textContent = '';
+          waiting.textContent = 'Presentation ended';
+        }
+        function connect() {
+          waiting.textContent = 'Waiting for the DM…';
+          canvas.setAttribute('data-display-ready', '');
+          window.opener?.postMessage('icespire:display-ready', location.origin);
+        }
+        connect();
+        // A cached page must rejoin before showing any previous frame.
+        window.addEventListener('pagehide', clearDisplay);
+        window.addEventListener('pageshow', event => { if (event.persisted) connect(); });
         // A reload of the control page must not leave a stale scene on the TV.
         window.setInterval(() => {
-          if (window.opener?.closed) {
-            canvas.width = 1;
-            document.querySelector('#legend')!.textContent = '';
-            waiting.textContent = 'Presentation ended';
-          }
+          if (!window.opener || window.opener.closed) clearDisplay();
         }, 1000);
       }
     </script>

@@ -111,3 +111,30 @@ test('turns require ordered unique token references, a current actor and a valid
   const tied = { ...turns, order: [{ ...b, score: a.score }, a] };
   assert.deepEqual(readScene({ ...scene, turns: tied }, map).turns, tied);
 });
+
+test('checkpoints copy private hit points and conditions independently of token visibility', () => {
+  const saved = roundTrip(backup);
+  saved.scene.tokens[0].hp = { current: 0, max: 29 };
+  saved.scene.tokens[0].conditions = ['Invisible', 'Concentrating'];
+  saved.scene.tokens[1].hp = { current: 9999, max: 9999 };
+  saved.scene.tokens[1].conditions = ['Prone'];
+  const restored = readBackup(saved, map);
+  assert.deepEqual(restored, saved);
+  restored.scene.tokens[0].hp.current = 1;
+  restored.scene.tokens[1].conditions.pop();
+  assert.equal(saved.scene.tokens[0].hp.current, 0);
+  assert.deepEqual(saved.scene.tokens[1].conditions, ['Prone']);
+  const cleared = { ...hero, hp: undefined, conditions: undefined };
+  assert.deepEqual(readScene({ ...scene, tokens: [cleared, enemy] }, map), scene);
+});
+
+test('rejects malformed or out-of-range hit points and unknown or repeated conditions', () => {
+  for (const hp of [
+    null, {}, { current: 5 }, { current: 0, max: 0 }, { current: -1, max: 1 }, { current: 2, max: 1 },
+    { current: 1, max: 10000 }, { current: 1.5, max: 2 }, { current: 0, max: 1.5 },
+    { current: '1', max: 1 }, { current: 1, max: 1, extra: true },
+  ]) invalid({ tokens: [{ ...hero, hp }, enemy] });
+  for (const conditions of [
+    null, 'Prone', ['unknown'], ['prone'], [true], ['Prone', 'Prone'], Array(17).fill('Stunned'),
+  ]) invalid({ tokens: [hero, { ...enemy, conditions }] });
+});

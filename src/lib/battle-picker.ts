@@ -25,10 +25,10 @@ async function unpack(zip: File) {
 const officialRoot = url('/battle-map/official/');
 type Sheet = { name: string; edition: string; image: string; thumbnail: string; player?: string };
 type Open = (file: File, title?: string, options?: {
-  official?: boolean; local?: boolean; player?: File; resume?: boolean;
+  official?: boolean; local?: boolean; player?: File; playerSheet?: string; resume?: boolean;
 }) => Promise<void>;
 
-const sheetKey = (image: string) => 'battle-map:v1:' + image.split('.')[0];
+export const sheetKey = (image: string) => 'battle-map:v1:' + image.split('.')[0];
 const lastKey = 'battle-map:last';
 
 // The shortcut stores only an image key and its source. Resolve the current
@@ -47,7 +47,7 @@ function lastMap(): { key: string; official: boolean } | undefined {
 }
 
 export async function loadSheet(image: string) {
-  const response = await fetch(officialRoot + image);
+  const response = await fetch(officialRoot + image, { signal: AbortSignal.timeout?.(20000) });
   if (!response.ok) throw Error();
   const blob = await response.blob();
   return new File([blob], image, { type: blob.type });
@@ -104,8 +104,11 @@ export function setupPicker(open: Open) {
         }
       }
       if ('image' in map) {
-        const [dm, player] = await Promise.all([loadSheet(map.image), map.player ? loadSheet(map.player) : undefined]);
-        await open(dm, map.name, { official: true, player, resume: resuming });
+        // A broken companion request must never prevent play on the blank grid.
+        const [dm, player] = await Promise.all([
+          loadSheet(map.image), map.player ? loadSheet(map.player).catch(() => undefined) : undefined,
+        ]);
+        await open(dm, map.name, { official: true, player, playerSheet: map.player, resume: resuming });
       } else {
         await open(await readMap(map.key), map.name, { local: true, resume: resuming });
       }

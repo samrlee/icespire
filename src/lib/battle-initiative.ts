@@ -1,6 +1,7 @@
 import { visible, type Scene, type Token } from './battle-scene';
 import { advanceTurn, setOrder, tokenId, type TurnEntry, type Turns } from './battle-turns';
 import type { PartyIcon } from './battle-token-labels';
+import { privateStats } from './battle-vitals-data';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById('battle-' + id) as T;
@@ -8,8 +9,18 @@ const dialog = get<HTMLDialogElement>('order');
 const template = get<HTMLTemplateElement>('initiative-row');
 
 export function setupInitiative(party: Map<string, PartyIcon>, currentScene: () => Scene,
-  change: (turns?: Turns) => void) {
+  change: (turns?: Turns) => void, locate: (token: Token) => void) {
   const name = (token: Token) => token.party ? party.get(token.party)?.name ?? token.party : 'Enemy ' + token.enemy;
+  function finder(button: HTMLButtonElement, token: Token | undefined, text: string) {
+    button.hidden = !token;
+    button.textContent = text;
+    button.title = token ? 'Find ' + name(token) + ' on the DM map' : '';
+    button.setAttribute('aria-label', button.title);
+    button.onclick = token ? () => {
+      if (dialog.open) dialog.close();
+      locate(token);
+    } : null;
+  }
 
   function open() {
     const scene = currentScene();
@@ -32,7 +43,8 @@ export function setupInitiative(party: Map<string, PartyIcon>, currentScene: () 
       const previous = saved.find(entry => entry.id === id);
       const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
       const label = name(token);
-      row.querySelector('strong')!.textContent = label;
+      const find = row.querySelector<HTMLButtonElement>('.battle-locate')!;
+      finder(find, token, label);
       row.querySelector('small')!.textContent = token.hidden ? 'Hidden' : visible(token, scene.fog) ? '' : 'In fog';
       const badge = row.querySelector<HTMLElement>('.battle-piece')!;
       const portrait = token.party && party.get(token.party)?.portrait;
@@ -44,11 +56,20 @@ export function setupInitiative(party: Map<string, PartyIcon>, currentScene: () 
       note.setAttribute('aria-label', label + ' private note');
       roll.value = previous ? String(previous.score) : '';
       note.value = previous?.note ?? '';
-      const rank = row.querySelector('button')!;
-      roll.oninput = updateRanks;
-      return { id, label, row, roll, note, rank, position: previous ? saved.indexOf(previous) : Infinity };
+      const rank = row.querySelector<HTMLButtonElement>('.battle-rank')!;
+      roll.oninput = () => { editing(); updateRanks(); };
+      note.oninput = editing;
+      return { id, label, row, roll, note, rank, find, position: previous ? saved.indexOf(previous) : Infinity };
     }).sort((a, b) => a.position - b.position);
     for (const entry of entries) fields.append(entry.row);
+
+    // Locating a combatant closes the dialog. Don't discard unfinished edits.
+    function editing() {
+      for (const { find } of entries) {
+        find.disabled = true;
+        find.title = 'Save or cancel your edits before finding a token.';
+      }
+    }
 
     function scores(): TurnEntry[] {
       return entries.filter(({ roll }) => Number.isFinite(roll.valueAsNumber)).map(({ id, roll, note }) =>
@@ -69,6 +90,7 @@ export function setupInitiative(party: Map<string, PartyIcon>, currentScene: () 
         rank.setAttribute('aria-label', rank.title || (index < 0 ? 'Skipped' : 'Turn ' + (index + 1)));
         entry.note.disabled = index < 0;
         rank.onclick = () => {
+          editing();
           const before = entries.findIndex(item => item.id === order[index - 1].id);
           entries.splice(entries.indexOf(entry), 1);
           entries.splice(before, 0, entry);
@@ -122,10 +144,10 @@ export function setupInitiative(party: Map<string, PartyIcon>, currentScene: () 
     const nextId = order[(index + 1) % order.length].id;
     const next = scene.tokens.find(token => tokenId(token) === nextId);
     get('round').textContent = 'Round ' + round;
-    get('active').textContent = active ? name(active) + ' · ' + order[index].score : '';
+    finder(get('active'), active, active ? name(active) + ' · ' + order[index].score : '');
     const note = get('active-note');
-    note.title = note.textContent = order[index]?.note ?? '';
-    get('upcoming').textContent = next && order.length > 1 ? 'Next · ' + name(next) : '';
+    note.title = note.textContent = [active && privateStats(active), order[index]?.note].filter(Boolean).join(' · ');
+    finder(get('upcoming'), order.length > 1 ? next : undefined, next ? 'Next · ' + name(next) : '');
     get<HTMLButtonElement>('previous').disabled = round === 1 && index === 0;
   };
 }

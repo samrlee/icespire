@@ -1,0 +1,35 @@
+<div id="battle-spell-options" hidden>
+  <select id="battle-spell-shape" aria-label="Spell shape">
+    <option value="circle">Circle</option>
+    <option value="cone">Cone</option>
+    <option value="line">Line</option>
+  </select>
+  <label>
+    <span id="battle-spell-dimension">Radius</span>
+    <input id="battle-spell-length" type="number" min="0.1" step="any" inputmode="decimal" value="20" required /> ft
+  </label>
+  <label id="battle-spell-width-label" hidden>
+    Width <input id="battle-spell-width" type="number" min="0.1" step="any" inputmode="decimal" value="5" required /> ft
+  </label>
+  <button type="button" id="battle-spell-clear">Clear</button>
+  <span id="battle-spell-note" role="status"></span>
+</div>
+
+<style>
+  #battle-spell-options { flex: 1 1 300px; gap: 6px 8px; }
+  label { display: flex; align-items: center; gap: 5px; font-size: var(--text-sm); white-space: nowrap; }
+  input, select {
+    min-height: 34px;
+    padding-inline: 6px;
+    font: inherit;
+    color: var(--accent-gold-strong);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+  }
+  input { width: 4.6em; }
+  #battle-spell-note { color: var(--text-secondary); flex: 1 1 140px; line-height: 1.25; }
+  @media (max-width: 620px) {
+    #battle-spell-note { flex-basis: 100%; }
+  }
+</style>

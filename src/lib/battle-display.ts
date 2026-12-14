@@ -1,12 +1,14 @@
 import { url } from '../utils/url';
 
 const get = (id: string) => document.getElementById('battle-' + id)!;
+const playerPath = url('/battle-map/display/');
 type Still = { image: HTMLCanvasElement; legend: string; message: string };
 
 // The monitor and TV receive only the player rendering. Freeze captures the
 // exact public frame (including its scale), never the DM or preview canvas.
 export class BattleDisplay {
   private player: Window | null = null;
+  private timeout?: number;
   private screen?: HTMLCanvasElement;
   private legend?: HTMLElement;
   private waiting?: HTMLElement;
@@ -17,7 +19,7 @@ export class BattleDisplay {
 
   get paused() { return this.blackout || !!this.frozen; }
 
-  constructor(private board: HTMLCanvasElement, refresh: () => void, private redraw: () => void, private clearPointer: () => void) {
+  constructor(private board: HTMLCanvasElement, private refresh: () => void, private redraw: () => void, private clearPointer: () => void) {
     this.observer = new ResizeObserver(() => {
       if (!get('workspace').hidden) redraw();
     });
@@ -39,46 +41,101 @@ export class BattleDisplay {
     window.addEventListener('message', event => {
       if (!this.player || this.player.closed || event.source !== this.player ||
           event.origin !== location.origin || event.data !== 'icespire:display-ready') return;
-      if (this.screen) this.observer.unobserve(this.screen);
-      const doc = this.player.document;
-      this.screen = doc.querySelector('canvas')!;
-      this.screen.width = board.width;
-      this.screen.height = board.height;
-      this.legend = doc.getElementById('legend')!;
-      this.waiting = doc.getElementById('waiting')!;
-      this.screen.hidden = false;
-      this.observer.observe(this.screen);
+      // The same WindowProxy survives navigation. A queued ready message
+      // may belong to a document that has already been replaced.
+      const doc = this.playerDocument();
+      const screen = doc?.querySelector<HTMLCanvasElement>('canvas[data-display-ready]');
+      const legend = doc?.getElementById('legend');
+      const waiting = doc?.getElementById('waiting');
+      if (!screen || !legend || !waiting || screen === this.screen) return;
+      this.detach();
+      this.screen = screen;
+      this.legend = legend;
+      this.waiting = waiting;
+      screen.width = board.width;
+      screen.height = board.height;
+      screen.hidden = false;
+      this.observer.observe(screen);
+      this.player.addEventListener('pagehide', () => {
+        if (this.screen !== screen) return;
+        // A reload can rejoin automatically. Stop presenting until the
+        // replacement document has identified its own display canvas.
+        this.connecting();
+      }, { once: true });
       refresh();
     });
     window.setInterval(() => {
-      if (this.player?.closed) {
+      if (!this.player) return;
+      if (this.player.closed) {
         this.disconnect();
         refresh();
+      } else if (this.screen && !this.connected()) {
+        this.connecting();
+      } else if (!this.screen && this.leftDisplay()) {
+        this.failed();
       }
     }, 1000);
     window.addEventListener('pagehide', () => {
-      if (this.screen) this.screen.width = 1;
-      this.player?.close();
+      // Never close a tab that the user has since taken elsewhere.
+      const display = this.connected() ? this.player : null;
+      if (display && this.screen) this.screen.width = 1;
+      this.disconnect();
+      display?.close();
     });
+  }
+
+  private playerDocument() {
+    try {
+      const doc = this.player?.document;
+      if (doc?.location.pathname === playerPath) return doc;
+    } catch { /* The player tab has left this origin. */ }
+  }
+
+  private leftDisplay() {
+    try {
+      return this.player?.location.href !== 'about:blank' && !this.playerDocument();
+    } catch { return true; }
+  }
+
+  private connected() {
+    return this.screen?.isConnected && this.screen.ownerDocument === this.playerDocument();
+  }
+
+  private detach() {
+    clearTimeout(this.timeout);
+    if (this.screen) this.observer.unobserve(this.screen);
+    this.screen = this.legend = this.waiting = undefined;
   }
 
   private disconnect() {
     // Closing or reloading the tab must never end a private setup.
-    if (this.screen) this.observer.unobserve(this.screen);
+    this.detach();
     this.player = null;
-    this.screen = this.legend = this.waiting = undefined;
+  }
+
+  private failed() {
+    this.disconnect();
+    get('alert').textContent = 'Player tab disconnected. Check your connection and open player view again.';
+    this.refresh();
+  }
+
+  private connecting() {
+    this.detach();
+    this.timeout = window.setTimeout(() => this.failed(), 8000);
+    this.refresh();
   }
 
   private open() {
     get('alert').textContent = '';
-    if (!this.player || this.player.closed) {
+    if (!this.player || this.player.closed || !this.connected()) {
       this.disconnect();
-      this.player = window.open(url('/battle-map/display/'), '_blank');
+      this.player = window.open(playerPath, '_blank');
       if (!this.player) {
         get('alert').textContent = 'Allow pop-ups for this site, then open player view again.';
+        this.refresh();
         return;
       }
-      get('live').textContent = 'Connecting player tab…';
+      this.connecting();
     }
     this.player.focus();
   }
@@ -89,7 +146,7 @@ export class BattleDisplay {
 
   freeze() {
     if (this.paused || !this.player) return;
-    if (!this.screen || !this.legend || !this.waiting) {
+    if (!this.screen || !this.legend || !this.waiting || !this.connected()) {
       // A player tab that is still connecting has no safe frame to hold.
       this.pause();
       return;
@@ -119,7 +176,7 @@ export class BattleDisplay {
   draw(drawLive: (target: HTMLCanvasElement) => void) {
     if (this.blackout || this.frozen) return;
     drawLive(this.monitor);
-    if (this.screen && !this.player?.closed) drawLive(this.screen);
+    if (this.screen && this.connected()) drawLive(this.screen);
   }
 
   private drawStill(canvas: HTMLCanvasElement) {

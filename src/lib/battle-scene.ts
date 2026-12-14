@@ -5,7 +5,10 @@ import { TokenLabels, type PartyIcon } from './battle-token-labels.ts';
 // Coordinates and token diameters are pixels of the original file, regardless
 // of the two screens' sizes. Only the JSON scene ever goes into local storage.
 export type Point = { x: number; y: number };
-export type Token = Point & { party?: string; enemy?: number; hidden: boolean; size?: number; squares?: number };
+export type Token = Point & {
+  party?: string; enemy?: number; hidden: boolean; size?: number; squares?: number;
+  hp?: { current: number; max: number }; conditions?: string[];
+};
 export type Fog = Point & { width: number; height: number; reveal: boolean };
 export type Scale = { pixels: number; length: number } & (
   { kind: 'grid'; origin: Point; snap: boolean } | { kind: 'bar'; units: string }
@@ -69,9 +72,38 @@ export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefi
   }
 }
 
+// Keep markers close to the rim to leave adjacent squares and names clear.
+function drawVitals(ctx: CanvasRenderingContext2D, token: Token, radius: number) {
+  if (token.hp) {
+    const { current, max } = token.hp;
+    const width = radius * 1.36;
+    ctx.fillStyle = '#0d1114';
+    ctx.fillRect(-width / 2 - radius * 0.05, radius * 0.53, width + radius * 0.1, radius * 0.28);
+    ctx.fillStyle = '#516070';
+    ctx.fillRect(-width / 2, radius * 0.59, width, radius * 0.16);
+    ctx.fillStyle = current * 2 > max ? '#96c9a4' : '#ff9282';
+    ctx.fillRect(-width / 2, radius * 0.59, width * current / max, radius * 0.16);
+  }
+  if (token.conditions?.length) {
+    ctx.beginPath();
+    ctx.arc(radius * 0.68, -radius * 0.68, radius * 0.4, 0, Math.PI * 2);
+    ctx.fillStyle = '#dfba76';
+    ctx.fill();
+    ctx.strokeStyle = '#0d1114';
+    ctx.lineWidth = radius * 0.09;
+    ctx.stroke();
+    ctx.fillStyle = '#0d1114';
+    ctx.font = 'bold ' + radius * 0.56 + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(token.conditions.length), radius * 0.68, -radius * 0.65, radius * 0.59);
+  }
+}
+
 export function drawBoard(
   canvas: HTMLCanvasElement, rooms: HTMLCanvasElement, scene: Scene, camera: Camera,
-  party: Map<string, PartyIcon>, dm?: { image: ImageBitmap; selected?: Token; active?: Token; line?: Line },
+  party: Map<string, PartyIcon>,
+  dm?: { image: ImageBitmap; selected?: Token; group?: ReadonlySet<Token>; active?: Token; line?: Line },
 ) {
   const ctx = canvas.getContext('2d', { alpha: false })!;
   ctx.save();
@@ -110,7 +142,7 @@ export function drawBoard(
       ctx.fill();
       ctx.restore();
     }
-    if (token === dm?.selected) {
+    if (token === dm?.selected || dm?.group?.has(token)) {
       ctx.strokeStyle = '#fff';
       if (token.squares && token.squares > 1 && scene.scale?.kind === 'grid') {
         const side = token.squares * scene.scale.pixels;
@@ -149,6 +181,10 @@ export function drawBoard(
     ctx.strokeStyle = token.party ? '#dfba76' : '#ff9282';
     if (!shown) ctx.setLineDash([radius * 0.4, radius * 0.25]);
     ctx.stroke();
+    if (dm && (token.hp || token.conditions?.length)) {
+      ctx.setLineDash([]);
+      drawVitals(ctx, token, radius);
+    }
     ctx.restore();
   }
   ctx.save();

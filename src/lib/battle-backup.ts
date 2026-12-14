@@ -1,5 +1,6 @@
 import type { Fog, Scale, Scene, Token } from './battle-scene.ts';
 import { tokenId, type TurnEntry, type Turns } from './battle-turns.ts';
+import { CONDITIONS, MAX_HP } from './battle-vitals-data.ts';
 
 export const MAX_BACKUP_BYTES = 8 * 1024 ** 2;
 export type MapIdentity = { key: string; width: number; height: number };
@@ -90,7 +91,7 @@ export function readScene(value: unknown, map: MapIdentity): Scene {
   const tokens: Token[] = [];
   const ids = new Set<string>();
   for (const item of list(raw.tokens, 1000)) {
-    const t = record(item, 'x', 'y', 'hidden', 'party', 'enemy', 'size', 'squares');
+    const t = record(item, 'x', 'y', 'hidden', 'party', 'enemy', 'size', 'squares', 'hp', 'conditions');
     const x = number(t.x, 0, width), y = number(t.y, 0, height);
     check(x < width && y < height && typeof t.hidden === 'boolean');
     const token: Token = { x, y, hidden: t.hidden };
@@ -102,6 +103,19 @@ export function readScene(value: unknown, map: MapIdentity): Scene {
     } else token.enemy = integer(t.enemy, 1, nextEnemy - 1);
     if (t.size !== undefined) token.size = number(t.size, 1, maxSize * 4);
     if (t.squares !== undefined) token.squares = integer(t.squares, 1, 4);
+    if (t.hp !== undefined) {
+      const hp = record(t.hp, 'current', 'max');
+      const max = integer(hp.max, 1, MAX_HP);
+      token.hp = { current: integer(hp.current, 0, max), max };
+    }
+    if (t.conditions !== undefined) {
+      const conditions: string[] = [];
+      for (const name of list(t.conditions, CONDITIONS.length)) {
+        check(typeof name === 'string' && CONDITIONS.includes(name) && !conditions.includes(name));
+        conditions.push(name);
+      }
+      token.conditions = conditions;
+    }
     const id = tokenId(token);
     check(!ids.has(id));
     ids.add(id);

@@ -2,6 +2,9 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import BattleCheckpoints from '../../components/BattleCheckpoints.astro';
+import BattleFocus from '../../components/BattleFocus.astro';
+import BattleSpells from '../../components/BattleSpells.astro';
+import BattleVitals from '../../components/BattleVitals.astro';
 import { portraitThumbnail } from '../../lib/portraits';
 import { officialSheets } from '../../lib/battle-sheets';
 import { url } from '../../utils/url';
@@ -45,6 +48,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       </div>
     </header>
     <BattleCheckpoints />
+    <BattleVitals />
     <dialog id="battle-tv" aria-labelledby="battle-tv-title">
       <div class="kicker">Presenter guide</div>
       <h2 id="battle-tv-title">Show the party their map</h2>
@@ -52,11 +56,11 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <li><strong>Check the view.</strong> Use Player preview on your laptop. Every official map has a separate player edition. Check custom images for spoilers before sharing.</li>
         <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
         <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
-        <li><strong>Return to the DM tab.</strong> Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
+        <li><strong>Return to the DM tab.</strong> Press X for more space on a laptop. Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
         <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen. Follow party keeps visible heroes together. Use Frame TV here to hold your current framing, or Follow DM to link both cameras.</li>
         <li><strong>Set up in private.</strong> Freeze TV keeps the last image on screen while you edit. Check Player preview, then choose Go live to share everything at once. Blackout blanks the TV.</li>
       </ol>
-      <p>Mirroring the desktop shows your DM controls and hidden rooms.</p>
+      <p>Mirroring the desktop shows your DM controls and hidden rooms. If the player tab disconnects, open player view again and cast the new tab.</p>
       <form method="dialog">
         <button value="close" autofocus>Close</button>
         <button value="open" class="battle-primary" id="battle-tv-open">Open player view</button>
@@ -69,10 +73,13 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div><dt>Zoom at the pointer</dt><dd>Scroll over the map</dd></div>
         <div><dt>Pan with any tool</dt><dd><kbd>Space</kbd> + drag</dd></div>
         <div><dt>Move tokens</dt><dd><kbd>M</kbd></dd></div>
+        <div><dt>Group tokens</dt><dd><kbd>Shift</kbd> + click with Move</dd></div>
+        <div><dt>Focus mode on laptop</dt><dd><kbd>X</kbd></dd></div>
         <div><dt>Reveal / Cover</dt><dd><kbd>R</kbd> <kbd>C</kbd></dd></div>
         <div><dt>Reverse one stroke</dt><dd><kbd>Shift</kbd> + drag</dd></div>
         <div><dt>Measure distance</dt><dd><kbd>D</kbd></dd></div>
         <div><dt>Plan a route</dt><dd><kbd>G</kbd> then click each turn</dd></div>
+        <div><dt>Spell area in feet</dt><dd><kbd>A</kbd></dd></div>
         <div><dt>Remove the last point</dt><dd><kbd>Backspace</kbd></dd></div>
         <div><dt>Ping a revealed spot</dt><dd><kbd>P</kbd> then click</dd></div>
         <div><dt>Keep placing enemies</dt><dd><kbd>Shift</kbd> + click</dd></div>
@@ -110,7 +117,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       <div class="battle-initiative-row">
         <div class="battle-fighter">
           <span class="battle-piece"></span>
-          <div><strong></strong><small></small></div>
+          <div><button type="button" class="battle-locate"></button><small></small></div>
         </div>
         <input type="number" step="1" placeholder="—" />
         <input type="text" maxlength="64" placeholder="Optional" />
@@ -141,6 +148,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
       <span id="battle-live" role="status"></span>
       <div id="battle-pair" hidden>
         <span id="battle-pair-status" role="status"></span>
+        <button id="battle-pair-retry" hidden>Retry player map</button>
         <button id="battle-pair-add">Add player map</button>
       </div>
       <div id="battle-storage">
@@ -190,10 +198,10 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div id="battle-turns" hidden>
           <strong id="battle-round"></strong>
           <div class="battle-turn-info" aria-live="polite">
-            <strong id="battle-active"></strong>
+            <button class="battle-locate" id="battle-active"></button>
             <span id="battle-active-note"></span>
           </div>
-          <span id="battle-upcoming"></span>
+          <button class="battle-locate" id="battle-upcoming"></button>
           <div class="battle-turn-actions">
             <button id="battle-edit-turns" aria-haspopup="dialog">Edit order</button>
             <button id="battle-previous" title="Previous turn" aria-label="Previous turn">←</button>
@@ -218,6 +226,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <button id="battle-out" aria-label="Zoom out">−</button>
             <button id="battle-fit">Fit</button>
             <button id="battle-in" aria-label="Zoom in">+</button>
+            <BattleFocus />
             <button id="battle-shortcuts" aria-label="Map shortcuts" aria-haspopup="dialog" title="Map shortcuts (?)">?</button>
           </div>
         </div>
@@ -229,8 +238,10 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
                 <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="15" r="2"/><circle cx="16" cy="5" r="2"/><path d="M6 15h7a2.5 2.5 0 0 0 0-5H7a2.5 2.5 0 0 1 0-5h7"/></svg>
                 Route
               </button>
+              <button id="battle-spell" aria-pressed="false" title="Check a spell area in feet (A)">Spell</button>
             </div>
-            <span id="battle-line-note">Drag for a straight line. Choose Route to measure around corners.</span>
+            <span id="battle-line-note">Drag for distance. Use Route for corners or Spell for an area.</span>
+            <BattleSpells />
             <div id="battle-route-options" hidden>
               <span id="battle-route-note" role="status"></span>
               <label id="battle-budget" title="Optional movement allowance for this route">
@@ -255,6 +266,14 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <span id="battle-fog-note"></span>
           </div>
           <p id="battle-hint" role="status"></p>
+          <div id="battle-group-tools" class="battle-bar" hidden>
+            <strong id="battle-group-count" role="status"></strong>
+            <span>Tap tokens to add or remove. Drag a selected token to move the group.</span>
+            <div>
+              <button id="battle-group-party" title="Add all party members on this map">Add party</button>
+              <button id="battle-group-done">Done</button>
+            </div>
+          </div>
           <div id="battle-repeat" hidden>
             <label><input type="checkbox" id="battle-keep" /> Keep placing</label>
             <button id="battle-done">Done</button>
@@ -271,6 +290,8 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
                   <option value="custom" disabled>Custom</option>
                 </select>
               </label>
+              <button id="battle-vitals" aria-haspopup="dialog">HP &amp; conditions</button>
+              <button id="battle-group" title="Move multiple tokens together">Group</button>
               <button id="battle-plan" title="Plan a private route for this token (G)">Plan move</button>
               <button id="battle-copy-enemy" title="Place another enemy with this size and visibility">Copy enemy</button>
               <button id="battle-visibility">Hide token</button>
