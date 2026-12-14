@@ -1,4 +1,5 @@
 ---
+import { hasSubmapPage } from './map/submaps/registry';
 import ArtViewer from './ArtViewer.astro';
 import CharacterCrest from './CharacterCrest.astro';
 import LoreIllustrationImage from './LoreIllustrationImage.astro';
@@ -11,6 +12,9 @@ interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 const { source, groups, illustration, newerRecap } = await getCurrentState();
 const date = source.data.date.toLocaleDateString('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const places = [...new Map(groups.flatMap(({ mapLocation }) =>
+  mapLocation ? [[mapLocation.id, mapLocation] as const] : []
+)).values()];
 const Label = compact ? 'p' : 'h3';
 ---
 
@@ -70,7 +74,6 @@ const Label = compact ? 'p' : 'h3';
               <p>{group.summary}</p>
               {group.details.length > 0 && <ul class="current-state-details">{group.details.map(detail => <li>{detail}</li>)}</ul>}
               <p class="current-state-members">Party: {group.members.map((member, i) => <>{i > 0 && ', '}<a href={url(`/characters/${member.id}/`)}>{member.data.name}</a></>)}</p>
-              {group.mapLocation && <a class="current-state-map" href={url(`/map/#${group.mapLocation.id}`)}>View location on the map →</a>}
             </>
           )}
         </div>
@@ -79,11 +82,20 @@ const Label = compact ? 'p' : 'h3';
   </div>
   {compact ? (
     <div class="journal-note-links">
+      <a href={url('/play/')}>At the table →</a>
       <a href={url('/briefing/')}>Next-session briefing →</a>
       <a href={url('/campaign/#where-we-left-off')}>Session {source.data.sessionNumber} details →</a>
       <slot />
     </div>
-  ) : <a class="positions-threads" href={url('/campaign/#open-threads')}>Open threads →</a>}
+  ) : (
+    <div class="journal-note-links">
+      {places.map(place => <>
+        {hasSubmapPage(place) && <a class="current-state-map" href={url(`/map/${place.id}/`)}>{place.data.name} map →</a>}
+        <a class="current-state-map" href={url(`/map/#${place.id}`)}>{places.length > 1 ? place.data.name + ' on the regional map' : 'View location on the map'} →</a>
+      </>)}
+      <a class="positions-threads" href={url('/campaign/#open-threads')}>Open threads →</a>
+    </div>
+  )}
 </section>
 <ArtViewer />
 

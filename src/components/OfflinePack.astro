@@ -1,0 +1,15 @@
+---
+import { url } from '../utils/url';
+---
+
+<aside class="offline-pack">
+  <a href={url('/library/#game-night')}>Save for offline play →</a>
+  <p>Choose this page, the briefing, maps, character profiles and recaps in the offline library. Save each page you need before losing your connection.</p>
+</aside>
+
+<style>
+  .offline-pack { margin-top: var(--space-5); border-top: 1px solid var(--border-default); padding-top: var(--space-3); }
+  a { display: inline-flex; align-items: center; min-height: 44px; font-weight: var(--weight-semibold); }
+  p { margin: 0; max-width: var(--measure-reading); color: var(--text-secondary); line-height: var(--leading-normal); }
+  @media print { .offline-pack { display: none; } }
+</style>

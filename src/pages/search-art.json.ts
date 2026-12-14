@@ -3,12 +3,14 @@ import { getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { getCampaignPaintings } from '../lib/campaign-paintings';
 import { loreIllustrationSources } from '../lib/lore-illustrations';
+import { paintingLink } from '../lib/painting-link';
 import { portraitSources } from '../lib/portraits';
+import { getRecapComics } from '../lib/recap-comics';
 import { sessionCoverSources } from '../lib/session-covers';
 import { url } from '../utils/url';
 
 // Keep visual metadata out of the ranked documents and Ask's corpus hash.
-// Only the gallery's published covers and visited places can supply scenes.
+// Use only works and comic strips admitted to the published gallery.
 export const GET: APIRoute = async () => {
   const art: Record<string, string> = {};
   for (const collection of ['characters', 'npcs'] as const) {
@@ -19,21 +21,23 @@ export const GET: APIRoute = async () => {
     }
   }
 
-  const { groups } = await getCampaignPaintings();
-  for (const group of groups) {
-    for (const work of group.works) {
-      if (group.id === 'covers' && typeof work.image === 'string') {
-        art[work.source] = (await sessionCoverSources(work.image, 160, 80)).srcset;
-      }
-      if (group.id !== 'places' || !work.location) continue;
-      const href = url(`/map/#${work.location}`);
-      if (typeof work.image === 'string') {
-        art[href] = (await loreIllustrationSources(work.image, 160, 80)).srcset;
-      } else {
-        const image = await getImage({ src: work.image, width: 160, widths: [80, 160], format: 'webp' });
-        art[href] = image.srcSet.attribute;
-      }
+  const { byId, sessions } = await getCampaignPaintings();
+  for (const { group, work, original } of byId.values()) {
+    let srcset: string;
+    if (typeof work.image !== 'string') {
+      const image = await getImage({ src: work.image, width: 160, widths: [80, 160], format: 'webp' });
+      srcset = image.srcSet.attribute;
+    } else if (group === 'covers') {
+      srcset = (await sessionCoverSources(work.image, 160, 80)).srcset;
+      art[work.source] = srcset;
+    } else {
+      srcset = (await loreIllustrationSources(work.image, 160, 80)).srcset;
     }
+    if (group === 'places' && work.location) art[url(`/map/#${work.location}`)] = srcset;
+    art[paintingLink(original, work.location)] = srcset;
+  }
+  for (const strip of getRecapComics(sessions)) {
+    art[strip.href] = (await loreIllustrationSources(strip.panels[0].image, 160, 80)).srcset;
   }
   return Response.json(art);
 };

@@ -1,4 +1,5 @@
 ---
+import PrepSheet from '../../components/PrepSheet.astro';
 import Base from '../../layouts/Base.astro';
 import CurrentState from '../../components/CurrentState.astro';
 import ReferenceSources from '../../components/ReferenceSources.astro';
@@ -12,10 +13,15 @@ const { source: snapshotSource } = await getCurrentState();
   <div class="kicker">At the table</div>
   <h1 class="page-title">Before the next session</h1>
   <div class="reference-intro reference-copy">
-    <p>A brief catch-up before play. The continuation point below is shared with the homepage and Story so far.</p>
     <p class="reference-review">Selected reminders checked through <a href={url(`/sessions/${checkpoint.id}/`)}>Session {checkpoint.data.sessionNumber}</a>.</p>
     {(newerRecap || snapshotSource.id !== checkpoint.id) && <p class="reference-notice">The reminders still reflect Session {checkpoint.data.sessionNumber}. Read the latest recap and the current snapshot before using them for play.</p>}
   </div>
+  <nav class="briefing-tools" aria-label="Game night">
+    <a href={url('/play/')}>At the table →</a>
+    <a href={url('/play/#map')}>Party positions →</a>
+    <a href={url('/play/#reference')}>Character knowledge →</a>
+  </nav>
+  <PrepSheet />
   <CurrentState />
   <section class="reference-section" aria-labelledby="briefing-reminders">
     <h2 id="briefing-reminders">Keep in mind</h2>
@@ -44,6 +50,12 @@ const { source: snapshotSource } = await getCurrentState();
   <nav class="reference-links" aria-label="More player references">
     <a href={url('/campaign/#open-threads')}>All open threads →</a>
     <a href={url('/table/')}>Rules at our table →</a>
-    <a href={url('/catch-up/')}>Catch up through a session →</a>
+    <a href={url('/catch-up/')}>Catch up by session →</a>
   </nav>
 </Base>
+
+<style>
+  .briefing-tools { display: inline-flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-right: var(--space-4); }
+  .briefing-tools a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media print { .briefing-tools { display: none; } }
+</style>

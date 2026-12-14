@@ -3,6 +3,8 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ArtViewer from '../../components/ArtViewer.astro';
 import CharacterCard from '../../components/CharacterCard.astro';
+import CharacterHistory from '../../components/CharacterHistory.astro';
+import CharacterKnowledge from '../../components/CharacterKnowledge.astro';
 import RecapMentions from '../../components/RecapMentions.astro';
 import ProfileReview from '../../components/ProfileReview.astro';
 import PhantomTrail from '../../components/PhantomTrail.astro';
@@ -35,6 +37,8 @@ const statusNote =
     traits={character.data.traits}
     variant="page"
   />
+  <CharacterKnowledge characterId={character.id} />
+  <CharacterHistory characterId={character.id} />
   <div class="prose" style="margin-top: var(--space-6);">
     <Content />
   </div>

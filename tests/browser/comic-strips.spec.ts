@@ -90,7 +90,7 @@ test('gallery comics read as twelve panels with the corresponding scene for each
   }
   await page.keyboard.press('Escape');
   await page.locator('.gallery-full').first().click();
-  await expect(viewer.locator('.art-scene')).toBeHidden();
+  await expect(viewer.locator('.art-scene')).toHaveAttribute('href', kitchenScene);
   await expect(viewer.locator('.art-series')).toBeHidden();
   await expect(viewer.locator('.art-panels')).toBeHidden();
   await expect(viewer.locator('.art-track img')).toHaveCount(await page.locator('.gallery-full').count());

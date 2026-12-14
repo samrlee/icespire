@@ -1,6 +1,7 @@
 ---
 import ArtViewer from '../../components/ArtViewer.astro';
 import ComicStrip from '../../components/ComicStrip.astro';
+import GalleryFilters from '../../components/GalleryFilters.astro';
 import { getRecapComics } from '../../lib/recap-comics';
 import PlaceThumbnail from '../../components/PlaceThumbnail.astro';
 import Base from '../../layouts/Base.astro';
@@ -17,6 +18,7 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
 
 <Base title="Campaign gallery" description="Explore the campaign in paintings, from the places the party visited to the treasures they carried home." linkEntities={false}>
   <h1 class="page-title">Campaign gallery</h1>
+  <GalleryFilters groups={groups} />
   <nav class="gallery-index" aria-label="Gallery sections">
     {groups.map(group => <a href={'#' + group.id}>{group.label}</a>)}
     {comics.length > 0 && <a href="#comics">Comics</a>}
@@ -30,8 +32,9 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
           const original = typeof work.image === 'string' ? url(work.image) : work.image.src;
           const landscape = group.id === 'places' && landscapeFor(paintingId(original, work.location), work);
           return (
-            <figure id={work.location && `place-${work.location}`}>
+            <figure id={work.location && `place-${work.location}`} data-gallery-work={paintingId(original, work.location)}>
               <a class="gallery-full" data-place={work.location} aria-label={`View full illustration: ${work.title}`}
+                data-scene={work.sourceScene && work.source} data-recap={!work.sourceScene ? work.source : undefined}
                 href={original} data-credit={work.credit}>
                 {group.id === 'covers' && typeof work.image === 'string'
                   ? <SessionCover src={work.image} alt={work.alt} sizes={sizes} loading={loading} maximum={1200} />
@@ -87,7 +90,8 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 1120px) calc((
     flex-wrap: wrap;
     border-block: 1px solid var(--border-default);
   }
-  .gallery-index a, figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+  .gallery-index a:not([hidden]), figcaption a { display: inline-flex; align-items: center; min-height: 44px; }
+  .gallery-index:not(:has(a:not([hidden]))) { display: none; }
   .gallery-section { margin-block: var(--space-7); }
   .section-title { scroll-margin-top: var(--space-4); margin-bottom: var(--space-4); }
   .gallery-grid {

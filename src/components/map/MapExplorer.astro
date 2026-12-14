@@ -2,7 +2,7 @@
 interface Props {
   title: string;
   kind?: 'map' | 'graph';
-  keyItems?: { n: number; item: { label: string; note?: string } }[];
+  keyItems?: { n: number; scene?: string; item: { label: string; note?: string } }[];
 }
 const { title, kind = 'map', keyItems = [] } = Astro.props;
 ---
@@ -17,8 +17,11 @@ const { title, kind = 'map', keyItems = [] } = Astro.props;
     <details class="map-explorer-key">
       <summary>Map key</summary>
       <ol>
-        {keyItems.map(({ item, n }) => (
-          <li value={n}><strong>{item.label}</strong>{item.note && ` — ${item.note}`}</li>
+        {keyItems.map(({ item, n, scene }) => (
+          <li value={n}>
+            {scene ? <a href={scene}>{item.label}</a> : <strong>{item.label}</strong>}
+            {item.note && ` — ${item.note}`}
+          </li>
         ))}
       </ol>
     </details>

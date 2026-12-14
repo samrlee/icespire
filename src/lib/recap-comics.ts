@@ -5,6 +5,8 @@ import { recapScenes } from './recap-scenes';
 import { isSessionPublished } from './session-publication';
 
 export interface ComicStrip {
+  id: string;
+  href: string;
   kind: string;
   title: string;
   intro: string;
@@ -71,7 +73,8 @@ export function getRecapComics(sessions: CollectionEntry<'sessions'>[]): ComicSt
         });
         const kind = panels[0]?.image.match(/\/session-\d+-([^/]+)\/[^/]+$/)?.[1];
         if (!kind || !heading || !intro) throw new Error(`Incomplete comic strip in ${id}`);
-        return [{ kind, title: textOf(heading).trim(), intro: textOf(intro).trim(), number: data.sessionNumber, panels }];
+        const comicId = `comic-${data.sessionNumber}-${kind}`;
+        return [{ id: comicId, href: url(`/gallery/#${comicId}`), kind, title: textOf(heading).trim(), intro: textOf(intro).trim(), number: data.sessionNumber, panels }];
       });
     });
 }

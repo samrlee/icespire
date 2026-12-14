@@ -1,0 +1,186 @@
+---
+import ViewerToolbar from './ViewerToolbar.astro';
+import MapExplorer from './MapExplorer.astro';
+import Portrait from '../Portrait.astro';
+import type { LocalMap } from './local-map';
+import { shrineLandmarks } from './submaps/session-10-landmarks';
+
+interface Props { map: LocalMap; embedded?: boolean }
+const { map, embedded = false } = Astro.props;
+const { location, submap: { Component, width, height }, keyItems, interior, positions, scenes } = map;
+const tower = shrineLandmarks[3];
+const approach = shrineLandmarks[0];
+const links = Object.fromEntries(keyItems.map(({ n, scene }) => [n, scene]));
+---
+<div class="map-interaction" data-map-interaction hidden>
+  <button type="button" class="btn-ghost" id="map-explore" aria-pressed="false" aria-controls="map-svg" hidden>Explore map</button>
+  {!!positions?.length && (
+    <button type="button" class="btn-ghost" id="party-positions" aria-pressed={embedded ? 'true' : 'false'}
+      aria-controls="map-party map-svg">Party positions</button>
+  )}
+  <p id="map-interaction-hint">
+    <span class="map-hint-desktop">Explore map enables drag and pinch. Zoom buttons work anytime.</span>
+    <span class="map-hint-mobile">Swipe to scroll the page. Explore map opens a larger view to drag and zoom.</span>
+    {scenes && ' Select a landmark to read its scene.'}
+  </p>
+</div>
+{!!positions?.length && scenes && (
+  <div id="map-party">
+    <div class="map-portraits" role="group" aria-label="Find a party member" hidden>
+      {positions.map(person => (
+        <button type="button" data-zone={person.zone} aria-pressed="false" aria-controls="map-svg">
+          {person.portrait && <Portrait src={person.portrait} alt="" width={48} height={48} sizes="48px" maximum={128} />}
+          {person.name}
+        </button>
+      ))}
+    </div>
+    <div class="map-readout" aria-live="polite">
+      {positions.map(person => (
+        <p data-position-detail><strong>{person.name}</strong> · {person.note}</p>
+      ))}
+    </div>
+    <span class="area-hint">Highlights are approximate. </span>
+    <a href={scenes.tower}>Session 10 · The tower sentry →</a>
+  </div>
+)}
+<div class="map-frame" id="map-frame">
+  <svg
+    class="map-svg submap-svg"
+    id="map-svg"
+    viewBox={`0 0 ${width} ${height}`}
+    role={scenes ? 'group' : 'img'}
+    tabindex="0"
+    aria-describedby="map-interaction-hint"
+    aria-label={`Local map of ${location.data.name}`}
+  >
+    <Component interior={interior} sceneLinks={links} />
+    {!!positions?.length && (
+      <g aria-hidden="true" pointer-events="none" fill="var(--accent-gold-wash)" stroke="var(--accent-gold-strong)"
+        stroke-width="9" stroke-dasharray="22 10" visibility="hidden">
+        <circle data-map-zone="tower" cx={tower.x} cy={tower.y} r="91" />
+        <ellipse data-map-zone="gate" cx={approach.x} cy={approach.y - 27} rx="89" ry="54" />
+        <rect data-map-zone="wall" x="202" y="77" width="976" height="184" rx="85" />
+        <rect data-map-zone="outside" x="150" y="85" width="1050" height="1035" rx="120" fill="none" />
+      </g>
+    )}
+  </svg>
+  <ViewerToolbar />
+  <div class="map-tooltip" id="map-tooltip" hidden>
+    <div class="tip-title"></div>
+    <div class="tip-sub"></div>
+  </div>
+</div>
+<MapExplorer title={location.data.name} keyItems={keyItems} />
+{!!positions?.length && scenes && (
+  <aside class="scout-report">
+    <strong>Earlier sightings</strong> · Bean, Rut and Sage each reported seven orcs. Sage also saw two ogres.
+    Their final positions are unknown. <a href={scenes.scouts}>Read the scouts’ reports →</a>
+  </aside>
+)}
+
+<script>
+  import { initMapViewer } from '../../scripts/map-viewer';
+
+  const svg = document.querySelector<SVGSVGElement>('#map-svg');
+  if (svg) initLocalMap(svg);
+
+  function initLocalMap(svg: SVGSVGElement) {
+    const [width, height] = svg.getAttribute('viewBox')!.split(' ').slice(2).map(Number);
+    const viewer = initMapViewer({
+      svg,
+      frame: document.getElementById('map-frame')!,
+      tooltip: document.getElementById('map-tooltip')!,
+      width,
+      height,
+      zoomInBtn: document.getElementById('map-zoom-in'),
+      zoomOutBtn: document.getElementById('map-zoom-out'),
+      resetBtn: document.getElementById('map-zoom-reset'),
+      exploreBtn: document.getElementById('map-explore'),
+      explorer: document.getElementById('map-explorer') as HTMLDialogElement,
+    });
+
+    const toggle = document.getElementById('party-positions');
+    const party = document.getElementById('map-party');
+    if (toggle && party) {
+      const portraits = party.querySelector<HTMLElement>('.map-portraits')!;
+      const people = [...portraits.querySelectorAll<HTMLButtonElement>('[data-zone]')];
+      const details = party.querySelectorAll<HTMLElement>('[data-position-detail]');
+      const zones = svg.querySelectorAll<SVGGraphicsElement>('[data-map-zone]');
+      let selected = 0;
+      const select = (index: number, zoom: boolean) => {
+        selected = index;
+        people.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+        details.forEach((detail, i) => { detail.hidden = index !== i; });
+        for (const zone of zones) {
+          const active = !party.hidden && zone.dataset.mapZone === people[index].dataset.zone;
+          zone.setAttribute('visibility', active ? 'visible' : 'hidden');
+          if (zoom && active) {
+            const { x, y, width, height } = zone.getBBox();
+            viewer.centerOn(x + width / 2, y + height / 2, Math.min(2.4, 1550 / width, 1150 / height));
+          }
+        }
+      };
+      const showPositions = (show: boolean) => {
+        party.hidden = !show;
+        toggle.setAttribute('aria-pressed', String(show));
+        select(selected, false);
+      };
+      portraits.hidden = false;
+      people.forEach((person, i) => person.addEventListener('click', () => select(i, true)));
+      toggle.addEventListener('click', () => showPositions(!!party.hidden));
+      showPositions(toggle.getAttribute('aria-pressed') === 'true' || location.hash === '#party-positions');
+    }
+  }
+</script>
+
+<style>
+  #map-party, .scout-report {
+    margin-block: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+  }
+  .map-portraits:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--space-1);
+    max-width: 46rem;
+    margin-bottom: var(--space-2);
+  }
+  .map-portraits button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
+    padding: var(--space-1) 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+  }
+  .map-portraits button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+  .map-portraits button:hover { border-color: var(--border-strong); }
+  .map-portraits button[aria-pressed="true"] {
+    background: var(--accent-gold-wash);
+    color: var(--accent-gold-strong);
+    border-color: var(--accent-gold);
+  }
+  .map-portraits :global(img) {
+    border-radius: 50%;
+    width: min(100%, 48px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  .map-portraits[hidden] ~ .area-hint { display: none; }
+  .map-readout p { margin: 0; }
+  .map-readout strong, .scout-report strong { color: var(--text-primary); }
+  .scout-report { border-inline-start: 2px solid var(--border-strong); padding-inline-start: var(--space-3); }
+  @media (max-width: 660px) {
+    .map-portraits:not([hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>

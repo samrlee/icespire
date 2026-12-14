@@ -61,7 +61,7 @@ async function collectPaintings() {
   ].filter(group => group.works.length);
   // Only works which passed the gallery's publication gates get a page.
   // A master used several times for the same passage needs only one URL.
-  const byId = new Map<string, { work: Study & { source: string; number: number }; group: string; original: string }>();
+  const byId = new Map<string, { work: Study & { source: string; number: number; caption?: string }; group: string; original: string }>();
   for (const { id: group, works } of groups) {
     for (const work of works) {
       const original = typeof work.image === 'string' ? url(work.image) : work.image.src;

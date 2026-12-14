@@ -1,0 +1,79 @@
+---
+import { getCharacterRecord } from '../lib/character-records';
+import { getPlayerReference } from '../lib/player-reference';
+import { url } from '../utils/url';
+
+interface Props { characterId: string; compact?: boolean }
+const { characterId, compact = false } = Astro.props;
+const record = await getCharacterRecord(characterId);
+// The full evidence cards describe other people's knowledge, too. Keep
+// those titles out of the player's view until they ask for the wider story.
+const claims = !compact && record
+  ? (await getPlayerReference()).evidence.filter(claim => claim.recordedFor.includes(characterId))
+  : [];
+---
+
+{!record && <p id={compact ? undefined : 'knowledge'}>No personal notes have been recorded yet.</p>}
+{record && (compact ? (
+  <div class="quick-knowledge">
+    {record.notes.filter(note => note.source.sessionNumber === record.notes[0].source.sessionNumber).map(note => (
+      <p><strong>{note.kind}</strong> · {note.text}</p>
+    ))}
+    <p>{record.uncertain}</p>
+    {record.newer && <p>These notes cover play through Session {record.reviewed}.</p>}
+    <a href={url(`/characters/${characterId}/#knowledge`)}>{record.character.name}’s notes and sources →</a>
+  </div>
+) : (
+  <section id="knowledge" class="knowledge" aria-labelledby="knowledge-title" tabindex="-1">
+    <div class="kicker">At the table · Through Session {record.reviewed}</div>
+    <h2 id="knowledge-title">What {record.character.name} knows</h2>
+    {record.newer && <p class="reference-notice">A newer recap is available. These notes still reflect Session {record.reviewed}.</p>}
+    <div class="knowledge-list">
+      {record.notes.map(note => (
+        <div>
+          <h3>{note.kind === 'Told' ? 'Heard from others' : 'Firsthand'}</h3>
+          <p>{note.text}</p>
+          <a href={url(note.source.href)}>Session {note.source.sessionNumber} · {note.source.sceneLabel}</a>
+        </div>
+      ))}
+      <div>
+        <h3>Still uncertain</h3>
+        <p>{record.uncertain}</p>
+        <p class="scope">These notes cover selected scenes. Other conversations may have gone unrecorded.</p>
+      </div>
+    </div>
+    {claims.length > 0 && (
+      <details>
+        <summary>Full story · Includes other characters’ knowledge</summary>
+        <ul role="list">
+          {claims.map(claim => <li><a href={url(`/evidence/#${claim.id}`)}>{claim.title}</a></li>)}
+        </ul>
+      </details>
+    )}
+  </section>
+))}
+
+<style>
+  .knowledge { margin-top: var(--space-6); scroll-margin-top: var(--space-4); }
+  .kicker { margin: 0 0 var(--space-2); }
+  h2 { font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-display); margin: 0; }
+  .knowledge-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+    gap: var(--space-5);
+    margin-block: var(--space-4);
+  }
+  .knowledge-list > div { border-top: 1px solid var(--border-strong); padding-top: var(--space-3); }
+  h3 { font: var(--weight-semibold) var(--text-base)/var(--leading-snug) var(--font-display); margin: 0; }
+  p { margin: var(--space-2) 0 0; }
+  a, summary { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-sm); }
+  summary { display: list-item; padding-block: var(--space-3); cursor: pointer; color: var(--link); }
+  summary:hover { color: var(--link-hover); }
+  .scope, .quick-knowledge p:last-of-type { color: var(--text-secondary); }
+  details { border-block: 1px solid var(--border-default); }
+  ul { display: flex; flex-wrap: wrap; column-gap: var(--space-5); list-style: none; margin: 0; padding: 0 0 var(--space-2); }
+  @media (max-width: 550px) {
+    .knowledge-list { gap: var(--space-2); }
+    h2 { font-size: var(--text-lg); }
+  }
+</style>

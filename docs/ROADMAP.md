@@ -51,6 +51,19 @@ issue stays open through final review; its older recommendations are historical.
 
 - **Battle map** — the DM can resume the last map and laptop view, choose one of 16 paired official locations or use a custom image. The build aligns both overview maps and masks stray secret-door markings on player copies. Fog tools include tiles, a brush and a box, with private previews, undo and redo. Tokens have individual sizes and party portraits, names or initials. The DM can move a group in formation, copy an enemy and track initiative, HP, conditions and notes privately. Click a name to find a combatant on the laptop while the TV stays put. Turn changes clear unfinished moves. Focus mode expands the board. Private circles, cones and lines highlight token centres within a spell area. The route planner measures around corners and checks movement against an optional limit before moving a token. The TV can frame reveals, follow visible heroes, hold its position, follow the DM or freeze the last player image during setup. A three-second ping points out a revealed spot to the party. Named checkpoints keep multiple setups per map. Private JSON backups transfer play between browsers without copying artwork. Restores freeze a live TV. A disconnected player tab can rejoin a paused session. When a player sheet fails, a blank grid keeps play going until the DM retries. A five-step tutorial and keyboard shortcuts support play. _(Dec 2026)_
 
+- **At the table** — game night brings the continuation point, published
+  map, people lookup and rules together. Save the page, maps and profiles
+  in the offline library or print a one-sheet briefing. _(Dec 2026)_
+- **Personal accounts** — seven profiles separate observations, reports and
+  uncertainty and link illustrated milestones to the original scenes. The
+  shrine map shows approximate party positions. _(Dec 2026)_
+- **Search and sharing** — Catch up searches the selected range. Global
+  search includes artwork. Filter the gallery, follow a painting to its scene
+  or share a strip, passage or quotation. _(Dec 2026)_
+- **Navigation** — Campaign history, Next-session briefing and Catch up by
+  session have distinct labels. The latest recap has a briefing shortcut.
+  _(Dec 2026)_
+
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s
   share sheet or copy the link from the viewer. Gallery titles lead to

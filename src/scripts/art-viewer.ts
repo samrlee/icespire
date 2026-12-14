@@ -37,6 +37,7 @@ function setup(dialog: HTMLDialogElement) {
   const role = dialog.querySelector<HTMLElement>('.art-role')!;
   const credit = dialog.querySelector<HTMLElement>('.art-credit')!;
   const share = paintingShare(dialog.querySelector<HTMLElement>('.painting-share')!);
+  const comicLinks: Record<string, string> = JSON.parse(dialog.dataset.comicLinks ?? '{}');
   const [close, previous, next] = dialog.querySelectorAll<HTMLButtonElement>('header > button, footer > button');
   let links: HTMLAnchorElement[] = [];
   let slides: HTMLImageElement[] = [];
@@ -136,7 +137,9 @@ function setup(dialog: HTMLDialogElement) {
     }
     const panel = links[index].closest('figure');
     updatePanels(links[index]);
-    const source = links[index].dataset.scene ?? panel?.querySelector<HTMLAnchorElement>('.recap-comic-source')?.href;
+    const recap = links[index].dataset.recap;
+    const source = recap ?? links[index].dataset.scene ?? panel?.querySelector<HTMLAnchorElement>('.recap-comic-source')?.href;
+    scene.textContent = recap ? 'Read recap' : 'Read scene';
     scene.hidden = !source;
     if (source) scene.href = source;
     else scene.removeAttribute('href');
@@ -146,10 +149,15 @@ function setup(dialog: HTMLDialogElement) {
     const text = description?.textContent?.trim();
     caption.textContent = name || (description?.querySelector('.recap-comic-number') ? text?.replace(/^\d+\s+/, '') : text) || slides[index].alt;
     const link = links[index];
-    const path = link.dataset.share ?? (link.matches('.gallery-full, .session-cover-full, .painting-full, .position-scene')
+    // An inline recap and the gallery render the same strip differently.
+    // Both use the gallery's stable anchor, regardless of the active panel.
+    const comic = link.closest<HTMLElement>('.comic-strip, [data-recap-comic]');
+    const strip = comic?.dataset.comicLink ??
+      comicLinks[comic?.querySelector('.recap-comic-full')?.getAttribute('href') ?? ''];
+    const path = strip ?? link.dataset.share ?? (link.matches('.gallery-full, .session-cover-full, .painting-full, .position-scene')
       ? paintingLink(link.getAttribute('href')!, slug ?? link.dataset.location)
       : undefined);
-    share(path, link.dataset.title || caption.textContent);
+    share(path, strip ? series.textContent! : link.dataset.title || caption.textContent, !!strip);
     role.hidden = !roleLabel;
     role.textContent = roleLabel ?? '';
     credit.hidden = !creditLabel;
@@ -174,7 +182,7 @@ function setup(dialog: HTMLDialogElement) {
     const section = (link: HTMLAnchorElement) =>
       link.closest('.party-positions, .session-paintings') ?? (link.closest('.comic-strip') ? 'comics' : 'artwork');
     const reading = section(source);
-    links = sources.filter(link => !link.closest('.npc-entry[hidden]') &&
+    links = sources.filter(link => !link.closest('.npc-entry[hidden], [data-gallery-work][hidden]') &&
       section(link) === reading);
     const index = links.indexOf(source);
     if (index < 0) return;

@@ -12,6 +12,9 @@ function* elements(node, enclosingLink) {
     const attrs = Object.fromEntries(node.attrs.map(({ name, value }) => [name, value]));
     if (node.tagName === 'a') enclosingLink = attrs.href;
     yield [node.tagName, attrs, enclosingLink];
+    // The atlas inserts the selected place's panel only after a click.
+    // Include published study thumbnails without walking unrelated templates.
+    if (node.tagName === 'template' && 'data-loc' in attrs) yield* elements(node.content, enclosingLink);
   }
   for (const child of node.childNodes ?? []) yield* elements(child, enclosingLink);
 }
@@ -53,7 +56,7 @@ async function buildLibrary(directory, origin) {
     }
     for (const [tag, attrs, enclosingLink] of elements(parse(await read(entry)))) {
       if (route === '/library/' && tag === 'a' && 'data-library-page' in attrs) {
-        if (!/^\/(?:briefing|campaign|table|sessions\/[\w/-]+)\/$/.test(attrs.href)) {
+        if (!/^\/(?:play|briefing|campaign|table|map|(?:map|characters|sessions)(?:\/[\w-]+)+)\/$/.test(attrs.href)) {
           throw new Error(`Unexpected library entry ${attrs.href}`);
         }
         pages.add(attrs.href);

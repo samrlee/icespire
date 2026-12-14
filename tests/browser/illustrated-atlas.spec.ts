@@ -61,11 +61,13 @@ test('the map viewer advances through the landscapes without changing the select
   await expect(viewer.locator('.art-track img')).toHaveCount(8);
   await expect(viewer.locator('.art-original')).toHaveJSProperty('href', shrine);
   await expect(viewer.locator('.art-caption')).toHaveText('The belfry in the mist');
+  await expect(viewer.locator('.art-scene')).toHaveAttribute('href', scenes['shrine-of-savras']);
   await expect(viewer.locator('.art-place')).toHaveAttribute('href', '/gallery/#place-shrine-of-savras');
   // The map follows its alphabetical place list, independently of gallery order.
   await next.click();
   await expect(viewer.locator('.art-original')).toHaveJSProperty('href', hill);
   await expect(viewer.locator('.art-caption')).toHaveText('Adabra’s windmill');
+  await expect(viewer.locator('.art-scene')).toHaveAttribute('href', scenes['umbrage-hill']);
   await expect(viewer.locator('.art-place')).toHaveAttribute('href', '/gallery/#place-umbrage-hill');
   await page.keyboard.press('Escape');
   await expect(viewer).toBeHidden();
