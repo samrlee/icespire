@@ -17,7 +17,7 @@ export class BattleDisplay {
 
   get paused() { return this.blackout || !!this.frozen; }
 
-  constructor(private board: HTMLCanvasElement, refresh: () => void, redraw: () => void, clearPointer: () => void) {
+  constructor(private board: HTMLCanvasElement, refresh: () => void, private redraw: () => void, private clearPointer: () => void) {
     this.observer = new ResizeObserver(() => {
       if (!get('workspace').hidden) redraw();
     });
@@ -33,16 +33,7 @@ export class BattleDisplay {
     get('freeze').onclick = () => {
       if (this.blackout || !this.screen || !this.legend || !this.waiting) return;
       if (this.frozen) this.frozen = undefined;
-      else {
-        // Transient pointers must not become part of the frozen image.
-        clearPointer();
-        redraw();
-        const image = document.createElement('canvas');
-        image.width = this.screen.width;
-        image.height = this.screen.height;
-        image.getContext('2d', { alpha: false })!.drawImage(this.screen, 0, 0);
-        this.frozen = { image, legend: this.legend.textContent, message: this.waiting.textContent };
-      }
+      else this.freeze();
       refresh();
     };
     window.addEventListener('message', event => {
@@ -94,6 +85,22 @@ export class BattleDisplay {
 
   pause() {
     if (this.player || this.frozen) this.blackout = true;
+  }
+
+  freeze() {
+    if (this.paused || !this.player) return;
+    if (!this.screen || !this.legend || !this.waiting) {
+      // A player tab that is still connecting has no safe frame to hold.
+      this.pause();
+      return;
+    }
+    this.clearPointer();
+    this.redraw();
+    const image = document.createElement('canvas');
+    image.width = this.screen.width;
+    image.height = this.screen.height;
+    image.getContext('2d', { alpha: false })!.drawImage(this.screen, 0, 0);
+    this.frozen = { image, legend: this.legend.textContent, message: this.waiting.textContent };
   }
 
   changeMap() {

@@ -1,0 +1,133 @@
+<dialog id="battle-checkpoint-dialog" aria-labelledby="battle-checkpoint-title">
+  <header>
+    <div>
+      <div class="kicker">Dungeon master only</div>
+      <h2 id="battle-checkpoint-title">Checkpoints</h2>
+    </div>
+    <button type="button" id="battle-checkpoint-close" aria-label="Close" title="Close (Esc)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>
+    </button>
+  </header>
+  <div id="battle-checkpoint-main">
+    <div class="checkpoint-summary">
+      <strong id="battle-checkpoint-map"></strong>
+      <span id="battle-checkpoint-stats"></span>
+    </div>
+    <p>Save the fog, tokens, scale, turn order and DM notes as they are now.</p>
+    <form id="battle-checkpoint-form" autocomplete="off">
+      <label for="battle-checkpoint-name">Checkpoint name</label>
+      <div class="checkpoint-row">
+        <input id="battle-checkpoint-name" type="text" maxlength="64" placeholder="Before the ambush" autofocus />
+        <button class="battle-primary">Save checkpoint</button>
+      </div>
+    </form>
+    <div class="checkpoint-section">
+      <h3>On this browser</h3>
+      <span id="battle-checkpoint-count"></span>
+    </div>
+    <div id="battle-checkpoint-list"></div>
+    <div class="checkpoint-files">
+      <h3>Private backup</h3>
+      <p>The file contains hidden tokens and notes. Keep it private. To use it elsewhere, open the same map first. Artwork stays on the site or your device.</p>
+      <div class="checkpoint-row">
+        <button id="battle-download-backup">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+          Download backup
+        </button>
+        <button id="battle-import-backup">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 14V3M6 7l4-4 4 4M3 13v4h14v-4"/></svg>
+          Load backup
+        </button>
+        <input hidden type="file" id="battle-backup-file" accept=".json,application/json" aria-label="Backup file" />
+      </div>
+    </div>
+  </div>
+  <div id="battle-checkpoint-confirm" hidden>
+    <h3 id="battle-checkpoint-question"></h3>
+    <div class="checkpoint-summary">
+      <strong id="battle-checkpoint-label"></strong>
+      <span id="battle-checkpoint-description"></span>
+    </div>
+    <p id="battle-checkpoint-impact"></p>
+    <div class="checkpoint-row">
+      <button id="battle-checkpoint-cancel">Cancel</button>
+      <button id="battle-checkpoint-accept" class="battle-primary"></button>
+    </div>
+  </div>
+  <p id="battle-checkpoint-status" role="status"></p>
+  <template id="battle-checkpoint-template">
+    <article>
+      <div><strong></strong><span></span></div>
+      <button type="button" data-restore>Restore</button>
+      <button type="button" data-download aria-label="Download" title="Download this checkpoint">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>
+      </button>
+      <button type="button" data-delete aria-label="Delete" title="Delete this checkpoint">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M7 5V2h6v3M5 5l1 12h8l1-12m-7 3v6m4-6v6"/></svg>
+      </button>
+    </article>
+  </template>
+</dialog>
+
+<style>
+  #battle-checkpoint-dialog {
+    width: min(610px, 95vw);
+    max-height: 92dvh;
+    padding: clamp(14px, 3vw, 24px);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    line-height: 1.3;
+    overscroll-behavior: contain;
+  }
+  #battle-checkpoint-dialog::backdrop { background: rgb(4 9 14 / 75%); }
+  #battle-checkpoint-dialog header { margin-bottom: 12px; align-items: start; }
+  #battle-checkpoint-dialog h2 { font-size: var(--text-2xl); margin-top: 2px; }
+  #battle-checkpoint-dialog :is(label, h3) { font: 600 var(--text-base)/1.3 var(--font-body); margin: 0; }
+  #battle-checkpoint-dialog p { color: var(--text-secondary); margin: 6px 0 12px; }
+  #battle-checkpoint-dialog button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding-inline: 11px; }
+  #battle-checkpoint-dialog button[aria-label] { padding-inline: 0; }
+  .checkpoint-row, .checkpoint-summary, .checkpoint-section, article {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .checkpoint-row { margin-top: 6px; }
+  .checkpoint-section, .checkpoint-summary { flex-wrap: wrap; justify-content: space-between; }
+  .checkpoint-summary {
+    padding: 10px 12px; background: var(--accent-gold-wash); border-left: 2px solid var(--accent-gold);
+    color: var(--accent-gold-strong); gap: 2px 10px; margin-block: 8px;
+  }
+  #battle-checkpoint-dialog strong { overflow-wrap: anywhere; }
+  #battle-checkpoint-dialog span { display: block; color: var(--text-secondary); font-size: var(--text-sm); }
+  #battle-checkpoint-name {
+    flex: 1; min-width: 0; border-radius: var(--radius-md); padding: 7px 10px; font: inherit;
+    min-height: 40px; color: var(--text-primary); background: var(--bg-inset); border: 1px solid var(--border-strong);
+  }
+  .checkpoint-files, .checkpoint-section { margin-top: 18px; }
+  .checkpoint-files { padding-top: 15px; border-top: 1px solid var(--border-default); }
+  #battle-checkpoint-list {
+    margin-top: 5px; max-height: clamp(108px, 27dvh, 260px); overflow-y: auto; color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  #battle-checkpoint-list article {
+    border-top: 1px solid var(--border-default); padding-block: 9px; font-size: var(--text-base);
+    color: var(--text-primary); gap: 6px;
+  }
+  article > div { flex: 1; min-width: 0; }
+  #battle-checkpoint-list button { min-height: 36px; min-width: 36px; }
+  #battle-checkpoint-list [data-delete], #battle-checkpoint-accept[data-delete] {
+    color: var(--status-hostile); background: transparent; border-color: transparent;
+  }
+  #battle-checkpoint-accept[data-delete], #battle-checkpoint-list [data-delete]:hover { border-color: currentColor; }
+  #battle-checkpoint-confirm .checkpoint-row { justify-content: end; }
+  #battle-checkpoint-dialog #battle-checkpoint-status { margin: 12px 0 0; color: var(--accent-gold-strong); }
+  #battle-checkpoint-status:empty { display: none; }
+  #battle-checkpoint-dialog #battle-checkpoint-status[data-error] { color: var(--status-hostile); }
+  @media (max-width: 510px) {
+    #battle-checkpoint-list { max-height: clamp(102px, 23dvh, 200px); }
+    #battle-checkpoint-dialog button { padding-inline: 7px; font-size: var(--text-sm); }
+    #battle-checkpoint-dialog article { display: grid; grid-template-columns: 1fr auto auto; }
+    article > div { grid-column: 1 / -1; }
+    .checkpoint-files .checkpoint-row { flex-wrap: wrap; }
+  }
+</style>

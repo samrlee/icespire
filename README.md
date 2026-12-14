@@ -592,6 +592,30 @@ access. Share only the player tab.
    frame if one is active. Changing maps discards that frame and keeps
    the TV blank. Reopening the player tab preserves either pause while
    the original DM tab stays open.
+8. Before exploring a new room or starting combat, press **S** for
+   **Checkpoints** on the DM map. Give the setup a name and choose
+   **Save checkpoint**. Each save is a separate copy for this map.
+   The tutorial and practice board stay temporary.
+
+   - **Restore** brings back the fog, scale, token positions, sizes,
+     visibility, party icon style, turn order and DM notes. It replaces
+     the working autosave after confirmation. Save the current setup first
+     if you want to keep it. You can also use **Undo** immediately.
+   - Restoring a checkpoint or backup freezes a live TV. Undo and Redo
+     also freeze it when crossing a restore. Check **Player preview** and
+     choose **Go live** when ready. An existing blackout stays in effect.
+   - **Delete** removes only the selected checkpoint. It leaves the
+     working board and the other saved setups alone.
+   - **Download backup** saves the current setup to a private JSON file.
+     The download icon on a saved row exports that checkpoint instead.
+     Both include hidden tokens and DM notes. Keep the files private.
+     They contain no map images and never go to the server.
+   - To move to another computer, browser or site, open the same official
+     location there, then choose **Checkpoints → Load backup**. Check the
+     details and confirm **Restore backup**. For a custom map, bring the
+     exact original image separately and open it first. The tool checks
+     the image fingerprint and dimensions before accepting a backup.
+     Backup files are limited to 8 MiB.
 
 Select a library thumbnail or reopen the same file in the same browser on
 the same site to resume. Local storage holds scale, painted areas, party
@@ -600,8 +624,10 @@ keyed by a SHA-256 digest of the file. The player screen never shows the
 tracker or notes. Anyone using the same browser profile can reopen them
 on the DM map. Editing or re-encoding the
 image changes its key. Paired maps prefer the DM save and can resume an
-older official player save when there is no DM save. Imported originals,
-local player copies and thumbnails live in IndexedDB.
+older official player save when there is no DM save. If an autosave
+cannot be read, the map opens covered. Check for a saved checkpoint or
+backup before making edits. Imported originals, local player copies,
+thumbnails and named checkpoints live in IndexedDB.
 Removing an image retains progress for reimport. Clearing site data loses
 the local library and progress. Keep your own files. Nothing is uploaded.
 

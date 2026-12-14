@@ -3,6 +3,8 @@ import { loadSheet, rememberLastMap, setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
 import { BattleDisplay } from './battle-display';
+import { closeCheckpoints, openCheckpoints } from './battle-checkpoint-dialog';
+import { readScene } from './battle-backup';
 import { BattlePing } from './battle-ping';
 import { RoutePlan } from './battle-route';
 import { setupInitiative } from './battle-initiative';
@@ -46,8 +48,9 @@ let heldCamera = { ...camera };
 let autoCamera = { ...camera };
 let partyFrame = { ...camera };
 let hasReveals = false;
-const undo: Scene[] = [];
-const redo: Scene[] = [];
+type Edit = { scene: Scene; checkpoint: boolean };
+const undo: Edit[] = [];
+const redo: Edit[] = [];
 let viewKey: string | undefined;
 
 let image: ImageBitmap;
@@ -146,7 +149,8 @@ function updatePresentation(gridNote: string) {
   element('preview').textContent = preview ? 'Back to DM' : 'Player preview';
   element('library').hidden = preview && !guide;
   element('library').textContent = guide ? 'Exit tutorial' : 'Map library';
-  element('save').hidden = inLibrary || preview || !!guide;
+  element('storage').hidden = inLibrary || preview || !!guide;
+  element('checkpoints').hidden = !saveKey || inLibrary || preview || !!guide;
   display.sync(gridNote, message, inLibrary, preview);
   element('pair').hidden = inLibrary || preview || pairing === 'shared';
   element('pair-add').hidden = pairing === 'bundled';
@@ -252,11 +256,11 @@ function refresh() {
   render();
 }
 
-function remember() {
+function remember(checkpoint = false) {
   ping.clear();
   // Paint runs are immutable. Share them across undo snapshots while copying
   // the mutable token positions, scale and the list itself.
-  undo.push({ ...structuredClone({ ...scene, fog: [] }), fog: scene.fog.slice() });
+  undo.push({ checkpoint, scene: { ...structuredClone({ ...scene, fog: [] }), fog: scene.fog.slice() } });
   if (undo.length > 50) undo.shift();
   redo.length = 0;
 }
@@ -265,10 +269,12 @@ function save() {
   try {
     if (saveKey) {
       localStorage.setItem(saveKey, JSON.stringify(scene));
-      element('save').textContent = 'Map settings saved in this browser';
+      element('save').removeAttribute('data-error');
+      element('save').textContent = 'Saved in this browser';
     }
   } catch {
-    element('save').textContent = 'Browser storage unavailable. Changes will be lost when you leave.';
+    element('save').setAttribute('data-error', '');
+    element('save').textContent = 'Autosave failed. Download a backup in Checkpoints before leaving.';
   }
   refresh();
 }
@@ -345,6 +351,7 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
     return;
   }
   let restored: Scene | undefined;
+  let loadWarning = '';
   let playerKey: string | undefined;
   // Official selections and exact local copies of the DM references never
   // get the shared-art path. Missing or unreadable player art stays blank.
@@ -367,11 +374,14 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
       // Prior releases listed the two editions separately. Prefer an existing
       // DM save, then resume the matching official player save if available.
       const saved = localStorage.getItem(key) ?? (options.player && playerKey && localStorage.getItem(playerKey));
-      if (saved) restored = JSON.parse(saved);
-    } catch { /* Opening a map also works with storage disabled. */ }
+      if (saved) restored = readScene(JSON.parse(saved), { key, width: next.width, height: next.height });
+    } catch {
+      loadWarning = 'Could not read the autosave. Check for a checkpoint before editing.';
+    }
   }
   // An image can finish decoding while the previous map's order is open.
   element<HTMLDialogElement>('order').close();
+  closeCheckpoints();
   drag = undefined;
   preview = false;
   practice = source === 'practice';
@@ -400,7 +410,8 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
     scene.tokens.push({ enemy: 1, hidden: false, x: 750, y: 330 }, { enemy: 2, hidden: false, x: 990, y: 330 });
     scene.nextEnemy = 3;
   }
-  element('save').textContent = practice ? 'Practice only · Changes are temporary' :
+  element('save').toggleAttribute('data-error', !!loadWarning);
+  element('save').textContent = practice ? 'Practice only · Changes are temporary' : loadWarning ? loadWarning :
     !key ? 'Browser storage unavailable. Changes will be lost when you leave.' :
     restored ? 'Restored from this browser' : 'New map · Fully covered';
   undo.length = redo.length = 0;
@@ -625,14 +636,30 @@ element('remove').onclick = () => {
   selected = undefined;
   save();
 };
-function restore(from: Scene[], to: Scene[]) {
+element('checkpoints').onclick = () => {
+  if (!saveKey || preview || guide || drag || element('workspace').hidden) return;
+  const map = { key: saveKey, width: board.width, height: board.height };
+  openCheckpoints(map, mapTitle, scene, saved => {
+    display.freeze();
+    remember(true);
+    scene = saved;
+    repaint();
+    choose('move');
+    save();
+  });
+};
+
+function restore(from: Edit[], to: Edit[]) {
   if (drag) return;
   if (mode === 'route') return from === undo ? route.back() : route.redo();
   if (!from.length) return;
   ping.clear();
   fog.clear();
-  to.push(scene);
-  scene = from.pop()!;
+  const edit = from.pop()!;
+  // Crossing a restore boundary can expose an entirely different encounter.
+  if (edit.checkpoint) display.freeze();
+  to.push({ scene, checkpoint: edit.checkpoint });
+  scene = edit.scene;
   selected = undefined;
   line = undefined;
   if (copy) {
@@ -944,6 +971,7 @@ document.addEventListener('keydown', event => {
   else if (key === 'c') choose('cover');
   else if (key === 'p') choose('ping');
   else if (key === 'i') element('initiative').click();
+  else if (key === 's' && saveKey) element('checkpoints').click();
   else if (key === 'd' && scene.scale) choose('measure');
   else if (key === 'g' && scene.scale && mode !== 'route') choose('route', undefined, selected);
   else if (key === 'backspace' && mode === 'route') {

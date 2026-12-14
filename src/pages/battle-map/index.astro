@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import BattleCheckpoints from '../../components/BattleCheckpoints.astro';
 import { portraitThumbnail } from '../../lib/portraits';
 import { officialSheets } from '../../lib/battle-sheets';
 import { url } from '../../utils/url';
@@ -43,6 +44,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <button class="battle-primary" id="battle-project">Open player view</button>
       </div>
     </header>
+    <BattleCheckpoints />
     <dialog id="battle-tv" aria-labelledby="battle-tv-title">
       <div class="kicker">Presenter guide</div>
       <h2 id="battle-tv-title">Show the party their map</h2>
@@ -51,7 +53,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
         <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
         <li><strong>Return to the DM tab.</strong> Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
-        <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen while you zoom privately. Use Frame TV here to hold your current framing, or Follow DM to link both cameras.</li>
+        <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen. Follow party keeps visible heroes together. Use Frame TV here to hold your current framing, or Follow DM to link both cameras.</li>
         <li><strong>Set up in private.</strong> Freeze TV keeps the last image on screen while you edit. Check Player preview, then choose Go live to share everything at once. Blackout blanks the TV.</li>
       </ol>
       <p>Mirroring the desktop shows your DM controls and hidden rooms.</p>
@@ -75,6 +77,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div><dt>Ping a revealed spot</dt><dd><kbd>P</kbd> then click</dd></div>
         <div><dt>Keep placing enemies</dt><dd><kbd>Shift</kbd> + click</dd></div>
         <div><dt>Initiative</dt><dd><kbd>I</kbd></dd></div>
+        <div><dt>Checkpoints and backups</dt><dd><kbd>S</kbd></dd></div>
         <div><dt>Fit the whole map</dt><dd><kbd>F</kbd></dd></div>
         <div><dt>Undo / Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
         <div><dt>Cancel or return to Move</dt><dd><kbd>Esc</kbd></dd></div>
@@ -140,7 +143,13 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <span id="battle-pair-status" role="status"></span>
         <button id="battle-pair-add">Add player map</button>
       </div>
-      <span id="battle-save" role="status"></span>
+      <div id="battle-storage">
+        <span id="battle-save" role="status"></span>
+        <button id="battle-checkpoints" hidden title="Save or restore this encounter (S)" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-3.5L5 17zM7.5 8h5M10 5.5v5"/></svg>
+          Checkpoints
+        </button>
+      </div>
     </div>
     <div id="battle-start">
       <div class="battle-start">
@@ -328,7 +337,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <p>Pick a hero, then tap the map.</p>
         <div class="battle-party">
           {party.map(c => (
-            <button data-party={c.id} aria-pressed="false">
+            <button data-party={c.id} aria-label={c.name.split(' ')[0]} aria-pressed="false">
               {c.portrait && <img src={c.portrait} alt="" width="32" height="32" />}
               <span title={c.name}>{c.name.split(' ')[0]}</span>
             </button>

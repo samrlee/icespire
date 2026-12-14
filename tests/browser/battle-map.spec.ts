@@ -1448,3 +1448,233 @@ test('Follow party frames visible heroes on drop, keeps the TV steady during a d
   await button('Go live').click();
   expect(await floorBelowHero()).toEqual(left);
 });
+
+function checkpointControls(page: Page) {
+  const open = page.getByRole('button', { name: 'Checkpoints', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Checkpoints', exact: true });
+  const button = (name: string) => dialog.getByRole('button', { name, exact: true });
+  const entries = dialog.locator('#battle-checkpoint-list article');
+  const save = async (name: string) => {
+    await open.click();
+    await dialog.getByLabel('Checkpoint name').fill(name);
+    await button('Save checkpoint').click();
+    await expect(entries.filter({ hasText: name })).toBeVisible();
+    await button('Close').click();
+  };
+  return { open, dialog, entries, button, save };
+}
+
+test('checkpoints are available only while editing a real map', async ({ page }) => {
+  await page.goto('/battle-map/');
+  const { open } = checkpointControls(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Try a practice board').click();
+  await expect(page.locator('#battle-board')).toBeVisible();
+  await expect(open).toBeHidden();
+  await button('Map library').click();
+  await openMap(page);
+  await expect(open).toBeVisible();
+  await button('Player preview').click();
+  await expect(open).toBeHidden();
+  await button('Back to DM').click();
+  await expect(open).toBeVisible();
+});
+
+test('checkpoints survive reload, stay with their image and can be deleted without changing play', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const { open, entries, button, save } = checkpointControls(page);
+  const hero = page.getByRole('button', { name: 'Sage', exact: true });
+  await save('Before arrival');
+  await hero.click();
+  await page.locator('#battle-board').click();
+  await expect(hero).toHaveAttribute('data-placed', '');
+  await save('After arrival');
+
+  await page.reload();
+  await openMap(page, '#ffffcc'); // Same filename, different pixels.
+  await save('Other scene');
+  await open.click();
+  await expect(entries).toHaveCount(1);
+  await expect(entries).toContainText('Other scene');
+  await button('Close').click();
+  await page.reload();
+  await openMap(page);
+  await open.click();
+  const entry = entries.filter({ hasText: 'Before arrival' });
+  const remove = entry.getByRole('button', { name: 'Delete', exact: true });
+  await remove.click();
+  await button('Cancel').click();
+  await expect(entry).toBeVisible();
+  await remove.click();
+  await button('Delete checkpoint').click();
+  await expect(entries).toHaveCount(1);
+  await expect(entries).toContainText('After arrival');
+  await button('Close').click();
+  await expect(hero).toHaveAttribute('data-placed', '');
+  await page.reload();
+  await openMap(page);
+  await expect(hero).toHaveAttribute('data-placed', '');
+  await open.click();
+  await expect(entries).toHaveCount(1);
+  await expect(entries).toContainText('After arrival');
+});
+
+test('restoring a checkpoint freezes the TV, keeps notes and enemies private and preserves Undo', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const checkpoints = checkpointControls(page);
+  const popup = page.waitForEvent('popup');
+  const tv = await openPlayerView(page);
+  const player = await popup;
+  const fog = await tv(0.5);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.2, 0.8, 0.2, 0.8);
+  const floor = await tv(0.5);
+  expect(floor).not.toEqual(fog);
+  await page.getByLabel('Place enemies hidden').check();
+  await button('Add enemy').click();
+  await drag(page, 0.5, 0.5);
+  await button('Initiative').click();
+  await page.getByLabel('Enemy 1 initiative').fill('17');
+  await page.getByLabel('Enemy 1 private note').fill('Wait for the bell');
+  await button('Start encounter').click();
+  await checkpoints.save('Ambush');
+  await drag(page, 0.5, 0.5);
+  await button('Remove').click();
+  await chooseBox(page, 'Cover');
+  await drag(page, 0.1, 0.9, 0.1, 0.9);
+  expect(await tv(0.5)).toEqual(fog);
+
+  await checkpoints.open.click();
+  const restore = checkpoints.entries.filter({ hasText: 'Ambush' }).getByRole('button', { name: 'Restore' });
+  await restore.click();
+  await checkpoints.button('Cancel').click();
+  await restore.click();
+  await checkpoints.button('Restore checkpoint').click();
+  await expect(checkpoints.dialog).toBeHidden();
+  await expect(button('Move')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Go live')).toBeVisible();
+  await expect(page.locator('#battle-active-note')).toHaveText('Wait for the bell');
+  await drag(page, 0.5, 0.5);
+  await expect(button('Show token')).toBeVisible();
+  await button('Player preview').click();
+  await expect(page.locator('#battle-active-note')).toBeHidden();
+  expect(await readPixels(page.locator('#battle-board'))(0.5)).toEqual(floor);
+  expect(await tv(0.5)).toEqual(fog);
+  await button('Back to DM').click();
+
+  await button('Undo').click();
+  await expect(page.locator('#battle-turns')).toBeHidden();
+  await button('Undo').click(); // The cover edit from before the restore.
+  await button('Player preview').click();
+  expect(await readPixels(page.locator('#battle-board'))(0.5)).toEqual(floor);
+  expect(await tv(0.5)).toEqual(fog);
+  await button('Back to DM').click();
+  await button('Redo').click();
+  await button('Redo').click();
+  await expect(page.locator('#battle-active-note')).toHaveText('Wait for the bell');
+  expect(await tv(0.5)).toEqual(fog);
+  await button('Go live').click();
+  expect(await tv(0.5)).toEqual(floor);
+  await expect(player.locator('body')).not.toContainText(/Wait for the bell|Ambush/);
+});
+
+test('a backup moves the setup between browsers only on the exact map and after confirmation', async ({
+  page, browser, isMobile,
+}) => {
+  test.skip(isMobile, 'Owen transfers the private backup from his laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const controls = checkpointControls(page);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.8, 0.2, 0.7);
+  await page.locator('#battle-icons').selectOption('initials');
+  await page.getByRole('button', { name: 'Dax', exact: true }).click();
+  await page.locator('#battle-board').click();
+  await page.locator('#battle-footprint').selectOption('2');
+  await page.keyboard.press('s');
+  await controls.dialog.getByLabel('Checkpoint name').fill('Bridge < 5 HP');
+  const pending = page.waitForEvent('download');
+  await controls.button('Download backup').click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/^icespire-.*\.json$/);
+  const buffer = await readFile(await download.path());
+  const file = { name: 'backup.json', mimeType: 'application/json', buffer };
+  const backup = JSON.parse(buffer.toString());
+  expect(Object.keys(backup).sort()).toEqual(['map', 'name', 'savedAt', 'scene', 'version']);
+  expect(Object.keys(backup.map).sort()).toEqual(['height', 'key', 'width']);
+  expect(backup.scene.tokens).toHaveLength(1);
+  expect(backup.scene.fog.length).toBeGreaterThan(0);
+  expect(buffer.byteLength).toBeLessThan(4096);
+
+  const receiver = await browser.newPage();
+  try {
+    await receiver.goto(page.url());
+    await openMap(receiver, '#ffffcc');
+    const other = checkpointControls(receiver);
+    const input = receiver.locator('#battle-backup-file');
+    const message = receiver.locator('#battle-checkpoint-status');
+    await other.open.click();
+    await expect(receiver.locator('#battle-checkpoint-main')).not.toHaveAttribute('inert');
+    await input.setInputFiles(file);
+    await expect(message).toContainText('different map');
+    await expect(other.button('Restore backup')).toBeHidden();
+    await other.button('Close').click();
+    await receiver.reload();
+    await openMap(receiver);
+    await other.open.click();
+    await expect(receiver.locator('#battle-checkpoint-main')).not.toHaveAttribute('inert');
+    await input.setInputFiles({ ...file, buffer: Buffer.from('{broken') });
+    await expect(message).toContainText('JSON');
+    const bad = { ...backup, scene: { ...backup.scene, fog: [{ reveal: true }] } };
+    await input.setInputFiles({ ...file, buffer: Buffer.from(JSON.stringify(bad)) });
+    await expect(message).toContainText('damaged');
+    await input.setInputFiles(file);
+    await expect(other.dialog).toContainText('Bridge < 5 HP');
+    await other.button('Cancel').click();
+    await other.button('Close').click();
+    const hero = receiver.getByRole('button', { name: 'Dax', exact: true });
+    await expect(hero).not.toHaveAttribute('data-placed', '');
+    await other.open.click();
+    const picking = receiver.waitForEvent('filechooser');
+    await other.button('Load backup').click();
+    await (await picking).setFiles(file);
+    await other.button('Restore backup').click();
+    await expect(hero).toHaveAttribute('data-placed', '');
+    await expect(receiver.locator('#battle-icons')).toHaveValue('initials');
+    await receiver.reload();
+    await openMap(receiver);
+    await receiver.locator('#battle-board').click();
+    await expect(receiver.locator('#battle-footprint')).toHaveValue('2');
+    await expect(receiver.locator('#battle-name')).toContainText('Revealed');
+  } finally {
+    await receiver.close();
+  }
+});
+
+test('a damaged autosave opens covered and a named checkpoint can recover it', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const hero = page.getByRole('button', { name: 'Sage', exact: true });
+  await hero.click();
+  await page.locator('#battle-board').click();
+  const controls = checkpointControls(page);
+  await controls.save('Ready');
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(k => k.startsWith('battle-map:v1:'))!;
+    localStorage.setItem(key, JSON.stringify({ tokens: [null], fog: [] }));
+  });
+  await page.reload();
+  await openMap(page);
+  await expect(page.locator('#battle-save')).toContainText('Could not read');
+  await expect(hero).not.toHaveAttribute('data-placed', '');
+  await expect(page.locator('#battle-monitor-note')).toContainText('Party sees fog');
+  await controls.open.click();
+  await controls.button('Restore').click();
+  await controls.button('Restore checkpoint').click();
+  await expect(hero).toHaveAttribute('data-placed', '');
+  await expect(page.locator('#battle-save')).toContainText('Saved in this browser');
+});

@@ -52,7 +52,7 @@ export function setupInitiative(party: Map<string, PartyIcon>, currentScene: () 
 
     function scores(): TurnEntry[] {
       return entries.filter(({ roll }) => Number.isFinite(roll.valueAsNumber)).map(({ id, roll, note }) =>
-        ({ id, score: roll.valueAsNumber, note: note.value.trim() || undefined }));
+        ({ id, score: roll.valueAsNumber, note: note.value.trim().replaceAll('\t', ' ') || undefined }));
     }
 
     function updateRanks() {

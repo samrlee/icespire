@@ -6444,6 +6444,13 @@ html.map-explorer-open { overflow: hidden; }
 #battle-hint { line-height: 1.32; }
 #battle-fog:not([hidden]) ~ #battle-hint { margin-left: auto; font-size: var(--text-sm); }
 #battle-save { text-align: right; font-size: var(--text-sm); margin: 0; }
+#battle-checkpoints {
+  min-height: 30px; display: flex; align-items: center; gap: 4px;
+  color: var(--accent-gold-strong); padding: 4px 9px; font-size: var(--text-sm);
+}
+#battle-storage:has(#battle-checkpoints:not([hidden])) { padding-block: 0; }
+#battle-feedback:has(#battle-checkpoints:not([hidden])) { padding-block: 4px; }
+#battle-save[data-error] { color: var(--status-hostile); }
 #battle-selection { width: 100%; padding-inline: var(--space-3); }
 #battle-selection label { display: flex; align-items: center; gap: 6px; }
 .battle-map #battle-footprint { color: var(--accent-gold-strong); font-size: var(--text-sm); }
