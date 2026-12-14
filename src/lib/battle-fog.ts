@@ -1,25 +1,55 @@
 import type { Fog, Point, Scale } from './battle-scene.ts';
 
-export type FogTool = 'tiles' | 'brush' | 'box';
+export type FogTool = 'area' | 'tiles' | 'brush' | 'box';
+type Grid = Extract<Scale, { kind: 'grid' }>;
 type Span = (left: number, top: number, right: number, bottom: number) => void;
+
+// Keep endpoints in cells with at least one visible pixel. On the standard
+// sheets the 42nd row ends at 1837.818px, which rounds to the full height.
+function gridPoint(point: Point, { origin, pixels }: Grid, width: number, height: number): Point {
+  function axis(value: number, start: number, length: number) {
+    const position = (Math.max(0, Math.min(length, value)) - start) / pixels;
+    const index = Math.floor(position);
+    if (Math.round(start + index * pixels) >= length) return index - 1e-7;
+    if (Math.round(start + (index + 1) * pixels) <= 0) return index + 1;
+    return position;
+  }
+  return { x: axis(point.x, origin.x, width), y: axis(point.y, origin.y, height) };
+}
+
+// Both end cells are included. Count cells before clipping the edge tiles,
+// since the visible pixel width can be smaller than the calibrated pitch.
+export function tileArea(points: Point[], scale: Scale | undefined, width: number, height: number) {
+  if (!points.length || scale?.kind !== 'grid' || !(scale.pixels >= 1)) return;
+  const a = gridPoint(points[0], scale, width, height);
+  const b = gridPoint(points[points.length - 1], scale, width, height);
+  const x = Math.floor(Math.min(a.x, b.x)), y = Math.floor(Math.min(a.y, b.y));
+  const endX = Math.floor(Math.max(a.x, b.x)) + 1, endY = Math.floor(Math.max(a.y, b.y)) + 1;
+  const { origin, pixels } = scale;
+  const left = Math.max(0, Math.round(origin.x + x * pixels));
+  const top = Math.max(0, Math.round(origin.y + y * pixels));
+  const right = Math.min(width, Math.round(origin.x + endX * pixels));
+  const bottom = Math.min(height, Math.round(origin.y + endY * pixels));
+  if (left >= right || top >= bottom) return;
+  return { left, top, right, bottom, columns: endX - x, rows: endY - y };
+}
 
 // Follow the pointer through grid crossings, including between widely spaced
 // events. An exact corner crossing steps diagonally, leaving side rooms dark.
-function tiles(points: Point[], size: number, grid: Extract<Scale, { kind: 'grid' }>, span: Span) {
+function tiles(points: Point[], size: number, grid: Grid, span: Span) {
   const { pixels, origin } = grid;
   const reach = Math.floor(size / 2);
-  const cell = (p: Point) => ({ x: (p.x - origin.x) / pixels, y: (p.y - origin.y) / pixels });
   function stamp(x: number, y: number) {
     for (let row = y - reach; row <= y + reach; row++) {
       span(origin.x + (x - reach) * pixels, origin.y + row * pixels,
         origin.x + (x + reach + 1) * pixels, origin.y + (row + 1) * pixels);
     }
   }
-  let a = cell(points[0]);
+  let a = points[0];
   let x = Math.floor(a.x), y = Math.floor(a.y);
   stamp(x, y);
   for (let i = 1; i < points.length; i++) {
-    const b = cell(points[i]);
+    const b = points[i];
     const dx = b.x - a.x, dy = b.y - a.y;
     const endX = Math.floor(b.x), endY = Math.floor(b.y);
     while (x !== endX || y !== endY) {
@@ -58,6 +88,12 @@ function brush(points: Point[], radius: number, span: Span) {
 export function fogStroke(tool: FogTool, points: Point[], size: number, reveal: boolean,
   scale: Scale | undefined, width: number, height: number): Fog[] {
   if (!points.length) return [];
+  if (tool === 'area') {
+    const area = tileArea(points, scale, width, height);
+    if (!area) return [];
+    const { left, top, right, bottom } = area;
+    return [{ x: left, y: top, width: right - left, height: bottom - top, reveal }];
+  }
   const rows = new Map<number, Fog[]>();
   const span: Span = (left, top, right, bottom) => {
     let x = Math.max(0, Math.round(left));
@@ -88,15 +124,10 @@ export function fogStroke(tool: FogTool, points: Point[], size: number, reveal: 
   if (tool === 'box') {
     const a = points[0], b = points[points.length - 1];
     span(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y));
-    if (rows.size) return rows.values().next().value!;
-    points = [a];
+    return rows.values().next().value ?? [];
   }
-  if (tool !== 'brush' && scale?.kind === 'grid' && scale.pixels >= 1) {
-    // The right and bottom edges belong to the last on-map cells.
-    const bounded = points.map(p => ({
-      x: Math.max(0, Math.min(width - 1e-7, p.x)), y: Math.max(0, Math.min(height - 1e-7, p.y)),
-    }));
-    tiles(bounded, tool === 'tiles' ? size : 1, scale, span);
+  if (tool === 'tiles' && scale?.kind === 'grid' && scale.pixels >= 1) {
+    tiles(points.map(p => gridPoint(p, scale, width, height)), size, scale, span);
   } else {
     brush(points, Math.max(1, tool === 'brush' ? size / 2 : width / 120), span);
   }

@@ -298,7 +298,7 @@ function refresh() {
     measuring ? '' :
     mode === 'scale' ? 'Release to save the scale for this file. Escape cancels.' :
       'Release to ' + mode + '. Shift to ' + (mode === 'reveal' ? 'cover' : 'reveal') + '. Esc cancels.';
-  element('hint').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
+  element('hint-text').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
     mode === 'move' && !hasReveals ? 'The party sees fog. Choose Reveal, then click or drag on the map.' : hint;
   guide?.update(scene, preview, mode);
   render();
@@ -453,7 +453,7 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   scene = restored ?? freshScene();
   framing.value = 'auto';
   heldForLookup = false;
-  fog.reset(board, scene.scale, !!guide);
+  fog.reset(board, scene.scale);
   if (practice && !guide) {
     scene.fog.push({ x: 240, y: 180, width: 660, height: 360, reveal: true });
     [...party.keys()].slice(0, 3).forEach((id, index) => {
@@ -1016,7 +1016,7 @@ board.onpointerup = event => {
     return;
   }
   if (mode === 'ping') {
-    if (!display.paused) element('hint').textContent = ping.show(point(event), scene.fog, playerCamera());
+    if (!display.paused) element('hint-text').textContent = ping.show(point(event), scene.fog, playerCamera());
     return;
   }
   if (mode === 'route') {
@@ -1090,6 +1090,7 @@ const shortcuts = element<HTMLDialogElement>('keys');
 element('shortcuts').onclick = () => shortcuts.showModal();
 document.addEventListener('keyup', event => {
   if (event.code === 'Space') panMode(false);
+  if (event.key === 'Shift' && editingFog()) fog.updateHover(mode === 'reveal');
 });
 window.addEventListener('blur', () => {
   if (drag) cancelDrag();
@@ -1105,6 +1106,7 @@ document.addEventListener('keydown', event => {
     return choose('move');
   }
   if (preview || drag || event.altKey) return;
+  if (event.key === 'Shift' && editingFog()) fog.updateHover(mode === 'cover');
   const target = event.target;
   const key = event.key.toLowerCase();
   if (event.metaKey || event.ctrlKey) {

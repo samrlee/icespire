@@ -16,7 +16,7 @@ async function openMap(page: Page, background = '#ddffee') {
 
 async function chooseBox(page: Page, tool: 'Reveal' | 'Cover') {
   await page.getByRole('button', { name: tool, exact: true }).click();
-  await page.getByRole('button', { name: 'Box', exact: true }).click();
+  await page.getByRole('button', { name: 'Free box', exact: true }).click();
 }
 
 // Keep the two canvases in the same coordinate system for exact pixel comparisons.
@@ -109,8 +109,9 @@ test('the guide recognizes real moves and keeps prompts off the TV', async ({ pa
   const fog = await pixel(0.15);
   expect(await pixel(0.15, 0.25)).toEqual(fog); // Gold corner on the DM board.
   await expect(button('Zoom to room')).toBeDisabled();
-  await chooseBox(page, 'Reveal');
-  await drag(page, 0.15, 0.45, 0.25, 0.75);
+  await button('Reveal').click();
+  await expect(button('Tile area')).toHaveAttribute('aria-pressed', 'true');
+  await drag(page, 3.5 / 20, 8.5 / 20, 3.5 / 12, 8.5 / 12);
   await expect.poll(() => pixel(0.3)).not.toEqual(fog);
   const dm = readPixels(page.locator('#battle-board'));
   const secretDoor = await dm(0.375, 206 / 720);
@@ -562,6 +563,8 @@ test('a brush path is private until release and cancels or undoes as one edit', 
   const art = [221, 255, 238, 255];
   await button('Reveal').click();
   await expect(button('Brush')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Tile area')).toBeHidden();
+  await expect(button('Tile path')).toBeHidden();
   const board = page.locator('#battle-board');
   const { x, y, width, height } = (await board.boundingBox())!;
   const aim = (u: number, v: number) => page.mouse.move(x + width * u, y + height * v);
@@ -601,6 +604,95 @@ test('a brush path is private until release and cancels or undoes as one edit', 
   expect(await tv(0.5, 0.75)).toEqual(fog);
 });
 
+test('tile area previews a whole rectangle privately and covers it in a single edit', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const tv = await openPlayerView(page);
+  await followDM(page);
+  await button('Set scale').click();
+  await drag(page, 0.1, 0.35, 0.2, 0.2); // 30 px squares, origin (60, 80).
+  await button('Reveal').click();
+  await expect(button('Tile area')).toHaveAttribute('aria-pressed', 'true');
+  const board = page.locator('#battle-board');
+  await board.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await board.boundingBox())!;
+  const aim = (u: number, v: number) => page.mouse.move(x + width * u, y + height * v);
+  const draft = readPixels(page.locator('#battle-ink'));
+  const size = page.locator('#battle-fog-size');
+  const fog = await tv(0.21, 0.29);
+  const art = [221, 255, 238, 255];
+  await aim(0.225, 0.3125);
+  const highlight = await draft(0.21, 0.29);
+  expect(highlight[3]).toBeGreaterThan(0);
+  expect((await draft(0.275, 0.3125))[3]).toBe(0);
+  await page.keyboard.down('Shift');
+  expect((await draft(0.21, 0.29))[0]).toBeLessThan(highlight[0]);
+  await page.keyboard.up('Shift');
+  expect(await draft(0.21, 0.29)).toEqual(highlight);
+  await page.mouse.down();
+  await aim(0.55, 0.65);
+  await aim(0.375, 0.4625);
+  await expect(size).toHaveText('Reveal · 4 × 3 tiles');
+  expect((await draft(0.385, 0.29))[3]).toBeGreaterThan(0);
+  expect((await draft(0.55, 0.65))[3]).toBe(0);
+  expect(await tv(0.21, 0.29)).toEqual(fog);
+  await page.mouse.up();
+  await expect(size).toBeHidden();
+  // Check the outer corners inside the snapped tiles and the adjoining fog.
+  for (const u of [0.21, 0.39]) for (const v of [0.29, 0.49]) {
+    await expect.poll(() => tv(u, v)).toEqual(art);
+  }
+  expect(await tv(0.41, 0.35)).toEqual(fog);
+  expect(await tv(0.31, 0.52)).toEqual(fog);
+  await button('Cover').click();
+  await aim(0.375, 0.4625);
+  await page.mouse.down();
+  await aim(0.225, 0.3125);
+  await expect(size).toHaveText('Cover · 4 × 3 tiles');
+  expect(await tv(0.39, 0.29)).toEqual(art);
+  await page.mouse.up();
+  await expect.poll(() => tv(0.39, 0.29)).toEqual(fog);
+  await button('Undo').click();
+  await expect.poll(() => tv(0.21, 0.49)).toEqual(art);
+  await button('Undo').click();
+  await expect.poll(() => tv(0.39, 0.29)).toEqual(fog);
+  await button('Reveal').click();
+  await aim(0.225, 0.3125);
+  await page.mouse.down();
+  await aim(0.375, 0.4625);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(size).toBeHidden();
+  expect(await tv(0.39, 0.29)).toEqual(fog);
+  await expect(button('Redo')).toBeEnabled();
+});
+
+test('free box has a crosshair, no hover stamp and applies only the rectangle dragged', async ({ page, isMobile }) => {
+  await page.goto('/battle-map/');
+  await page.locator('#battle-file').setInputFiles(await mapFile('grid.png', '#ddffee', 2888, 1838));
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
+  const board = page.locator('#battle-board');
+  await board.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await board.boundingBox())!;
+  const position = { x: width * 0.25, y: height * 0.25 };
+  if (!isMobile) {
+    await page.mouse.move(x + position.x, y + position.y);
+    await expect(board).toHaveCSS('cursor', 'crosshair');
+    const ink = readPixels(page.locator('#battle-ink'));
+    expect((await ink(0.25, 0.25))[3]).toBe(0);
+    await board.click({ position });
+  } else await board.tap({ position });
+  await expect(page.locator('#battle-undo')).toBeDisabled();
+  await drag(page, 0.25, 0.55, 0.25, 0.5);
+  await page.getByRole('button', { name: 'Player preview', exact: true }).click();
+  const pixel = readPixels(board);
+  expect(await pixel(0.26, 0.3)).toEqual([221, 255, 238, 255]);
+  expect(await pixel(0.245, 0.3)).toEqual(await pixel(0.1, 0.3));
+});
+
 test('tap a calibrated tile or paint a wider path and cover just one square', async ({ page, isMobile }) => {
   await page.goto('/battle-map/');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
@@ -623,7 +715,7 @@ test('tap a calibrated tile or paint a wider path and cover just one square', as
   };
   await open();
   await button('Reveal').click();
-  await expect(button('Tiles')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Tile area')).toHaveAttribute('aria-pressed', 'true');
   await tap();
   await button('Player preview').click();
   const fog = await cell(11, 12);
@@ -631,6 +723,7 @@ test('tap a calibrated tile or paint a wider path and cover just one square', as
   expect(await cell(12, 12)).toEqual(art);
   await button('Back to DM').click();
   await button('Reveal').click();
+  await button('Tile path').click();
   await button('3 × 3').click();
   if (isMobile) await tap();
   else await drag(page, 12.5 / 66, 18.5 / 66, 12.5 / 42, 12.5 / 42);

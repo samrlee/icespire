@@ -6439,7 +6439,7 @@ html.map-explorer-open { overflow: hidden; }
 #battle-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 255px; gap: var(--space-4); align-items: start; }
 .battle-bar { padding: var(--space-2); }
 .battle-surface { position: relative; background: #080b0e; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; }
-#battle-distance:not(:empty) {
+:is(#battle-distance, #battle-fog-size):not(:empty) {
   position: absolute;
   inset: 8px auto auto 8px;
   padding: 4px 10px;
@@ -6450,7 +6450,8 @@ html.map-explorer-open { overflow: hidden; }
   font: 500 var(--text-sm)/1.6 var(--font-mono);
   pointer-events: none;
 }
-#battle-distance:empty { display: none; }
+:is(#battle-distance, #battle-fog-size):empty { display: none; }
+#battle-fog-size:not([data-top]) { inset: auto auto 8px 8px; }
 #battle-distance[data-over] { color: #ffab92; border-color: currentColor; }
 #battle-distance { max-width: calc(100% - 16px); }
 #battle-measuring { width: 100%; justify-content: start; gap: 8px 14px; }
@@ -6492,7 +6493,7 @@ html.map-explorer-open { overflow: hidden; }
 }
 #battle-hint, #battle-save { margin: 0 var(--space-3); color: var(--text-secondary); }
 #battle-hint { line-height: 1.32; }
-#battle-fog:not([hidden]) ~ #battle-hint { margin-left: auto; font-size: var(--text-sm); }
+#battle-fog:not([hidden]) ~ #battle-hint { margin-left: auto; padding: 4px 0; font-size: var(--text-sm); }
 #battle-save { text-align: right; font-size: var(--text-sm); margin: 0; }
 #battle-checkpoints {
   min-height: 30px; display: flex; align-items: center; gap: 4px;
@@ -6525,18 +6526,18 @@ html.map-explorer-open { overflow: hidden; }
 #battle-initiative { color: var(--accent-gold-strong); }
 #battle-repeat { margin-left: auto; padding: 6px var(--space-2); display: flex; gap: 12px; align-items: center; white-space: nowrap; }
 #battle-dimensions { color: var(--accent-gold-strong); font-variant-numeric: tabular-nums; font-size: var(--text-sm); }
-#battle-fog { justify-content: flex-start; gap: 8px 16px; padding-block: 6px; flex-shrink: 0; }
-#battle-fog > div { gap: 0; }
+#battle-fog { justify-content: flex-start; gap: 6px 12px; padding-block: 6px; }
+#battle-fog > div { gap: 0; flex-wrap: nowrap; }
 #battle-fog button {
   display: inline-flex; align-items: center; gap: 5px; justify-content: center; min-height: 34px;
-  padding: 4px 12px; border-radius: 0;
+  padding: 4px 10px; border-radius: 0; white-space: nowrap;
 }
 #battle-fog button:first-of-type, #battle-fog button[hidden] + button { border-radius: var(--radius-md) 0 0 var(--radius-md); }
 #battle-fog button:last-of-type { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
 #battle-fog button + button { margin-left: -1px; }
 #battle-fog button:is([aria-pressed=true],:hover,:focus-visible) { z-index: 1; }
 #battle-fog button[aria-pressed=true] { background: var(--accent-gold); color: var(--text-on-gold); }
-#battle-fog-note { color: var(--text-secondary); font-size: var(--text-sm); }
+#battle-fog-note { display: block; color: var(--text-primary); }
 #battle-brush { display: flex; gap: 8px; align-items: center; }
 #battle-diameter { width: clamp(100px, 14vw, 180px); }
 .battle-map input { accent-color: var(--accent-gold); }
@@ -6683,8 +6684,8 @@ body:has(#battle-workspace:not([hidden])) :is(.site-header, .site-footer) { disp
   #battle-guide { gap: var(--space-3); }
   #battle-actions button { padding-inline: 8px; }
   #battle-toolbar button { padding-inline: 6px; }
-  #battle-fog-note, #battle-fog svg { display: none; }
-  #battle-fog button { padding-inline: 8px; }
+  #battle-fog svg { display: none; }
+  #battle-fog button { padding-inline: 7px; font-size: var(--text-sm); }
   #battle-diameter { width: 105px; }
 }
 @media (min-width: 841px) and (max-width: 1100px) {

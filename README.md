@@ -518,11 +518,13 @@ access. Share only the player tab.
    across the chosen number of squares in a single row or column. Calibrating
    over several squares reduces rounding error. For a printed **Scale bar**,
    enter the distance in feet or miles and trace that length.
-3. Choose **Reveal** or **Cover**. On a grid, **Tiles** lets you tap a
-   square or drag along a passage. Choose 1 × 1, 3 × 3 or 5 × 5 for the
-   width. Use **Brush** for curved walls or caves and **Box** to drag
-   corner to corner across a room. Brush is the default on maps without
-   a square grid. Only the DM sees the draft. Release to share it or
+3. Choose **Reveal** or **Cover**. On a grid, **Tile area** is selected
+   by default. Tap one tile or drag between opposite corner tiles to fill
+   the entire rectangle, including both corners. Check the width and height
+   in tiles before releasing. **Tile path** paints a trail 1, 3 or 5 tiles
+   wide. **Free box** follows the exact rectangle you drag and ignores a
+   single tap. Use **Brush** for curves or caves. It is the default on maps
+   without a square grid. Only the DM sees the draft. Release to share it or
    press Esc to cancel. **Undo** reverses a whole stroke. **Redo** brings
    it back until you make a different edit. Hold Shift when starting a
    stroke to swap Reveal and Cover for that stroke.

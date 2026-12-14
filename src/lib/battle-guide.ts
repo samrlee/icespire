@@ -79,15 +79,15 @@ export class BattleGuide {
     if (this.step === 4 && preview) this.previewed = true;
     this.done = [visible({ ...start, hidden: false }, scene.fog), !!hero, !!move, hiddenEnemy, this.previewed][this.step];
     const tip = [
-      scene.fog.length ? 'Light the starting square inside the gold box. Try Tiles to paint a path or Brush for curves.' :
-        'Choose Reveal, then drag Box across the gold room. Release to share it. Esc cancels the stroke.',
+      scene.fog.length ? 'Choose Reveal and Tile area. Drag between the two gold dots to light the entire room.' :
+        'Choose Reveal. With Tile area, drag from one gold dot to the other. Release to share the room. Esc cancels.',
       'Pick any party portrait, then tap a lit square in the first room. Try the gold ring.',
       'With Move, drag the hero toward the gold ring. Each square costs 5 feet, even diagonally.',
       'Choose Add enemy and tap the dark room on the right. Fog keeps the enemy out of sight.',
       'Select Player preview. Look for the hero, then check that the secret door and hidden enemy are gone.',
     ][this.step];
     const result = [
-      'Only you see the gold S. Try Tiles for a path or Brush for curves. Cover puts fog back. The TV fits what you reveal.',
+      'Only you see the gold S. Try Tile path for corridors, Brush for curves or Free box for exact edges. Cover puts fog back.',
       'Select the hero to resize it or choose Group to move several heroes together. Try Names or Initials beside Party.',
       move && scene.scale ? distance(move, scene.scale) + '. Select a token and try Plan move to measure around corners. Ping marks a lit spot on the TV.' :
         'Use Measure to plan a move without moving a token.',
@@ -132,7 +132,12 @@ export class BattleGuide {
       const { x, y, width, height } = entry;
       ctx.setLineDash([12, 8]);
       ctx.strokeRect(x, y, width, height);
-      for (const dx of [x, x + width]) for (const dy of [y, y + height]) ctx.fillRect(dx - 7, dy - 7, 14, 14);
+      // Aim at the centres of the two corner tiles, away from the grid lines.
+      for (const [cx, cy] of [[x + 30, y + 30], [x + width - 30, y + height - 30]]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       const { x, y } = this.step === 1 ? start : this.step === 2 ? this.destination() : ambush;
       ctx.beginPath();
