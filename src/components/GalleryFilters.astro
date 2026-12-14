@@ -75,6 +75,7 @@ const filters = works.map(work => ({
   const reset = form.querySelector('button')!;
   const fold = (value: string) => foldSearchText(value).replace(/[’']/g, '');
   const works: Work[] = JSON.parse(form.dataset.works!);
+  for (const work of works) work.text = fold(work.text);
   const cards = new Map(Array.from(document.querySelectorAll<HTMLElement>('[data-gallery-work]'),
     card => [card.dataset.galleryWork!, card]));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('.gallery-section'));
@@ -92,12 +93,15 @@ const filters = works.map(work => ({
     const { q, session, character, location: place, type } = Object.fromEntries(
       fields.map(field => [field.name, field.value.trim()]),
     );
-    const terms = fold(q).split(/\s+/).filter(Boolean);
+    const query = fold(q);
+    const requested = query.match(/\bsession\s*#?(\d+)\b/);
+    const terms = (requested ? query.replace(requested[0], ' ') : query).split(/\s+/).filter(Boolean);
     let count = 0;
     for (const work of works) {
       const show = (!session || work.session === session) && (!type || work.type === type) &&
+        (!requested || Number(work.session) === Number(requested[1])) &&
         (!character || work.character.includes(character)) && (!place || work.location === place) &&
-        terms.every(term => fold(work.text).includes(term));
+        terms.every(term => work.text.includes(term));
       cards.get(work.id)!.hidden = !show;
       if (show) count++;
     }

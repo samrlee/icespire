@@ -856,6 +856,13 @@ groups:
           assert.equal((page.match(/class="position-portrait"/g) ?? []).length, 3);
         }
         const campaignPage = await html('campaign/index.html');
+        const play = await html('play/index.html');
+        for (const label of ['CURRENT_GROUP_A', 'CURRENT_GROUP_B', 'newer recap']) {
+          assert.ok(play.includes(label), 'game night falls back to the current split groups');
+        }
+        for (const page of [play, await html('map/shrine-of-savras/index.html')]) {
+          assert.ok(!page.includes('id="map-party"'), 'do not carry the Session 10 positions into a newer recap');
+        }
         assert.ok((await html('index.html')).includes('href="/campaign/#where-we-left-off"'));
         for (const detail of ['CURRENT_STATE_A', 'CURRENT_STATE_B', 'href="/map/#phandalin"', `/sessions/${published[1].id}/`]) {
           assert.ok(campaignPage.includes(detail));

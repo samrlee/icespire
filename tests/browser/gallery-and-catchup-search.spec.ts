@@ -40,6 +40,39 @@ test('a failed gallery request preserves ordinary search and reports the missing
   await expect(page.locator('.search-hit').first()).toHaveAttribute('href', '/sessions/session-8/');
 });
 
+test('text search works before artwork arrives and the selected link stays selected', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  const text = { title: 'Reports', kind: 'Page', href: '/timeline/', text: 'Dragon sightings' };
+  const painting = { title: 'Dragon', kind: 'Painting', href: '/gallery/session-7/', text: '' };
+  await page.route('**/search-index.json', route => route.fulfill({ json: [text] }));
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/gallery-search.json', async route => {
+    await gate;
+    await route.fulfill({ json: [painting] });
+  });
+  await page.goto('/');
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+  await page.locator('header [data-search-open]').click();
+  const input = page.locator('#search-input');
+  const options = page.locator('#search-results').getByRole('option');
+  try {
+    await input.fill('reports');
+    await expect(options).toHaveAttribute('href', text.href);
+    await input.fill('dragon');
+    await input.press('ArrowDown');
+    await expect(options).toHaveAttribute('aria-selected', 'true');
+  } finally {
+    release();
+  }
+  await expect(options).toHaveCount(2);
+  await expect(options.last()).toHaveAttribute('href', painting.href);
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await expect(input).toBeFocused();
+  await input.press('Enter');
+  await expect(page).toHaveURL(text.href);
+});
+
 test('a stalled gallery request expires before the text search deadline', async ({ page }) => {
   await page.clock.install();
   let release!: () => void;

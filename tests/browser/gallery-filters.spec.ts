@@ -1,5 +1,19 @@
 import { test, expect } from '@playwright/test';
 
+test('a session in the search box matches the whole number and combines with filters', async ({ page }) => {
+  await page.goto('/gallery/?q=Session+1+comics');
+  const form = page.getByRole('form', { name: 'Filter gallery' });
+  const query = form.getByLabel('Find artwork');
+  const cards = page.locator('[data-gallery-work]:visible');
+  await expect(form.getByRole('status')).toHaveText('No matching artwork');
+  await query.fill('comics Session #10');
+  await expect(cards).toHaveAttribute('data-gallery-work', 'comic-10-goodberries');
+  await form.getByRole('combobox', { name: 'Session', exact: true }).selectOption('1');
+  await expect(cards).toHaveCount(0);
+  await query.fill('session 1');
+  await expect(page.locator('[data-gallery-work="session-1"]')).toBeVisible();
+});
+
 test('the gallery combines filters, keeps the URL and limits the viewer to matching works', async ({ page }) => {
   await page.goto('/gallery/');
   const form = page.getByRole('form', { name: 'Filter gallery' });

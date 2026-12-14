@@ -1018,7 +1018,10 @@ scripts and one responsive size per image in `library-files.json`. Each Save
 or Update downloads the library and the selected page into Cache Storage
 without credentials. Remove deletes that page’s copy. The service worker
 registers on first save and uses local copies only on network failure.
-It leaves queries, search data, Ask and other APIs alone. Test with a built
+Saved recap links to `/map/?session=N` open the saved regional map at that session,
+including published location thumbnails. Other queries, search data, Ask and
+other APIs stay online. A disconnected player display shows a neutral offline
+screen so the saved-page list stays private. Test with a built
 site on localhost or HTTPS. The development server skips the build hook.
 
 ## One-time Cloudflare Pages setup

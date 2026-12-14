@@ -100,23 +100,27 @@ function wire(
   let active = -1;
   let returnFocus: HTMLElement | null = null;
 
-  function setDocs(records: SearchDoc[]) {
-    docs = index(records);
-    filters?.replaceChildren();
+  function setDocs(records: SearchDoc[], append = false) {
+    docs = append && docs ? docs.concat(index(records)) : index(records);
+    if (!append) filters?.replaceChildren();
+    // Keep existing filter buttons in place, including any that have focus.
+    const existing = Array.from(filters?.querySelectorAll('button') ?? []);
     for (const value of ['', ...new Set(records.map(doc => doc.kind).sort())]) {
+      if (existing.some(button => button.dataset.kind === value)) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'search-close';
       button.textContent = value || 'All types';
       button.dataset.kind = value;
       button.setAttribute('aria-controls', 'search-results');
+      button.setAttribute('aria-pressed', String(value === kind));
       button.addEventListener('click', () => {
         kind = value;
         limit = MAX_HITS;
         render();
         if (body) body.scrollTop = 0;
       });
-      filters?.append(button);
+      filters?.insertBefore(button, existing.find(item => item.dataset.kind! > value) ?? null);
     }
     state = 'ready';
   }
@@ -131,16 +135,14 @@ function wire(
     ask?.prepare();
     render();
     galleryWarning.hidden = true;
-    // Leave time for text results if an optional gallery request stalls.
+    // Start both requests, but let readers use the text results immediately.
     // Separate controllers also work in Safari versions without AbortSignal.any.
     const gallery = new AbortController();
     controller.signal.addEventListener('abort', () => gallery.abort(), { once: true });
     const galleryTimer = window.setTimeout(() => gallery.abort(), 3000);
-    loading = Promise.all([
-      fetchDocs(indexUrl, controller.signal),
-      fetchDocs(url('/gallery-search.json'), gallery.signal).catch(() => null),
-    ])
-      .then(async ([raw, artwork]) => {
+    const catalog = fetchDocs(url('/gallery-search.json'), gallery.signal).catch(() => null);
+    loading = fetchDocs(indexUrl, controller.signal)
+      .then(async raw => {
         if (loadingController !== controller) return;
         controller.signal.throwIfAborted();
         await ask?.setCorpus(raw);
@@ -149,12 +151,20 @@ function wire(
           return;
         }
         controller.signal.throwIfAborted();
+        setDocs(raw);
+        render();
+
+        const artwork = await catalog;
+        if (loadingController !== controller || !dialog.open) return;
         galleryWarning.hidden = artwork !== null;
-        setDocs([...raw, ...(artwork ?? [])]);
+        if (!artwork?.length) return;
+        setDocs(artwork, true);
+        if (!kind) render(active >= 0 || list.contains(document.activeElement) || list.matches(':hover'));
       })
       .catch(() => {
         if (loadingController !== controller) return;
         state = 'error';
+        if (dialog.open) render();
       })
       .finally(() => {
         window.clearTimeout(timer);
@@ -163,7 +173,6 @@ function wire(
         if (loadingController !== controller) return;
         loadingController = null;
         loading = null;
-        if (dialog.open) render();
       });
     return loading;
   };
@@ -378,12 +387,14 @@ function wire(
     }
   }
 
-  function render() {
+  function render(keepRows = false) {
     const tokens = tokenize(input.value);
-    list.replaceChildren();
-    active = -1;
-    hits = [];
-    input.removeAttribute('aria-activedescendant');
+    if (!keepRows) {
+      list.replaceChildren();
+      active = -1;
+      hits = [];
+      input.removeAttribute('aria-activedescendant');
+    }
 
     const query = input.value.trim();
     if (more) more.hidden = true;
@@ -424,6 +435,12 @@ function wire(
       matches = matches.filter(hit => hit.doc.href !== shortcut.href);
       matches.unshift({ doc: shortcut, score: 1, at: -1 });
     }
+    // Late artwork can fill open slots without moving a keyboard or pointer
+    // target. The next query or filter change ranks the full collection.
+    if (keepRows) {
+      const shown = new Set(hits.map(hit => hit.doc));
+      matches = [...hits, ...matches.filter(hit => !shown.has(hit.doc))];
+    }
     hits = matches.slice(0, limit);
     // Match on everything the reader typed, but only mark the words that
     // carry meaning — highlighting every "the" in a typed-out question is
@@ -445,7 +462,7 @@ function wire(
       ? `Showing ${hits.length} of ${matches.length} results.`
       : `${hits.length} result${hits.length === 1 ? '' : 's'}.`;
     if (more) more.hidden = hits.length >= matches.length;
-    hits.forEach((hit, i) => list.append(row(hit, marks, i, !limited)));
+    for (let i = list.childElementCount; i < hits.length; i++) list.append(row(hits[i], marks, i, !limited));
     // Typing is not a choice to navigate. Only arrow keys select a result.
   }
 }
