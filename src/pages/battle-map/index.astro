@@ -255,17 +255,17 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           </div>
           <div class="battle-bar" id="battle-fog" hidden>
             <div role="group" aria-label="Fog tools">
-              <button data-fog="tiles" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M2 10h16M10 2v16"/></svg>Tiles</button>
+              <button data-fog="area" aria-pressed="false" title="Tap one tile or drag to fill a rectangle of whole tiles"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M2 10h16M10 2v16"/></svg>Tile area</button>
+              <button data-fog="tiles" aria-pressed="false" title="Paint a path one, three or five tiles wide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h5v10h10v5H2zM2 7h5M2 12h5v5M12 12v5"/></svg>Tile path</button>
               <button data-fog="brush" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10 15 2a2 2 0 0 1 3 3l-8 8zM6 11q-3 0-3 4 0 2-2 3 8 1 8-4z"/></svg>Brush</button>
-              <button data-fog="box" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" stroke-dasharray="4 2" rx="1"/></svg>Box</button>
+              <button data-fog="box" aria-pressed="false" title="Drag a rectangle without snapping to the grid"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" stroke-dasharray="4 2" rx="1"/></svg>Free box</button>
             </div>
-            <div role="group" aria-label="Tile size" id="battle-tiles">
+            <div role="group" aria-label="Tile path width" id="battle-tiles">
               {[1, 3, 5].map(n => <button data-tiles={n} aria-pressed={n === 1}>{n} × {n}</button>)}
             </div>
             <label id="battle-brush" hidden>Brush size <input id="battle-diameter" type="range" /></label>
-            <span id="battle-fog-note"></span>
           </div>
-          <p id="battle-hint" role="status"></p>
+          <p id="battle-hint" role="status"><span id="battle-fog-note" hidden></span><span id="battle-hint-text"></span></p>
           <div id="battle-group-tools" class="battle-bar" hidden>
             <strong id="battle-group-count" role="status"></strong>
             <span>Tap tokens to add or remove. Drag a selected token to move the group.</span>
@@ -320,6 +320,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div class="battle-surface">
           <canvas id="battle-board" tabindex="-1" aria-label="Dungeon master map" aria-describedby="battle-hint battle-lesson"></canvas>
           <canvas id="battle-ink" hidden aria-hidden="true"></canvas>
+          <span id="battle-fog-size"></span>
           <output id="battle-distance"></output>
           <p id="battle-wait" hidden></p>
         </div>
@@ -377,7 +378,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
     </div>
     <div class="battle-notes" id="battle-notes">
       <p><strong>New to the table?</strong> Start the tutorial to rehearse a short encounter. You can follow along on one screen. Practice leaves your saved maps alone.</p>
-      <p><strong>Ready to play?</strong> Choose Reveal, then tap a tile or paint a path. Only you decide what opens. Fog, tokens and scale stay saved in this browser.</p>
+      <p><strong>Ready to play?</strong> Choose Reveal, then tap a tile or drag across a room. Tile area snaps to the grid. Free box follows your exact corners. Fog, tokens and scale stay saved in this browser.</p>
       <p><strong>Playing on a TV?</strong> Check Player preview, then select Open player view. Cast just that tab or move it to an extended display.</p>
     </div>
   </section>

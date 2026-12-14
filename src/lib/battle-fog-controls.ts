@@ -1,4 +1,4 @@
-import { fogStroke, type FogTool } from './battle-fog';
+import { fogStroke, tileArea, type FogTool } from './battle-fog';
 import type { Camera, Fog, Point, Scale } from './battle-scene';
 
 const ink = document.querySelector<HTMLCanvasElement>('#battle-ink')!;
@@ -7,6 +7,7 @@ const tiles = document.getElementById('battle-tiles')!;
 const brush = document.getElementById('battle-brush')!;
 const diameter = document.querySelector<HTMLInputElement>('#battle-diameter')!;
 const note = document.getElementById('battle-fog-note')!;
+const dimensions = document.getElementById('battle-fog-size')!;
 const shapes = panel.querySelectorAll<HTMLButtonElement>('[data-fog]');
 const widths = panel.querySelectorAll<HTMLButtonElement>('[data-tiles]');
 
@@ -28,30 +29,36 @@ export class FogControls {
   private count = 1;
   private scale?: Scale;
   private path: Point[] = [];
+  private hover?: Point;
   private reveal = true;
 
   constructor(private camera: Camera) {
     for (const button of shapes) button.onclick = () => {
+      this.clear();
       this.tool = button.dataset.fog as FogTool;
       this.updateTools();
     };
     for (const button of widths) button.onclick = () => {
+      this.clear();
       this.count = Number(button.dataset.tiles);
       this.updateTools();
     };
-    diameter.oninput = () => this.updateTools();
+    diameter.oninput = () => {
+      this.clear();
+      this.updateTools();
+    };
   }
 
-  reset(board: HTMLCanvasElement, scale: Scale | undefined, tutorial: boolean) {
+  reset(board: HTMLCanvasElement, scale?: Scale) {
     ink.width = board.width;
     ink.height = board.height;
     this.count = 1;
     this.setScale(scale);
-    this.tool = tutorial ? 'box' : scale?.kind === 'grid' ? 'tiles' : 'brush';
     this.clear();
   }
 
-  private setScale(scale?: Scale) {
+  private setScale(scale?: Scale, resetTool = true) {
+    if (resetTool) this.tool = scale?.kind === 'grid' ? 'area' : 'brush';
     this.scale = scale;
     const unit = scale?.kind === 'grid' ? scale.pixels : Math.min(ink.width, ink.height) / 32;
     diameter.min = String(Math.max(2, Math.round(unit / 3)));
@@ -61,11 +68,11 @@ export class FogControls {
 
   sync(mode: string, scale?: Scale) {
     panel.hidden = mode !== 'reveal' && mode !== 'cover';
+    note.hidden = panel.hidden;
     ink.hidden = panel.hidden && mode !== 'route' && mode !== 'spell';
     if (this.scale?.kind !== scale?.kind) {
-      this.tool = scale?.kind === 'grid' ? 'tiles' : 'brush';
       this.setScale(scale);
-    } else if (scale?.kind === 'grid' && scale.pixels !== this.scale?.pixels) this.setScale(scale);
+    } else if (scale?.kind === 'grid' && scale.pixels !== this.scale?.pixels) this.setScale(scale, false);
     // Recalibration and history can change the origin even at the same pitch.
     this.scale = scale;
     if (!panel.hidden) this.updateTools();
@@ -73,19 +80,24 @@ export class FogControls {
 
   private updateTools() {
     for (const button of shapes) {
-      button.hidden = button.dataset.fog === 'tiles' && this.scale?.kind !== 'grid';
+      button.hidden = (button.dataset.fog === 'area' || button.dataset.fog === 'tiles') && this.scale?.kind !== 'grid';
       button.setAttribute('aria-pressed', String(button.dataset.fog === this.tool));
     }
     for (const button of widths) button.setAttribute('aria-pressed', String(Number(button.dataset.tiles) === this.count));
     brush.hidden = this.tool !== 'brush';
     tiles.hidden = this.tool !== 'tiles';
     const squares = this.scale?.kind === 'grid' && Number((diameter.valueAsNumber / this.scale.pixels).toFixed(1));
-    note.textContent = this.tool === 'box' ? 'Drag corner to corner' : this.tool === 'tiles'
-      ? 'Tap or drag' : squares ? squares + (squares === 1 ? ' square' : ' squares') : diameter.value + ' px';
+    const hint = this.tool === 'area' ? 'Tap one tile or drag to fill a rectangle.' :
+      this.tool === 'tiles' ? 'Drag to paint a path of tiles.' :
+      this.tool === 'box' ? 'Drag a rectangle without snapping.' :
+      'Brush width · ' + (squares ? squares + (squares === 1 ? ' square' : ' squares') : diameter.value + ' px.');
+    note.textContent = this.scale?.kind === 'grid' ? hint : hint + ' Set scale to use tiles.';
   }
 
   clear() {
     this.path = [];
+    this.hover = undefined;
+    dimensions.textContent = '';
     panel.inert = false;
     ink.getContext('2d')!.clearRect(0, 0, ink.width, ink.height);
   }
@@ -103,18 +115,31 @@ export class FogControls {
     return fogStroke(this.tool, points, size, reveal, this.scale, ink.width, ink.height);
   }
 
+  // Shift can change the next edit even when the pointer stays still.
+  updateHover(reveal: boolean) {
+    if (this.hover && !this.path.length) this.preview(this.hover, reveal);
+  }
+
   preview(point: Point, reveal: boolean) {
     const last = this.path.at(-1);
     if (last) {
       reveal = this.reveal;
-      if (point.x !== last.x || point.y !== last.y) this.path.push(point);
-    }
+      if (this.tool === 'area' || this.tool === 'box') this.path[1] = point;
+      else if (point.x !== last.x || point.y !== last.y) this.path.push(point);
+    } else this.hover = point;
     const areas = this.areas(last ? this.path : [point], reveal);
     const ctx = ink.getContext('2d')!;
     ctx.clearRect(0, 0, ink.width, ink.height);
     if (!areas.length) return;
-    ctx.save();
     const { zoom, x, y } = this.camera;
+    if (last && this.tool === 'area') {
+      const size = tileArea(this.path, this.scale, ink.width, ink.height)!;
+      const label = (reveal ? 'Reveal' : 'Cover') + ' · ' + (size.columns === 1 && size.rows === 1
+        ? '1 tile' : size.columns + ' × ' + size.rows + ' tiles');
+      if (dimensions.textContent !== label) dimensions.textContent = label;
+      dimensions.toggleAttribute('data-top', (point.y - y) * zoom > ink.height * 0.7);
+    }
+    ctx.save();
     ctx.scale(zoom, zoom);
     ctx.translate(-x, -y);
     ctx.fillStyle = reveal ? 'rgba(255,221,135,.44)' : 'rgba(12,8,14,.78)';
