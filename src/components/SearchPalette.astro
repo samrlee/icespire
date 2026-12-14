@@ -1,7 +1,7 @@
 ---
 // The search dialog itself. Rendered once per page by Base.astro and opened
-// by any [data-search-open] button, ⌘K, or "/". The index it reads is a
-// separate static file, fetched on first open — see scripts/search.ts.
+// by any [data-search-open] button, ⌘K, or "/". Catch up uses the passages
+// on the page until the reader explicitly switches to the whole site.
 import { url } from '../utils/url';
 ---
 
@@ -33,6 +33,11 @@ import { url } from '../utils/url';
       <p id="search-status" class="search-status" role="status" aria-live="polite"></p>
     </div>
     <div class="search-body">
+      <div class="search-scope" hidden>
+        <span></span>
+        <button type="button" class="search-close">Search all sessions (spoilers)</button>
+      </div>
+      <p class="search-status" data-gallery-unavailable hidden>Artwork search is unavailable. Recaps and references are still searchable.</p>
       <div id="search-intro" class="search-intro">
         <p class="search-intro-lead">
           <span class="search-intro-kicker">Ask the chronicle</span>
@@ -109,4 +114,15 @@ import { url } from '../utils/url';
       gap: var(--space-1);
     }
   }
+  .search-scope:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-4);
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+  }
+  .search-scope button { min-height: 44px; white-space: normal; max-width: 100%; }
 </style>

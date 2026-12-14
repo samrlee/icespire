@@ -47,7 +47,7 @@ test('tabbing out closes a disclosure without moving focus back', async ({ page 
   const trigger = nav.getByRole('button', { name: 'The Story' });
   await trigger.focus();
   await trigger.press('Space');
-  await nav.getByRole('link', { name: 'Story so far', exact: true }).focus();
+  await nav.getByRole('link', { name: 'Campaign history', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(nav.getByRole('button', { name: 'The World' })).toBeFocused();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -99,7 +99,7 @@ test('player tools remain reachable through the primary navigation', async ({ pa
   const tools = nav.getByRole('button', { name: 'Tools', exact: true });
   await tools.click();
   await expect(tools).toHaveAttribute('aria-expanded', 'true');
-  for (const name of ['Next session', 'Catch up', 'Table reference', 'Evidence']) {
+  for (const name of ['At the table', 'Next-session briefing', 'Catch up by session', 'Table reference', 'Evidence']) {
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   }
   await nav.getByRole('link', { name: 'Table reference', exact: true }).click();
@@ -211,7 +211,7 @@ test('without JavaScript every navigation link remains available on a phone', as
     await page.route('https://**', route => route.abort());
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Primary' });
-    for (const name of ['Home', 'Recaps', 'Timeline', 'Story so far', 'Map', 'Party', 'NPCs', 'Relationships', 'Codex', 'Next session', 'Catch up', 'Table reference', 'Evidence']) {
+    for (const name of ['Home', 'Recaps', 'Timeline', 'Campaign history', 'Map', 'Party', 'NPCs', 'Relationships', 'Codex', 'At the table', 'Next-session briefing', 'Catch up by session', 'Table reference', 'Evidence']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(page.locator('.site-menu-toggle')).toBeHidden();

@@ -1,11 +1,10 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import ViewerToolbar from '../../components/map/ViewerToolbar.astro';
-import MapExplorer from '../../components/map/MapExplorer.astro';
-import { submaps, hasSubmapPage } from '../../components/map/submaps/registry';
+import LocalMapViewer from '../../components/map/LocalMapViewer.astro';
+import { hasSubmapPage } from '../../components/map/submaps/registry';
+import { localMap } from '../../components/map/local-map';
 import { url } from '../../utils/url';
-import { isMapInteriorPublished } from '../../lib/map-publication';
 
 // Local maps are published only for places the party has actually visited.
 // A location whose status is anything else keeps its sub-map in the repo,
@@ -18,17 +17,9 @@ export async function getStaticPaths() {
 }
 
 const { location } = Astro.props;
-const submap = submaps[location.id];
-const { Component, width, height, scaleNote, legend } = submap;
+const map = await localMap(location);
+const { keyItems, submap: { scaleNote, legend } } = map;
 const { Content } = await render(location);
-
-// A place the party has only stood outside of publishes as its approach:
-// the interior is withheld from the drawing and from the Key, which keeps
-// its original numbering so the two always agree.
-const interiorSeen = isMapInteriorPublished(location);
-const keyItems = legend
-  .map((item, i) => ({ item, n: i + 1 }))
-  .filter(({ item }) => interiorSeen || !item.interior);
 const interiorWithheld = keyItems.length < legend.length;
 
 // Sibling local maps, for quick hops without going back to the region.
@@ -85,30 +76,7 @@ const kindLabels: Record<string, string> = {
     </details>
   </aside>
 
-  <div class="map-interaction" data-map-interaction hidden>
-    <button type="button" class="btn-ghost" id="map-explore" aria-pressed="false" aria-controls="map-svg" hidden>Explore map</button>
-    <p id="map-interaction-hint"><span class="map-hint-desktop">Explore map enables drag and pinch. Zoom buttons work anytime.</span><span class="map-hint-mobile">Swipe to scroll the page. Explore map opens a larger view to drag and zoom.</span></p>
-  </div>
-  <div class="map-frame" id="map-frame">
-    <svg
-      class="map-svg submap-svg"
-      id="map-svg"
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      tabindex="0"
-      aria-describedby="map-interaction-hint"
-      aria-label={`Local map of ${location.data.name}`}
-    >
-      <Component interior={interiorSeen} />
-    </svg>
-    <ViewerToolbar />
-    <div class="map-tooltip" id="map-tooltip" hidden>
-      <div class="tip-title"></div>
-      <div class="tip-sub"></div>
-    </div>
-  </div>
-
-  <MapExplorer title={location.data.name} keyItems={keyItems} />
+  <LocalMapViewer map={map} />
 
   <nav class="map-quicklinks" aria-label="Other maps">
     <span class="ql-label">More maps</span>
@@ -122,9 +90,9 @@ const kindLabels: Record<string, string> = {
         <div>
           <h2 class="submap-key-title">Key</h2>
           <ol class="submap-key">
-            {keyItems.map(({ item, n }) => (
+            {keyItems.map(({ item, n, scene }) => (
               <li value={n}>
-                <span class="key-label">{item.label}</span>
+                {scene ? <a href={scene}>{item.label}</a> : <span class="key-label">{item.label}</span>}
                 {item.note && <span class="key-note"> — {item.note}</span>}
               </li>
             ))}
@@ -137,22 +105,3 @@ const kindLabels: Record<string, string> = {
     </div>
   </div>
 </Base>
-
-<script>
-  import { initMapViewer } from '../../scripts/map-viewer';
-
-  const svg = document.getElementById('map-svg') as unknown as SVGSVGElement;
-  const [w, h] = svg.getAttribute('viewBox')!.split(' ').slice(2).map(Number);
-  initMapViewer({
-    svg,
-    frame: document.getElementById('map-frame')!,
-    tooltip: document.getElementById('map-tooltip')!,
-    width: w,
-    height: h,
-    zoomInBtn: document.getElementById('map-zoom-in'),
-    zoomOutBtn: document.getElementById('map-zoom-out'),
-    resetBtn: document.getElementById('map-zoom-reset'),
-    exploreBtn: document.getElementById('map-explore'),
-    explorer: document.getElementById('map-explorer') as HTMLDialogElement,
-  });
-</script>

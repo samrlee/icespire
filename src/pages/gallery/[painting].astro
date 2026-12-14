@@ -7,14 +7,25 @@ import SessionCover from '../../components/SessionCover.astro';
 import Base from '../../layouts/Base.astro';
 import { getCampaignPaintings } from '../../lib/campaign-paintings';
 import { landscapeFor } from '../../lib/living-landscapes';
+import { getRecapComics } from '../../lib/recap-comics';
+import { paintingLink } from '../../lib/painting-link';
 import { url } from '../../utils/url';
 
 export async function getStaticPaths() {
-  const { byId } = await getCampaignPaintings();
-  return Array.from(byId, ([painting, props]) => ({ params: { painting }, props }));
+  const { byId, sessions } = await getCampaignPaintings();
+  const comics = getRecapComics(sessions);
+  return Array.from(byId, ([painting, props]) => ({
+    params: { painting },
+    props: {
+      ...props,
+      related: Array.from(byId.values()).filter(entry =>
+        entry.work.number === props.work.number && entry.original !== props.original),
+      strips: comics.filter(strip => strip.number === props.work.number),
+    },
+  }));
 }
 
-const { work, group, original } = Astro.props;
+const { work, group, original, related, strips } = Astro.props;
 const landscape = group === 'places' && landscapeFor(Astro.params.painting, work);
 const cover = group === 'covers';
 const back = work.location ? `place-${work.location}` : group;
@@ -28,6 +39,7 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 900px) calc(10
   </nav>
   <figure>
     <a class="gallery-full" href={original} data-credit={work.credit} data-share={Astro.url.pathname}
+      data-recap={!work.sourceScene ? work.source : undefined}
       data-scene={work.sourceScene ? work.source : undefined} data-title={work.title}
       aria-label={`View full illustration: ${work.title}`}>
       {cover && typeof work.image === 'string'
@@ -45,6 +57,32 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 900px) calc(10
     </figcaption>
   </figure>
   {landscape && <LivingLandscape view={landscape} session={work.number} />}
+  {(related.length > 0 || strips.length > 0) && (
+    <section aria-labelledby="more-art">
+      <h2 id="more-art" class="section-title">More from Session {work.number}</h2>
+      <ul>
+        {related.map(item => (
+          <li>
+            <a href={paintingLink(item.original, item.work.location)}>
+              {item.group === 'covers' && typeof item.work.image === 'string'
+                ? <SessionCover src={item.work.image} alt="" sizes="88px" maximum={480} />
+                : <PlaceThumbnail study={{ image: item.work.image, alt: '' }} sizes="88px" />}
+              {item.work.title}
+            </a>
+          </li>
+        ))}
+        {strips.map(strip => (
+          <li>
+            <a href={strip.href}>
+              <img src={strip.panels[0].src} srcset={strip.panels[0].srcset} alt="" sizes="88px"
+                width="960" height="720" loading="lazy" decoding="async" />
+              {strip.title} · Comic
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
   <ArtViewer />
 </Base>
 
@@ -88,6 +126,25 @@ const sizes = '(max-width: 640px) calc(100vw - 32px), (max-width: 900px) calc(10
     margin: var(--space-2) 0;
   }
   .sources { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+  section { border-top: 1px solid var(--border-subtle); padding-top: var(--space-5); }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-4) 0;
+  }
+  li a {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 52px;
+    line-height: var(--leading-snug);
+    text-underline-offset: .2em;
+    overflow-wrap: anywhere;
+  }
+  li :global(img) { flex: none; width: 88px; height: auto; border-radius: var(--radius-md); }
   small { display: block; color: var(--text-muted); margin-top: var(--space-2); }
   @media (max-width: 900px) {
     figure { grid-template-columns: 100%; margin-top: var(--space-4); gap: var(--space-5); }

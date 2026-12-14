@@ -1,9 +1,17 @@
 ---
 import { url } from '../utils/url';
 import PaintingShare from './PaintingShare.astro';
+import type { CollectionEntry } from 'astro:content';
+import { getRecapComics } from '../lib/recap-comics';
+
+interface Props { session?: CollectionEntry<'sessions'> }
+const { session } = Astro.props;
+const strips = session && getRecapComics([session]);
+const shares = strips?.length && Object.fromEntries(strips.map(strip => [strip.panels[0].image, strip.href]));
 ---
 
-<dialog id="art-viewer" data-map={url('/map/')} data-gallery={url('/gallery/')} aria-label="Artwork viewer">
+<dialog id="art-viewer" data-map={url('/map/')} data-gallery={url('/gallery/')} aria-label="Artwork viewer"
+  data-comic-links={shares ? JSON.stringify(shares) : undefined}>
   <header>
     <a class="art-original">Open original</a>
     <a class="art-place" hidden></a>
@@ -187,6 +195,17 @@ import PaintingShare from './PaintingShare.astro';
   }
   @media (max-width: 400px) {
     header { padding-inline: var(--space-2); gap: var(--space-1); }
+  }
+  @media (max-width: 480px) {
+    header:has(.art-place:not([hidden])):has(.art-scene:not([hidden])) {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+    header:has(.art-place:not([hidden])) .art-scene:not([hidden]) {
+      order: 1;
+      width: 100%;
+      text-align: center;
+    }
   }
   @media print { dialog[open] { display: none; } }
 </style>

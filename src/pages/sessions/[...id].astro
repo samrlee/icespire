@@ -2,6 +2,7 @@
 import '../../styles/scene-arrivals.css';
 import RecapJourney from '../../components/RecapJourney.astro';
 import RecapSurprises from '../../components/RecapSurprises.astro';
+import PassageShare from '../../components/PassageShare.astro';
 import ArtViewer from '../../components/ArtViewer.astro';
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
@@ -95,6 +96,7 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
   }
   {session.id === 'session-10' && <RecapSurprises />}
   <DramatisPersonae session={session} />
+  <PassageShare />
   <div class={`session-layout${hasAside ? '' : ' no-aside'}`}>
     <div class="prose">
       {session.id === 'session-7' ? <FinalOffering recap><Content /></FinalOffering> : <Content />}
@@ -177,5 +179,5 @@ const journeyMap = url('/map/?session=' + session.data.sessionNumber);
     }
   </nav>
   <button class="recap-search search-trigger" type="button" data-search-open aria-haspopup="dialog" hidden>Search</button>
-  <ArtViewer />
+  <ArtViewer session={session} />
 </Base>

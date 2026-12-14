@@ -23,7 +23,7 @@ test('browsing recaps keeps links, controls and the current session together', a
     await expect(rail.getByRole('status')).toContainText((await cards.nth(1).getAttribute('data-session'))!);
     await newer.click();
     await expect(newer).toBeDisabled();
-    const links = track.locator('a');
+    const links = track.locator('.journal-read, .journal-entry');
     await links.first().focus();
     await page.keyboard.press('ArrowRight');
     await expect(links.nth(1)).toBeFocused();

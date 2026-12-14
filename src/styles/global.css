@@ -243,6 +243,10 @@ body {
   box-shadow: var(--shadow-raised);
 }
 
+@media (min-width: 901px) {
+  .nav-group:last-child .nav-menu { min-width: 224px; }
+}
+
 .nav-group.open .nav-menu {
   display: flex;
 }
@@ -1484,6 +1488,15 @@ body {
   gap: var(--space-3);
   min-height: 44px;
   margin-top: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+/* Keep the secondary action above the full-card recap link. */
+.journal-briefing {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-inline-start: var(--space-4);
   font-weight: var(--weight-semibold);
 }
 .journal-read::after {

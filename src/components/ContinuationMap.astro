@@ -1,0 +1,54 @@
+---
+import { getCurrentState } from '../lib/current-state';
+import { url } from '../utils/url';
+import { localMap } from './map/local-map';
+import LocalMapViewer from './map/LocalMapViewer.astro';
+import { hasSubmapPage } from './map/submaps/registry';
+
+const { groups, source, newerRecap } = await getCurrentState();
+const locations = [...new Map(groups.flatMap(({ mapLocation }) =>
+  mapLocation ? [[mapLocation.id, mapLocation] as const] : [])).values()];
+// Show one full viewer. Split groups may be at different places, in which
+// case all published destinations remain accessible in the links below.
+const place = locations.find(hasSubmapPage);
+const map = place && await localMap(place);
+const unplotted = groups.filter(group =>
+  !map?.positions?.length || group.mapLocation?.id !== map.location.id);
+---
+{unplotted.length > 0 && (
+  <div class="unplotted">
+    <h2 class="section-title">Party positions · Session {source.data.sessionNumber}</h2>
+    {newerRecap && <p>A <a href={url(`/sessions/${newerRecap.id}/`)}>newer recap is available</a>.</p>}
+    {unplotted.map(group => (
+      <p><strong>{group.members.map(member => member.data.name).join(', ')}</strong> · {group.label}</p>
+    ))}
+  </div>
+)}
+{map && (
+  <>
+    <h2 class="section-title">{map.location.data.name}</h2>
+    <LocalMapViewer map={map} embedded />
+    <details class="table-key">
+      <summary>Map key</summary>
+      <ol class="submap-key">
+        {map.keyItems.map(({ item, n, scene }) => (
+          <li value={n}>
+            {scene ? <a href={scene}>{item.label}</a> : <strong>{item.label}</strong>}
+            {item.note && <span> — {item.note}</span>}
+          </li>
+        ))}
+      </ol>
+    </details>
+  </>
+)}
+<nav class="map-quicklinks" aria-label="Current maps">
+  {locations.map(location => hasSubmapPage(location)
+    ? <a href={url(`/map/${location.id}/`)}>{location.data.name} map</a>
+    : <a href={url(`/map/#${location.id}`)}>{location.data.name} on the region map</a>)}
+  <a href={url('/map/')}>Region map</a>
+</nav>
+
+<style>
+  .table-key { margin-block: var(--space-3); }
+  .table-key summary { color: var(--link); cursor: pointer; padding-block: var(--space-3); }
+</style>

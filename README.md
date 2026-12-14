@@ -24,13 +24,14 @@ This README stays the reference manual for the collections and subsystems below.
 | Nav item | Route | Source |
 | --- | --- | --- |
 | Recaps | `/sessions/` | `src/content/sessions/` |
-| Story so far | `/campaign/` | `src/pages/campaign.md` (single running page, edit in place) |
+| Campaign history | `/campaign/` | `src/pages/campaign.md` (single running page, edit in place) |
 | Map | `/map/` | `src/content/locations/` + `src/content/journey/` |
 | Party | `/characters/` | `src/content/characters/` |
 | NPCs | `/npcs/` | `src/content/npcs/` |
 | Relationships | `/graph/` | derived from `src/content/npcs/` + `factions/` + `characters/` |
 | Codex | `/codex/` | factions (`src/content/factions/`) + lore (`src/content/lore/`) |
-| Search (`⌘K`) | `/search-index.json` | every published entry, built by `src/lib/search-index.ts` |
+| At the table | `/play/` | current state, player notes, published maps and table rules |
+| Search (`⌘K`) | `/search-index.json` and `/gallery-search.json` | published text and gallery catalog |
 | Ask | `POST /api/ask` | `functions/api/ask.ts` (Cloudflare Pages Function) |
 
 ## Adding content
@@ -293,16 +294,16 @@ Existing campaign routes and heading anchors remain available.
 
 ## Search
 
-Every page is searchable from the header button, `⌘K`/`Ctrl-K`, or `/`. There
-is no search server: `src/lib/search-index.ts` flattens the published content
-into one static JSON file at `/search-index.json` during the build, and
-`src/scripts/search.ts` fetches it the first time someone opens the palette and
-does the ranking, snippets, and highlighting in the browser. Nothing to run,
-nothing to pay for, nothing to rate-limit.
+Open Search from the header, `⌘K`/`Ctrl-K`, or `/`. Global search fetches
+the published chronicle from `/search-index.json` and the gallery from
+`/gallery-search.json`. The browser ranks matches and highlights the
+original text. Ask uses only the chronicle. An unavailable gallery index
+leaves text search usable. Catch up starts with a limited search described
+under [Player tools](#player-tools).
 
-The first matching profile, place or recap result loads a separate
+The first illustrated global result loads a separate
 `/search-art.json` lookup. Portraits use 64 and 128 pixel versions.
-Visited places and published recap covers use images up to 160 pixels wide.
+Places, recaps, paintings and first comic panels use images up to 160 pixels wide.
 Recap parts reuse their chapter cover. A missing image leaves a small
 initial or session number beside the result. This visual lookup stays
 outside the text index, Ask citations and saved answer versions.
@@ -449,10 +450,25 @@ The design is implemented from the **Icespire Peak Campaign Design System**
 
 ## Player tools
 
-The **Tools** menu links the player reference, next-session briefing, session
-catch-up and evidence pilot. These pages have readable no-JavaScript
-fallbacks. Interactive filtering requires JavaScript.
+Choose **Tools → At the table** for game night. The four tabs also work
+as links to sections without JavaScript.
 
+- `/play/#now` shows where play paused. Portraits open each character’s
+  personal notes. The first three reminders come from the briefing in order.
+- `/play/#map` uses the same local map and exploration limits as the map
+  pages. At the shrine, select a portrait to highlight a landmark or an
+  approximate area. Reported sightings stay in the accompanying text.
+  The Session 10 overlay switches off when the snapshot changes or a newer
+  recap appears. The regional map remains available.
+- `/play/#people` looks up names, roles, affiliations and dispositions on
+  the page. `/play/#reference` combines personal notes with house rules,
+  communication reminders and access to Ask.
+- `/characters/<id>/#knowledge` distinguishes firsthand observations,
+  later reports and uncertainties. Expand **Full story** for the other
+  accounts. The illustrated history at `#history` links each excerpt to a
+  scene and another profile. Edit `src/data/character-records.ts` when
+  play changes those accounts. The build checks that each excerpt still
+  occurs in the cited published scene.
 - `/table/` reads standing rules from `docs/TABLE-FACTS.md` and player mappings
   from the roster. Sourced reminders use published recap scenes; recording and
   transcription instructions are excluded.
@@ -472,8 +488,10 @@ fallbacks. Interactive filtering requires JavaScript.
   `/catch-up/session-10/?from=9` shows Sessions 9 and 10. Without JavaScript,
   all entries through the selected cutoff remain readable. Catch-up and
   search omit the illustrated strips that repeat the adjacent prose.
-  Current entity previews are disabled on these pages. The rest
-  of the site and global search remain current. Drafts have no cutoff route.
+  Search on these pages reads only the displayed sessions. A result opens
+  the matching summary or passage in place. **Search all sessions (spoilers)**
+  enables global results and Ask until the dialog closes. Drafts have no
+  cutoff route. Current entity previews stay disabled here.
 - Ask sources can include optional `excerpt` text: exactly the passage admitted
   by `buildAskContext`, including omission markers. The client renders it as
   text in an expandable disclosure, validates it against the current corpus,
@@ -619,7 +637,16 @@ places in alphabetical order. Closing the viewer preserves the selected place.
 View in gallery links to that painting’s permanent `/gallery/#place-<slug>`
 anchor. See [Illustrated places](docs/PLACE-ART.md) for sources and export details.
 
-Open a painting to browse the artwork on that page. Swipe horizontally, use
+Filter the gallery by text, session, character, location and art type.
+The URL keeps the selection, for example
+`/gallery/?session=8&character=thom&location=phandalin&type=comics`.
+Use `q` for text. The optional subject tags in `src/lib/gallery-catalog.ts`
+describe what the painting shows or where the scene happened. They cannot
+establish witnesses. A shared link to a hidden work clears conflicting filters.
+
+Open a painting to browse matching artwork on that page. **Read scene**
+or **Read recap** follows the displayed work as you swipe. Each painting
+page also links to the other works from its session. Swipe horizontally, use
 the buttons or press the arrow keys. Pinch to zoom with the browser. Close
 the viewer with Escape, the close button or a downward swipe at normal scale.
 The same viewer works on individual recaps (including their comics), profiles,
@@ -662,8 +689,9 @@ panels in one strip draw from different scenes.
 
 Author a strip once in the recap, following [the comic pattern](docs/COMIC-ART.md).
 `src/lib/recap-comics.ts` reads the marked figures at build time and checks
-each panel's link against the recap's scene IDs. Search and Ask use the
-surrounding prose and omit the illustrated retelling.
+each panel's link against the recap's scene IDs. Sharing any panel links
+to the full strip in the gallery. The gallery index includes these strips.
+The separate chronicle index and Ask use the surrounding prose.
 
 ## Party artwork
 
@@ -700,6 +728,15 @@ Recaps with a cover use that art beneath a dark gradient and readable title/date
 the same published-session gate controls both social cards and cover variants.
 
 ## Reading and printing
+
+Select text in a recap to copy the scene link. A unique, whole-word
+selection of up to 300 characters within a paragraph also offers a quote
+link. Browsers that support text fragments can highlight the exact words.
+The stable scene ID provides the fallback.
+
+Choose **Print prep sheet** on the briefing or game-night page for the
+current party positions and cited reminders in two columns. The standard
+Print command still prints the full briefing.
 
 Recap headers show an approximate reading time only at 500 words or more.
 `src/lib/reading-time.ts` counts rendered recap prose (including headings and
@@ -983,12 +1020,17 @@ Safari, use Share → Add to Home Screen. Open the app once online and save
 pages there, since app storage can be separate from Safari.
 
 At build time, `integrations/offline-library.mjs` follows only the library’s
-published recap and reference entries. It lists the linked styles, fonts,
+published entries. Save each page separately, including game night, the
+briefing, recaps, maps and character profiles. Saving game night includes
+its embedded map and local people lookup. The build lists linked styles, fonts,
 scripts and one responsive size per image in `library-files.json`. Each Save
 or Update downloads the library and the selected page into Cache Storage
 without credentials. Remove deletes that page’s copy. The service worker
 registers on first save and uses local copies only on network failure.
-It leaves queries, search data, Ask and other APIs alone. Test with a built
+Saved recap links to `/map/?session=N` open the saved regional map at that session,
+including published location thumbnails. Other queries, search data, Ask and
+other APIs stay online. A disconnected player display shows a neutral offline
+screen so the saved-page list stays private. Test with a built
 site on localhost or HTTPS. The development server skips the build hook.
 
 ## One-time Cloudflare Pages setup

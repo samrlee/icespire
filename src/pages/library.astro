@@ -1,19 +1,33 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { hasSubmapPage } from '../components/map/submaps/registry';
 import { isSessionPublished } from '../lib/session-publication';
 import { url } from '../utils/url';
 
 const sessions = (await getCollection('sessions', isSessionPublished)).sort(
   (a, b) => b.data.sessionNumber - a.data.sessionNumber
 );
+const locations = (await getCollection('locations')).filter(hasSubmapPage)
+  .sort((a, b) => a.data.name.localeCompare(b.data.name));
+const characters = (await getCollection('characters')).sort((a, b) => a.data.name.localeCompare(b.data.name));
 const shelves = [
-  { title: 'Campaign references', pages: [
+  { id: 'game-night', title: 'Campaign references', pages: [
+    { label: 'Game night', title: 'At the table', href: '/play/' },
     { label: 'Next session', title: 'Before the next session', href: '/briefing/' },
     { label: 'Campaign', title: 'Story so far', href: '/campaign/' },
     { label: 'During play', title: 'Table reference', href: '/table/' },
   ] },
-  { title: 'Session recaps', pages: sessions.map(({ id, data }) => ({
+  { id: 'maps', title: 'Maps', pages: [
+    { label: 'Region', title: 'Campaign map', href: '/map/' },
+    ...locations.map(({ id, data }) => ({
+      label: 'Local map', title: data.name, href: `/map/${id}/`,
+    })),
+  ] },
+  { id: 'profiles', title: 'Character profiles', pages: characters.map(({ id, data }) => ({
+    label: data.class, title: data.name, href: `/characters/${id}/`,
+  })) },
+  { id: 'recaps', title: 'Session recaps', pages: sessions.map(({ id, data }) => ({
     label: `Session ${data.sessionNumber}`, title: data.title, href: `/sessions/${id}/`,
   })) },
 ];
@@ -54,8 +68,8 @@ const shelves = [
     <p class="library-state" role="status"></p>
     <noscript><p>Read any page online below. Turn on JavaScript to save pages for offline reading.</p></noscript>
 
-    {shelves.map(({ title, pages }) => (
-      <section>
+    {shelves.map(({ id, title, pages }) => (
+      <section id={id}>
         <h2>{title}</h2>
         <ul>
           {pages.map(page => (

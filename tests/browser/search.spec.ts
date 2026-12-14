@@ -13,6 +13,7 @@ async function open(page: Page) {
 test.beforeEach(async ({ page }) => {
   // Block external fonts and prevent any accidental live model request.
   await page.route('https://**', route => route.abort());
+  await page.route('**/gallery-search.json', route => route.fulfill({ json: [] }));
   await page.route('**/api/ask', route => route.fulfill({ status: 503, json: { error: 'Test chronicler unavailable.' } }));
   await page.route('**/search-index.json', route => route.fulfill({ json: docs }));
   await page.goto('/');

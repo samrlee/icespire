@@ -1,13 +1,13 @@
-// The ⌘K palette. All searchable text is in one JSON file
-// (/search-index.json, built by lib/search-index.ts); this fetches it on the
-// first open and ranks it in the browser. No server, no runtime dependency —
-// which is the whole point: search costs nothing to run and can't be abused.
+// The ⌘K palette. Global search ranks both the chronicle and the gallery
+// locally, but only the chronicle supplies evidence for Ask. Catch-up
+// searches the displayed chapters without requesting either index.
 //
 // The ranking itself lives in lib/search-rank.ts, shared with the Ask
 // endpoint so both retrieve from the index by the same rules.
 
 import { contentTokens, index, pickAll, searchMatchSpans, tokenize } from '../lib/search-rank';
 import type { Hit, Indexed, SearchDoc } from '../lib/search-rank';
+import { safeSourceHref } from '../lib/ask-safety';
 import { createAsk } from './ask';
 import { url } from '../utils/url';
 
@@ -27,6 +27,40 @@ if (dialog && input && list && statusLine) {
   wire(dialog, input, list, statusLine);
 }
 
+/** Read the actual applied range, ignoring unsubmitted changes to the selectors. */
+function catchUpRange() {
+  const entries = [...document.querySelectorAll<HTMLElement>('[data-catchup-entry]:not([hidden])')];
+  if (!entries.length) return;
+  const first = entries[0].dataset.sessionNumber;
+  const last = entries.at(-1)!.dataset.sessionNumber;
+  const label = first === last ? `Session ${first}` : `Sessions ${first}–${last}`;
+  const docs = entries.flatMap<SearchDoc>(entry => {
+    const sessionNumber = Number(entry.dataset.sessionNumber);
+    const sub = 'Session ' + sessionNumber;
+    const summary = {
+      title: entry.querySelector('h2')!.textContent!, text: entry.querySelector('[data-catchup-summary]')?.textContent ?? '',
+      href: '#' + entry.id, sub, sessionNumber, kind: 'Recap',
+    };
+    const parts = [...entry.querySelectorAll('.catchup-passage')].map(passage => {
+      const heading = passage.querySelector('h3')!;
+      return {
+        title: heading.textContent!, text: Array.from(passage.querySelectorAll('p'), p => p.textContent).join(' '),
+        href: '#' + heading.id, sub, sessionNumber, kind: 'Recap part',
+      };
+    });
+    return [summary, ...parts];
+  });
+  return { label, docs };
+}
+
+async function fetchDocs(path: string, signal: AbortSignal): Promise<SearchDoc[]> {
+  const response = await fetch(path, { cache: 'no-cache', signal });
+  if (!response.ok) throw new Error(String(response.status));
+  const raw: unknown = await response.json();
+  if (!Array.isArray(raw) || !raw.every(isSearchDoc)) throw new Error('Invalid search index');
+  return raw;
+}
+
 function wire(
   dialog: HTMLDialogElement,
   input: HTMLInputElement,
@@ -34,6 +68,10 @@ function wire(
   statusLine: HTMLElement
 ) {
   const indexUrl = dialog.dataset.index ?? '/search-index.json';
+  const scope = dialog.querySelector<HTMLElement>('.search-scope')!;
+  const galleryWarning = dialog.querySelector<HTMLElement>('[data-gallery-unavailable]')!;
+  const placeholder = input.placeholder;
+  let limited = false;
   // Use the published menu itself. These shortcuts never enter Ask's corpus.
   const shortcuts = index([
     ...Array.from(document.querySelectorAll<HTMLAnchorElement>('.footer-nav a[href]'), link => ({
@@ -62,6 +100,31 @@ function wire(
   let active = -1;
   let returnFocus: HTMLElement | null = null;
 
+  function setDocs(records: SearchDoc[], append = false) {
+    docs = append && docs ? docs.concat(index(records)) : index(records);
+    if (!append) filters?.replaceChildren();
+    // Keep existing filter buttons in place, including any that have focus.
+    const existing = Array.from(filters?.querySelectorAll('button') ?? []);
+    for (const value of ['', ...new Set(records.map(doc => doc.kind).sort())]) {
+      if (existing.some(button => button.dataset.kind === value)) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'search-close';
+      button.textContent = value || 'All types';
+      button.dataset.kind = value;
+      button.setAttribute('aria-controls', 'search-results');
+      button.setAttribute('aria-pressed', String(value === kind));
+      button.addEventListener('click', () => {
+        kind = value;
+        limit = MAX_HITS;
+        render();
+        if (body) body.scrollTop = 0;
+      });
+      filters?.insertBefore(button, existing.find(item => item.dataset.kind! > value) ?? null);
+    }
+    state = 'ready';
+  }
+
   const load = () => {
     if (loading) return loading;
     if (state === 'ready') return Promise.resolve();
@@ -71,46 +134,45 @@ function wire(
     state = 'loading';
     ask?.prepare();
     render();
-    loading = fetch(indexUrl, { cache: 'no-cache', signal: controller.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then(async (raw: unknown) => {
+    galleryWarning.hidden = true;
+    // Start both requests, but let readers use the text results immediately.
+    // Separate controllers also work in Safari versions without AbortSignal.any.
+    const gallery = new AbortController();
+    controller.signal.addEventListener('abort', () => gallery.abort(), { once: true });
+    const galleryTimer = window.setTimeout(() => gallery.abort(), 3000);
+    const catalog = fetchDocs(url('/gallery-search.json'), gallery.signal).catch(() => null);
+    loading = fetchDocs(indexUrl, controller.signal)
+      .then(async raw => {
         if (loadingController !== controller) return;
         controller.signal.throwIfAborted();
-        if (!Array.isArray(raw) || !raw.every(isSearchDoc)) {
-          throw new Error('Invalid search index');
-        }
         await ask?.setCorpus(raw);
-        if (loadingController !== controller) return;
-        controller.signal.throwIfAborted();
-        docs = index(raw);
-        filters?.replaceChildren();
-        for (const value of ['', ...new Set(raw.map(doc => doc.kind).sort())]) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'search-close';
-          button.textContent = value || 'All types';
-          button.dataset.kind = value;
-          button.setAttribute('aria-controls', 'search-results');
-          button.addEventListener('click', () => {
-            kind = value;
-            limit = MAX_HITS;
-            render();
-            if (body) body.scrollTop = 0;
-          });
-          filters?.append(button);
+        if (loadingController !== controller) {
+          if (limited) ask?.prepare();
+          return;
         }
-        state = 'ready';
+        controller.signal.throwIfAborted();
+        setDocs(raw);
+        render();
+
+        const artwork = await catalog;
+        if (loadingController !== controller || !dialog.open) return;
+        galleryWarning.hidden = artwork !== null;
+        if (!artwork?.length) return;
+        setDocs(artwork, true);
+        if (!kind) render(active >= 0 || list.contains(document.activeElement) || list.matches(':hover'));
       })
       .catch(() => {
         if (loadingController !== controller) return;
         state = 'error';
+        if (dialog.open) render();
       })
       .finally(() => {
         window.clearTimeout(timer);
+        window.clearTimeout(galleryTimer);
+        gallery.abort();
         if (loadingController !== controller) return;
         loadingController = null;
         loading = null;
-        if (dialog.open) render();
       });
     return loading;
   };
@@ -118,13 +180,36 @@ function wire(
   const open = (opener?: HTMLElement) => {
     if (dialog.open) return;
     returnFocus = opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const range = catchUpRange();
+    limited = !!range;
+    scope.hidden = !range;
+    galleryWarning.hidden = true;
+    // Refresh on open, but keep a failed global search on its explicit retry.
+    if (state === 'ready') state = 'idle';
+    docs = null;
+    ask?.prepare();
+    if (range) {
+      scope.querySelector('span')!.textContent = range.label + ' only';
+      input.placeholder = 'Search ' + range.label;
+      setDocs(range.docs);
+    }
     dialog.showModal();
     if (body) body.scrollTop = 0;
-    if (state === 'ready') { state = 'idle'; docs = null; }
     input.select();
     render();
     if (state === 'idle') void load();
   };
+
+  scope.querySelector('button')!.addEventListener('click', () => {
+    limited = false;
+    scope.hidden = true;
+    input.placeholder = placeholder;
+    input.focus();
+    kind = '';
+    limit = MAX_HITS;
+    state = 'idle';
+    void load();
+  });
 
   retry?.addEventListener('click', () => {
     input.focus({ preventScroll: true });
@@ -227,6 +312,7 @@ function wire(
       state = 'idle';
     }
     input.value = '';
+    input.placeholder = placeholder;
     kind = '';
     limit = MAX_HITS;
     if (filters) filters.hidden = true;
@@ -301,12 +387,14 @@ function wire(
     }
   }
 
-  function render() {
+  function render(keepRows = false) {
     const tokens = tokenize(input.value);
-    list.replaceChildren();
-    active = -1;
-    hits = [];
-    input.removeAttribute('aria-activedescendant');
+    if (!keepRows) {
+      list.replaceChildren();
+      active = -1;
+      hits = [];
+      input.removeAttribute('aria-activedescendant');
+    }
 
     const query = input.value.trim();
     if (more) more.hidden = true;
@@ -316,8 +404,8 @@ function wire(
         button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
       }
     }
-    if (filterNote) filterNote.hidden = state !== 'ready' || tokens.length === 0 || !kind;
-    if (intro) intro.hidden = tokens.length > 0;
+    if (filterNote) filterNote.hidden = limited || state !== 'ready' || tokens.length === 0 || !kind;
+    if (intro) intro.hidden = limited || tokens.length > 0;
     if (retry) retry.hidden = state !== 'error';
     statusLine.classList.toggle('search-loading', state === 'loading');
 
@@ -335,12 +423,23 @@ function wire(
       hits = [];
       return;
     }
-    const eligible = (docs ?? []).filter(doc => !kind || doc.kind === kind);
+    const session = query.match(/\bsession\s*#?(\d+)\b/i);
+    const eligible = (docs ?? []).filter(doc => {
+      if (kind && doc.kind !== kind) return false;
+      // "Session 1 comics" must not include art from Session 10.
+      return !session || (doc.kind !== 'Painting' && doc.kind !== 'Comic') || doc.sessionNumber === Number(session[1]);
+    });
     let matches = pickAll(eligible, tokens, eligible.length);
-    const shortcut = shortcuts.find(doc => (!kind || kind === doc.kind) && doc.titleLc === tokens.join(' '));
+    const shortcut = !limited && shortcuts.find(doc => (!kind || kind === doc.kind) && doc.titleLc === tokens.join(' '));
     if (shortcut) {
       matches = matches.filter(hit => hit.doc.href !== shortcut.href);
       matches.unshift({ doc: shortcut, score: 1, at: -1 });
+    }
+    // Late artwork can fill open slots without moving a keyboard or pointer
+    // target. The next query or filter change ranks the full collection.
+    if (keepRows) {
+      const shown = new Set(hits.map(hit => hit.doc));
+      matches = [...hits, ...matches.filter(hit => !shown.has(hit.doc))];
     }
     hits = matches.slice(0, limit);
     // Match on everything the reader typed, but only mark the words that
@@ -350,12 +449,12 @@ function wire(
       ? [tokens.join(' ')] : contentTokens(input.value);
     // Offered either way — a question the keyword list can't answer is exactly
     // where asking earns its keep.
-    ask?.offer(query);
+    if (!limited) ask?.offer(query);
 
     if (hits.length === 0) {
       statusLine.textContent = kind
         ? `No ${kind} results. Try All types.`
-        : 'Nothing in the chronicle matches. Try different keywords.';
+        : limited ? 'No matches in these sessions.' : 'Nothing in the chronicle matches. Try different keywords.';
       return;
     }
 
@@ -363,7 +462,7 @@ function wire(
       ? `Showing ${hits.length} of ${matches.length} results.`
       : `${hits.length} result${hits.length === 1 ? '' : 's'}.`;
     if (more) more.hidden = hits.length >= matches.length;
-    hits.forEach((hit, i) => list.append(row(hit, marks, i)));
+    for (let i = list.childElementCount; i < hits.length; i++) list.append(row(hits[i], marks, i, !limited));
     // Typing is not a choice to navigate. Only arrow keys select a result.
   }
 }
@@ -372,17 +471,18 @@ function isSearchDoc(value: unknown): value is SearchDoc {
   if (!value || typeof value !== 'object') return false;
   const doc = value as Record<string, unknown>;
   return ['title', 'kind', 'href', 'text'].every((key) => typeof doc[key] === 'string')
+    && safeSourceHref(doc.href)
     && (doc.sub === undefined || typeof doc.sub === 'string');
 }
 
-function row(hit: Hit, tokens: string[], i: number): HTMLAnchorElement {
+function row(hit: Hit, tokens: string[], i: number, withArtwork: boolean): HTMLAnchorElement {
   const a = document.createElement('a');
   a.className = 'search-hit';
   a.id = `search-hit-${i}`;
   a.href = hit.doc.href;
   a.setAttribute('role', 'option');
   a.setAttribute('aria-selected', 'false');
-  illustrate(a, hit.doc);
+  if (withArtwork) illustrate(a, hit.doc);
 
   const head = document.createElement('span');
   head.className = 'search-hit-head';
@@ -418,7 +518,7 @@ function row(hit: Hit, tokens: string[], i: number): HTMLAnchorElement {
 let artwork: Promise<Record<string, string>> | undefined;
 function illustrate(row: HTMLAnchorElement, doc: SearchDoc) {
   const portrait = doc.kind === 'Party' || doc.kind === 'NPC';
-  if (!portrait && !['Place', 'Recap', 'Recap part'].includes(doc.kind)) return;
+  if (!portrait && !['Place', 'Recap', 'Recap part', 'Painting', 'Comic'].includes(doc.kind)) return;
   const href = doc.kind === 'Recap part' ? doc.href.split('#')[0] : doc.href;
   const frame = document.createElement('span');
   frame.className = portrait ? 'search-art portrait' : 'search-art landscape';

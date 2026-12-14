@@ -20,7 +20,7 @@ const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S
   <h1 class="page-title">Catch up{through && <> through Session {through.number}</>}</h1>
   <div class="reference-intro reference-copy">
     <p>Choose how far to read. Each recap includes a summary and the option to read individual scenes.</p>
-    <p>Other pages and site-wide search show the latest story. Follow a full recap link when you are ready to leave this limited view.</p>
+    <p>Search stays within the sessions shown here. Full recaps, other pages and Ask the Chronicle may reveal later events.</p>
   </div>
   {choices.length > 0 ? <>
     <form class="reference-controls" data-catchup-controls hidden>
@@ -41,6 +41,7 @@ const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S
     </nav>
     <div class="reference-count">
       <span data-catchup-count role="status">{entries.length} published {entries.length === 1 ? 'recap' : 'recaps'} through Session {through?.number}.</span>
+      <button type="button" class="reference-button" data-search-open aria-haspopup="dialog" hidden>Search these sessions</button>
       <Storybook sessions={sessions.filter(session => included.has(session.id))} includeViewer />
       {entries.length > 1 && <a class="catchup-jump" href={'#session-' + through?.number}>Jump to Session {through?.number} ↓</a>}
     </div>
@@ -48,7 +49,7 @@ const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S
       {entries.map(entry => <li class="reference-card reference-copy catchup-entry" id={'session-' + entry.number} tabindex="-1" data-catchup-entry data-session-number={entry.number}>
         <p class="reference-review">Session {entry.number} · {date(entry.date)}</p>
         <h2>{entry.title}</h2>
-        {entry.summary && <p>{entry.summary}</p>}
+        {entry.summary && <p data-catchup-summary>{entry.summary}</p>}
         {entry.scenes.length > 0 && <details class="catchup-passages">
           <summary>Read passages from Session {entry.number}</summary>
           {entry.scenes.map(scene => <section class="catchup-passage" aria-labelledby={`catchup-${entry.id.replaceAll('/', '-')}-${scene.id}`}>
@@ -85,6 +86,11 @@ const paragraphs = (body: string) => withoutRecapComics(body).replace(/<!--[\s\S
       }
       controls.hidden = false;
       fallback.hidden = true;
+      // A result can point into a collapsed chapter. Open it before the
+      // palette restores focus or the browser scrolls to the fragment.
+      for (const title of document.querySelectorAll<HTMLElement>('.catchup-passage h3')) {
+        title.addEventListener('search-reveal', () => { title.closest('details')!.open = true; });
+      }
       // Both selectors follow the same published order, even with gaps.
       start.addEventListener('change', () => {
         if (start.selectedIndex > choice.selectedIndex) choice.selectedIndex = start.selectedIndex;

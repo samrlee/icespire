@@ -12,9 +12,8 @@ import { getPlayerReference } from './player-reference';
 import { buildReferenceSearchDocs } from './reference-search';
 import type { SearchDoc } from './search-rank';
 
-// Build-time search index. Everything the site publishes becomes one document
-// here; the browser fetches the whole thing once and searches it locally, so
-// there is no server, no runtime dependency, and nothing to rate-limit.
+// Build-time text index shared by the palette and Ask. The palette also
+// searches the separate gallery catalog, never used as campaign evidence.
 //
 // The rule that matters: this indexes PUBLISHED content only. The repo holds
 // plenty the site deliberately withholds — locations the party hasn't found,

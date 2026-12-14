@@ -49,6 +49,19 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
+- **At the table** — game night brings the continuation point, published
+  map, people lookup and rules together. Save the page, maps and profiles
+  in the offline library or print a one-sheet briefing. _(Dec 2026)_
+- **Personal accounts** — seven profiles separate observations, reports and
+  uncertainty and link illustrated milestones to the original scenes. The
+  shrine map shows approximate party positions. _(Dec 2026)_
+- **Search and sharing** — Catch up searches the selected range. Global
+  search includes artwork. Filter the gallery, follow a painting to its scene
+  or share a strip, passage or quotation. _(Dec 2026)_
+- **Navigation** — Campaign history, Next-session briefing and Catch up by
+  session have distinct labels. The latest recap has a briefing shortcut.
+  _(Dec 2026)_
+
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s
   share sheet or copy the link from the viewer. Gallery titles lead to

@@ -17,6 +17,8 @@ const sizes = '(max-width: 640px) calc(100vw - 82px), (max-width: 900px) calc(10
   <a
     class="gallery-full map-study-full"
     data-place={study.location}
+    data-scene={study.source}
+    data-credit={study.credit}
     aria-haspopup="dialog"
     href={original}
     aria-label={`View full illustration of ${study.title}`}

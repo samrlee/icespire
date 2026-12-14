@@ -2,8 +2,8 @@
 // Traced on a 980 × 624 reference sheet. The 2× group restores the shared
 // 1960 × 1248 drawing space used by the landmark positions and scale bar.
 import { shrineLandmarks } from './session-10-landmarks';
-interface Props { interior?: boolean }
-const { interior = false } = Astro.props;
+interface Props { interior?: boolean; sceneLinks?: Record<number, string> }
+const { interior = false, sceneLinks = {} } = Astro.props;
 ---
 <g class="submap-shrine ref-map" aria-hidden="true">
   <defs>
@@ -65,10 +65,6 @@ const { interior = false } = Astro.props;
     </>}
   </g>
 
-  {shrineLandmarks.map((p, i) => (interior || !p.interior) &&
-    <g class="sm-poi ref-poi" data-tip-title={p.label} data-tip-sub={p.note}>
-      <circle cx={p.x} cy={p.y} r="17" /><text x={p.x} y={p.y}>{i + 1}</text>
-    </g>)}
   <text class="ref-title" x="1250" y="168">Shrine of Savras</text>
   <text class="ref-subtitle" x="1253" y="206">THE SHRINE COMPOUND</text>
   {interior && <g class="sv-legend" transform="translate(1253 261)">
@@ -81,4 +77,19 @@ const { interior = false } = Astro.props;
     <text x="0" y="29">0</text><text x="147" y="29">25</text><text x="294" y="29">50 ft</text>
   </g>
   <g class="m-compass" transform="translate(1785 1095) scale(2)"><circle r="18" /><path class="m-compass-arrow" d="M0 -16 L5 -5 L0 -8 L-5 -5 Z" /><text y="-25">N</text></g>
+</g>
+
+<g class="submap-shrine ref-map">
+  {shrineLandmarks.map((p, i) => {
+    if (!interior && p.interior) return null;
+    const href = sceneLinks[i + 1];
+    const Marker = href ? 'a' : 'g';
+    return (
+      <Marker class="sm-poi ref-poi" data-tip-title={p.label} data-tip-sub={p.note}
+        href={href} aria-label={href ? `Read scene at ${p.label}` : undefined} aria-hidden={href ? undefined : 'true'}>
+        {href && <circle cx={p.x} cy={p.y} r="40" opacity="0" />}
+        <circle cx={p.x} cy={p.y} r="17" /><text x={p.x} y={p.y}>{i + 1}</text>
+      </Marker>
+    );
+  })}
 </g>
