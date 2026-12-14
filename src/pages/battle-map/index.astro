@@ -38,6 +38,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           TV setup
         </button>
         <button id="battle-preview">Player preview</button>
+        <button id="battle-freeze" aria-pressed="false" hidden>Freeze TV</button>
         <button id="battle-blackout" aria-pressed="false">Blackout</button>
         <button class="battle-primary" id="battle-project">Open player view</button>
       </div>
@@ -50,13 +51,31 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
         <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
         <li><strong>Return to the DM tab.</strong> Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
-        <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen while you zoom privately. Use Frame TV here to hold your current framing, or Follow DM to link both cameras. Blackout pauses the TV for private setup.</li>
+        <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen while you zoom privately. Use Frame TV here to hold your current framing, or Follow DM to link both cameras.</li>
+        <li><strong>Set up in private.</strong> Freeze TV keeps the last image on screen while you edit. Check Player preview, then choose Go live to share everything at once. Blackout blanks the TV.</li>
       </ol>
       <p>Mirroring the desktop shows your DM controls and hidden rooms.</p>
       <form method="dialog">
         <button value="close" autofocus>Close</button>
         <button value="open" class="battle-primary" id="battle-tv-open">Open player view</button>
       </form>
+    </dialog>
+    <dialog id="battle-keys" aria-labelledby="battle-keys-title">
+      <div class="kicker">Dungeon master</div>
+      <h2 id="battle-keys-title">Map shortcuts</h2>
+      <dl>
+        <div><dt>Zoom at the pointer</dt><dd>Scroll over the map</dd></div>
+        <div><dt>Pan with any tool</dt><dd><kbd>Space</kbd> + drag</dd></div>
+        <div><dt>Move tokens</dt><dd><kbd>M</kbd></dd></div>
+        <div><dt>Reveal / Cover</dt><dd><kbd>R</kbd> <kbd>C</kbd></dd></div>
+        <div><dt>Reverse one stroke</dt><dd><kbd>Shift</kbd> + drag</dd></div>
+        <div><dt>Measure distance</dt><dd><kbd>D</kbd></dd></div>
+        <div><dt>Fit the whole map</dt><dd><kbd>F</kbd></dd></div>
+        <div><dt>Undo / Redo</dt><dd><kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dd></div>
+        <div><dt>Cancel or return to Move</dt><dd><kbd>Esc</kbd></dd></div>
+        <div><dt>Show shortcuts</dt><dd><kbd>?</kbd></dd></div>
+      </dl>
+      <form method="dialog"><span>On Mac, use ⌘ in place of Ctrl.</span><button autofocus>Close</button></form>
     </dialog>
     <input hidden type="file" id="battle-file" data-dm-hashes={dmHashes.join(' ')} data-replacements={JSON.stringify(replacements)} accept="image/jpeg,image/png,image/webp" aria-label="Map image" />
     <input hidden type="file" id="battle-player-file" accept="image/jpeg,image/png,image/webp" aria-label="Matching player map" />
@@ -94,6 +113,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <h2>Choose a battlefield</h2>
         <p>Pick an official campaign map. The party sees only the rooms you reveal on the player screen.</p>
         <div class="battle-row">
+          <button id="battle-resume" hidden>Resume last map</button>
           <button class="battle-primary" id="battle-official" aria-controls="battle-official-shelf" aria-expanded="false">Choose official map</button>
           <a class="battle-tutorial-link" id="battle-tutorial-link" href={url('/battle-map/?tutorial=1')}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4q4-2 8 0 4-2 8 0v13q-4-2-8 0-4-2-8 0zM10 4v13"/></svg>
@@ -126,17 +146,19 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <button data-tool="move" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3"/></svg>Move</button>
             <button data-tool="reveal" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q10 -2 19 10Q10 22 1 10Z"/><circle cx="10" cy="10" r="3"/></svg>Reveal</button>
             <button data-tool="cover" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10Q10 -2 19 10Q10 22 1 10Z M2 2L18 18"/></svg>Cover</button>
-            <button id="battle-undo" disabled title="Undo (Ctrl or Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2L2 7l5 5M2 7h10a5 5 0 0 1 0 10H9"/></svg>Undo</button>
+            <button id="battle-undo" disabled aria-label="Undo" title="Undo (Ctrl or Cmd + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2L2 7l5 5M2 7h10a5 5 0 0 1 0 10H9"/></svg><span>Undo</span></button>
+            <button id="battle-redo" disabled aria-label="Redo" title="Redo (Ctrl or Cmd + Shift + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 2l5 5-5 5M18 7H8a5 5 0 0 0 0 10h3"/></svg><span>Redo</span></button>
           </div>
           <div role="group" aria-label="Map distances">
             <button data-tool="scale" aria-pressed="false">Set scale</button>
             <button data-tool="measure" id="battle-measure" aria-pressed="false" disabled>Measure</button>
           </div>
           <div role="group" aria-label="DM zoom">
-            <button id="battle-room" disabled title="Frame the last reveal on your map">Zoom to room</button>
+            <button id="battle-room" disabled aria-label="Zoom to room" title="Frame the last reveal on your map"><span>Zoom to </span>room</button>
             <button id="battle-out" aria-label="Zoom out">−</button>
             <button id="battle-fit">Fit</button>
             <button id="battle-in" aria-label="Zoom in">+</button>
+            <button id="battle-shortcuts" aria-label="Map shortcuts" aria-haspopup="dialog" title="Map shortcuts (?)">?</button>
           </div>
         </div>
         <div class="battle-context">
@@ -189,7 +211,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           <div id="battle-instructions"></div>
         </div>
         <div class="battle-surface">
-          <canvas id="battle-board" aria-label="Dungeon master map" aria-describedby="battle-hint battle-lesson"></canvas>
+          <canvas id="battle-board" tabindex="-1" aria-label="Dungeon master map" aria-describedby="battle-hint battle-lesson"></canvas>
           <canvas id="battle-ink" hidden aria-hidden="true"></canvas>
           <output id="battle-distance"></output>
           <p id="battle-wait" hidden></p>

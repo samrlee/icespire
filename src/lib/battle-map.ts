@@ -1,13 +1,13 @@
 import { decodeMap, displayName, mapKey, readMap, savePlayerMap } from './battle-library';
-import { loadSheet, setupPicker } from './battle-picker';
+import { loadSheet, rememberLastMap, setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
-import { url } from '../utils/url';
+import { BattleDisplay } from './battle-display';
 import { distance, drawBoard, paintRooms, visible,
   type Line, type Point, type Scene, type Token } from './battle-scene';
 import { hitToken, resizeToken, tokenDestination, tokenDiameter } from './battle-token-size';
 import { labelAt, type Nameplate, type PartyIcon } from './battle-token-labels';
-import { compactFog, fittedCamera, revealedBounds } from './battle-camera';
+import { anchoredZoom, boundedCamera, compactFog, fittedCamera, revealedBounds } from './battle-camera';
 import { extent, FogControls } from './battle-fog-controls';
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -41,6 +41,8 @@ let heldCamera = { ...camera };
 let autoCamera = { ...camera };
 let hasReveals = false;
 const undo: Scene[] = [];
+const redo: Scene[] = [];
+let viewKey: string | undefined;
 
 let image: ImageBitmap;
 let playerImage: ImageBitmap | undefined;
@@ -51,16 +53,12 @@ let mode = 'move';
 let placing: string | undefined;
 let selected: Token | undefined;
 let line: Line | undefined;
-let player: Window | null = null;
-let screen: HTMLCanvasElement | undefined;
-let legend: HTMLElement | undefined;
-let blackout = false;
-
-const monitor = document.querySelector<HTMLCanvasElement>('#battle-monitor canvas')!;
 let preview = false;
 let mapTitle = '';
 let practice = false;
 let guide: BattleGuide | undefined;
+
+const display = new BattleDisplay(board, refresh, () => render());
 
 function repaint() {
   const bounds = revealedBounds(scene.fog, board.width, board.height);
@@ -82,104 +80,40 @@ element('frame').onclick = () => {
   refresh();
 };
 
-function playerFrame(target: HTMLCanvasElement, current: Scene) {
-  if (!blackout) {
-    drawBoard(target, playerRooms, current, playerCamera(), partyIcons);
-    return;
-  }
-  const ctx = target.getContext('2d', { alpha: false })!;
-  ctx.fillStyle = '#080b0e';
-  ctx.fillRect(0, 0, target.width, target.height);
-}
-
 function render(current = scene, focus = selected) {
-  // A private preview can be inspected before lifting the TV blackout.
-  if (preview) drawBoard(board, playerRooms, current, playerCamera(), partyIcons);
+  // A token picked up in fog can pass through a lit room en route to
+  // another dark room. Withhold it until the DM commits the drop.
+  const shared = drag?.privateToken
+    ? { ...current, tokens: current.tokens.filter(token => token !== focus) }
+    : current;
+  if (preview) drawBoard(board, playerRooms, shared, playerCamera(), partyIcons);
   else {
     nameplates = drawBoard(board, playerImage === image ? playerRooms : dmRooms, current, camera, partyIcons,
       { image, selected: focus, line });
     guide?.draw(board, camera);
   }
-  element('distance').textContent = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
-  playerFrame(monitor, current);
-  if (screen && player && !player.closed) playerFrame(screen, current);
+  const ruler = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
+  const warning = drag?.privateToken && focus && visible(focus, current.fog)
+    ? 'Drop to reveal token · Esc to cancel' : '';
+  element('distance').textContent = [warning, ruler].filter(Boolean).join(' · ');
+  display.draw(target => drawBoard(target, playerRooms, shared, playerCamera(), partyIcons));
   // Selecting Hold captures the last displayed (or privately previewed) frame.
   if (framing.value !== 'hold') heldCamera = { ...playerCamera() };
 }
 
-// Reflow labels when the TV switches to full screen or the laptop resizes.
-const displays = new ResizeObserver(() => {
-  if (image && !element('workspace').hidden) render();
-});
-displays.observe(board);
-
-// Open a regular tab so the DM can cast it by itself, or move it to a TV.
-// A reload reconnects to this presenting window. The display gets no library,
-// map source, file name, hidden tokens, ruler or fog editing controls.
-window.addEventListener('message', event => {
-  if (!player || event.source !== player || event.origin !== location.origin ||
-      event.data !== 'icespire:display-ready') return;
-  if (screen) displays.unobserve(screen);
-  screen = player.document.querySelector('canvas')!;
-  screen.width = board.width;
-  screen.height = board.height;
-  legend = player.document.getElementById('legend')!;
-  screen.hidden = false;
-  displays.observe(screen);
-  refresh();
-});
-const tvHelp = element<HTMLDialogElement>('tv');
-element('help').onclick = () => tvHelp.showModal();
-element('tv-open').onclick = () => element('project').click();
-element('project').onclick = () => {
-  element('alert').textContent = '';
-  if (!player || player.closed) {
-    player = window.open(url('/battle-map/display/'), '_blank');
-    if (!player) {
-      element('alert').textContent = 'Allow pop-ups for this site, then open player view again.';
-      return;
-    }
-    element('live').textContent = 'Connecting player tab…';
-  }
-  player.focus();
-};
-window.setInterval(() => {
-  if (player?.closed) {
-    if (screen) displays.unobserve(screen);
-    player = null;
-    screen = legend = undefined;
-    blackout = false;
-    refresh();
-  }
-}, 1000);
-window.addEventListener('pagehide', () => {
-  if (screen) screen.width = 1;
-  player?.close();
-});
-
 function togglePreview() {
+  if (drag) cancelDrag();
   preview = !preview;
-  drag = undefined;
   choose('move');
 }
 element('preview').onclick = element('monitor').onclick = togglePreview;
-element('blackout').onclick = () => {
-  blackout = !blackout;
-  refresh();
-};
 
 function updatePresentation(gridNote: string) {
-  const noRooms = !hasReveals;
-  const message = noRooms ? 'Waiting for the first reveal' : '';
-  if (legend) {
-    legend.textContent = blackout ? '' : gridNote;
-    legend.ownerDocument.getElementById('waiting')!.textContent = blackout ? 'Paused' : message;
-  }
+  const message = hasReveals ? '' : 'Waiting for the first reveal';
   element('wait').hidden = !preview || !message;
   element('wait').textContent = message;
-  element('monitor-note').textContent = blackout ? 'Paused' : noRooms ? 'Party sees fog' : 'Player preview';
   element('workspace').toggleAttribute('data-preview', preview);
-  const inLibrary = element('workspace').hidden;
+  const inLibrary = !!element('workspace').hidden;
   element('role').textContent = guide ? 'DM tutorial · Practice only' : preview ? 'Player preview' : 'Dungeon master';
   element('title').textContent = inLibrary ? 'Battle map' : preview ? 'Party view' : mapTitle;
   board.setAttribute('aria-label', preview ? 'Player map' : 'Dungeon master map');
@@ -187,7 +121,7 @@ function updatePresentation(gridNote: string) {
   element('library').hidden = preview && !guide;
   element('library').textContent = guide ? 'Exit tutorial' : 'Map library';
   element('save').hidden = inLibrary || preview || !!guide;
-  element('project').textContent = element('tv-open').textContent = screen ? 'Focus player tab' : 'Open player view';
+  display.sync(gridNote, message, inLibrary, preview);
   element('pair').hidden = inLibrary || preview || pairing === 'shared';
   element('pair-add').hidden = pairing === 'bundled';
   element('pair-add').title = 'Choose a player-safe copy of this location with the same crop (' +
@@ -196,14 +130,6 @@ function updatePresentation(gridNote: string) {
   element('pair-status').textContent = pairing === 'missing'
     ? 'No player map · Players see a blank ' + (scene.scale?.kind === 'grid' ? 'grid' : 'board') + ' and tokens.'
     : pairing === 'bundled' ? 'DM + player editions' : 'Local player map';
-  element('feedback').hidden = inLibrary && !screen;
-  element('feedback').toggleAttribute('data-live', !!screen && !blackout);
-  element('feedback').toggleAttribute('data-paused', blackout);
-  element('live').textContent = blackout
-    ? inLibrary ? 'TV paused while you choose a map.' : preview ? 'TV paused · Only you see this preview.' :
-      'TV paused · Check Player preview, then choose End blackout.'
-    : screen ? 'Live · Cast only the player tab, or move it to your TV.' :
-      player ? 'Connecting player tab…' : 'Laptop only · Use TV setup for casting instructions.';
 }
 
 function name(id: string) {
@@ -229,10 +155,8 @@ function refresh() {
     button.setAttribute('aria-pressed', String(placing === id));
   }
   element('enemy').setAttribute('aria-pressed', String(placing === 'enemy'));
-  element('blackout').setAttribute('aria-pressed', String(blackout));
-  element('blackout').hidden = !player;
-  element('blackout').textContent = blackout ? 'End blackout' : 'Blackout';
   element<HTMLButtonElement>('undo').disabled = !undo.length;
+  element<HTMLButtonElement>('redo').disabled = !redo.length;
   element<HTMLButtonElement>('room').disabled = !hasReveals;
   element<HTMLButtonElement>('out').disabled = element<HTMLButtonElement>('fit').disabled = camera.zoom === 1;
   element<HTMLButtonElement>('in').disabled = camera.zoom >= 8;
@@ -263,7 +187,7 @@ function refresh() {
   const enemy = ambush.checked ? 'a hidden enemy' : 'an enemy';
   const placement = placing && scene.tokens.some(t => t.party === placing) ? 'move ' : 'place ';
   const hint = placing ? 'Tap the map to ' + placement + (placing === 'enemy' ? enemy : name(placing)) + '. Esc cancels.' :
-    mode === 'move' ? 'Select a token to resize it or drag to move. Drag empty space to pan when zoomed in. ' +
+    mode === 'move' ? 'Select a token to resize it. Scroll to zoom. Hold Space and drag to pan. ' +
       (framing.value === 'follow' ? 'The TV follows your view.' : framing.value === 'hold'
         ? 'TV framing is locked.' : 'The TV fits revealed areas.') :
     mode === 'measure' ? 'Drag to measure a single move. Only you see the ruler.' :
@@ -280,6 +204,7 @@ function remember() {
   // the mutable token positions, scale and the list itself.
   undo.push({ ...structuredClone({ ...scene, fog: [] }), fog: scene.fog.slice() });
   if (undo.length > 50) undo.shift();
+  redo.length = 0;
 }
 
 function save() {
@@ -315,14 +240,14 @@ function showLibrary(show: boolean) {
   element('alert').textContent = '';
   if (show) {
     element('return').hidden = false;
-    if (player && !player.closed) blackout = true;
+    display.pause();
     void reloadLibrary();
   }
   refresh();
 }
 
 let loading = 0;
-type MapOptions = { guided?: boolean; official?: boolean; player?: File };
+type MapOptions = { guided?: boolean; official?: boolean; local?: boolean; player?: File; resume?: boolean };
 
 // Exact copies from old imports and saved attachments must use the same
 // protected pixels as the picker. Never fall back to an unmasked original.
@@ -405,15 +330,9 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   board.height = playerRooms.height = image.height;
   dmRooms.width = playerImage !== image ? image.width : 1;
   dmRooms.height = playerImage !== image ? image.height : 1;
-  const ratio = Math.min(360 / board.width, 220 / board.height);
-  monitor.width = Math.max(1, Math.round(board.width * ratio));
-  monitor.height = Math.max(1, Math.round(board.height * ratio));
-  blackout = !!player && !player.closed;
-  if (screen && blackout) {
-    screen.width = image.width;
-    screen.height = image.height;
-  }
+  display.changeMap();
   saveKey = key;
+  if (key && (options.official || options.local)) rememberLastMap(key, !!options.official);
   scene = restored ?? freshScene();
   framing.value = 'auto';
   fog.reset(board, scene.scale, !!guide);
@@ -428,8 +347,16 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   element('save').textContent = practice ? 'Practice only · Changes are temporary' :
     !key ? 'Browser storage unavailable. Changes will be lost when you leave.' :
     restored ? 'Restored from this browser' : 'New map · Fully covered';
-  undo.length = 0;
-  Object.assign(camera, { x: 0, y: 0, zoom: 1 });
+  undo.length = redo.length = 0;
+  // Only the explicit resume action restores a private DM viewpoint.
+  // Opening a map normally starts at Fit. The TV starts on Auto-fit either way.
+  viewKey = key && (options.official || options.local) ? 'battle-map:view:' + key : undefined;
+  let view: unknown;
+  try {
+    if (viewKey && options.resume) view = JSON.parse(localStorage.getItem(viewKey) ?? 'null');
+  } catch { /* No stored camera. */ }
+  Object.assign(camera, boundedCamera(view, board.width, board.height));
+  saveView();
   repaint();
   showLibrary(false);
   choose('move');
@@ -451,7 +378,7 @@ playerFile.onchange = async () => {
     if (current !== image) { match.player.close(); return; }
     // Make the change privately. Only a deliberate End blackout can put
     // newly attached artwork on an already connected TV.
-    blackout = !!player && !player.closed;
+    display.pause();
     playerImage?.close();
     playerImage = match.player;
     pairing = 'local';
@@ -610,16 +537,19 @@ element('remove').onclick = () => {
   selected = undefined;
   save();
 };
-element('undo').onclick = () => {
-  if (!undo.length) return;
+function restore(from: Scene[], to: Scene[]) {
+  if (!from.length || drag) return;
   fog.clear();
-  scene = undo.pop()!;
+  to.push(scene);
+  scene = from.pop()!;
   selected = undefined;
   line = undefined;
   if (mode === 'measure' && !scene.scale) mode = 'move';
   repaint();
   save();
-};
+}
+element('undo').onclick = () => restore(undo, redo);
+element('redo').onclick = () => restore(redo, undo);
 element('reset').onclick = () => {
   if (!confirm('Cover the whole map and remove all tokens from this image?')) return;
   remember();
@@ -677,30 +607,34 @@ size.onchange = () => {
 };
 
 const clamp = (n: number, max: number) => Math.max(0, Math.min(max, n));
-function pan(x: number, y: number) {
-  camera.x = clamp(x, board.width * (1 - 1 / camera.zoom));
-  camera.y = clamp(y, board.height * (1 - 1 / camera.zoom));
+function saveView() {
+  if (!viewKey) return;
+  try { localStorage.setItem(viewKey, JSON.stringify(camera)); }
+  catch { /* A camera is optional. Don't overwrite the map save status. */ }
 }
 
-function zoom(factor: number) {
+function zoom(factor: number, anchor = {
+  x: camera.x + board.width / (2 * camera.zoom),
+  y: camera.y + board.height / (2 * camera.zoom),
+}) {
+  if (drag || preview) return;
   fog.clear();
-  const old = camera.zoom;
-  camera.zoom = Math.max(1, Math.min(8, old * factor));
-  const offset = (1 / old - 1 / camera.zoom) / 2;
-  pan(camera.x + board.width * offset, camera.y + board.height * offset);
+  Object.assign(camera, anchoredZoom(camera, factor, anchor, board.width, board.height));
+  saveView();
   refresh();
 }
 element('room').onclick = () => {
   const room = scene.lastReveal ?? scene.fog.findLast(area => area.reveal);
   if (!room) return;
   Object.assign(camera, fittedCamera(room, board.width, board.height));
+  saveView();
   choose('move');
 };
 element('in').onclick = () => zoom(1.5);
 element('out').onclick = () => zoom(1 / 1.5);
 element('fit').onclick = () => zoom(0);
 
-function point(event: PointerEvent): Point {
+function point(event: MouseEvent): Point {
   const rect = board.getBoundingClientRect();
   return {
     x: camera.x + clamp((event.clientX - rect.left) / rect.width, 1) * board.width / camera.zoom,
@@ -708,7 +642,22 @@ function point(event: PointerEvent): Point {
   };
 }
 
-let drag: { id: number; start: Point; origin?: Point } | undefined;
+board.addEventListener('wheel', event => {
+  if (preview || drag || event.ctrlKey || event.metaKey || !event.deltaY) return;
+  if (camera.zoom === 1 && event.deltaY > 0) return;
+  event.preventDefault();
+  const delta = event.deltaY * (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 1 : 32);
+  zoom(Math.exp(-Math.max(-120, Math.min(120, delta)) / 300), point(event));
+}, { passive: false });
+
+let space = false;
+function panMode(active: boolean) {
+  space = active;
+  board.toggleAttribute('data-pan', active || !!drag?.pan);
+  if (active && !drag) fog.clear();
+}
+
+let drag: { id: number; start: Point; origin?: Point; privateToken?: boolean; pan?: typeof camera } | undefined;
 function editingFog() {
   return mode === 'reveal' || mode === 'cover';
 }
@@ -716,22 +665,39 @@ function destination(point: Point, token?: Token) {
   return tokenDestination(point, token, scene, board.width, board.height);
 }
 board.onpointerdown = event => {
-  if (preview || event.button !== 0 || drag) return;
-  line = undefined;
+  if (preview || (event.button !== 0 && event.button !== 1) || drag) return;
   const start = point(event);
   board.setPointerCapture(event.pointerId);
+  if (space || event.button === 1) {
+    event.preventDefault();
+    board.focus({ preventScroll: true });
+    fog.clear();
+    drag = { id: event.pointerId, start, pan: { ...camera } };
+    board.setAttribute('data-pan', '');
+    return;
+  }
+  line = undefined;
   if (editingFog()) fog.start(start, (mode === 'reveal') !== event.shiftKey);
   if (mode === 'move') {
     selected = labelAt(nameplates, start) ?? hitToken(start, scene);
+    if (!selected) {
+      drag = { id: event.pointerId, start, pan: { ...camera } };
+      return;
+    }
   }
-  drag = { id: event.pointerId, start, origin: selected && { ...selected } };
+  drag = { id: event.pointerId, start, origin: selected && { ...selected },
+    privateToken: selected && !visible(selected, scene.fog) };
 };
 
 function updateDrag(event: PointerEvent) {
   if (!drag || drag.id !== event.pointerId) return;
   const end = point(event);
   const { start, origin } = drag;
-  if (mode === 'scale' || mode === 'measure') {
+  if (drag.pan) {
+    Object.assign(camera, boundedCamera({
+      x: camera.x + start.x - end.x, y: camera.y + start.y - end.y, zoom: camera.zoom,
+    }, board.width, board.height));
+  } else if (mode === 'scale' || mode === 'measure') {
     line = { start, end };
   } else if (selected && origin) {
     const dx = end.x - start.x;
@@ -739,22 +705,26 @@ function updateDrag(event: PointerEvent) {
     const target = dx || dy ? destination({ x: origin.x + dx, y: origin.y + dy }, selected) : origin;
     Object.assign(selected, target);
     if (scene.scale && (dx || dy)) line = { start: origin, end: target };
-  } else if (mode === 'move') {
-    pan(camera.x + start.x - end.x, camera.y + start.y - end.y);
   }
   render();
 }
 board.onpointermove = event => {
-  if (editingFog() && (!drag || drag.id === event.pointerId)) {
+  if (editingFog() && !drag?.pan && (!drag || drag.id === event.pointerId) && (!space || drag)) {
     fog.preview(point(event), (mode === 'reveal') !== event.shiftKey);
   } else updateDrag(event);
 };
 board.onpointerleave = () => { if (!drag && editingFog()) fog.clear(); };
 board.onpointerup = event => {
   if (!drag || drag.id !== event.pointerId) return;
-  if (!editingFog()) updateDrag(event);
-  const { origin } = drag;
+  if (!editingFog() || drag.pan) updateDrag(event);
+  const { origin, pan } = drag;
   drag = undefined;
+  if (pan) {
+    panMode(space);
+    saveView();
+    refresh();
+    return;
+  }
   if (mode === 'scale' && line) {
     const referenceLine = line;
     line = undefined;
@@ -800,22 +770,54 @@ board.onpointerup = event => {
 function cancelDrag() {
   line = undefined;
   if (selected && drag?.origin) Object.assign(selected, drag.origin);
+  if (drag?.pan) Object.assign(camera, drag.pan);
   drag = undefined;
+  panMode(false);
   fog.clear();
   refresh();
 }
 board.onlostpointercapture = board.onpointercancel = event => { if (drag?.id === event.pointerId) cancelDrag(); };
+const shortcuts = element<HTMLDialogElement>('keys');
+element('shortcuts').onclick = () => shortcuts.showModal();
+document.addEventListener('keyup', event => {
+  if (event.code === 'Space') panMode(false);
+});
+window.addEventListener('blur', () => {
+  if (drag) cancelDrag();
+  else panMode(false);
+});
 document.addEventListener('keydown', event => {
-  if (!image || element('workspace').hidden || document.querySelector('dialog[open]')) return;
+  if (!image || element('workspace').hidden || document.querySelector('dialog[open]') ||
+      event.defaultPrevented || event.isComposing) return;
   if (event.key === 'Escape' && preview) return togglePreview();
   if (event.key === 'Escape') {
+    if (drag?.pan) return cancelDrag();
     cancelDrag();
-    choose('move');
-  } else if (!preview && !drag && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z'
-      && !(event.target instanceof HTMLInputElement)) {
-    event.preventDefault();
-    element('undo').click();
+    return choose('move');
   }
+  if (preview || drag || event.altKey) return;
+  const target = event.target;
+  const key = event.key.toLowerCase();
+  if (event.metaKey || event.ctrlKey) {
+    if ((key !== 'z' && key !== 'y') || (target instanceof HTMLInputElement && target.type === 'number')) return;
+    event.preventDefault();
+    return element(key === 'y' || event.shiftKey ? 'redo' : 'undo').click();
+  }
+  // Track Space even if pressed before entering the map or just after using
+  // the brush slider. Losing the modifier could turn a pan into a reveal.
+  if (event.code === 'Space') {
+    if (board.matches(':hover') || target === document.body || target === board) event.preventDefault();
+    if (!event.repeat) panMode(true);
+    return;
+  }
+  if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) return;
+  if (event.repeat) return;
+  if (key === '?') shortcuts.showModal();
+  else if (key === 'm') choose('move');
+  else if (key === 'r') choose('reveal');
+  else if (key === 'c') choose('cover');
+  else if (key === 'd' && scene.scale) choose('measure');
+  else if (key === 'f') zoom(0);
 });
 
 setupTutorialLink();

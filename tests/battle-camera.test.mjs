@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compactFog, fittedCamera, revealedBounds } from '../src/lib/battle-camera.ts';
+import { anchoredZoom, boundedCamera, compactFog, fittedCamera, revealedBounds } from '../src/lib/battle-camera.ts';
 import { visible } from '../src/lib/battle-scene.ts';
 
 const area = (x, y, width, height, reveal = true) => ({ x, y, width, height, reveal });
@@ -59,4 +59,38 @@ test('camera stays on the board at maximum zoom and resets for full or empty vie
   const full = { x: 0, y: 0, width: 800, height: 480 };
   assert.deepEqual(fittedCamera(full, 800, 480), { x: 0, y: 0, zoom: 1 });
   assert.deepEqual(fittedCamera(undefined, 800, 480), { x: 0, y: 0, zoom: 1 });
+});
+
+test('restore keeps valid fractional positions and fits missing or malformed cameras', () => {
+  const saved = { x: 20.5, y: 10.25, zoom: 2.5 };
+  assert.deepEqual(boundedCamera(saved, 800, 480), saved);
+  for (const value of [undefined, null, false, [], {}, { zoom: 2 }, { ...saved, x: '20' },
+    { ...saved, y: Infinity }, { ...saved, zoom: NaN }]) {
+    assert.deepEqual(boundedCamera(value, 800, 480), { x: 0, y: 0, zoom: 1 });
+  }
+});
+
+test('pan limits depend on the restored zoom and never expose space past the map', () => {
+  const bound = camera => boundedCamera(camera, 800, 480);
+  assert.deepEqual(bound({ x: -40, y: 500, zoom: 2 }), { x: 0, y: 240, zoom: 2 });
+  assert.deepEqual(bound({ x: 1000, y: -20, zoom: 10 }), { x: 700, y: 0, zoom: 8 });
+  assert.deepEqual(bound({ x: 30, y: 40, zoom: 0.5 }), { x: 0, y: 0, zoom: 1 });
+});
+
+test('cursor anchoring is reversible after panning and remains stable at the zoom limit', () => {
+  const camera = { x: 200, y: 90, zoom: 2 };
+  const anchor = { x: 280, y: 250 };
+  const zoom = (view, factor) => anchoredZoom(view, factor, anchor, 800, 480);
+  const closer = zoom(camera, 2);
+  assert.deepEqual(closer, { x: 240, y: 170, zoom: 4 });
+  assert.deepEqual(zoom(closer, 0.5), camera);
+  const max = zoom(closer, 5);
+  assert.deepEqual(max, { x: 260, y: 210, zoom: 8 });
+  assert.deepEqual(zoom(max, 2), max);
+  assert.deepEqual(zoom(max, 0), { x: 0, y: 0, zoom: 1 });
+});
+
+test('zooming out near the edge clamps the view even when the cursor cannot stay anchored', () => {
+  const camera = { x: 600, y: 0, zoom: 4 };
+  assert.deepEqual(anchoredZoom(camera, 0.5, { x: 610, y: 60 }, 800, 480), { x: 400, y: 0, zoom: 2 });
 });

@@ -24,7 +24,27 @@ async function unpack(zip: File) {
 
 const officialRoot = url('/battle-map/official/');
 type Sheet = { name: string; edition: string; image: string; thumbnail: string; player?: string };
-type Open = (file: File, title?: string, options?: { official: boolean; player?: File }) => Promise<void>;
+type Open = (file: File, title?: string, options?: {
+  official?: boolean; local?: boolean; player?: File; resume?: boolean;
+}) => Promise<void>;
+
+const sheetKey = (image: string) => 'battle-map:v1:' + image.split('.')[0];
+const lastKey = 'battle-map:last';
+
+// The shortcut stores only an image key and its source. Resolve the current
+// editions on demand, without showing a map name or loading any artwork.
+export function rememberLastMap(key: string, official: boolean) {
+  try { localStorage.setItem(lastKey, JSON.stringify({ key, official })); }
+  catch { /* Storage is optional. */ }
+}
+
+function lastMap(): { key: string; official: boolean } | undefined {
+  try {
+    const last = JSON.parse(localStorage.getItem(lastKey) ?? 'null');
+    if (typeof last?.official === 'boolean' && typeof last.key === 'string' &&
+        /^battle-map:v1:[a-f0-9]{64}$/.test(last.key)) return last;
+  } catch { /* Ignore malformed or unavailable storage. */ }
+}
 
 export async function loadSheet(image: string) {
   const response = await fetch(officialRoot + image);
@@ -37,6 +57,7 @@ export function setupPicker(open: Open) {
   const shelf = document.querySelector<HTMLElement>('#battle-shelf')!;
   const officialShelf = document.querySelector<HTMLElement>('#battle-official-shelf')!;
   const officialButton = document.querySelector<HTMLButtonElement>('#battle-official')!;
+  const resume = document.querySelector<HTMLButtonElement>('#battle-resume')!;
   const back = document.querySelector<HTMLButtonElement>('#battle-back')!;
   const category = document.querySelector<HTMLElement>('#battle-category')!;
   const note = document.querySelector<HTMLElement>('#battle-official-note')!;
@@ -52,21 +73,44 @@ export function setupPicker(open: Open) {
   let official = false;
   let version = 0;
 
-  async function select(map: LibraryEntry | Sheet, button: HTMLButtonElement, caption: HTMLElement) {
+  async function getCatalog() {
+    if (!catalog) {
+      const response = await fetch(officialRoot + 'catalog.json');
+      if (!response.ok) throw Error();
+      const sheets: Sheet[] = await response.json();
+      catalog = sheets.filter(m => m.edition !== 'Player edition');
+    }
+    return catalog;
+  }
+
+  async function select(button: HTMLButtonElement, caption: HTMLElement, map?: LibraryEntry | Sheet) {
+    const resuming = !map;
     const details = caption.textContent;
     caption.textContent = 'Opening…';
     button.setAttribute('aria-busy', 'true');
     start.inert = true;
     error.textContent = '';
     try {
+      if (!map) {
+        const last = lastMap();
+        map = last?.official ? (await getCatalog()).find(m => sheetKey(m.image) === last.key)
+          : maps.find(m => m.key === last?.key);
+        if (!map) {
+          resume.hidden = true;
+          try { if (last && lastMap()?.key === last.key) localStorage.removeItem(lastKey); }
+          catch { /* Storage is optional. */ }
+          error.textContent = 'The last map is no longer available. Choose a map to continue.';
+          return;
+        }
+      }
       if ('image' in map) {
         const [dm, player] = await Promise.all([loadSheet(map.image), map.player ? loadSheet(map.player) : undefined]);
-        await open(dm, map.name, { official: true, player });
+        await open(dm, map.name, { official: true, player, resume: resuming });
       } else {
-        await open(await readMap(map.key), map.name);
+        await open(await readMap(map.key), map.name, { local: true, resume: resuming });
       }
     } catch {
-      error.textContent = 'image' in map ? 'Could not load the official map. Check your connection and try again.'
+      error.textContent = !map || 'image' in map ? 'Could not load the official map. Check your connection and try again.'
         : 'Could not open that map. Import the file again.';
     } finally {
       start.inert = false;
@@ -75,6 +119,7 @@ export function setupPicker(open: Open) {
       if (error.textContent) error.scrollIntoView({ block: 'center' });
     }
   }
+  resume.onclick = () => void select(resume, resume);
 
   function display() {
     start.toggleAttribute('data-populated', !!maps.length);
@@ -88,7 +133,7 @@ export function setupPicker(open: Open) {
     const fold = (value: string) => value.toLowerCase().replace(/[’']/g, '');
     const query = fold(search.value.trim());
     const matches = choices.filter(m => {
-      const hasPlayer = 'image' in m && (m.player || paired.has('battle-map:v1:' + m.image.split('.')[0]));
+      const hasPlayer = 'image' in m && (m.player || paired.has(sheetKey(m.image)));
       return fold(m.name + ('edition' in m ? ' ' + m.edition + (hasPlayer ? ' player' : '') : '')).includes(query);
     });
     target.replaceChildren();
@@ -104,7 +149,7 @@ export function setupPicker(open: Open) {
       let key, detail;
       if ('image' in map) {
         img.src = officialRoot + map.thumbnail;
-        key = 'battle-map:v1:' + map.image.split('.')[0];
+        key = sheetKey(map.image);
         detail = ['Region', 'Town'].includes(map.edition) ? map.edition : '5 ft grid';
         detail += map.player ? ' · DM + player' : paired.has(key) ? ' · Local player map' : ' · DM only';
       } else {
@@ -117,11 +162,11 @@ export function setupPicker(open: Open) {
       let saved = false;
       try {
         saved = !!localStorage.getItem(key) || ('player' in map && !!map.player &&
-          !!localStorage.getItem('battle-map:v1:' + map.player.split('.')[0]));
+          !!localStorage.getItem(sheetKey(map.player)));
       } catch { /* Storage is optional. */ }
       caption.textContent = [saved ? 'Resume' : 'Open', detail].join(' · ');
       button.append(img, title, caption);
-      button.onclick = () => void select(map, button, caption);
+      button.onclick = () => void select(button, caption, map);
       card.append(button);
       target.append(card);
       if ('image' in map) continue;
@@ -147,12 +192,7 @@ export function setupPicker(open: Open) {
     officialButton.disabled = true;
     status.textContent = 'Loading official maps…';
     try {
-      if (!catalog) {
-        const response = await fetch(officialRoot + 'catalog.json');
-        if (!response.ok) throw Error();
-        const sheets: Sheet[] = await response.json();
-        catalog = sheets.filter(m => m.edition !== 'Player edition');
-      }
+      await getCatalog();
       paired = await pairedMapKeys().catch(() => new Set<string>());
       official = true;
       search.value = '';
@@ -173,6 +213,8 @@ export function setupPicker(open: Open) {
   };
 
   async function reload() {
+    const last = lastMap();
+    resume.hidden = !last?.official;
     if (official) {
       paired = await pairedMapKeys().catch(() => new Set<string>());
       search.value = '';
@@ -184,6 +226,7 @@ export function setupPicker(open: Open) {
       const next = await listMaps();
       if (current !== version) return;
       maps = next;
+      if (last && !last.official) resume.hidden = !maps.some(m => m.key === last.key);
       search.value = '';
       display();
     } catch {

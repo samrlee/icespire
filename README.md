@@ -465,7 +465,10 @@ or play.
 On the DM laptop, go to **Tools → Battle map → Choose official map**.
 Search the 16 locations and choose one thumbnail. The DM always sees the
 full reference sheet, with its original grid and scale. **Map library**
-returns to the picker.
+returns to the picker. **Resume last map** reopens the most recent official
+or imported map on this browser, including your laptop’s zoom and position.
+The shortcut shows no location name or thumbnail. The TV starts on Auto-fit.
+Practice and one-off images leave this shortcut alone.
 
 - **DM + player** opens both editions automatically at all 16 locations.
   Fog, zoom, scale and tokens use the DM sheet’s coordinates. The build
@@ -512,13 +515,15 @@ access. Share only the player tab.
    width. Use **Brush** for curved walls or caves and **Box** to drag
    corner to corner across a room. Brush is the default on maps without
    a square grid. Only the DM sees the draft. Release to share it or
-   press Esc to cancel. **Undo** reverses a whole stroke. Hold Shift when
-   starting a stroke to swap Reveal and Cover for that stroke.
+   press Esc to cancel. **Undo** reverses a whole stroke. **Redo** brings
+   it back until you make a different edit. Hold Shift when starting a
+   stroke to swap Reveal and Cover for that stroke.
 4. Choose a portrait or **Add enemy**, then click the map. **Move** drags
    tokens. A token shows when its centre is in a revealed area unless
    you select **Hide token**. Dashed rings mark tokens hidden from players.
    Check **Place enemies hidden** before setting up an ambush in an open room.
-   Moving a token never clears fog.
+   Moving a token never clears fog. A piece that starts in fog stays off
+   the TV until you drop it, even when you pass through a lit room.
 
    - Select one token with **Move**. Choose **Size → 2 × 2 · Large** above
      the map to occupy four squares. With snapping on, even widths centre on
@@ -537,16 +542,23 @@ access. Share only the player tab.
    one square. Turn off **Snap to squares** for free placement.
    The scale bar measures straight-line distance. Measure one leg at a time
    around obstacles and apply terrain and speed rules at the table.
-6. **Zoom to room** frames the last reveal on your laptop. Drag empty
-   space with **Move** to pan. **Fit** shows the full map again. The TV
+6. **Zoom to room** frames the last reveal on your laptop. Scroll over
+   the map to zoom at the pointer. Hold Space and drag to pan with any
+   tool, or drag empty space with **Move**. **Fit** shows the full map.
+   Press **?** for shortcuts. The TV
    starts on **Auto-fit reveals**. It frames the visible areas together,
    widening as the party explores. Choose **Hold position** to keep the
    current TV frame or **Frame TV here** to hold the view you’ve lined up
    on your laptop. Tokens and fog still update. **Follow DM** links the
    two cameras. In all three modes the TV uses only the player artwork.
-7. Returning to the library with a player tab open switches on **Blackout**.
-   The small monitor reflects the paused TV. Open **Player preview** to
-   inspect what will be visible before choosing **End blackout**.
+7. **Freeze TV** keeps the last player image and scale on screen while
+   you move pieces or reveal a new room. The small monitor matches the TV.
+   Check **Player preview** privately and choose **Go live** when ready.
+   **Blackout** blanks the TV and also activates when you return to the
+   library with a player tab open. **End blackout** restores a frozen
+   frame if one is active. Changing maps discards that frame and keeps
+   the TV blank. Reopening the player tab preserves either pause while
+   the original DM tab stays open.
 
 Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, painted areas, party icon style, token positions, sizes and
 visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the

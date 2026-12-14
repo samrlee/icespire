@@ -73,3 +73,26 @@ export function fittedCamera(bounds: Bounds | undefined, width: number, height: 
   };
   return { x: center(bounds.x, bounds.width, width), y: center(bounds.y, bounds.height, height), zoom };
 }
+
+const limitZoom = (zoom: number) => Math.max(1, Math.min(8, zoom));
+
+// Saved maps may predate camera settings or contain invalid values.
+export function boundedCamera(camera: unknown, width: number, height: number): Camera {
+  const { x, y, zoom } = (camera ?? {}) as Camera;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(zoom)) return { x: 0, y: 0, zoom: 1 };
+  const scale = limitZoom(zoom);
+  const pan = (value: number, extent: number) => Math.max(0, Math.min(extent - extent / scale, value));
+  return { x: pan(x, width), y: pan(y, height), zoom: scale };
+}
+
+export function anchoredZoom(camera: Camera, factor: number, anchor: { x: number; y: number },
+  width: number, height: number): Camera {
+  const zoom = limitZoom(camera.zoom * factor);
+  // Preserve the anchor's on-screen offset until a map edge stops the pan.
+  const shift = 1 - camera.zoom / zoom;
+  return boundedCamera({
+    x: camera.x + (anchor.x - camera.x) * shift,
+    y: camera.y + (anchor.y - camera.y) * shift,
+    zoom,
+  }, width, height);
+}

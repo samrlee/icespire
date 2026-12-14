@@ -788,3 +788,225 @@ test('a small hero can be moved by its nameplate and keeps its own size when the
   await page.locator('#battle-footprint').selectOption('default');
   await expect(size).toHaveValue(large);
 });
+
+test('an enemy dragged from fog stays private until dropped, then moves live', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const tv = await openPlayerView(page);
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.6, 0.25, 0.75);
+  const floor = await tv(0.3);
+  await page.getByRole('button', { name: 'Add enemy' }).click();
+  await drag(page, 0.8, 0.8);
+  await expect(page.locator('#battle-name')).toContainText('In fog');
+  const board = page.locator('#battle-board');
+  const dm = readPixels(board);
+  async function holdOver(from: number, to: number) {
+    await board.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = (await board.boundingBox())!;
+    await page.mouse.move(x + width * from, y + height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x + width * to, y + height / 2, { steps: 5 });
+  }
+  await holdOver(0.8, 0.3);
+  expect(await dm(0.3)).not.toEqual(floor);
+  await expect(page.locator('#battle-distance')).toContainText('Drop to reveal token');
+  expect(await tv(0.3)).toEqual(floor);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(page.locator('#battle-distance')).toBeEmpty();
+  expect(await tv(0.3)).toEqual(floor);
+  await holdOver(0.8, 0.3);
+  expect(await tv(0.3)).toEqual(floor);
+  await page.mouse.up();
+  expect(await tv(0.3)).not.toEqual(floor);
+  await holdOver(0.3, 0.45);
+  expect(await tv(0.3)).toEqual(floor);
+  expect(await tv(0.45)).not.toEqual(floor);
+  await page.mouse.up();
+});
+
+test('Freeze TV keeps the previous frame across edits, private preview and player reload', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const popup = page.waitForEvent('popup');
+  const tv = await openPlayerView(page);
+  const player = await popup;
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.4, 0.25, 0.75);
+  const floor = await tv(0.25);
+  const fog = await tv(0.75);
+  expect(floor).not.toEqual(fog);
+  await button('Freeze TV').click();
+  await chooseBox(page, 'Cover');
+  await drag(page, 0.05, 0.45, 0.2, 0.8);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.6, 0.9, 0.25, 0.75);
+  expect(await tv(0.25)).toEqual(floor);
+  expect(await tv(0.75)).toEqual(fog);
+  await button('Player preview').click();
+  const preview = readPixels(page.locator('#battle-board'));
+  expect(await preview(0.25)).toEqual(fog);
+  expect(await preview(0.75)).toEqual(floor);
+  expect(await tv(0.25)).toEqual(floor);
+  expect(await tv(0.75)).toEqual(fog);
+  await button('Back to DM').click();
+  await player.reload();
+  await expect(player.locator('canvas')).toBeVisible();
+  await page.bringToFront();
+  expect(await tv(0.25)).toEqual(floor);
+  expect(await tv(0.75)).toEqual(fog);
+  await button('Go live').click();
+  expect(await tv(0.25)).toEqual(fog);
+  expect(await tv(0.75)).toEqual(floor);
+});
+
+test('reopening a disconnected player tab preserves blackout until the DM lifts it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const popup = page.waitForEvent('popup');
+  const tv = await openPlayerView(page);
+  const fog = await tv(0.5);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.25, 0.75, 0.25, 0.75);
+  const floor = await tv(0.5);
+  expect(floor).not.toEqual(fog);
+  await button('Blackout').click();
+  expect(await tv(0.5)).toEqual(fog);
+  await (await popup).close();
+  await expect(button('Open player view')).toBeVisible();
+  const reopened = await openPlayerView(page);
+  await expect(button('End blackout')).toBeVisible();
+  expect(await reopened(0.5)).toEqual(fog);
+  await button('End blackout').click();
+  expect(await reopened(0.5)).toEqual(floor);
+});
+
+test('Resume last map privately reopens just the current official pair', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM prepares maps on a laptop.');
+  const sheet = (await officialCatalog()).find(m => m.name === 'Axeholm' && m.player)!;
+  await page.goto('/battle-map/');
+  await page.locator('#battle-official').click();
+  await page.locator('#battle-official-shelf button').filter({ hasText: sheet.name }).click();
+  await expect(page.locator('#battle-board')).toBeVisible();
+
+  const requests = trackOfficialMapRequests(page);
+  await page.reload();
+  const resume = page.locator('#battle-resume');
+  await expect(resume).toBeVisible();
+  await expect(page.locator('.battle-map')).not.toContainText(sheet.name);
+  expect(requests).toEqual([]);
+  await resume.click();
+  await expect(page.locator('#battle-title')).toHaveText(sheet.name);
+  await expect(page.locator('#battle-pair-status')).toHaveText('DM + player editions');
+  expect(requests.sort()).toEqual(['catalog.json', sheet.image, sheet.player]
+    .map(file => '/battle-map/official/' + file).sort());
+});
+
+test('Resume last map restores an imported map, its party and DM zoom until removed', async ({ page }) => {
+  const requests = trackOfficialMapRequests(page);
+  await page.goto('/battle-map/');
+  await page.locator('#battle-import').setInputFiles(await mapFile('hall.png', '#ddffee'));
+  const shelf = page.locator('#battle-shelf');
+  await shelf.getByRole('button', { name: /Hall/ }).click();
+  const hero = page.getByRole('button', { name: /Dax/ });
+  await hero.click();
+  await page.locator('#battle-board').click();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+
+  await page.reload();
+  const resume = page.locator('#battle-resume');
+  await resume.click();
+  await expect(hero).toHaveAttribute('data-placed', '');
+  await expect(page.locator('#battle-fit')).toBeEnabled();
+  await page.locator('#battle-library').click();
+  page.once('dialog', dialog => dialog.accept());
+  await shelf.getByRole('button', { name: 'Remove from library' }).click();
+  await expect(shelf.locator('article')).toHaveCount(0);
+  await expect(resume).toBeHidden();
+  expect(requests).toEqual([]);
+});
+
+test('undo and redo preserve an edit until a new one replaces it', async ({ page }) => {
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const dax = page.getByRole('button', { name: /Dax/ });
+  await dax.click();
+  await page.locator('#battle-board').click();
+  await expect(dax).toHaveAttribute('data-placed', '');
+  await button('Undo').click();
+  await expect(dax).not.toHaveAttribute('data-placed');
+  await button('Redo').click();
+  await expect(dax).toHaveAttribute('data-placed', '');
+  await button('Undo').click();
+  await button('Add enemy').click();
+  await page.locator('#battle-board').click();
+  await expect(button('Redo')).toBeDisabled();
+  await expect(dax).not.toHaveAttribute('data-placed');
+});
+
+test('zoom at the cursor and pan without painting or switching tools', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Mouse and keyboard controls.');
+  await page.goto('/battle-map/');
+  await page.locator('#battle-import').setInputFiles(await mapFile('wheel.png', '#667788'));
+  await page.locator('#battle-shelf article button').first().click();
+  const board = page.locator('#battle-board');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const view = () => page.evaluate(() => {
+    const [key] = Object.keys(localStorage).filter(k => k.startsWith('battle-map:view:'));
+    return JSON.parse(localStorage.getItem(key)!);
+  });
+  await button('Reveal').click();
+  await board.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await board.boundingBox())!;
+  await page.mouse.move(x + width * 0.25, y + height / 2);
+  await page.mouse.wheel(0, -120);
+  await expect(button('Fit')).toBeEnabled();
+  const zoomed = await view();
+  expect(Math.abs(zoomed.x + 150 / zoomed.zoom - 150)).toBeLessThan(1);
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.keyboard.down('Space');
+  await page.mouse.down();
+  await page.mouse.move(x + width * 0.4, y + height / 2, { steps: 3 });
+  await page.mouse.up();
+  await page.keyboard.up('Space');
+  expect((await view()).x).toBeGreaterThan(zoomed.x);
+  await expect(button('Reveal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Undo')).toBeDisabled();
+
+  // The drag must still be a pan if Space was pressed off the board
+  // with focus on the brush slider. Releasing Space first is safe too.
+  await page.mouse.move(x, y - 15);
+  await page.locator('#battle-diameter').focus();
+  await page.keyboard.down('Space');
+  await page.mouse.move(x + width / 2, y + height / 2);
+  await page.mouse.down();
+  await page.keyboard.up('Space');
+  await page.mouse.move(x + width * 0.6, y + height / 2);
+  await page.mouse.up();
+  await expect(button('Undo')).toBeDisabled();
+  expect(Math.abs((await view()).x - zoomed.x)).toBeLessThan(1);
+
+  await page.keyboard.press('f');
+  await expect(button('Fit')).toBeDisabled();
+  await board.click();
+  await expect(button('Undo')).toBeEnabled();
+  await page.keyboard.press('Control+z');
+  await expect(button('Redo')).toBeEnabled();
+  await page.keyboard.press('Control+Shift+z');
+  await expect(button('Redo')).toBeDisabled();
+  await page.keyboard.press('c');
+  await expect(button('Cover')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('?');
+  await expect(page.getByRole('dialog', { name: 'Map shortcuts' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(button('Cover')).toHaveAttribute('aria-pressed', 'true');
+});

@@ -91,7 +91,7 @@ export class BattleGuide {
       'Select the hero to resize just that token. Try Names or Initials beside Party to see who’s who.',
       move && scene.scale ? distance(move, scene.scale) + '. Use Measure to plan the next move privately.' :
         'Use Measure to plan a move without moving a token.',
-      'Dashed rings mark hidden tokens. Select the enemy and choose 2 × 2 for a large creature.',
+      'Dashed rings mark hidden tokens. Try 2 × 2 for a large enemy. Dragging from fog stays private until you drop the token.',
       'Ready to play. Use Open player view and cast just that tab, or move it to an extended display. The official picker contains spoilers.',
     ][this.step];
 

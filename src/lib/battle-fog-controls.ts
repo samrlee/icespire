@@ -65,6 +65,8 @@ export class FogControls {
       this.tool = scale?.kind === 'grid' ? 'tiles' : 'brush';
       this.setScale(scale);
     } else if (scale?.kind === 'grid' && scale.pixels !== this.scale?.pixels) this.setScale(scale);
+    // Recalibration and history can change the origin even at the same pitch.
+    this.scale = scale;
     if (!panel.hidden) this.updateTools();
   }
 
