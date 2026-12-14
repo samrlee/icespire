@@ -36,6 +36,11 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <input hidden id="battle-url" readonly aria-label="Tutorial link" />
       </div>
       <div id="battle-actions" hidden>
+        <a id="battle-website" class="battle-link" href={url('/')} target="_blank" rel="noopener"
+          aria-label="Back to website (opens in a new tab)" title="Open the campaign homepage in a new tab">
+          Back to website
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 4H3v13h13v-6M11 3h6v6M17 3l-9 9"/></svg>
+        </a>
         <button id="battle-library">Map library</button>
         <button id="battle-help" aria-haspopup="dialog">
           <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3" width="17" height="12" rx="1.5"/><path d="M6 18h8M10 15v3"/></svg>
@@ -185,7 +190,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div class="battle-row">
           <button id="battle-resume" hidden>Resume last map</button>
           <button class="battle-primary" id="battle-official" aria-controls="battle-official-shelf" aria-expanded="false">Choose official map</button>
-          <a class="battle-tutorial-link" id="battle-tutorial-link" href={url('/battle-map/?tutorial=1')}>
+          <a class="battle-link battle-tutorial-link" id="battle-tutorial-link" href={url('/battle-map/?tutorial=1')}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4q4-2 8 0 4-2 8 0v13q-4-2-8 0-4-2-8 0zM10 4v13"/></svg>
             Start tutorial
           </a>

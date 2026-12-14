@@ -22,6 +22,23 @@ function centerPixel(player: Page) {
     Array.from(canvas.getContext('2d')!.getImageData(canvas.width / 2, canvas.height / 2, 1, 1).data));
 }
 
+test('the DM can open the website without interrupting the encounter or live TV', async ({ page, context }) => {
+  const player = await openTab(page);
+  await expect(player.locator('canvas')).toBeVisible();
+  await expect(player.locator('#battle-website')).toHaveCount(0);
+  const link = page.locator('a#battle-website');
+  await expect(link).toHaveAccessibleName(/^Back to website/);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /\bnoopener\b/);
+  const website = context.waitForEvent('page');
+  await link.click();
+  await expect(await website).toHaveURL('/');
+  await page.bringToFront();
+  await expect(page.locator('#battle-board')).toBeVisible();
+  await page.locator('#battle-blackout').click();
+  await expect(player.locator('#waiting')).toHaveText('Paused');
+});
+
 test('a player tab without a working display script times out and cannot reclaim the retry', async ({ page }) => {
   await page.context().route('**/battle-map/display/', route => route.fulfill({
     status: 503, contentType: 'text/html', body: '<p>Temporarily unavailable</p>',

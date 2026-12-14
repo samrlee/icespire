@@ -6347,7 +6347,7 @@ html.map-explorer-open { overflow: hidden; }
 .battle-map .page-title { margin: 0; font-size: var(--text-2xl); }
 .battle-map .kicker { margin-bottom: 0; }
 .battle-map h2 { font: 500 var(--text-xl)/1.2 var(--font-display); margin: 0; }
-.battle-map button, .battle-tutorial-link {
+.battle-map button, .battle-link {
   min-height: 40px;
   min-width: 40px;
   padding: 6px 14px;
@@ -6358,12 +6358,12 @@ html.map-explorer-open { overflow: hidden; }
   border-radius: var(--radius-md);
   cursor: pointer;
 }
-.battle-map button:hover:enabled, .battle-map button[aria-pressed=true], .battle-tutorial-link:hover {
+.battle-map button:hover:enabled, .battle-map button[aria-pressed=true], .battle-link:hover {
   border-color: var(--accent-gold);
   background: var(--accent-gold-wash);
   color: var(--accent-gold-strong);
 }
-.battle-map button:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
+.battle-map button:focus-visible, .battle-link:focus-visible { outline: 2px solid var(--accent-gold); outline-offset: 2px; }
 .battle-map button:disabled { opacity: .5; cursor: default; }
 .battle-map button.battle-primary {
   background: var(--accent-gold);
@@ -6422,7 +6422,7 @@ html.map-explorer-open { overflow: hidden; }
 .battle-squad img:nth-child(2) { margin: -14px -9px 0; z-index: 1; }
 .battle-start p { max-width: 43ch; margin: var(--space-3) 0 var(--space-5); color: var(--frost-200); font-size: var(--text-md); }
 .battle-start button, .battle-tutorial-link { padding: 12px 22px; font-size: var(--text-md); }
-.battle-tutorial-link, #battle-copy, #battle-help {
+.battle-link, #battle-copy, #battle-help {
   display: inline-flex; gap: var(--space-2); align-items: center; text-decoration: none;
 }
 .battle-tutorial-link, .battle-tutorial-link:hover {
@@ -6547,7 +6547,7 @@ html.map-explorer-open { overflow: hidden; }
 .battle-map aside summary { color: var(--text-secondary); cursor: pointer; }
 .battle-map aside details label { display: block; margin: var(--space-3) 0; }
 #battle-reset { color: var(--status-hostile); }
-#battle-actions button { white-space: nowrap; }
+#battle-actions :is(button, a) { white-space: nowrap; }
 #battle-toolbar button { display: inline-flex; justify-content: center; align-items: center; padding-inline: 10px; gap: 6px; }
 #battle-toolbar #battle-room { display: inline-block; }
 #battle-toolbar :is(#battle-undo, #battle-redo) span { display: none; }
@@ -6689,14 +6689,18 @@ body:has(#battle-workspace:not([hidden])) :is(.site-header, .site-footer) { disp
   #battle-monitor span { padding-block: 3px; }
   .battle-map aside p { display: none; }
 }
+@media (max-width: 1439px) {
+  #battle-actions :is(button, a) { padding-inline: 8px; }
+}
 @media (max-width: 1300px) {
+  #battle-actions { gap: 6px; }
+  #battle-actions :is(button, a) { padding-inline: 6px; font-size: var(--text-sm); }
   #battle-toolbar svg { display: none; }
 }
 @media (max-width: 1160px) {
   #battle-measuring { gap: 6px; font-size: var(--text-sm); }
   #battle-measuring button { padding-inline: 7px; font-size: var(--text-sm); }
   #battle-guide { gap: var(--space-3); }
-  #battle-actions button { padding-inline: 8px; }
   #battle-toolbar button { padding-inline: 6px; }
   #battle-fog svg { display: none; }
   #battle-fog button { padding-inline: 7px; font-size: var(--text-sm); }
