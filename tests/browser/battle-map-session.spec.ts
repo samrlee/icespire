@@ -161,3 +161,64 @@ test('an unavailable player sheet resumes legacy progress on a safe board and re
   await expect(control(page, 'name')).toContainText('Enemy 1');
   await expect(page.locator('[data-party=dax]')).toHaveAttribute('data-placed', '');
 });
+
+test('Return cancels a pending map and a slow, progressing download can finish on retry', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  const image = (background: string) =>
+    sharp({ create: { width: 600, height: 400, channels: 3, background } }).png().toBuffer();
+  const dm = await image('#ee3344'), player = await image('#55aaee');
+  const root = '**/battle-map/official/';
+  await page.clock.install();
+  await page.route(root + 'catalog.json', r => r.fulfill({ json: [{
+    name: 'Vault', edition: 'Dungeon', image: 'vault.png', player: 'slow.png', thumbnail: 'vault.webp',
+  }] }));
+  await page.goto('/battle-map/');
+  // A real stream with two chunks 12 seconds apart. The first attempt is
+  // cancelled by the DM. The second must survive the old 20s deadline.
+  await page.evaluate(({ dm, player }) => {
+    const decode = (encoded: string) => Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
+    const bytes = decode(player);
+    const headers = { 'Content-Type': 'image/png' };
+    const fetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (String(input).endsWith('/vault.png')) return Promise.resolve(new Response(decode(dm), { headers }));
+      if (!String(input).endsWith('/slow.png')) return fetch(input, init);
+      const body = new ReadableStream({
+        start(stream) {
+          const first = setTimeout(() => stream.enqueue(bytes.slice(0, 12)), 12000);
+          const last = setTimeout(() => { stream.enqueue(bytes.slice(12)); stream.close(); }, 24000);
+          init?.signal?.addEventListener('abort', () => {
+            clearTimeout(first);
+            clearTimeout(last);
+            stream.error(new DOMException('Cancelled', 'AbortError'));
+          });
+        },
+      });
+      return Promise.resolve(new Response(body, { headers }));
+    };
+  }, { dm: dm.toString('base64'), player: player.toString('base64') });
+
+  await click(page, 'demo');
+  await startTV(page);
+  await click(page, 'library');
+  await click(page, 'official');
+  const choice = control(page, 'official-shelf').getByRole('button', { name: /Vault/ });
+  await choice.click();
+  await page.clock.fastForward(12000);
+  await click(page, 'return');
+  await click(page, 'blackout');
+  await page.clock.fastForward(12000);
+  await expect(control(page, 'start')).not.toHaveAttribute('inert');
+  await expect(control(page, 'title')).toHaveText('Practice board');
+  await expect(control(page, 'alert')).toBeEmpty();
+  await expect(control(page, 'feedback')).toHaveAttribute('data-live', '');
+
+  await click(page, 'library');
+  await choice.click();
+  await page.clock.fastForward(12000);
+  await page.clock.fastForward(12000);
+  await expect(control(page, 'title')).toHaveText('Vault');
+  await expect(control(page, 'pair-status')).toHaveText('DM + player editions');
+  const last = await page.evaluate(() => JSON.parse(localStorage.getItem('battle-map:last')!));
+  expect(last.key).toBe('battle-map:v1:' + createHash('sha256').update(dm).digest('hex'));
+});

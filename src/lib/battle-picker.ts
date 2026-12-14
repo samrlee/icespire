@@ -46,10 +46,35 @@ function lastMap(): { key: string; official: boolean } | undefined {
   } catch { /* Ignore malformed or unavailable storage. */ }
 }
 
-export async function loadSheet(image: string) {
-  const response = await fetch(officialRoot + image, { signal: AbortSignal.timeout?.(20000) });
-  if (!response.ok) throw Error();
-  const blob = await response.blob();
+// The largest player sheet is over 17 MB. Time out a stalled connection,
+// but allow a slow download to finish while bytes are still arriving.
+async function fetchAsset(name: string, cancel?: AbortSignal) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (cancel?.aborted) throw Error();
+  cancel?.addEventListener('abort', abort);
+  let timer = window.setTimeout(abort, 20000);
+  try {
+    const response = await fetch(officialRoot + name, { signal: controller.signal });
+    if (!response.ok || !response.body) throw Error();
+    const reader = response.body.getReader();
+    const chunks: BlobPart[] = [];
+    for (;;) {
+      clearTimeout(timer);
+      timer = window.setTimeout(abort, 20000);
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+    }
+    return new Blob(chunks, { type: response.headers.get('Content-Type')?.split(';')[0] });
+  } finally {
+    clearTimeout(timer);
+    cancel?.removeEventListener('abort', abort);
+  }
+}
+
+export async function loadSheet(image: string, cancel?: AbortSignal) {
+  const blob = await fetchAsset(image, cancel);
   return new File([blob], image, { type: blob.type });
 }
 
@@ -58,6 +83,7 @@ export function setupPicker(open: Open) {
   const officialShelf = document.querySelector<HTMLElement>('#battle-official-shelf')!;
   const officialButton = document.querySelector<HTMLButtonElement>('#battle-official')!;
   const resume = document.querySelector<HTMLButtonElement>('#battle-resume')!;
+  const returnToMap = document.querySelector<HTMLButtonElement>('#battle-return')!;
   const back = document.querySelector<HTMLButtonElement>('#battle-back')!;
   const category = document.querySelector<HTMLElement>('#battle-category')!;
   const note = document.querySelector<HTMLElement>('#battle-official-note')!;
@@ -73,17 +99,23 @@ export function setupPicker(open: Open) {
   let official = false;
   let version = 0;
 
-  async function getCatalog() {
+  function pickerRequest() {
+    const request = new AbortController();
+    returnToMap.addEventListener('click', () => request.abort(), { signal: request.signal });
+    return request;
+  }
+
+  async function getCatalog(signal?: AbortSignal) {
     if (!catalog) {
-      const response = await fetch(officialRoot + 'catalog.json');
-      if (!response.ok) throw Error();
-      const sheets: Sheet[] = await response.json();
+      const data = await fetchAsset('catalog.json', signal);
+      const sheets: Sheet[] = JSON.parse(await data.text());
       catalog = sheets.filter(m => m.edition !== 'Player edition');
     }
     return catalog;
   }
 
   async function select(button: HTMLButtonElement, caption: HTMLElement, map?: LibraryEntry | Sheet) {
+    const request = pickerRequest();
     const resuming = !map;
     const details = caption.textContent;
     caption.textContent = 'Opening…';
@@ -93,8 +125,9 @@ export function setupPicker(open: Open) {
     try {
       if (!map) {
         const last = lastMap();
-        map = last?.official ? (await getCatalog()).find(m => sheetKey(m.image) === last.key)
+        map = last?.official ? (await getCatalog(request.signal)).find(m => sheetKey(m.image) === last.key)
           : maps.find(m => m.key === last?.key);
+        if (request.signal.aborted) return;
         if (!map) {
           resume.hidden = true;
           try { if (last && lastMap()?.key === last.key) localStorage.removeItem(lastKey); }
@@ -103,19 +136,30 @@ export function setupPicker(open: Open) {
           return;
         }
       }
+      // Return can cancel the download. Once decoding starts, finish the
+      // handoff before letting the DM operate the old board again.
       if ('image' in map) {
         // A broken companion request must never prevent play on the blank grid.
         const [dm, player] = await Promise.all([
-          loadSheet(map.image), map.player ? loadSheet(map.player).catch(() => undefined) : undefined,
+          loadSheet(map.image, request.signal),
+          map.player ? loadSheet(map.player, request.signal).catch(() => undefined) : undefined,
         ]);
+        if (request.signal.aborted) return;
+        returnToMap.disabled = true;
         await open(dm, map.name, { official: true, player, playerSheet: map.player, resume: resuming });
       } else {
-        await open(await readMap(map.key), map.name, { local: true, resume: resuming });
+        const file = await readMap(map.key);
+        if (request.signal.aborted) return;
+        returnToMap.disabled = true;
+        await open(file, map.name, { local: true, resume: resuming });
       }
     } catch {
+      if (request.signal.aborted) return;
       error.textContent = !map || 'image' in map ? 'Could not load the official map. Check your connection and try again.'
         : 'Could not open that map. Import the file again.';
     } finally {
+      request.abort();
+      returnToMap.disabled = false;
       start.inert = false;
       button.removeAttribute('aria-busy');
       caption.textContent = details;
@@ -191,19 +235,24 @@ export function setupPicker(open: Open) {
 
   // Keep even the list of locations out of the initial page and the TV tab.
   officialButton.onclick = async () => {
+    const request = pickerRequest();
     error.textContent = '';
     officialButton.disabled = true;
     status.textContent = 'Loading official maps…';
     try {
-      await getCatalog();
+      await getCatalog(request.signal);
       paired = await pairedMapKeys().catch(() => new Set<string>());
+      if (request.signal.aborted || start.hidden) return;
       official = true;
       search.value = '';
       display();
       search.focus({ preventScroll: true });
     } catch {
-      error.textContent = 'Could not load official maps. Check your connection and try again.';
+      if (!request.signal.aborted && !start.hidden) {
+        error.textContent = 'Could not load official maps. Check your connection and try again.';
+      }
     } finally {
+      request.abort();
       status.textContent = '';
       officialButton.disabled = false;
     }
