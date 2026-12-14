@@ -843,7 +843,7 @@ test('production publication across assembled routes, indexes, maps and navigati
         }
       }
     });
-    await t.test('all six player markings are replaced with clean wall pixels', async () => {
+    await t.test('all seven player markings are replaced with clean wall and floor pixels', async () => {
       const folder = 'battle-map/official/';
       const catalog = JSON.parse(await html(folder + 'catalog.json'));
       // Check a vertical span through each glyph against its clean donor.
@@ -851,16 +851,19 @@ test('production publication across assembled routes, indexes, maps and navigati
         ['Icespire Hold', 'map-08.01-icespire-hold-player.jpg', [
           [570, 766, 657, 1075], [798, 897, 798, 941], [828, 897, 828, 941],
           [1099, 897, 658, 1076], [1008, 1116, 658, 1074],
+          // Undercroft wall, arrow shaft and arrowhead.
+          [2474, 1670, 2515, 1670, 9], [2474, 1658, 2482, 1658, 2], [2474, 1687, 2486, 1687, 7],
         ]],
         ['Woodland Manse', 'map-14.01-woodland-manse-player.jpg', [[1928, 1161, 1928, 1201]]],
       ]) {
         const source = path.join(site, 'offical-assets/Maps', file);
         const output = path.join(dist, folder, catalog.find(c => c.name === name && c.player).player);
-        const strip = (image, x, y) => sharp(image).extract({ left: x - 3, top: y - 11, width: 7, height: 23 }).raw().toBuffer();
-        for (const [x, y, fromX, fromY] of samples) {
-          const cleaned = await strip(output, x, y);
-          assert.notDeepEqual(cleaned, await strip(source, x, y));
-          assert.deepEqual(cleaned, await strip(source, fromX, fromY));
+        const strip = (image, x, y, radius = 11) => sharp(image)
+          .extract({ left: x - 3, top: y - radius, width: 7, height: radius * 2 + 1 }).raw().toBuffer();
+        for (const [x, y, fromX, fromY, radius] of samples) {
+          const cleaned = await strip(output, x, y, radius);
+          assert.notDeepEqual(cleaned, await strip(source, x, y, radius));
+          assert.deepEqual(cleaned, await strip(source, fromX, fromY, radius));
         }
         assert.deepEqual(await strip(output, 200, 200), await strip(source, 200, 200));
       }

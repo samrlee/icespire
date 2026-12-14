@@ -39,6 +39,10 @@ const corrections: Record<string, Correction> = {
       [821, 879, 18, 36, 821, 923], [818, 885, 3, 24, 814, 885],
       [1089, 879, 21, 35, 648, 1058],
       [997, 1100, 21, 34, 647, 1058],
+      // Undercroft: continue the horizontal wall, then cover both ends
+      // of the arrow with the adjacent floor on each side of the wall.
+      [2455, 1661, 40, 19, 2496, 1661],
+      [2471, 1656, 7, 5, 2479, 1656], [2467, 1680, 12, 16, 2479, 1680],
     ],
   },
   'Woodland Manse': {

@@ -16,6 +16,12 @@ const backup = { version: 1, map, name: 'Before the next room', savedAt: 1797206
 const roundTrip = value => JSON.parse(JSON.stringify(value));
 const invalid = changes => assert.throws(() => readScene({ ...scene, ...changes }, map), /checkpoint/);
 
+test('checkpoints preserve the roof setting but never accept custom roof artwork or geometry', () => {
+  for (const roof of [true, false, undefined]) assert.equal(readScene({ ...scene, roof }, map).roof, roof);
+  invalid({ roof: { x: 100, y: 100 } });
+  invalid({ roof: 'true' });
+});
+
 test('a checkpoint restores a fresh copy with fractional positions, hidden tokens and DM notes', () => {
   const saved = roundTrip(backup);
   const restored = readBackup(saved, map);

@@ -6537,6 +6537,8 @@ html.map-explorer-open { overflow: hidden; }
 #battle-fog button + button { margin-left: -1px; }
 #battle-fog button:is([aria-pressed=true],:hover,:focus-visible) { z-index: 1; }
 #battle-fog button[aria-pressed=true] { background: var(--accent-gold); color: var(--text-on-gold); }
+#battle-fog #battle-outside { border-radius: var(--radius-md); color: var(--accent-gold-strong); }
+#battle-roofs, #battle-roof-option { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 #battle-fog-note { display: block; color: var(--text-primary); }
 #battle-brush { display: flex; gap: 8px; align-items: center; }
 #battle-diameter { width: clamp(100px, 14vw, 180px); }
@@ -6566,12 +6568,24 @@ html.map-explorer-open { overflow: hidden; }
 #battle-live::before { content: ''; display: block; flex: 0 0 7px; height: 7px; border-radius: 50%; background: currentColor; }
 #battle-feedback[data-paused] #battle-live { color: var(--accent-gold-strong); }
 #battle-feedback[data-live] #battle-live::before { background: var(--status-ally); }
-:is(#battle-tv, #battle-keys, #battle-order) {
+:is(#battle-tv, #battle-keys, #battle-order, #battle-outside-dialog) {
   max-width: min(540px, 94vw); max-height: 90dvh; padding: var(--space-5);
   border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
   color: var(--text-primary); background: var(--bg-surface);
 }
-:is(#battle-tv, #battle-keys, #battle-order)::backdrop { background: rgb(4 9 14 / 75%); }
+:is(#battle-tv, #battle-keys, #battle-order, #battle-outside-dialog)::backdrop { background: rgb(4 9 14 / 75%); }
+.battle-map #battle-outside-dialog { width: 660px; max-width: 94vw; padding: clamp(14px, 3vw, 24px); }
+#battle-outside-title { margin-block: var(--space-1); }
+#battle-outside-dialog p { color: var(--text-secondary); line-height: 1.35; margin-block: var(--space-1) 0; }
+#battle-outside-preview {
+  display: block; max-width: 100%; width: auto; max-height: clamp(150px, 90dvh - 290px, 48dvh);
+  margin: var(--space-3) auto; border-radius: var(--radius-md); background: #080b0e;
+}
+#battle-outside-dialog #battle-outside-tokens:not(:empty) { margin-top: var(--space-2); color: var(--accent-gold-strong); }
+#battle-outside-dialog form { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-2); margin-top: var(--space-3); }
+@media (min-width: 1161px) {
+  #battle-fog:has(#battle-outside:not([hidden])) { flex-shrink: 0; max-width: calc(100% - 230px); }
+}
 :is(#battle-tv, #battle-keys) h2 { margin-block: var(--space-2) var(--space-4); }
 #battle-tv ol { padding-inline-start: var(--space-5); }
 #battle-tv li { margin-bottom: var(--space-3); }

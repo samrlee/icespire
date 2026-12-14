@@ -49,6 +49,21 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
     </header>
     <BattleCheckpoints />
     <BattleVitals />
+    <dialog id="battle-outside-dialog" aria-labelledby="battle-outside-title" aria-describedby="battle-outside-note battle-outside-tokens">
+      <div class="kicker">Private preview · Player map</div>
+      <h2 id="battle-outside-title">Reveal outside?</h2>
+      <p id="battle-outside-note">Add the grounds to what the party can see. Rooms you’ve already revealed stay open.</p>
+      <canvas id="battle-outside-preview" aria-label="Map and visible tokens after revealing the grounds"></canvas>
+      <label id="battle-roof-option" hidden>
+        <input id="battle-roof" type="checkbox" /> Show roofs over hidden rooms
+      </label>
+      <p id="battle-roof-hint" hidden></p>
+      <p id="battle-outside-tokens" role="status"></p>
+      <form method="dialog">
+        <button id="battle-outside-cancel" autofocus>Cancel</button>
+        <button id="battle-outside-apply" class="battle-primary">Reveal outside</button>
+      </form>
+    </dialog>
     <dialog id="battle-tv" aria-labelledby="battle-tv-title">
       <div class="kicker">Presenter guide</div>
       <h2 id="battle-tv-title">Show the party their map</h2>
@@ -57,6 +72,7 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
         <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
         <li><strong>Return to the DM tab.</strong> Press X for more space on a laptop. Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
+        <li><strong>Approaching a building?</strong> On supported maps, choose Reveal → Reveal outside to preview the grounds privately. Check for visible enemies before confirming. Reveal rooms as the party enters.</li>
         <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen. Follow party keeps visible heroes together. Use Frame TV here to hold your current framing, or Follow DM to link both cameras.</li>
         <li><strong>Set up in private.</strong> Freeze TV keeps the last image on screen while you edit. Check Player preview, then choose Go live to share everything at once. Blackout blanks the TV.</li>
       </ol>
@@ -264,6 +280,11 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
               {[1, 3, 5].map(n => <button data-tiles={n} aria-pressed={n === 1}>{n} × {n}</button>)}
             </div>
             <label id="battle-brush" hidden>Brush size <input id="battle-diameter" type="range" /></label>
+            <button id="battle-outside" hidden aria-haspopup="dialog" title="Preview the grounds before revealing them">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 16h18M3 16V9m-2 2 6-6 6 6m-2-2v7M6 16v-4h2v4M16 16v-5m0-9-3 6h1l-2 3h7l-2-3h2z"/></svg>
+              Reveal outside
+            </button>
+            <label id="battle-roofs" hidden><input id="battle-show-roofs" type="checkbox" /> Show roofs</label>
           </div>
           <p id="battle-hint" role="status"><span id="battle-fog-note" hidden></span><span id="battle-hint-text"></span></p>
           <div id="battle-group-tools" class="battle-bar" hidden>
