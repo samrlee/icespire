@@ -62,7 +62,7 @@ export class BattleGuide {
         scene.fog.push({ x: where.x - 30, y: where.y - 30, width: 60, height: 60, reveal: true });
       }
       scene.tokens = scene.tokens.filter(t => t.party !== party);
-      scene.tokens.push({ ...where, hidden: false, party });
+      scene.tokens.push({ ...this.origin, ...where, hidden: false, party });
     }
     if (this.step === 3) {
       scene.fog.push({ x: 720, y: 120, width: 360, height: 480, reveal: false });
@@ -88,10 +88,10 @@ export class BattleGuide {
     ][this.step];
     const result = [
       'Only you see the gold S. Try Tiles for a path or Brush for curves. Cover puts fog back. The TV fits what you reveal.',
-      'Try the Token size slider. Pick this portrait again to reposition the hero. Moving never reveals a room.',
+      'Select the hero to resize just that token. Try Names or Initials beside Party to see who’s who.',
       move && scene.scale ? distance(move, scene.scale) + '. Use Measure to plan the next move privately.' :
         'Use Measure to plan a move without moving a token.',
-      'Dashed rings mark hidden tokens. Use Place enemies hidden to keep them secret even after a reveal.',
+      'Dashed rings mark hidden tokens. Select the enemy and choose 2 × 2 for a large creature.',
       'Ready to play. Use Open player view and cast just that tab, or move it to an extended display. The official picker contains spoilers.',
     ][this.step];
 

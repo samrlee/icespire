@@ -3,8 +3,10 @@ import { loadSheet, setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
 import { url } from '../utils/url';
-import { distance, drawBoard, paintRooms, snap, visible,
+import { distance, drawBoard, paintRooms, visible,
   type Line, type Point, type Scene, type Token } from './battle-scene';
+import { hitToken, resizeToken, tokenDestination, tokenDiameter } from './battle-token-size';
+import { labelAt, type Nameplate, type PartyIcon } from './battle-token-labels';
 import { compactFog, fittedCamera, revealedBounds } from './battle-camera';
 import { extent, FogControls } from './battle-fog-controls';
 
@@ -18,6 +20,10 @@ const playerFile = element<HTMLInputElement>('player-file');
 const dmKeys = new Set(file.dataset.dmHashes!.split(' ').map(hash => 'battle-map:v1:' + hash));
 const replacements: Record<string, string> = JSON.parse(file.dataset.replacements!);
 const size = element<HTMLInputElement>('size');
+const footprint = element<HTMLSelectElement>('footprint');
+const icons = element<HTMLSelectElement>('icons');
+const presets = [...footprint.options].filter(option => Number(option.value))
+  .map(option => ({ option, gridLabel: option.text }));
 const ambush = element<HTMLInputElement>('ambush');
 const reference = element<HTMLSelectElement>('reference');
 const squareCount = element<HTMLInputElement>('count');
@@ -25,7 +31,8 @@ const length = element<HTMLInputElement>('length');
 const units = element<HTMLSelectElement>('units');
 const snapping = element<HTMLInputElement>('snap');
 const party = new Map<string, HTMLButtonElement>();
-const portraits = new Map<string, HTMLImageElement>();
+const partyIcons = new Map<string, PartyIcon>();
+let nameplates: Nameplate[] = [];
 const tools = document.querySelectorAll<HTMLButtonElement>('[data-tool]');
 const camera = { x: 0, y: 0, zoom: 1 };
 const fog = new FogControls(camera);
@@ -77,7 +84,7 @@ element('frame').onclick = () => {
 
 function playerFrame(target: HTMLCanvasElement, current: Scene) {
   if (!blackout) {
-    drawBoard(target, playerRooms, current, playerCamera(), portraits);
+    drawBoard(target, playerRooms, current, playerCamera(), partyIcons);
     return;
   }
   const ctx = target.getContext('2d', { alpha: false })!;
@@ -85,11 +92,12 @@ function playerFrame(target: HTMLCanvasElement, current: Scene) {
   ctx.fillRect(0, 0, target.width, target.height);
 }
 
-function render(current = scene) {
+function render(current = scene, focus = selected) {
   // A private preview can be inspected before lifting the TV blackout.
-  if (preview) drawBoard(board, playerRooms, current, playerCamera(), portraits);
+  if (preview) drawBoard(board, playerRooms, current, playerCamera(), partyIcons);
   else {
-    drawBoard(board, playerImage === image ? playerRooms : dmRooms, current, camera, portraits, { image, selected, line });
+    nameplates = drawBoard(board, playerImage === image ? playerRooms : dmRooms, current, camera, partyIcons,
+      { image, selected: focus, line });
     guide?.draw(board, camera);
   }
   element('distance').textContent = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
@@ -99,18 +107,26 @@ function render(current = scene) {
   if (framing.value !== 'hold') heldCamera = { ...playerCamera() };
 }
 
+// Reflow labels when the TV switches to full screen or the laptop resizes.
+const displays = new ResizeObserver(() => {
+  if (image && !element('workspace').hidden) render();
+});
+displays.observe(board);
+
 // Open a regular tab so the DM can cast it by itself, or move it to a TV.
 // A reload reconnects to this presenting window. The display gets no library,
 // map source, file name, hidden tokens, ruler or fog editing controls.
 window.addEventListener('message', event => {
   if (!player || event.source !== player || event.origin !== location.origin ||
       event.data !== 'icespire:display-ready') return;
+  if (screen) displays.unobserve(screen);
   screen = player.document.querySelector('canvas')!;
   screen.width = board.width;
   screen.height = board.height;
   legend = player.document.getElementById('legend')!;
-  refresh();
   screen.hidden = false;
+  displays.observe(screen);
+  refresh();
 });
 const tvHelp = element<HTMLDialogElement>('tv');
 element('help').onclick = () => tvHelp.showModal();
@@ -129,6 +145,7 @@ element('project').onclick = () => {
 };
 window.setInterval(() => {
   if (player?.closed) {
+    if (screen) displays.unobserve(screen);
     player = null;
     screen = legend = undefined;
     blackout = false;
@@ -219,13 +236,26 @@ function refresh() {
   element<HTMLButtonElement>('room').disabled = !hasReveals;
   element<HTMLButtonElement>('out').disabled = element<HTMLButtonElement>('fit').disabled = camera.zoom === 1;
   element<HTMLButtonElement>('in').disabled = camera.zoom >= 8;
-  size.value = String(scene.size);
-  element('dimensions').textContent = scene.size + ' px';
+  icons.value = scene.icons ?? 'portrait';
+  const diameter = selected ? Math.round(tokenDiameter(selected, scene)) : scene.size;
+  size.min = String(Math.min(diameter, Math.max(4, Math.round(board.width / 160))));
+  size.max = String(Math.max(diameter, 24, Math.round(board.width / 10)));
+  size.value = String(diameter);
+  element('dimensions').textContent = diameter + ' px';
+  element('size-label').textContent = 'Default size';
+  size.title = 'Applies to tokens set to Default. Select a token to resize it individually.';
   board.toggleAttribute('data-target', mode !== 'move');
   element('selection').hidden = !selected;
   element('hint').hidden = !!selected;
   if (selected) {
     const label = selected.party ? name(selected.party) : 'Enemy ' + selected.enemy;
+    element('size-label').textContent = label + ' size';
+    size.title = 'Resize only ' + label + '. Choose Default above the map to reset.';
+    for (const { option, gridLabel } of presets) {
+      option.text = scale?.kind === 'grid' ? gridLabel : option.value + '× default';
+    }
+    footprint.value = selected.squares && (scale?.kind === 'grid' || selected.size === scene.size * selected.squares)
+      ? String(selected.squares) : selected.size ? 'custom' : 'default';
     element('name').textContent = label + (selected.hidden ? ' · Hidden' :
       visible(selected, scene.fog) ? ' · Revealed' : ' · In fog');
     element('visibility').textContent = selected.hidden ? 'Show token' : 'Hide token';
@@ -233,7 +263,7 @@ function refresh() {
   const enemy = ambush.checked ? 'a hidden enemy' : 'an enemy';
   const placement = placing && scene.tokens.some(t => t.party === placing) ? 'move ' : 'place ';
   const hint = placing ? 'Tap the map to ' + placement + (placing === 'enemy' ? enemy : name(placing)) + '. Esc cancels.' :
-    mode === 'move' ? 'Drag tokens to move. Zoom in and drag empty space to pan. ' +
+    mode === 'move' ? 'Select a token to resize it or drag to move. Drag empty space to pan when zoomed in. ' +
       (framing.value === 'follow' ? 'The TV follows your view.' : framing.value === 'hold'
         ? 'TV framing is locked.' : 'The TV fits revealed areas.') :
     mode === 'measure' ? 'Drag to measure a single move. Only you see the ruler.' :
@@ -398,8 +428,6 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   element('save').textContent = practice ? 'Practice only · Changes are temporary' :
     !key ? 'Browser storage unavailable. Changes will be lost when you leave.' :
     restored ? 'Restored from this browser' : 'New map · Fully covered';
-  size.min = String(Math.max(4, Math.round(image.width / 160)));
-  size.max = String(Math.max(24, Math.round(image.width / 10)));
   undo.length = 0;
   Object.assign(camera, { x: 0, y: 0, zoom: 1 });
   repaint();
@@ -540,6 +568,7 @@ function calibrate({ start, end }: Line, preset = false) {
   if (grid) {
     scene.scale = { kind: 'grid', pixels, length: value, origin: start, snap: true };
     scene.size = Math.max(Number(size.min), Math.min(Number(size.max), Math.round(pixels)));
+    alignFootprints();
   } else {
     scene.scale = { kind: 'bar', pixels, length: value, units: units.value };
   }
@@ -552,6 +581,7 @@ snapping.onchange = () => {
   if (scene.scale?.kind !== 'grid') return;
   remember();
   scene.scale.snap = snapping.checked;
+  if (snapping.checked) alignFootprints();
   save();
 };
 for (const button of tools) button.onclick = () => choose(button.dataset.tool!);
@@ -559,8 +589,9 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-party]'
   const id = button.dataset.party!;
   party.set(id, button);
   const portrait = button.querySelector('img');
+  const initials = id.split('-').slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  partyIcons.set(id, { portrait, name: name(id), initials });
   if (portrait) {
-    portraits.set(id, portrait);
     portrait.onload = () => { if (image) render(); };
   }
   button.onclick = () => choose('place', id);
@@ -597,14 +628,51 @@ element('reset').onclick = () => {
   choose('move');
   save();
 };
+icons.onchange = () => {
+  remember();
+  scene.icons = icons.value as Scene['icons'];
+  save();
+};
+
+function alignFootprints() {
+  for (const token of scene.tokens) {
+    if (!token.squares) continue;
+    token.size = Math.round(tokenDiameter(token, scene));
+    Object.assign(token, keepConcealed(token, { ...token, ...destination(token, token) }));
+  }
+}
+
+// A change of footprint can put the centre just over the edge of a reveal.
+// Keep the token private until the DM explicitly chooses Show token.
+function keepConcealed(before: Token, after: Token) {
+  if (!visible(before, scene.fog) && visible(after, scene.fog)) after.hidden = true;
+  return after;
+}
+
+function resized(token: Token, choice: Pick<Token, 'size' | 'squares'>) {
+  return keepConcealed(token, resizeToken(token, choice, scene, board.width, board.height));
+}
+
+footprint.onchange = () => {
+  if (!selected) return;
+  remember();
+  Object.assign(selected, resized(selected, footprint.value === 'default' ? {} : { squares: Number(footprint.value) }));
+  save();
+};
+
 size.oninput = () => {
   element('dimensions').textContent = size.value + ' px';
-  render({ ...scene, size: size.valueAsNumber });
+  if (!selected) return render({ ...scene, size: size.valueAsNumber });
+  const draft = resized(selected, { size: size.valueAsNumber });
+  render({ ...scene, tokens: scene.tokens.map(t => t === selected ? draft : t) }, draft);
 };
 size.onchange = () => {
-  if (scene.size === size.valueAsNumber) return;
+  const current = selected ? Math.round(tokenDiameter(selected, scene)) : scene.size;
+  if (current === size.valueAsNumber) return render();
   remember();
-  scene.size = size.valueAsNumber;
+  if (selected) {
+    Object.assign(selected, resized(selected, { size: size.valueAsNumber }));
+  } else scene.size = size.valueAsNumber;
   save();
 };
 
@@ -644,9 +712,8 @@ let drag: { id: number; start: Point; origin?: Point } | undefined;
 function editingFog() {
   return mode === 'reveal' || mode === 'cover';
 }
-function destination(point: Point) {
-  const { x, y } = snap(point, scene.scale);
-  return { x: clamp(x, board.width - 1), y: clamp(y, board.height - 1) };
+function destination(point: Point, token?: Token) {
+  return tokenDestination(point, token, scene, board.width, board.height);
 }
 board.onpointerdown = event => {
   if (preview || event.button !== 0 || drag) return;
@@ -655,13 +722,7 @@ board.onpointerdown = event => {
   board.setPointerCapture(event.pointerId);
   if (editingFog()) fog.start(start, (mode === 'reveal') !== event.shiftKey);
   if (mode === 'move') {
-    selected = scene.tokens.findLast(t => Math.hypot(t.x - start.x, t.y - start.y) <= scene.size / 2);
-    // A snapped token can be very small on a full sheet. Let the DM grab it
-    // anywhere in its square, with a direct hit on the portrait taking priority.
-    if (!selected && scene.scale?.kind === 'grid' && scene.scale.snap) {
-      const center = destination(start);
-      selected = scene.tokens.findLast(t => t.x === center.x && t.y === center.y);
-    }
+    selected = labelAt(nameplates, start) ?? hitToken(start, scene);
   }
   drag = { id: event.pointerId, start, origin: selected && { ...selected } };
 };
@@ -675,7 +736,7 @@ function updateDrag(event: PointerEvent) {
   } else if (selected && origin) {
     const dx = end.x - start.x;
     const dy = end.y - start.y;
-    const target = dx || dy ? destination({ x: origin.x + dx, y: origin.y + dy }) : origin;
+    const target = dx || dy ? destination({ x: origin.x + dx, y: origin.y + dy }, selected) : origin;
     Object.assign(selected, target);
     if (scene.scale && (dx || dy)) line = { start: origin, end: target };
   } else if (mode === 'move') {
@@ -702,8 +763,8 @@ board.onpointerup = event => {
     return;
   } else if (placing) {
     remember();
-    const target = destination(point(event));
     selected = scene.tokens.find(t => t.party === placing);
+    const target = destination(point(event), selected);
     if (!selected) {
       const kind = placing === 'enemy' ? { enemy: scene.nextEnemy++ } : { party: placing };
       selected = { ...kind, ...target, hidden: placing === 'enemy' && ambush.checked };

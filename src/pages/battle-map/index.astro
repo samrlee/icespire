@@ -156,6 +156,15 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           <div class="battle-bar" id="battle-selection" hidden>
             <strong id="battle-name"></strong>
             <div>
+              <label>Size
+                <select id="battle-footprint" aria-label="Token size preset">
+                  <option value="default">Default</option>
+                  {['Medium', 'Large', 'Huge', 'Gargantuan'].map((label, index) =>
+                    <option value={index + 1}>{index + 1} × {index + 1} · {label}</option>
+                  )}
+                  <option value="custom" disabled>Custom</option>
+                </select>
+              </label>
               <button id="battle-visibility">Hide token</button>
               <button id="battle-remove">Remove</button>
             </div>
@@ -200,10 +209,20 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
           </select>
         </label>
         <button id="battle-frame" title="Use your current zoom and position on the TV, then hold them. Fog stays in place."><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V3h5M13 3h5v4M2 13v4h5M13 17h5v-4"/><circle cx="10" cy="10" r="3"/></svg>Frame TV here</button>
-        <label class="battle-sizing" for="battle-size">Token size <span id="battle-dimensions" aria-hidden="true"></span></label>
+        <label class="battle-sizing" for="battle-size">
+          <span id="battle-size-label">Default size</span>
+          <span id="battle-dimensions" aria-hidden="true"></span>
+        </label>
         <input id="battle-size" type="range" />
-        <h2>Party</h2>
-        <p>Pick a portrait, then tap the map.</p>
+        <div class="battle-icon-picker">
+          <h2>Party</h2>
+          <select id="battle-icons" aria-label="Party icons">
+            <option value="portrait">Portraits</option>
+            <option value="name">Names</option>
+            <option value="initials">Initials</option>
+          </select>
+        </div>
+        <p>Pick a hero, then tap the map.</p>
         <div class="battle-party">
           {party.map(c => (
             <button data-party={c.id} aria-pressed="false">

@@ -518,11 +518,23 @@ access. Share only the player tab.
    tokens. A token shows when its centre is in a revealed area unless
    you select **Hide token**. Dashed rings mark tokens hidden from players.
    Check **Place enemies hidden** before setting up an ambush in an open room.
-   Moving a token never clears fog. **Token size** resizes tokens on both
-   screens as you drag. One Undo restores the previous size.
+   Moving a token never clears fog.
+
+   - Select one token with **Move**. Choose **Size → 2 × 2 · Large** above
+     the map to occupy four squares. With snapping on, even widths centre on
+     grid intersections. If this moves a concealed token’s centre into the
+     light, it stays hidden until you choose **Show token**. Maps without
+     a grid offer multiples of the current default size.
+   - Drag the slider labelled with the selected token’s name for a custom
+     size. Both screens update live. **Undo** reverses a whole slider drag.
+     Click empty space or press Esc to adjust **Default size** for all
+     tokens that still use it. Choose **Size → Default** to reset one token.
+   - Beside **Party**, choose **Portraits**, **Names** or **Initials**.
+     When text won’t fit inside a token, a small label points to its square.
+     You can drag the label to move the token.
 5. **Measure** checks a move without moving a token. Dragging a token also
    displays the distance on the DM screen. The grid counts a diagonal as
-   one square and snaps tokens to cell centres unless you turn snapping off.
+   one square. Turn off **Snap to squares** for free placement.
    The scale bar measures straight-line distance. Measure one leg at a time
    around obstacles and apply terrain and speed rules at the table.
 6. **Zoom to room** frames the last reveal on your laptop. Drag empty
@@ -536,7 +548,7 @@ access. Share only the player tab.
    The small monitor reflects the paused TV. Open **Player preview** to
    inspect what will be visible before choosing **End blackout**.
 
-Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, painted areas, token positions, size and
+Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, painted areas, party icon style, token positions, sizes and
 visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
 image changes its key. Paired maps prefer the DM save and can resume an
 older official player save when there is no DM save. Imported originals,

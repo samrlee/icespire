@@ -1,22 +1,20 @@
+import { tokenDiameter } from './battle-token-size.ts';
+import { TokenLabels, type PartyIcon } from './battle-token-labels.ts';
+
 // Coordinates and token diameters are pixels of the original file, regardless
 // of the two screens' sizes. Only the JSON scene ever goes into local storage.
 export type Point = { x: number; y: number };
-export type Token = Point & { party?: string; enemy?: number; hidden: boolean };
+export type Token = Point & { party?: string; enemy?: number; hidden: boolean; size?: number; squares?: number };
 export type Fog = Point & { width: number; height: number; reveal: boolean };
 export type Scale = { pixels: number; length: number } & (
   { kind: 'grid'; origin: Point; snap: boolean } | { kind: 'bar'; units: string }
 );
-export type Scene = { fog: Fog[]; lastReveal?: Fog; tokens: Token[]; size: number; nextEnemy: number; scale?: Scale };
+export type Scene = {
+  fog: Fog[]; lastReveal?: Fog; tokens: Token[]; size: number; nextEnemy: number; scale?: Scale;
+  icons?: 'portrait' | 'name' | 'initials';
+};
 export type Camera = Point & { zoom: number };
 export type Line = { start: Point; end: Point };
-
-// The first intersection used to calibrate the grid anchors every cell.
-export function snap(point: Point, scale?: Scale): Point {
-  if (scale?.kind !== 'grid' || !scale.snap) return point;
-  const { pixels, origin } = scale;
-  const center = (n: number) => (Math.floor(n / pixels) + 0.5) * pixels;
-  return { x: origin.x + center(point.x - origin.x), y: origin.y + center(point.y - origin.y) };
-}
 
 export function distance({ start, end }: Line, scale: Scale) {
   const dx = Math.abs(end.x - start.x);
@@ -81,7 +79,7 @@ export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefi
 
 export function drawBoard(
   canvas: HTMLCanvasElement, rooms: HTMLCanvasElement, scene: Scene, camera: Camera,
-  portraits: Map<string, HTMLImageElement>, dm?: { image: ImageBitmap; selected?: Token; line?: Line },
+  party: Map<string, PartyIcon>, dm?: { image: ImageBitmap; selected?: Token; line?: Line },
 ) {
   const ctx = canvas.getContext('2d', { alpha: false })!;
   ctx.save();
@@ -94,18 +92,27 @@ export function drawBoard(
     ctx.drawImage(dm.image, 0, 0);
     ctx.globalAlpha = 1;
   }
-  const radius = scene.size / 2;
+  const labels = new TokenLabels(canvas, rooms, camera);
   for (const token of scene.tokens) {
     const shown = visible(token, scene.fog);
     if (!shown && !dm) continue;
+    const diameter = tokenDiameter(token, scene);
+    const radius = diameter / 2;
+    labels.reserve(token, radius);
     ctx.save();
     ctx.translate(token.x, token.y);
     ctx.lineWidth = radius * 0.12;
     if (token === dm?.selected) {
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
       ctx.strokeStyle = '#fff';
-      ctx.stroke();
+      if (token.squares && token.squares > 1 && scene.scale?.kind === 'grid') {
+        const side = token.squares * scene.scale.pixels;
+        ctx.lineWidth = Math.min(radius * 0.12, scene.scale.pixels * 0.07);
+        ctx.strokeRect(-side / 2, -side / 2, side, side);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -113,11 +120,14 @@ export function drawBoard(
     ctx.fill();
     ctx.save();
     ctx.clip();
-    const portrait = token.party && portraits.get(token.party);
-    if (portrait && portrait.naturalWidth) {
+    const icon = token.party ? party.get(token.party) : undefined;
+    const portrait = icon?.portrait;
+    if ((!scene.icons || scene.icons === 'portrait') && portrait?.naturalWidth) {
       const side = Math.min(portrait.naturalWidth, portrait.naturalHeight);
       ctx.drawImage(portrait, (portrait.naturalWidth - side) / 2, (portrait.naturalHeight - side) * 0.24,
-        side, side, -radius, -radius, scene.size, scene.size);
+        side, side, -radius, -radius, diameter, diameter);
+    } else if (icon) {
+      labels.write(ctx, token, radius, scene.icons === 'name' ? icon.name : icon.initials, shown);
     } else {
       ctx.fillStyle = '#fff';
       ctx.font = 'bold ' + radius + 'px sans-serif';
@@ -126,11 +136,16 @@ export function drawBoard(
       ctx.fillText(token.party?.[0].toUpperCase() ?? String(token.enemy), 0, 0, radius * 1.6);
     }
     ctx.restore();
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.strokeStyle = token.party ? '#dfba76' : '#ff9282';
     if (!shown) ctx.setLineDash([radius * 0.4, radius * 0.25]);
     ctx.stroke();
     ctx.restore();
   }
+  ctx.save();
+  labels.draw(ctx);
+  ctx.restore();
   if (dm?.line) {
     const { start, end } = dm.line;
     const unit = canvas.width / canvas.clientWidth / camera.zoom;
@@ -146,4 +161,5 @@ export function drawBoard(
     ctx.stroke();
   }
   ctx.restore();
+  return labels.plates;
 }

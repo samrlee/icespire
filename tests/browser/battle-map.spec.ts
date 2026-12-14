@@ -646,3 +646,145 @@ test('tap a calibrated tile or paint a wider path and cover just one square', as
   expect(await cell(12, 14)).toEqual(fog);
   if (!isMobile) expect(await cell(17, 11)).toEqual(art);
 });
+
+test('the slider and grid footprint resize only the selected token and persist per map', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const size = page.locator('#battle-size');
+  const footprint = page.locator('#battle-footprint');
+  const tv = await openPlayerView(page);
+  await followDM(page);
+  await button('Set scale').click();
+  await drag(page, 0.1, 0.35, 0.2, 0.2); // Five 30-pixel squares.
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.9, 0.2, 0.8);
+  const floor = await tv(0.5);
+  const select = (x: number) => drag(page, x, x, 0.4625, 0.4625);
+  for (const x of [0.225, 0.625]) {
+    await button('Add enemy').click();
+    await select(x);
+    expect(await tv(x, 0.4625)).not.toEqual(floor);
+  }
+  const initial = await size.inputValue();
+  await size.press('End');
+  expect(await tv(0.665, 0.4625)).not.toEqual(floor);
+  expect(await tv(0.265, 0.4625)).toEqual(floor);
+  await button('Undo').click();
+  expect(await tv(0.665, 0.4625)).toEqual(floor);
+
+  await select(0.625);
+  await footprint.selectOption('2');
+  // The new centre is one half-square to the right and down.
+  expect(await tv(0.682, 0.54)).not.toEqual(floor);
+  expect(await tv(0.72, 0.5)).toEqual(floor);
+  expect(await tv(0.282, 0.54)).toEqual(floor);
+  await page.reload();
+  await openMap(page);
+  await drag(page, 0.65, 0.65);
+  await expect(footprint).toHaveValue('2');
+  await select(0.225);
+  await expect(footprint).toHaveValue('default');
+  await expect(size).toHaveValue(initial);
+});
+
+test('portraits, initials and names change both party tokens on the TV without exposing a hidden one', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const icons = page.locator('#battle-icons');
+  const popup = page.waitForEvent('popup');
+  await openPlayerView(page);
+  const screen = (await popup).locator('canvas');
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.9, 0.2, 0.8);
+  await page.locator('#battle-size').press('End');
+  // Compare whole halves of the TV, including labels outside each token's ring.
+  const halves = () => screen.evaluate((canvas: HTMLCanvasElement) => {
+    const width = canvas.width / 2;
+    return Promise.all([0, width].map(async x => {
+      const pixels = canvas.getContext('2d')!.getImageData(x, 0, width, canvas.height).data;
+      return new Uint8Array(await crypto.subtle.digest('SHA-256', pixels)).join(',');
+    }));
+  });
+  const floor = await halves();
+  await button('Dax').click();
+  await drag(page, 0.25, 0.25);
+  await button('Sage').click();
+  await drag(page, 0.75, 0.75);
+  await expect(icons).toHaveValue('portrait');
+  const portraits = await halves();
+  await icons.selectOption('initials');
+  const initials = await halves();
+  await icons.selectOption('name');
+  const names = await halves();
+  for (const i of [0, 1]) {
+    expect(new Set([floor[i], portraits[i], initials[i], names[i]]).size).toBe(4);
+  }
+  await drag(page, 0.75, 0.75);
+  await button('Hide token').click();
+  expect(await halves()).toEqual([names[0], floor[1]]);
+  await icons.selectOption('initials');
+  expect(await halves()).toEqual([initials[0], floor[1]]);
+  await page.reload();
+  await openMap(page);
+  await expect(icons).toHaveValue('initials');
+});
+
+test('resizing on a fog boundary keeps the token private and restores its original square', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const tv = await openPlayerView(page);
+  await followDM(page);
+  await button('Set scale').click();
+  await drag(page, 0.1, 0.35, 0.2, 0.2);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.24, 0.75, 0.2, 0.8);
+  const floor = await tv(0.25, 0.5);
+  await button('Add enemy').click();
+  await drag(page, 0.225, 0.225, 0.4625, 0.4625);
+  await expect(page.locator('#battle-name')).toContainText('In fog');
+  const preset = page.locator('#battle-footprint');
+  await preset.selectOption('2');
+  await expect(button('Show token')).toBeVisible();
+  expect(await tv(0.25, 0.5)).toEqual(floor);
+  await button('Show token').click();
+  expect(await tv(0.25, 0.5)).not.toEqual(floor);
+  await preset.selectOption('default');
+  await expect(page.locator('#battle-name')).toContainText('In fog');
+  expect(await tv(0.25, 0.5)).toEqual(floor);
+});
+
+test('a small hero can be moved by its nameplate and keeps its own size when the default changes', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.1, 0.9, 0.2, 0.8);
+  await page.locator('#battle-icons').selectOption('name');
+  await button('Barnaby').click();
+  await drag(page, 0.25, 0.25);
+  const size = page.locator('#battle-size');
+  await size.press('Home');
+  const tiny = await size.inputValue();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#battle-size-label')).toHaveText('Default size');
+  await size.press('End');
+  const large = await size.inputValue();
+
+  // Start on the label, well above the tiny disc. The token should follow
+  // the drag by exactly its delta rather than jumping to the pointer.
+  await drag(page, 0.25, 0.5, 0.455, 0.455);
+  await expect(page.locator('#battle-size-label')).toHaveText('Barnaby size');
+  await expect(size).toHaveValue(tiny);
+  await drag(page, 0.5, 0.5);
+  await expect(page.locator('#battle-footprint')).toHaveValue('custom');
+  await page.locator('#battle-footprint').selectOption('default');
+  await expect(size).toHaveValue(large);
+});
