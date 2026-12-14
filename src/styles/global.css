@@ -6022,6 +6022,11 @@ body {
 .recap-scenes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-block: 1rem; }
 .recap-scenes a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0.5rem; }
 .recap-scene-anchor { display: block; scroll-margin-top: 2rem; }
+/* Without scripts the expanded nav and recap can reflow as web fonts
+   replace the fallback faces after the browser has jumped to a scene. */
+@media screen and (scripting: none) {
+  .recap-scene-anchor { scroll-margin-top: min(35vh, 22rem); }
+}
 /* Readable document order around the interactive canvases. */
 .map-layout { grid-template-areas: 'main panel' 'journey panel'; }
 .map-main { grid-area: main; }
