@@ -66,7 +66,7 @@
      Preserve identical, undistorted bounds for the board and its ink layer. */
   .battle-map[data-focus] :is(#battle-board, #battle-ink) { max-height: 100%; }
   .battle-map[data-focus] :is(#battle-actions, #battle-toolbar, #battle-toolbar > div) { gap: 5px; }
-  .battle-map[data-focus] :is(#battle-actions, #battle-toolbar, #battle-selection) button {
+  .battle-map[data-focus] :is(#battle-actions, #battle-toolbar, #battle-selection) :is(button, a) {
     min-height: 34px;
     min-width: 34px;
     padding: 4px 9px;
@@ -77,7 +77,7 @@
   .battle-map[data-focus] #battle-turns { padding-block: 4px; }
   @media (max-width: 1150px) {
     .battle-map[data-focus] #battle-actions:has(#battle-blackout:not([hidden])) #battle-help { display: none; }
-    .battle-map[data-focus] :is(#battle-actions, #battle-toolbar, #battle-selection) button {
+    .battle-map[data-focus] :is(#battle-actions, #battle-toolbar, #battle-selection) :is(button, a) {
       padding-inline: 6px;
       font-size: var(--text-sm);
     }

@@ -470,6 +470,8 @@ returns to the picker. **Resume last map** reopens the most recent official
 or imported map on this browser, including your laptop’s zoom and position.
 The shortcut shows no location name or thumbnail. The TV starts on Auto-fit.
 Practice and one-off images leave this shortcut alone.
+Use **Back to website** beside **Map library** to open the campaign homepage
+in a new tab while the encounter and player screen stay open.
 
 - **DM + player** opens both editions automatically at all 16 locations.
   Fog, zoom, scale and tokens use the DM sheet’s coordinates. The build
