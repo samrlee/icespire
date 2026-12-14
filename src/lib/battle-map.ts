@@ -3,8 +3,10 @@ import { loadSheet, setupPicker } from './battle-picker';
 import { BattleGuide, clearHighlights, setupTutorialLink } from './battle-guide';
 import { practiceBoard } from './battle-practice';
 import { url } from '../utils/url';
-import { distance, drawBoard, paintRooms, rectangle, snap, visible,
-  type Fog, type Line, type Point, type Scene, type Token } from './battle-scene';
+import { distance, drawBoard, paintRooms, snap, visible,
+  type Line, type Point, type Scene, type Token } from './battle-scene';
+import { compactFog, fittedCamera, revealedBounds } from './battle-camera';
+import { extent, FogControls } from './battle-fog-controls';
 
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById('battle-' + id) as T;
@@ -26,6 +28,11 @@ const party = new Map<string, HTMLButtonElement>();
 const portraits = new Map<string, HTMLImageElement>();
 const tools = document.querySelectorAll<HTMLButtonElement>('[data-tool]');
 const camera = { x: 0, y: 0, zoom: 1 };
+const fog = new FogControls(camera);
+const framing = element<HTMLSelectElement>('camera');
+let heldCamera = { ...camera };
+let autoCamera = { ...camera };
+let hasReveals = false;
 const undo: Scene[] = [];
 
 let image: ImageBitmap;
@@ -36,7 +43,6 @@ let saveKey: string | undefined;
 let mode = 'move';
 let placing: string | undefined;
 let selected: Token | undefined;
-let box: Fog | undefined;
 let line: Line | undefined;
 let player: Window | null = null;
 let screen: HTMLCanvasElement | undefined;
@@ -50,13 +56,28 @@ let practice = false;
 let guide: BattleGuide | undefined;
 
 function repaint() {
+  const bounds = revealedBounds(scene.fog, board.width, board.height);
+  hasReveals = !!bounds;
+  autoCamera = fittedCamera(bounds, board.width, board.height);
   paintRooms(playerRooms, playerImage, scene.fog, scene.scale);
   if (playerImage !== image) paintRooms(dmRooms, image, scene.fog);
 }
 
-function playerFrame(target: HTMLCanvasElement) {
+function playerCamera() {
+  if (framing.value === 'follow') return camera;
+  return framing.value === 'hold' ? heldCamera : autoCamera;
+}
+
+framing.onchange = refresh;
+element('frame').onclick = () => {
+  heldCamera = { ...camera };
+  framing.value = 'hold';
+  refresh();
+};
+
+function playerFrame(target: HTMLCanvasElement, current: Scene) {
   if (!blackout) {
-    drawBoard(target, playerRooms, scene, camera, portraits);
+    drawBoard(target, playerRooms, current, playerCamera(), portraits);
     return;
   }
   const ctx = target.getContext('2d', { alpha: false })!;
@@ -64,16 +85,18 @@ function playerFrame(target: HTMLCanvasElement) {
   ctx.fillRect(0, 0, target.width, target.height);
 }
 
-function render() {
+function render(current = scene) {
   // A private preview can be inspected before lifting the TV blackout.
-  if (preview) drawBoard(board, playerRooms, scene, camera, portraits);
+  if (preview) drawBoard(board, playerRooms, current, playerCamera(), portraits);
   else {
-    drawBoard(board, playerImage === image ? playerRooms : dmRooms, scene, camera, portraits, { image, selected, box, line });
+    drawBoard(board, playerImage === image ? playerRooms : dmRooms, current, camera, portraits, { image, selected, line });
     guide?.draw(board, camera);
   }
   element('distance').textContent = !preview && line && mode !== 'scale' && scene.scale ? distance(line, scene.scale) : '';
-  playerFrame(monitor);
-  if (screen && player && !player.closed) playerFrame(screen);
+  playerFrame(monitor, current);
+  if (screen && player && !player.closed) playerFrame(screen, current);
+  // Selecting Hold captures the last displayed (or privately previewed) frame.
+  if (framing.value !== 'hold') heldCamera = { ...playerCamera() };
 }
 
 // Open a regular tab so the DM can cast it by itself, or move it to a TV.
@@ -129,7 +152,7 @@ element('blackout').onclick = () => {
 };
 
 function updatePresentation(gridNote: string) {
-  const noRooms = !scene.fog.some(r => r.reveal);
+  const noRooms = !hasReveals;
   const message = noRooms ? 'Waiting for the first reveal' : '';
   if (legend) {
     legend.textContent = blackout ? '' : gridNote;
@@ -172,6 +195,7 @@ function name(id: string) {
 
 function refresh() {
   const scale = scene.scale;
+  fog.sync(mode, scale);
   element('calibration').hidden = mode !== 'scale';
   element<HTMLButtonElement>('measure').disabled = !scale;
   element('snap-label').hidden = scale?.kind !== 'grid';
@@ -192,10 +216,11 @@ function refresh() {
   element('blackout').hidden = !player;
   element('blackout').textContent = blackout ? 'End blackout' : 'Blackout';
   element<HTMLButtonElement>('undo').disabled = !undo.length;
-  element<HTMLButtonElement>('room').disabled = !scene.fog.some(area => area.reveal);
+  element<HTMLButtonElement>('room').disabled = !hasReveals;
   element<HTMLButtonElement>('out').disabled = element<HTMLButtonElement>('fit').disabled = camera.zoom === 1;
   element<HTMLButtonElement>('in').disabled = camera.zoom >= 8;
   size.value = String(scene.size);
+  element('dimensions').textContent = scene.size + ' px';
   board.toggleAttribute('data-target', mode !== 'move');
   element('selection').hidden = !selected;
   element('hint').hidden = !!selected;
@@ -208,20 +233,22 @@ function refresh() {
   const enemy = ambush.checked ? 'a hidden enemy' : 'an enemy';
   const placement = placing && scene.tokens.some(t => t.party === placing) ? 'move ' : 'place ';
   const hint = placing ? 'Tap the map to ' + placement + (placing === 'enemy' ? enemy : name(placing)) + '. Esc cancels.' :
-    mode === 'move' ? 'Drag tokens to move them. Zoom in and drag the map to pan both screens.' :
+    mode === 'move' ? 'Drag tokens to move. Zoom in and drag empty space to pan. ' +
+      (framing.value === 'follow' ? 'The TV follows your view.' : framing.value === 'hold'
+        ? 'TV framing is locked.' : 'The TV fits revealed areas.') :
     mode === 'measure' ? 'Drag to measure a single move. Only you see the ruler.' :
     mode === 'scale' ? 'Release to save the scale for this file. Escape cancels.' :
-      'Drag a rectangle to ' + mode + ' an area. Release to apply, or press Esc to cancel.';
+      'Release to ' + mode + '. Shift to ' + (mode === 'reveal' ? 'cover' : 'reveal') + '. Esc cancels.';
   element('hint').textContent = preview ? (gridNote || 'Player preview') + ' · Use Back to DM to edit.' :
-    mode === 'move' && !scene.fog.length ? 'The party sees fog. Choose Reveal and drag across the starting room.' :
-    mode === 'reveal' && scene.fog.some(area => area.reveal) ?
-      'Drag to reveal more. Zoom to room frames your last reveal on both screens. Fit shows the full map.' : hint;
+    mode === 'move' && !hasReveals ? 'The party sees fog. Choose Reveal, then click or drag on the map.' : hint;
   guide?.update(scene, preview, mode);
   render();
 }
 
 function remember() {
-  undo.push(structuredClone(scene));
+  // Paint runs are immutable. Share them across undo snapshots while copying
+  // the mutable token positions, scale and the list itself.
+  undo.push({ ...structuredClone({ ...scene, fog: [] }), fog: scene.fog.slice() });
   if (undo.length > 50) undo.shift();
 }
 
@@ -358,6 +385,8 @@ async function openMap(source: File | 'practice', title?: string, options: MapOp
   }
   saveKey = key;
   scene = restored ?? freshScene();
+  framing.value = 'auto';
+  fog.reset(board, scene.scale, !!guide);
   if (practice && !guide) {
     scene.fog.push({ x: 240, y: 180, width: 660, height: 360, reveal: true });
     [...party.keys()].slice(0, 3).forEach((id, index) => {
@@ -471,6 +500,7 @@ document.addEventListener('paste', event => {
 });
 
 function choose(tool: string, id?: string) {
+  if (drag) cancelDrag();
   mode = tool;
   line = undefined;
   if (tool === 'scale') {
@@ -481,7 +511,7 @@ function choose(tool: string, id?: string) {
   }
   placing = id;
   selected = undefined;
-  box = undefined;
+  fog.clear();
   refresh();
 }
 function updateReference() {
@@ -551,6 +581,7 @@ element('remove').onclick = () => {
 };
 element('undo').onclick = () => {
   if (!undo.length) return;
+  fog.clear();
   scene = undo.pop()!;
   selected = undefined;
   line = undefined;
@@ -566,7 +597,12 @@ element('reset').onclick = () => {
   choose('move');
   save();
 };
+size.oninput = () => {
+  element('dimensions').textContent = size.value + ' px';
+  render({ ...scene, size: size.valueAsNumber });
+};
 size.onchange = () => {
+  if (scene.size === size.valueAsNumber) return;
   remember();
   scene.size = size.valueAsNumber;
   save();
@@ -579,6 +615,7 @@ function pan(x: number, y: number) {
 }
 
 function zoom(factor: number) {
+  fog.clear();
   const old = camera.zoom;
   camera.zoom = Math.max(1, Math.min(8, old * factor));
   const offset = (1 / old - 1 / camera.zoom) / 2;
@@ -586,13 +623,9 @@ function zoom(factor: number) {
   refresh();
 }
 element('room').onclick = () => {
-  const room = scene.fog.findLast(area => area.reveal);
+  const room = scene.lastReveal ?? scene.fog.findLast(area => area.reveal);
   if (!room) return;
-  // Fit the last rectangle with some context, regardless of the previous pan.
-  const fit = Math.min(board.width / room.width, board.height / room.height);
-  camera.zoom = Math.max(1, Math.min(8, fit * 0.85));
-  pan(room.x + (room.width - board.width / camera.zoom) / 2,
-      room.y + (room.height - board.height / camera.zoom) / 2);
+  Object.assign(camera, fittedCamera(room, board.width, board.height));
   choose('move');
 };
 element('in').onclick = () => zoom(1.5);
@@ -608,6 +641,9 @@ function point(event: PointerEvent): Point {
 }
 
 let drag: { id: number; start: Point; origin?: Point } | undefined;
+function editingFog() {
+  return mode === 'reveal' || mode === 'cover';
+}
 function destination(point: Point) {
   const { x, y } = snap(point, scene.scale);
   return { x: clamp(x, board.width - 1), y: clamp(y, board.height - 1) };
@@ -617,6 +653,7 @@ board.onpointerdown = event => {
   line = undefined;
   const start = point(event);
   board.setPointerCapture(event.pointerId);
+  if (editingFog()) fog.start(start, (mode === 'reveal') !== event.shiftKey);
   if (mode === 'move') {
     selected = scene.tokens.findLast(t => Math.hypot(t.x - start.x, t.y - start.y) <= scene.size / 2);
     // A snapped token can be very small on a full sheet. Let the DM grab it
@@ -633,9 +670,7 @@ function updateDrag(event: PointerEvent) {
   if (!drag || drag.id !== event.pointerId) return;
   const end = point(event);
   const { start, origin } = drag;
-  if (mode === 'reveal' || mode === 'cover') {
-    box = rectangle(start, end, mode === 'reveal');
-  } else if (mode === 'scale' || mode === 'measure') {
+  if (mode === 'scale' || mode === 'measure') {
     line = { start, end };
   } else if (selected && origin) {
     const dx = end.x - start.x;
@@ -648,10 +683,15 @@ function updateDrag(event: PointerEvent) {
   }
   render();
 }
-board.onpointermove = updateDrag;
+board.onpointermove = event => {
+  if (editingFog() && (!drag || drag.id === event.pointerId)) {
+    fog.preview(point(event), (mode === 'reveal') !== event.shiftKey);
+  } else updateDrag(event);
+};
+board.onpointerleave = () => { if (!drag && editingFog()) fog.clear(); };
 board.onpointerup = event => {
   if (!drag || drag.id !== event.pointerId) return;
-  updateDrag(event);
+  if (!editingFog()) updateDrag(event);
   const { origin } = drag;
   drag = undefined;
   if (mode === 'scale' && line) {
@@ -671,13 +711,19 @@ board.onpointerup = event => {
     } else Object.assign(selected, target);
     placing = undefined;
     mode = 'move';
-  } else if (box) {
-    if (box.width && box.height) {
-      remember();
-      scene.fog.push(box);
-      repaint();
+  } else if (editingFog()) {
+    const stroke = fog.finish(point(event));
+    if (!stroke.length) return;
+    remember();
+    if (stroke[0].reveal) scene.lastReveal = extent(stroke);
+    scene.fog = scene.fog.concat(stroke);
+    // Freehand edits can include hundreds of pixel rows. Keep the shorter
+    // representation so a long session doesn't fill local storage with overlap.
+    if (scene.fog.length >= 2048) {
+      const visibleRuns = compactFog(scene.fog, board.width, board.height);
+      if (visibleRuns.length < scene.fog.length) scene.fog = visibleRuns;
     }
-    box = undefined;
+    repaint();
   } else if (selected && origin && (origin.x !== selected.x || origin.y !== selected.y)) {
     const { x, y } = selected;
     Object.assign(selected, origin);
@@ -694,10 +740,10 @@ function cancelDrag() {
   line = undefined;
   if (selected && drag?.origin) Object.assign(selected, drag.origin);
   drag = undefined;
-  box = undefined;
+  fog.clear();
   refresh();
 }
-board.onlostpointercapture = () => { if (drag) cancelDrag(); };
+board.onlostpointercapture = board.onpointercancel = event => { if (drag?.id === event.pointerId) cancelDrag(); };
 document.addEventListener('keydown', event => {
   if (!image || element('workspace').hidden || document.querySelector('dialog[open]')) return;
   if (event.key === 'Escape' && preview) return togglePreview();

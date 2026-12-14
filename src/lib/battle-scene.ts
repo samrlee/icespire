@@ -6,7 +6,7 @@ export type Fog = Point & { width: number; height: number; reveal: boolean };
 export type Scale = { pixels: number; length: number } & (
   { kind: 'grid'; origin: Point; snap: boolean } | { kind: 'bar'; units: string }
 );
-export type Scene = { fog: Fog[]; tokens: Token[]; size: number; nextEnemy: number; scale?: Scale };
+export type Scene = { fog: Fog[]; lastReveal?: Fog; tokens: Token[]; size: number; nextEnemy: number; scale?: Scale };
 export type Camera = Point & { zoom: number };
 export type Line = { start: Point; end: Point };
 
@@ -28,13 +28,6 @@ export function distance({ start, end }: Line, scale: Scale) {
   // Standard 5e grid movement charges one square for a diagonal step.
   const count = Math.round(Math.max(dx, dy) / scale.pixels);
   return Number((count * scale.length).toFixed(2)) + ' ft · ' + count + (count === 1 ? ' square' : ' squares');
-}
-
-export function rectangle(a: Point, b: Point, reveal: boolean): Fog {
-  const x = Math.round(Math.min(a.x, b.x));
-  const y = Math.round(Math.min(a.y, b.y));
-  return { x, y, width: Math.round(Math.max(a.x, b.x)) - x,
-    height: Math.round(Math.max(a.y, b.y)) - y, reveal };
 }
 
 export function visible(token: Token, fog: Fog[]) {
@@ -88,7 +81,7 @@ export function paintRooms(layer: HTMLCanvasElement, image: ImageBitmap | undefi
 
 export function drawBoard(
   canvas: HTMLCanvasElement, rooms: HTMLCanvasElement, scene: Scene, camera: Camera,
-  portraits: Map<string, HTMLImageElement>, dm?: { image: ImageBitmap; selected?: Token; box?: Fog; line?: Line },
+  portraits: Map<string, HTMLImageElement>, dm?: { image: ImageBitmap; selected?: Token; line?: Line },
 ) {
   const ctx = canvas.getContext('2d', { alpha: false })!;
   ctx.save();
@@ -137,14 +130,6 @@ export function drawBoard(
     if (!shown) ctx.setLineDash([radius * 0.4, radius * 0.25]);
     ctx.stroke();
     ctx.restore();
-  }
-  if (dm?.box) {
-    const { x, y, width, height, reveal } = dm.box;
-    ctx.lineWidth = 2 / camera.zoom;
-    ctx.strokeStyle = '#dfba76';
-    ctx.fillStyle = reveal ? 'rgba(255,235,170,.3)' : 'rgba(0,0,0,.6)';
-    ctx.fillRect(x, y, width, height);
-    ctx.strokeRect(x, y, width, height);
   }
   if (dm?.line) {
     const { start, end } = dm.line;

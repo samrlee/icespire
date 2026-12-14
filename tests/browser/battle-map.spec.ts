@@ -14,6 +14,16 @@ async function openMap(page: Page, background = '#ddffee') {
   await expect(page.locator('#battle-board')).toBeVisible();
 }
 
+async function chooseBox(page: Page, tool: 'Reveal' | 'Cover') {
+  await page.getByRole('button', { name: tool, exact: true }).click();
+  await page.getByRole('button', { name: 'Box', exact: true }).click();
+}
+
+// Keep the two canvases in the same coordinate system for exact pixel comparisons.
+async function followDM(page: Page) {
+  await page.locator('#battle-camera').selectOption('follow');
+}
+
 async function drag(page: Page, from: number, to: number, top = 0.5, bottom = 0.5) {
   const board = page.locator('#battle-board');
   await board.scrollIntoViewIfNeeded();
@@ -95,10 +105,11 @@ test('the guide recognizes real moves and keeps prompts off the TV', async ({ pa
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const next = () => button('Next').click();
   const pixel = await openPlayerView(page);
+  await followDM(page);
   const fog = await pixel(0.15);
   expect(await pixel(0.15, 0.25)).toEqual(fog); // Gold corner on the DM board.
   await expect(button('Zoom to room')).toBeDisabled();
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.15, 0.45, 0.25, 0.75);
   await expect.poll(() => pixel(0.3)).not.toEqual(fog);
   const dm = readPixels(page.locator('#battle-board'));
@@ -151,9 +162,10 @@ test('the DM opens the official catalog on demand and only the selected map load
   await expect(page.locator('#battle-scale-note')).toContainText('1 square = 5 ft');
   const pixel = await openPlayerView(page);
   await expect(page.locator('#battle-live')).toContainText('Live');
+  await followDM(page);
   const fog = await pixel(0.3);
   expect(Math.max(...fog.slice(0, 3))).toBeLessThan(50);
-  await page.getByRole('button', { name: 'Reveal', exact: true }).click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.1, 0.6, 0.25, 0.75);
   await expect.poll(() => pixel(0.3)).not.toEqual(fog);
   expect(await pixel(0.8)).toEqual(fog);
@@ -184,6 +196,7 @@ test('both player views retain the prepared artwork through zoom and undo', asyn
   await button('Choose official map').click();
   await page.locator('#battle-official-shelf button').filter({ hasText: sheet.name }).click();
   const tv = await openPlayerView(page);
+  await followDM(page);
   const board = readPixels(page.locator('#battle-board'));
   const fog = await tv(x, y);
   async function checkViews(u: number, v: number, expected: number[]) {
@@ -192,7 +205,7 @@ test('both player views retain the prepared artwork through zoom and undo', asyn
     expect(await board(u, v)).toEqual(expected);
     await button('Back to DM').click();
   }
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, x - 0.05, x + 0.05, y - 0.05, y + 0.05);
   await checkViews(x, y, prepared);
   await button('Zoom in').click();
@@ -200,7 +213,7 @@ test('both player views retain the prepared artwork through zoom and undo', asyn
   const zoomed = await tv(u, v);
   expect(zoomed).not.toEqual(fog);
   expect(original[1] - zoomed[1]).toBeGreaterThan(50);
-  await button('Cover').click();
+  await chooseBox(page, 'Cover');
   await drag(page, u - 0.03, u + 0.03, v - 0.03, v + 0.03);
   expect(await tv(u, v)).toEqual(fog);
   await button('Undo').click();
@@ -211,7 +224,8 @@ test('both player views retain the prepared artwork through zoom and undo', asyn
   // A local copy of this player edition also needs the protected artwork.
   await button('Map library').click();
   await page.locator('#battle-file').setInputFiles('offical-assets/Maps/map-14.01-woodland-manse-player.jpg');
-  await button('Reveal').click();
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
   await drag(page, x - 0.05, x + 0.05, y - 0.05, y + 0.05);
   expect(await tv(x, y)).toEqual(fog);
   await button('End blackout').click();
@@ -251,6 +265,7 @@ test('paired editions keep the DM artwork off the TV and preview through fog edi
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const board = readPixels(page.locator('#battle-board'));
   const tv = await openPlayerView(page);
+  await followDM(page);
   const fog = await tv(0.3);
   async function checkViews() {
     expect(await board(0.3)).toEqual(dmArt);
@@ -261,10 +276,10 @@ test('paired editions keep the DM artwork off the TV and preview through fog edi
     expect(await board(0.8)).toEqual(fog);
     await button('Back to DM').click();
   }
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.1, 0.6, 0.25, 0.75);
   await checkViews();
-  await button('Cover').click();
+  await chooseBox(page, 'Cover');
   await drag(page, 0.2, 0.5, 0.3, 0.7);
   expect(await tv(0.3)).toEqual(fog);
   await button('Undo').click();
@@ -280,8 +295,9 @@ test('an unpaired official map never falls back to the DM image', async ({ page,
   const input = page.locator('#battle-player-file');
   await expect(status).toContainText('No player map');
   const tv = await openPlayerView(page);
+  await followDM(page);
   const fog = await tv(0.3);
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.1, 0.6, 0.25, 0.75);
   expect(await board(0.3)).toEqual(dmArt);
   expect(await tv(0.3)).not.toEqual(dmArt);
@@ -308,6 +324,7 @@ test('an unpaired official map never falls back to the DM image', async ({ page,
   await page.locator('#battle-official').click();
   await page.locator('#battle-official-shelf button').filter({ hasText: 'Axeholm' }).click();
   await expect(status).toContainText('Local player map');
+  await followDM(page);
   await button('Player preview').click();
   expect(await board(0.3)).toEqual(playerArt);
 });
@@ -329,13 +346,14 @@ test('the library persists imported maps and player preview conceals unrevealed 
   await button('Map library').click();
   await shelf.getByRole('button', { name: /hall/i }).click();
   await expect(board).toBeVisible();
+  await followDM(page);
   const pixel = readPixels(board);
   await button('Player preview').click();
   await expect(button('Reveal')).toBeHidden();
   const fog = await pixel(0.3);
   expect(Math.max(...fog.slice(0, 3))).toBeLessThan(50);
   await button('Back to DM').click();
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.1, 0.6, 0.25, 0.75);
   await button('Player preview').click();
   await expect.poll(() => pixel(0.3)).toEqual([221, 255, 238, 255]);
@@ -393,20 +411,97 @@ test('calibrated distances count diagonal squares and survive zoom and reload', 
   await expect(distance).toHaveText('50 ft');
 });
 
+test('the player camera frames visible rooms independently of DM zoom, hold and blackout', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const camera = page.locator('#battle-camera');
+  const tv = await openPlayerView(page);
+  const board = readPixels(page.locator('#battle-board'));
+  const art = [221, 255, 238, 255];
+  const fog = await tv(0.5);
+  await expect(camera).toHaveValue('auto');
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.12, 0.32, 0.4, 0.6);
+  await expect.poll(() => tv(0.5)).toEqual(art);
+  await button('Zoom in').click();
+  expect(await tv(0.5)).toEqual(art);
+  await button('Fit').click();
+
+  await camera.selectOption('hold');
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.68, 0.88, 0.4, 0.6);
+  expect(await tv(0.5)).toEqual(art);
+  await camera.selectOption('auto');
+  await expect.poll(() => tv(0.5)).toEqual(fog);
+  expect(await tv(0.2)).toEqual(art);
+  expect(await tv(0.8)).toEqual(art);
+
+  await button('Blackout').click();
+  await chooseBox(page, 'Cover');
+  await drag(page, 0.65, 0.91, 0.35, 0.65);
+  await button('Player preview').click();
+  expect(await board(0.5)).toEqual(art);
+  expect(await tv(0.5)).toEqual(fog);
+  await button('Back to DM').click();
+  await button('End blackout').click();
+  expect(await tv(0.5)).toEqual(art);
+  await button('Undo').click();
+  await expect.poll(() => tv(0.5)).toEqual(fog);
+  expect(await tv(0.8)).toEqual(art);
+});
+
+test('token size updates live and a single undo restores the entire slider drag', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const tv = await openPlayerView(page);
+  await followDM(page);
+  await chooseBox(page, 'Reveal');
+  await drag(page, 0.25, 0.75, 0.25, 0.75);
+  await button('Add enemy').click();
+  await drag(page, 0.5, 0.5);
+  const size = page.locator('#battle-size');
+  const initial = await size.inputValue();
+  const board = readPixels(page.locator('#battle-board'));
+  const floor = await tv(0.53); // 18 pixels from the enemy's centre.
+  expect(await tv(0.5)).not.toEqual(floor);
+  await size.evaluate((input: HTMLInputElement) => {
+    for (const value of ['24', '60']) {
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  await expect.poll(() => tv(0.53)).not.toEqual(floor);
+  const enlarged = await tv(0.53);
+  expect(await board(0.53)).toEqual(enlarged);
+  await size.dispatchEvent('change');
+  await button('Player preview').click();
+  expect(await board(0.53)).toEqual(enlarged);
+  await button('Back to DM').click();
+  await button('Undo').click();
+  await expect(size).toHaveValue(initial);
+  expect(await tv(0.53)).toEqual(floor);
+  expect(await tv(0.5)).not.toEqual(floor);
+});
+
 test('the second window only shows revealed map pixels and visible tokens', async ({ page, isMobile }) => {
   test.skip(isMobile, 'The DM projects from a laptop.');
   await page.goto('/battle-map/');
   await openMap(page);
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const pixel = await openPlayerView(page);
+  await followDM(page);
   const art = [221, 255, 238, 255];
   const fog = await pixel(0.3);
   expect(fog).not.toEqual(art);
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.1, 0.6, 0.25, 0.75);
   await expect.poll(() => pixel(0.3)).toEqual(art);
   expect(await pixel(0.8)).toEqual(fog);
-  await button('Cover').click();
+  await chooseBox(page, 'Cover');
   await drag(page, 0.5, 0.2, 0.7, 0.3);
   await expect.poll(() => pixel(0.3)).toEqual(fog);
   await button('Undo').click();
@@ -442,8 +537,9 @@ test('the second window only shows revealed map pixels and visible tokens', asyn
   await page.reload();
   await openMap(page);
   const restored = await openPlayerView(page);
+  await followDM(page);
   await expect.poll(() => restored(0.3)).toEqual(art);
-  await button('Reveal').click();
+  await chooseBox(page, 'Reveal');
   await drag(page, 0.6, 0.95, 0.3, 0.7);
   await expect.poll(() => restored(0.65)).toEqual(art);
   expect(await restored(0.8)).not.toEqual(art);
@@ -452,4 +548,101 @@ test('the second window only shows revealed map pixels and visible tokens', asyn
   await openMap(page, '#ffffcc');
   const fresh = await openPlayerView(page);
   expect(await fresh(0.3)).toEqual(fog);
+});
+
+test('a brush path is private until release and cancels or undoes as one edit', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The DM projects from a laptop.');
+  await page.goto('/battle-map/');
+  await openMap(page);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const tv = await openPlayerView(page);
+  await button('Frame TV here').click();
+  await expect(page.locator('#battle-camera')).toHaveValue('hold');
+  const fog = await tv(0.25, 0.25);
+  const art = [221, 255, 238, 255];
+  await button('Reveal').click();
+  await expect(button('Brush')).toHaveAttribute('aria-pressed', 'true');
+  const board = page.locator('#battle-board');
+  const { x, y, width, height } = (await board.boundingBox())!;
+  const aim = (u: number, v: number) => page.mouse.move(x + width * u, y + height * v);
+  const path = async () => {
+    await aim(0.25, 0.25);
+    await page.mouse.down();
+    await aim(0.25, 0.75);
+    await aim(0.75, 0.75);
+  };
+  await path();
+  const tools = page.locator('#battle-fog');
+  await expect(tools).toHaveJSProperty('inert', true);
+  const draft = readPixels(page.locator('#battle-ink'));
+  expect((await draft(0.25, 0.5))[3]).toBeGreaterThan(0);
+  expect(await tv(0.25, 0.5)).toEqual(fog);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(tools).toHaveJSProperty('inert', false);
+  await expect(button('Undo')).toBeDisabled();
+  expect(await tv(0.25, 0.5)).toEqual(fog);
+  await button('Reveal').click();
+  await path();
+  await page.mouse.up();
+  await expect(tools).toHaveJSProperty('inert', false);
+  expect(await tv(0.25, 0.5)).toEqual(art);
+  expect(await tv(0.5, 0.75)).toEqual(art);
+  expect(await tv(0.5, 0.5)).toEqual(fog);
+  await page.keyboard.down('Shift');
+  await drag(page, 0.25, 0.25);
+  await page.keyboard.up('Shift');
+  expect(await tv(0.25)).toEqual(fog);
+  expect(await tv(0.25, 0.75)).toEqual(art);
+  await button('Undo').click();
+  expect(await tv(0.25)).toEqual(art);
+  await button('Undo').click();
+  expect(await tv(0.25)).toEqual(fog);
+  expect(await tv(0.5, 0.75)).toEqual(fog);
+});
+
+test('tap a calibrated tile or paint a wider path and cover just one square', async ({ page, isMobile }) => {
+  await page.goto('/battle-map/');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const map = await mapFile('floor.png', '#ddffee', 2888, 1838);
+  const board = page.locator('#battle-board');
+  const pixel = readPixels(board);
+  const cell = (x: number, y: number) => pixel((x + 0.5) / 66, (y + 0.5) / 42);
+  const art = [221, 255, 238, 255];
+  const open = async () => {
+    await page.locator('#battle-file').setInputFiles(map);
+    await expect(board).toBeVisible();
+    await followDM(page);
+  };
+  const tap = async () => {
+    await board.scrollIntoViewIfNeeded();
+    const { width, height } = (await board.boundingBox())!;
+    const position = { x: width * 12.5 / 66, y: height * 12.5 / 42 };
+    if (isMobile) await board.tap({ position });
+    else await board.click({ position });
+  };
+  await open();
+  await button('Reveal').click();
+  await expect(button('Tiles')).toHaveAttribute('aria-pressed', 'true');
+  await tap();
+  await button('Player preview').click();
+  const fog = await cell(11, 12);
+  expect(fog).not.toEqual(art);
+  expect(await cell(12, 12)).toEqual(art);
+  await button('Back to DM').click();
+  await button('Reveal').click();
+  await button('3 × 3').click();
+  if (isMobile) await tap();
+  else await drag(page, 12.5 / 66, 18.5 / 66, 12.5 / 42, 12.5 / 42);
+  await button('Cover').click();
+  await button('1 × 1').click();
+  await tap();
+  await page.reload();
+  await open();
+  await button('Player preview').click();
+  expect(await cell(12, 12)).toEqual(fog);
+  expect(await cell(11, 11)).toEqual(art);
+  expect(await cell(13, 13)).toEqual(art);
+  expect(await cell(12, 14)).toEqual(fog);
+  if (!isMobile) expect(await cell(17, 11)).toEqual(art);
 });

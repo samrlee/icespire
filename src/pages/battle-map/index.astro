@@ -49,7 +49,8 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <li><strong>Check the view.</strong> Use Player preview on your laptop. Every official map has a separate player edition. Check custom images for spoilers before sharing.</li>
         <li><strong>Open player view.</strong> Allow the new tab and leave both tabs open on the laptop. The player tab needs the DM tab to work.</li>
         <li><strong>Choose a screen.</strong> In Chrome, cast only the player tab. With a cable, extend the desktop and drag the player tab into its own window on the TV. Double-click the map for full screen.</li>
-        <li><strong>Return to the DM tab.</strong> Moves and reveals update live. Use Blackout to prepare a surprise, check Player preview, then select End blackout.</li>
+        <li><strong>Return to the DM tab.</strong> Reveal only what the party can see. A stroke stays private until you release. Moving a token never clears fog.</li>
+        <li><strong>Frame the action.</strong> Auto-fit keeps revealed areas on screen while you zoom privately. Use Frame TV here to hold your current framing, or Follow DM to link both cameras. Blackout pauses the TV for private setup.</li>
       </ol>
       <p>Mirroring the desktop shows your DM controls and hidden rooms.</p>
       <form method="dialog">
@@ -131,11 +132,33 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
             <button data-tool="scale" aria-pressed="false">Set scale</button>
             <button data-tool="measure" id="battle-measure" aria-pressed="false" disabled>Measure</button>
           </div>
-          <div role="group" aria-label="Zoom on both screens">
-            <button id="battle-room" disabled title="Zoom both screens to the last revealed area">Zoom to room</button>
+          <div role="group" aria-label="DM zoom">
+            <button id="battle-room" disabled title="Frame the last reveal on your map">Zoom to room</button>
             <button id="battle-out" aria-label="Zoom out">−</button>
             <button id="battle-fit">Fit</button>
             <button id="battle-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div class="battle-context">
+          <div class="battle-bar" id="battle-fog" hidden>
+            <div role="group" aria-label="Fog tools">
+              <button data-fog="tiles" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M2 10h16M10 2v16"/></svg>Tiles</button>
+              <button data-fog="brush" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 10 15 2a2 2 0 0 1 3 3l-8 8zM6 11q-3 0-3 4 0 2-2 3 8 1 8-4z"/></svg>Brush</button>
+              <button data-fog="box" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" stroke-dasharray="4 2" rx="1"/></svg>Box</button>
+            </div>
+            <div role="group" aria-label="Tile size" id="battle-tiles">
+              {[1, 3, 5].map(n => <button data-tiles={n} aria-pressed={n === 1}>{n} × {n}</button>)}
+            </div>
+            <label id="battle-brush" hidden>Brush size <input id="battle-diameter" type="range" /></label>
+            <span id="battle-fog-note"></span>
+          </div>
+          <p id="battle-hint" role="status"></p>
+          <div class="battle-bar" id="battle-selection" hidden>
+            <strong id="battle-name"></strong>
+            <div>
+              <button id="battle-visibility">Hide token</button>
+              <button id="battle-remove">Remove</button>
+            </div>
           </div>
         </div>
         <div class="battle-bar" id="battle-calibration" hidden>
@@ -158,24 +181,27 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         </div>
         <div class="battle-surface">
           <canvas id="battle-board" aria-label="Dungeon master map" aria-describedby="battle-hint battle-lesson"></canvas>
+          <canvas id="battle-ink" hidden aria-hidden="true"></canvas>
           <output id="battle-distance"></output>
           <p id="battle-wait" hidden></p>
         </div>
-        <p id="battle-hint" role="status"></p>
-        <div class="battle-bar" id="battle-selection" hidden>
-          <strong id="battle-name"></strong>
-          <div>
-            <button id="battle-visibility">Hide token</button>
-            <button id="battle-remove">Remove</button>
-          </div>
-        </div>
       </div>
 
-      <aside aria-label="Tokens">
+      <aside aria-label="Player view and tokens">
         <button id="battle-monitor" title="Enlarge player preview" aria-label="Enlarge player preview">
           <canvas aria-hidden="true"></canvas>
           <span id="battle-monitor-note"></span>
         </button>
+        <label class="battle-camera">TV zoom
+          <select id="battle-camera">
+            <option value="auto">Auto-fit reveals</option>
+            <option value="hold">Hold position</option>
+            <option value="follow">Follow DM</option>
+          </select>
+        </label>
+        <button id="battle-frame" title="Use your current zoom and position on the TV, then hold them. Fog stays in place."><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7V3h5M13 3h5v4M2 13v4h5M13 17h5v-4"/><circle cx="10" cy="10" r="3"/></svg>Frame TV here</button>
+        <label class="battle-sizing" for="battle-size">Token size <span id="battle-dimensions" aria-hidden="true"></span></label>
+        <input id="battle-size" type="range" />
         <h2>Party</h2>
         <p>Pick a portrait, then tap the map.</p>
         <div class="battle-party">
@@ -193,14 +219,13 @@ const party = await Promise.all((await getCollection('characters', c => c.data.s
         <div id="battle-scale-note"></div>
         <label id="battle-snap-label" hidden><input type="checkbox" id="battle-snap" /> Snap to squares</label>
         <details><summary>Map options</summary>
-          <label>Token size <input id="battle-size" type="range" /></label>
           <button id="battle-reset">Reset this map</button>
         </details>
       </aside>
     </div>
     <div class="battle-notes" id="battle-notes">
       <p><strong>New to the table?</strong> Start the tutorial to rehearse a short encounter. You can follow along on one screen. Practice leaves your saved maps alone.</p>
-      <p><strong>Ready to play?</strong> Choose a map, then drag with Reveal to open the first room. Fog, tokens and scale stay saved in this browser.</p>
+      <p><strong>Ready to play?</strong> Choose Reveal, then tap a tile or paint a path. Only you decide what opens. Fog, tokens and scale stay saved in this browser.</p>
       <p><strong>Playing on a TV?</strong> Check Player preview, then select Open player view. Cast just that tab or move it to an extended display.</p>
     </div>
   </section>

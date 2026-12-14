@@ -507,24 +507,36 @@ access. Share only the player tab.
    across the chosen number of squares in a single row or column. Calibrating
    over several squares reduces rounding error. For a printed **Scale bar**,
    enter the distance in feet or miles and trace that length.
-3. Drag a rectangle with **Reveal** or **Cover**. Release to apply it.
-   Escape cancels a drag. **Undo** reverses the last change.
+3. Choose **Reveal** or **Cover**. On a grid, **Tiles** lets you tap a
+   square or drag along a passage. Choose 1 × 1, 3 × 3 or 5 × 5 for the
+   width. Use **Brush** for curved walls or caves and **Box** to drag
+   corner to corner across a room. Brush is the default on maps without
+   a square grid. Only the DM sees the draft. Release to share it or
+   press Esc to cancel. **Undo** reverses a whole stroke. Hold Shift when
+   starting a stroke to swap Reveal and Cover for that stroke.
 4. Choose a portrait or **Add enemy**, then click the map. **Move** drags
    tokens. A token shows when its centre is in a revealed area unless
    you select **Hide token**. Dashed rings mark tokens hidden from players.
    Check **Place enemies hidden** before setting up an ambush in an open room.
+   Moving a token never clears fog. **Token size** resizes tokens on both
+   screens as you drag. One Undo restores the previous size.
 5. **Measure** checks a move without moving a token. Dragging a token also
    displays the distance on the DM screen. The grid counts a diagonal as
    one square and snaps tokens to cell centres unless you turn snapping off.
    The scale bar measures straight-line distance. Measure one leg at a time
    around obstacles and apply terrain and speed rules at the table.
-6. **Zoom to room** frames the last reveal on both screens. Drag empty
-   space with **Move** to pan. **Fit** shows the full map again.
+6. **Zoom to room** frames the last reveal on your laptop. Drag empty
+   space with **Move** to pan. **Fit** shows the full map again. The TV
+   starts on **Auto-fit reveals**. It frames the visible areas together,
+   widening as the party explores. Choose **Hold position** to keep the
+   current TV frame or **Frame TV here** to hold the view you’ve lined up
+   on your laptop. Tokens and fog still update. **Follow DM** links the
+   two cameras. In all three modes the TV uses only the player artwork.
 7. Returning to the library with a player tab open switches on **Blackout**.
    The small monitor reflects the paused TV. Open **Player preview** to
    inspect what will be visible before choosing **End blackout**.
 
-Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, fog rectangles, token positions, size and
+Select a library thumbnail or reopen the same file in the same browser on the same site to resume. Local storage holds scale, painted areas, token positions, size and
 visibility keyed by a SHA-256 digest of the file. Editing or re-encoding the
 image changes its key. Paired maps prefer the DM save and can resume an
 older official player save when there is no DM save. Imported originals,

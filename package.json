@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test:map": "node --experimental-strip-types --test tests/map-publication.test.mjs",
+    "test:map": "node --experimental-strip-types --test tests/map-publication.test.mjs tests/battle-camera.test.mjs tests/battle-fog.test.mjs",
     "test:ask": "node --experimental-strip-types --test tests/ask-context.test.mjs tests/ask-request.test.mjs tests/ask-scenes.test.mjs tests/search-rank.test.mjs",
     "test:publication": "node --test tests/publication-build.test.mjs",
     "test:browser": "playwright test",

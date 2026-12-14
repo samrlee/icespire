@@ -1,0 +1,75 @@
+import type { Camera, Fog } from './battle-scene.ts';
+
+type Bounds = Omit<Fog, 'reveal'>;
+
+// Replay the saved edits in paint order. A later cover can remove an entire
+// room or just a single edge, so the union of past reveals can be too large.
+function visiblePixels(fog: Fog[], width: number, height: number) {
+  const mask = new Uint8Array(width * height);
+  for (const area of fog) {
+    const left = Math.max(0, area.x);
+    const right = Math.min(width, area.x + area.width);
+    const bottom = Math.min(height, area.y + area.height);
+    if (right <= left) continue;
+    for (let y = Math.max(0, area.y); y < bottom; y++) {
+      mask.fill(area.reveal ? 1 : 0, y * width + left, y * width + right);
+    }
+  }
+  return mask;
+}
+
+// Rebuild a long brush history as disjoint reveals. Matching runs can grow
+// vertically only if they touch the current row, never across a covered gap.
+export function compactFog(fog: Fog[], width: number, height: number): Fog[] {
+  const mask = visiblePixels(fog, width, height);
+  const result: Fog[] = [];
+  const byStart: Fog[] = [];
+  for (let y = 0; y < height; y++) {
+    const row = mask.subarray(y * width, (y + 1) * width);
+    let x = row.indexOf(1);
+    while (x !== -1) {
+      const gap = row.indexOf(0, x);
+      const end = gap === -1 ? width : gap;
+      const previous = byStart[x];
+      if (previous && previous.y + previous.height === y && previous.width === end - x) {
+        previous.height++;
+      } else {
+        const run = { x, y, width: end - x, height: 1, reveal: true };
+        byStart[x] = run;
+        result.push(run);
+      }
+      x = row.indexOf(1, end);
+    }
+  }
+  return result;
+}
+
+export function revealedBounds(fog: Fog[], width: number, height: number): Bounds | undefined {
+  if (!fog.some(area => area.reveal)) return;
+  const mask = visiblePixels(fog, width, height);
+  // Skip covered rows in a single forward pass. The reverse search always
+  // stops in this row because we already found at least one visible pixel.
+  let first = mask.indexOf(1);
+  if (first === -1) return;
+  const top = Math.floor(first / width);
+  let bottom = top, left = width, right = 0;
+  while (first !== -1) {
+    const start = first - first % width;
+    left = Math.min(left, first - start);
+    right = Math.max(right, mask.lastIndexOf(1, start + width - 1) - start + 1);
+    bottom = start / width + 1;
+    first = mask.indexOf(1, start + width);
+  }
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+export function fittedCamera(bounds: Bounds | undefined, width: number, height: number): Camera {
+  if (!bounds) return { x: 0, y: 0, zoom: 1 };
+  const fit = Math.min(width / bounds.width, height / bounds.height);
+  const zoom = Math.max(1, Math.min(8, fit * 0.85));
+  const center = (start: number, size: number, extent: number) => {
+    const view = extent / zoom;
+    return Math.max(0, Math.min(extent - view, start + (size - view) / 2));
+  };
+  return { x: center(bounds.x, bounds.width, width), y: center(bounds.y, bounds.height, height), zoom };
+}

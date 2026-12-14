@@ -49,7 +49,7 @@ issue stays open through final review; its older recommendations are historical.
 
 ## Done
 
-- **Battle map** — the DM picks one of 16 locations or a custom image, previews the scene and reveals rooms on a live TV tab. Every official location opens the DM and player editions together. The build aligns the two overview maps and covers stray secret-door markings on the player copies. A shareable five-step tutorial uses a practice dungeon with a secret door. The DM can frame the latest reveal on both screens and privately check the next scene during blackout. Scale and progress resume per file in the same browser. _(Dec 2026)_
+- **Battle map** — the DM picks one of 16 paired official locations or a custom image. The build aligns the two overview maps and covers stray secret-door markings on the player copies. The DM paints fog with tiles, a round brush or a box and sees each stroke privately until release. Token size updates live. The TV can frame revealed areas automatically, hold a view or follow the DM. A shareable five-step tutorial uses a practice dungeon with a secret door. Scale and progress resume per file in the same browser. _(Dec 2026)_
 
 - **Share a painting** — each published painting and recap cover has a
   permanent page with its own preview, credit and source. Open the phone’s
